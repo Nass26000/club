@@ -21,9 +21,7 @@ Format pour les suivantes : `D13 · date · décision · pourquoi`.
 | D12 | Algérie : académies privées, puis ligues et DJS, puis clubs professionnels. |
 
 ## Décisions techniques à prendre (voir TRD)
-- Base de test : Supabase local (Docker) ou projet « test » — Palier 1.
-  D13 oriente vers un projet Supabase « dev » hébergé, appelé depuis le local
-  (rien à installer sur l'ordinateur).
+- Base de test : tranchée par D14 (projet Supabase « dev » hébergé, région UE).
 - Stratégie hors ligne (IndexedDB/Dexie, UUID, dernière écriture gagne) — Palier 5.
 - Fournisseur d'e-mail — Palier 4.
 
@@ -55,4 +53,17 @@ Ce que cela veut dire concrètement :
 - Limite de calendrier : la mise en ligne devient obligatoire au plus tard au Palier 4
   (notifications iPhone et Android, mise en service au club le 24 janvier). Elle n'est
   donc pas supprimée, seulement repoussée.
+
+**D14 · 25 nov. 2026 · La base de développement est un projet Supabase « dev » hébergé en
+région UE (offre gratuite), appelé depuis l'ordinateur en local.** Pourquoi : rien à
+installer (pas de Docker), et c'est déjà la même base que celle que l'application
+utilisera en ligne, donc aucune surprise au moment de la mise en ligne. Cette décision
+remplace la question « Supabase local (Docker) ou projet test ? ».
+
+- Les clés de ce projet vivent dans `.env.local`, jamais dans le code ni dans git.
+- Les tests de permissions (RLS) tournent contre ce projet, sur les données fictives de
+  `seed.sql` (2 clubs). Un projet « test » séparé sera créé à la mise en ligne (D13).
+- Aucune donnée réelle de joueur dans ce projet avant la mise en service au club.
+- Conséquence acceptée : il faut du réseau pour développer ; la base ne marche pas
+  hors ligne (la file d'attente hors ligne du Palier 5 reste prévue, TRD §5).
 

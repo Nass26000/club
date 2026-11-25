@@ -20,8 +20,8 @@ Toute autre fonctionnalité.
 ## Étapes
 1. Initialiser Next.js + TypeScript strict + Tailwind + ESLint + Prettier + Vitest + Playwright.
 2. Scripts `package.json` : `dev`, `build`, `typecheck`, `lint`, `test`, `test:e2e`, `verify`.
-3. Créer un projet Supabase « dev » (région UE) et `.env.local.example`. Vercel et les
-   bases test / prod sont reportés (D13).
+3. Créer un projet Supabase « dev » hébergé (région UE, offre gratuite) et
+   `.env.local.example` (D14). Vercel et les bases test / prod sont reportés (D13).
 4. Jetons de couleur Tailwind + polices Montserrat Black Italic et Inter.
 5. E01 connexion/inscription (Supabase Auth) + aide « ajouter à l'écran d'accueil ».
 6. Manifest PWA (nom, icône, couleur #050A09).
@@ -43,5 +43,4 @@ Toute autre fonctionnalité.
    bonne (≈ 240) et l'on peut avancer image par image sans saut.
 
 ## Questions ouvertes
-- Supabase local (Docker) ou projet « test » ?
 - Quels téléphones exacts utilisent les éducateurs ?

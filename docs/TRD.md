@@ -18,8 +18,9 @@ Supabase (région UE)
    └─ Edge Functions : envoi des notifications web, e-mails
 ```
 
-- Trois environnements séparés : **dev** (local), **test** (projet Supabase dédié +
-  préversion Vercel), **production**. Jamais de données réelles hors production.
+- Trois environnements séparés : **dev** (Next.js en local + projet Supabase « dev »
+  hébergé en région UE, D14), **test** et **production**, créés au moment de la mise en
+  ligne (D13). Jamais de données réelles hors production.
 - Architecture prévue pour une installation séparée par pays (Algérie : hébergement
   à trancher, loi 18-07 modifiée par la loi 25-11). Aucune valeur « France » codée en dur
   hors configuration.
@@ -45,8 +46,10 @@ tests/
   e2e/            Playwright — parcours écrans
 ```
 
-Base de données de test : Supabase local (CLI + Docker) si Docker est installé,
-sinon un projet Supabase « test » dédié. **À VALIDER au Palier 1.**
+Base de données de dev et de tests : projet Supabase « dev » hébergé (région UE), appelé
+depuis le local. **Tranché par D14** : pas de Docker à installer. Les tests RLS tournent
+contre ce projet et repartent de `seed.sql` (2 clubs fictifs) ; un projet « test » séparé
+sera créé au moment de la mise en ligne (D13).
 
 ## 3. Modèle de données (14 entités)
 

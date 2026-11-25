@@ -14,7 +14,7 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 ### Paliers 0-1 · Cadrage et fondations · 30 nov. – 13 déc.
 - [ ] Cadrage V2 approuvé
 - [ ] Liste des tests signée par les trois éducateurs
-- [ ] Projet Next.js + base Supabase « dev » qui tournent en local (`npm run dev`) — D13
+- [ ] Next.js en local (`npm run dev`) + projet Supabase « dev » hébergé, région UE — D13, D14
 - [ ] Mise en ligne (Vercel, base « prod ») : reportée, au plus tard au Palier 4
 - [ ] Charte (couleurs, polices) et fichier `src/textes/fr.ts` en place
 - [ ] Connexion possible depuis un téléphone (même Wi-Fi, adresse IP de l'ordinateur)
