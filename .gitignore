@@ -9,3 +9,7 @@ playwright-report/
 test-results/
 coverage/
 .DS_Store
+
+# TypeScript / Next.js (regénérés à chaque build)
+*.tsbuildinfo
+next-env.d.ts

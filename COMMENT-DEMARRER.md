@@ -14,6 +14,14 @@
    Claude vérifie, fait relire par ses sous-agents, te donne une checklist téléphone.
 4. Avant de fermer → `/fin-de-session`
 
+## Lancer l'application sur ton ordinateur
+1. Une seule fois : crée la base en suivant `docs/CREER-LA-BASE-SUPABASE.md`.
+2. Dans le Terminal, dans ce dossier : `npm run dev`
+3. Ouvre `http://localhost:3000` sur l'ordinateur.
+4. Depuis ton iPhone, sur le même Wi-Fi : ouvre `http://<adresse IP de l'ordinateur>:3000`
+   (l'adresse s'affiche au lancement, ligne « Network »).
+5. Avant de dire que c'est fini : `npm run verify` doit passer.
+
 ## Bonnes habitudes (documentation officielle)
 - Une session = une tâche. Entre deux sujets différents : `/clear`.
 - Si tu as corrigé Claude deux fois sur le même point : `/clear` et reformule.

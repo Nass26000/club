@@ -88,3 +88,22 @@ preuve que la mesure est juste. Le sprint 30 m est ajouté au Palier 5.
 - L'équipe mélange iPhone et Android : le prototype est vérifié sur les deux, mais un
   écart de cadence sur Android n'empêche pas de valider le Palier 0-1 ; il devient un
   risque à traiter avant le Palier 5.
+
+**D17 · 25 nov. 2026 · La palette Tailwind remplace celle livrée par défaut, au lieu de
+s'y ajouter.** Pourquoi : la charte est figée (D4). En remplaçant la palette, les classes
+hors charte (`bg-purple-500`, `text-pink-400`, `bg-gray-800`…) n'existent tout simplement
+plus dans le projet : écrire du violet devient impossible, pas seulement interdit.
+
+- Les huit codes vivent dans `src/lib/charte.ts`, lu par `tailwind.config.ts` et par le
+  manifeste de l'application : une seule source de vérité.
+- Un test (`tests/unit/charte.test.ts`) refuse tout code couleur et toute classe de
+  couleur hors charte dans `src/`.
+
+**D18 · 25 nov. 2026 · Les tests qui ont besoin de la base « dev » se mettent en attente
+tant que `.env.local` est absent ; ils ne font pas échouer `npm run verify`.** Pourquoi :
+le projet Supabase « dev » doit être créé à la main par Nassim (D14), et tout le reste du
+travail doit pouvoir avancer avant ça.
+
+- Concernés : `tests/rls/` (permissions) et les parcours de compte de `tests/e2e/`.
+- Ils s'exécutent dès que les deux clés sont dans `.env.local`, sans rien changer d'autre.
+- **Ils doivent être verts avant de valider la recette du Palier 0-1.**

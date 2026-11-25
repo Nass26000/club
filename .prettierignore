@@ -1,0 +1,11 @@
+.next
+node_modules
+coverage
+playwright-report
+test-results
+public/icones
+tests/fixtures
+
+# La documentation est écrite à la main : Prettier n'y touche pas.
+*.md
+docs/

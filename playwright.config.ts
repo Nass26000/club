@@ -1,0 +1,30 @@
+import { defineConfig, devices } from "@playwright/test";
+import { config as chargerEnv } from "dotenv";
+
+chargerEnv({ path: ".env.local", quiet: true });
+
+const ADRESSE = "http://127.0.0.1:3100";
+
+export default defineConfig({
+  testDir: "./tests/e2e",
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  reporter: [["list"]],
+  timeout: 60_000,
+  use: {
+    baseURL: ADRESSE,
+    testIdAttribute: "data-test",
+    trace: "retain-on-failure",
+  },
+  projects: [
+    // Téléphone d'abord : le parcours est joué à la taille d'un iPhone.
+    { name: "telephone", use: { ...devices["iPhone 13"], browserName: "chromium" } },
+  ],
+  webServer: {
+    command: "npm run dev -- --port 3100",
+    url: ADRESSE,
+    reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
+  },
+});

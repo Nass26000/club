@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
+
+/* Charte CLUB XI : fond sombre, chiffres alignés pour les mesures. */
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Chiffres tabulaires : les mesures s'alignent en colonne (DESIGN.md). */
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Titres : Montserrat Black Italique, en MAJUSCULES (DESIGN.md). */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--police-titre), sans-serif;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+
+  /* Cibles tactiles : 44 px minimum (TRD §8). */
+  button,
+  [role="button"],
+  a.bouton,
+  input,
+  select {
+    min-height: 44px;
+  }
+}
+
+/* Briques d'interface communes. Toutes les couleurs viennent de la charte. */
+@layer components {
+  .panneau {
+    @apply rounded-2xl border border-secondaire/20 bg-carte p-5;
+  }
+
+  .titre-ecran {
+    @apply text-2xl leading-tight sm:text-3xl;
+  }
+
+  .etiquette {
+    @apply mb-1 block text-sm text-secondaire;
+  }
+
+  .champ {
+    @apply w-full rounded-xl border border-secondaire/40 bg-fond px-4 py-3 text-texte outline-none transition;
+  }
+
+  .champ:focus {
+    @apply border-accent;
+  }
+
+  /* Bouton vert → texte noir (règle de la charte). */
+  .bouton-principal {
+    @apply flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 font-semibold text-fond transition disabled:opacity-50;
+  }
+
+  .bouton-secondaire {
+    @apply flex items-center justify-center gap-2 rounded-xl border border-secondaire/40 bg-transparent px-4 py-3 font-medium text-texte transition disabled:opacity-50;
+  }
+
+  .bouton-onglet {
+    @apply flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition;
+  }
+
+  .message-erreur {
+    @apply rounded-xl border border-erreur/50 bg-erreur/10 px-4 py-3 text-sm text-erreur;
+  }
+
+  .message-attention {
+    @apply rounded-xl border border-incertain/50 bg-incertain/10 px-4 py-3 text-sm text-incertain;
+  }
+
+  .mesure {
+    @apply font-texte text-3xl tabular-nums text-accent;
+  }
+}

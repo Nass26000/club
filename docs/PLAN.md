@@ -5,20 +5,39 @@ Chaque palier se termine par une recette validée par Nassim (`/recette-palier`)
 Claude met ce fichier à jour à la fin de chaque session.
 
 ## Palier en cours
-**Palier 0-1 — Cadrage et fondations** · Spec rédigée et validée le 25 novembre 2026.
-Prochaine étape : nouvelle session, demander « implémente docs/specs/palier-0-1.md ».
+**Palier 0-1 — Cadrage et fondations** · Spec implémentée le 25 novembre 2026.
+Prochaine étape pour Nassim : créer le projet Supabase « dev » en suivant
+`docs/CREER-LA-BASE-SUPABASE.md`, puis faire la recette (`/recette-palier 0-1`).
 Mode de travail : tout se voit et se corrige en local avant toute mise en ligne (D13).
 
 ## Paliers
 
 ### Paliers 0-1 · Cadrage et fondations · 30 nov. – 13 déc.
-- [ ] Cadrage V2 approuvé
-- [ ] Liste des tests signée par les trois éducateurs
-- [ ] Next.js en local (`npm run dev`) + projet Supabase « dev » hébergé, région UE — D13, D14
+- [x] Cadrage V2 approuvé
+- [ ] Liste des tests signée par les trois éducateurs *(bloque le Palier 5, pas celui-ci)*
+- [x] Next.js en local (`npm run dev`) : App Router, TypeScript strict, Tailwind, ESLint,
+      Prettier, Vitest, Playwright — D13
+- [ ] Projet Supabase « dev » hébergé en région UE créé par Nassim — D14
+      → `docs/CREER-LA-BASE-SUPABASE.md`
+- [x] Migration `0001_profiles.sql` : table des comptes, RLS activée, deux politiques,
+      déclencheur à l'inscription
 - [ ] Mise en ligne (Vercel, base « prod ») : reportée, au plus tard au Palier 4
-- [ ] Charte (couleurs, polices) et fichier `src/textes/fr.ts` en place
-- [ ] Connexion possible depuis un téléphone (même Wi-Fi, adresse IP de l'ordinateur)
-- [ ] Prototype détente verticale en vidéo image par image, testé sur iPhone puis Android — D16
+- [x] Charte (8 couleurs en jetons Tailwind, Montserrat Black Italique + Inter) et
+      fichier `src/textes/fr.ts` en place — D17
+- [x] Règle L1 outillée : `npm run lint` échoue si un texte français est en dur
+- [x] E01 connexion / inscription + aide « ajouter à l'écran d'accueil » (iPhone)
+- [x] Accueil provisoire protégé + manifeste et icônes de l'application
+- [x] Prototype détente verticale en vidéo image par image (E17) : cadence lue dans le
+      fichier, refus sous 120 images/s, contrôle 0,50 s → 30,7 cm vérifié — D16
+- [ ] Connexion depuis un téléphone (même Wi-Fi, adresse IP de l'ordinateur) : à vérifier
+      par Nassim
+- [ ] Prototype vidéo essayé sur un vrai iPhone puis sur un Android de l'équipe
+- [ ] Tests de permissions (`tests/rls`) et parcours de compte joués pour de vrai : en
+      attente du projet Supabase — D18
+- [ ] `.env.local.example` créé : la règle `deny: Edit(./.env.*)` de
+      `.claude/settings.json` interdit à Claude d'écrire tout fichier commençant par
+      `.env`, y compris le modèle sans valeur. Nassim le crée lui-même (une commande
+      donnée en fin de session), ou on précise la règle de permission.
 - [ ] Recette validée
 
 ### Palier 2 · Club et rôles · 14 déc. – 27 déc.
@@ -73,3 +92,12 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->
 - 25 nov. 2026 · Dépôt git créé, dossier `.claude` en place, décisions D13 à D16,
   spec du Palier 0-1 rédigée · Prochaine étape : implémenter la spec.
+- 25 nov. 2026 · Palier 0-1 implémenté. Projet Next.js 16 + TypeScript strict + Tailwind 4
+  + ESLint + Prettier + Vitest + Playwright. Charte en jetons (`src/lib/charte.ts`),
+  tous les textes dans `src/textes/fr.ts`, règle ESLint `clubxi/pas-de-texte-en-dur`
+  (règle L1). Migration `0001_profiles.sql` avec RLS et déclencheur. Écrans E01,
+  accueil provisoire, E17 prototype détente. `lib/metier` (détente, images, cadence,
+  mise en forme), `lib/video/cadence.ts` (mp4box.js), `lib/supabase` (navigateur et
+  serveur). 55 tests verts + 9 en attente de la base ; 10 parcours Playwright verts
+  + 4 en attente. Décisions D17 et D18. · Prochaine étape : Nassim crée le projet
+  Supabase « dev » (`docs/CREER-LA-BASE-SUPABASE.md`), puis recette du palier.
