@@ -34,7 +34,7 @@ test.describe("laboratoire vidéo (E17, prototype)", () => {
     await expect(page.getByTestId("marque-atterrissage")).toHaveText("30");
 
     // 20 images à 240 images/s = 0,083 s ; h = g·t²/8 = 0,9 cm.
-    await expect(page.getByTestId("temps-de-vol")).toHaveText("0,083 s ± 0,008 s");
+    await expect(page.getByTestId("temps-de-vol")).toHaveText("0,083 s ± 0,009 s");
     await expect(page.getByTestId("hauteur")).toHaveText("0,9 cm ± 0,2 cm");
 
     // Le retour en arrière marche aussi.

@@ -43,6 +43,13 @@ export default async function PageAccueil() {
         <p className="text-sm text-secondaire">{textes.accueil.accueilProvisoire}</p>
       </section>
 
+      <Link href="/effectif" className="panneau mt-4 block" data-test="lien-effectif">
+        <span className="font-semibold text-accent">{textes.accueil.lienEffectif}</span>
+        <span className="mt-1 block text-sm text-secondaire">
+          {textes.accueil.lienEffectifAide}
+        </span>
+      </Link>
+
       <Link href="/labo/video" className="panneau mt-4 block" data-test="lien-labo">
         <span className="font-semibold text-accent">{textes.accueil.lienLaboVideo}</span>
         <span className="mt-1 block text-sm text-secondaire">

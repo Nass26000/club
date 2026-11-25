@@ -107,3 +107,37 @@ travail doit pouvoir avancer avant ça.
 - Concernés : `tests/rls/` (permissions) et les parcours de compte de `tests/e2e/`.
 - Ils s'exécutent dès que les deux clés sont dans `.env.local`, sans rien changer d'autre.
 - **Ils doivent être verts avant de valider la recette du Palier 0-1.**
+
+**D19 · 26 nov. 2026 · La maquette vivante (effectif et fiche joueur avec des données de
+démonstration) est construite MAINTENANT, hors de l'ordre des paliers.** Pourquoi : le
+porteur du projet l'a demandé explicitement pour voir l'application vivre avant de
+spécifier les paliers 2 à 5.
+
+Ce que cela implique, et qui doit être su :
+- E06 (liste de l'effectif) et E07 (fiche joueur) appartiennent au **Palier 3** ; la
+  présence au Palier 4 ; la feuille de match au Palier 4b ; les évaluations au Palier 5.
+  Tout cela est bien dans le périmètre du `PRD.md`, mais pas dans celui du palier en cours.
+- Ces écrans sont donc une **maquette alimentée par des données fictives**, pas la
+  fonction finale : ni club réel, ni rôles, ni permissions, ni base de données.
+- Quand les paliers 2 à 5 seront spécifiés puis codés, ces écrans seront repris sur la
+  vraie base. La maquette sert à décider à quoi ils doivent ressembler, pas à être livrée.
+- Aucune ligne de cette maquette n'entre dans la recette du Palier 0-1.
+
+**D20 · 26 nov. 2026 · Les données de démonstration vivent dans `src/lib/donnees/` en
+TypeScript, pas dans `supabase/seed.sql`.** Pourquoi : les tables métier n'existent pas
+encore (seule `profiles` est créée, Palier 0-1), et les créer demanderait soit le mot de
+passe de la base, soit une validation que personne ne peut donner cette nuit.
+
+- Tout passe par une **couche d'accès unique** (`src/lib/donnees/depot.ts`), dont les
+  fonctions sont asynchrones : brancher Supabase plus tard ne changera que ce fichier.
+- Aucun écran ne lit les données directement : ils appellent le dépôt.
+- Le schéma SQL réel sera écrit avec la spec de chaque palier, relu par `revue-securite`,
+  et pas improvisé à partir de cette maquette.
+
+**D21 · 26 nov. 2026 · Les modifications faites dans la maquette vivent en mémoire et
+disparaissent au redémarrage du serveur.** Pourquoi : c'est l'option la plus simple et la
+plus réversible. Écrire dans un fichier du dépôt mélangerait des données de démonstration
+au code versionné ; écrire en base demanderait les tables qui n'existent pas.
+
+- L'écran le dit clairement, pour que personne ne croie avoir perdu un vrai travail.
+- `npm run dev` relancé = données de démonstration remises à neuf.

@@ -17,6 +17,16 @@ function enFrancais(valeur: number, decimales: number): string {
   return sansMoinsZero.toFixed(decimales).replace(".", ",");
 }
 
+/**
+ * Arrondit la marge AU-DESSUS. Afficher « ± 0,1 » pour une marge réelle de 0,15
+ * ferait croire la mesure plus sûre qu'elle ne l'est : on ne sous-estime jamais
+ * une incertitude.
+ */
+function margeAffichee(marge: number, decimales: number): number {
+  const facteur = 10 ** decimales;
+  return Math.ceil(marge * facteur - 1e-9) / facteur;
+}
+
 export function formaterMesure(
   valeur: number,
   unite: string,
@@ -29,7 +39,7 @@ export function formaterMesure(
   const mesure = `${enFrancais(valeur, precision)} ${unite}`;
 
   if (marge === undefined || !Number.isFinite(marge) || marge <= 0) return mesure;
-  return `${mesure} ± ${enFrancais(marge, precision)} ${unite}`;
+  return `${mesure} ± ${enFrancais(margeAffichee(marge, precision), precision)} ${unite}`;
 }
 
 /** Nombre seul, à la française (pas d'unité) : « 240 », « 0,50 ». */

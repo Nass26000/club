@@ -132,6 +132,12 @@ describe("formaterMesure", () => {
     expect(formaterMesure(0.5, "s", 0.008)).not.toContain(".");
   });
 
+  it("arrondit la marge au-dessus, pour ne jamais la sous-estimer", () => {
+    // 0,15 affiché « ± 0,1 » ferait croire la mesure plus sûre qu'elle ne l'est.
+    expect(formaterMesure(9.63, "s", 0.15)).toBe("9,6 s ± 0,2 s");
+    expect(formaterMesure(1.834, "s", 0.03)).toBe("1,83 s ± 0,03 s");
+  });
+
   it("ne rend pas « -0 »", () => {
     expect(formaterMesure(-0.001, "cm", 0.5)).toBe("0,0 cm ± 0,5 cm");
   });
@@ -199,6 +205,7 @@ describe("chaîne complète : des images à la hauteur", () => {
     const temps = tempsDepuisImages(60, 180, 240);
     const hauteur = hauteurDetente(temps) * 100;
     const marge = margeHauteurDetente(temps, 240) * 100;
-    expect(formaterMesure(hauteur, "cm", marge)).toBe("30,7 cm ± 1,0 cm");
+    // La marge réelle vaut 1,02 cm : affichée arrondie au-dessus, jamais en dessous.
+    expect(formaterMesure(hauteur, "cm", marge)).toBe("30,7 cm ± 1,1 cm");
   });
 });
