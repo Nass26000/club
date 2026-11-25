@@ -85,7 +85,17 @@ sur les téléphones des éducateurs.
 **Question :** as-tu un répéteur Wi-Fi ou deux box à la maison ? Si oui, on pourra
 brancher le téléphone sur le même réseau que l'ordinateur une bonne fois pour toutes.
 
-## 8. Ce que je n'ai pas eu le temps de faire cette nuit
+## 8. La maquette ne demande pas de se connecter
+
+`/effectif` et `/joueurs/…` s'ouvrent sans compte, et montrent tout à tout le monde.
+C'est volontaire pour une maquette sur données fictives : rien de réel n'y est exposé,
+et protéger ces écrans aurait demandé d'inventer des rôles avant le Palier 2.
+
+**À ne pas oublier** : dans la vraie version, la matrice du PRD §2 s'applique — un
+joueur ne voit que sa propre fiche (T03), un entraîneur seulement ses équipes, et chaque
+accès à une fiche est journalisé. Rien de tout cela n'existe dans la maquette.
+
+## 9. Ce que je n'ai pas eu le temps de faire cette nuit
 
 La consigne « tous les champs modifiables » est faite pour les **joueurs** (chaque
 information de la fiche se modifie depuis l'écran). Pas encore pour les équipes, les
