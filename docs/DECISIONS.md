@@ -22,6 +22,8 @@ Format pour les suivantes : `D13 · date · décision · pourquoi`.
 
 ## Décisions techniques à prendre (voir TRD)
 - Base de test : Supabase local (Docker) ou projet « test » — Palier 1.
+  D13 oriente vers un projet Supabase « dev » hébergé, appelé depuis le local
+  (rien à installer sur l'ordinateur).
 - Stratégie hors ligne (IndexedDB/Dexie, UUID, dernière écriture gagne) — Palier 5.
 - Fournisseur d'e-mail — Palier 4.
 
@@ -38,4 +40,19 @@ Format pour les suivantes : `D13 · date · décision · pourquoi`.
 - Droits vidéo et licences avant tout développement de P01.
 
 ## Décisions suivantes
-<!-- D13 · ... -->
+
+**D13 · 25 nov. 2026 · On développe et on valide d'abord en local (`localhost`) ; la mise
+en ligne vient ensuite.** Pourquoi : le porteur du projet ne code pas ; voir l'écran tout
+de suite sur son ordinateur et faire corriger dans la minute est plus simple et plus
+rapide qu'attendre un déploiement à chaque essai.
+
+Ce que cela veut dire concrètement :
+- Palier 0-1 : Next.js tourne en local (`npm run dev`) sur une base Supabase « dev ».
+  Ni Vercel ni base « prod » pour l'instant.
+- Ce qui ne peut pas être vérifié en local : l'ajout à l'écran d'accueil de l'iPhone et
+  les notifications web exigent une adresse en HTTPS. Pour ouvrir l'application depuis un
+  téléphone en local, il faut le même Wi-Fi et l'adresse IP de l'ordinateur.
+- Limite de calendrier : la mise en ligne devient obligatoire au plus tard au Palier 4
+  (notifications iPhone et Android, mise en service au club le 24 janvier). Elle n'est
+  donc pas supprimée, seulement repoussée.
+

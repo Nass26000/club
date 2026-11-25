@@ -7,15 +7,17 @@ Claude met ce fichier à jour à la fin de chaque session.
 ## Palier en cours
 **Palier 0-1 — Cadrage et fondations** · Prochaine étape : rédiger `docs/specs/palier-0-1.md`
 avec `/nouvelle-spec`, puis initialiser le projet.
+Mode de travail : tout se voit et se corrige en local avant toute mise en ligne (D13).
 
 ## Paliers
 
 ### Paliers 0-1 · Cadrage et fondations · 30 nov. – 13 déc.
 - [ ] Cadrage V2 approuvé
 - [ ] Liste des tests signée par les trois éducateurs
-- [ ] Projet Next.js + Supabase (dev, test, prod) + Vercel initialisés
+- [ ] Projet Next.js + base Supabase « dev » qui tournent en local (`npm run dev`) — D13
+- [ ] Mise en ligne (Vercel, base « prod ») : reportée, au plus tard au Palier 4
 - [ ] Charte (couleurs, polices) et fichier `src/textes/fr.ts` en place
-- [ ] Connexion possible depuis un téléphone
+- [ ] Connexion possible depuis un téléphone (même Wi-Fi, adresse IP de l'ordinateur)
 - [ ] Prototype marquage vidéo image par image testé sur iPhone et Android
 - [ ] Recette validée
 
@@ -64,6 +66,8 @@ avec `/nouvelle-spec`, puis initialiser le projet.
 - En cas de retard : semaine 0 décalée au 17 mars plutôt que supprimer l'essai à blanc.
 - Vacances de fin d'année sur les Paliers 2 et 3 (les moins risqués).
 - Aucun ajout de fonction sans retrait d'une fonction de même taille.
+- Mise en ligne obligatoire avant le Palier 4 : sans HTTPS, pas de notifications
+  iPhone ni de mise en service au club le 24 janvier (D13).
 
 ## Journal des sessions
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->

@@ -14,12 +14,14 @@ vidéo image par image fonctionne sur iPhone et Android.
 - Prototype XI-03 (risque technique n° 1, TRD §6).
 
 ## Hors périmètre
-Clubs, équipes, rôles, invitations (Palier 2). Toute autre fonctionnalité.
+Clubs, équipes, rôles, invitations (Palier 2). Mise en ligne sur Vercel (D13).
+Toute autre fonctionnalité.
 
 ## Étapes
 1. Initialiser Next.js + TypeScript strict + Tailwind + ESLint + Prettier + Vitest + Playwright.
 2. Scripts `package.json` : `dev`, `build`, `typecheck`, `lint`, `test`, `test:e2e`, `verify`.
-3. Créer les projets Supabase dev / test / prod (région UE) et Vercel ; `.env.local.example`.
+3. Créer un projet Supabase « dev » (région UE) et `.env.local.example`. Vercel et les
+   bases test / prod sont reportés (D13).
 4. Jetons de couleur Tailwind + polices Montserrat Black Italic et Inter.
 5. E01 connexion/inscription (Supabase Auth) + aide « ajouter à l'écran d'accueil ».
 6. Manifest PWA (nom, icône, couleur #050A09).
@@ -33,7 +35,9 @@ Clubs, équipes, rôles, invitations (Palier 2). Toute autre fonctionnalité.
 - Parcours : inscription puis connexion.
 
 ## Vérification de bout en bout
-1. Sur iPhone et Android : ouvrir l'URL de test, créer un compte, se connecter.
+1. Sur iPhone et Android, sur le même Wi-Fi : ouvrir l'application servie en local
+   (adresse IP de l'ordinateur), créer un compte, se connecter. L'ajout à l'écran
+   d'accueil et les notifications seront vérifiés après la mise en ligne (D13).
 2. Vérifier couleurs, polices, aucun texte en anglais.
 3. Filmer un saut au ralenti, l'ouvrir dans `/labo/video` : la cadence affichée est la
    bonne (≈ 240) et l'on peut avancer image par image sans saut.
