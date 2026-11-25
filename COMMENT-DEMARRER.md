@@ -18,9 +18,28 @@
 1. Une seule fois : crée la base en suivant `docs/CREER-LA-BASE-SUPABASE.md`.
 2. Dans le Terminal, dans ce dossier : `npm run dev`
 3. Ouvre `http://localhost:3000` sur l'ordinateur.
-4. Depuis ton iPhone, sur le même Wi-Fi : ouvre `http://<adresse IP de l'ordinateur>:3000`
-   (l'adresse s'affiche au lancement, ligne « Network »).
+4. Pour l'ouvrir depuis ton téléphone : `npm run adresse`
+   La commande affiche l'adresse exacte à taper, et quoi faire si ça ne marche pas.
 5. Avant de dire que c'est fini : `npm run verify` doit passer.
+
+## Si le téléphone n'arrive pas à ouvrir l'application
+Rencontré le 25 novembre 2026, et ce n'est pas un défaut de l'application.
+
+Les deux appareils doivent être sur le **même** réseau, au sens strict. Un répéteur
+Wi-Fi ou une deuxième box crée souvent un second réseau : l'ordinateur se retrouve en
+`192.168.1.x` et le téléphone en `192.168.0.x`. Ces deux-là ne se voient pas, et aucune
+adresse tapée ne peut y changer quoi que ce soit.
+
+Pour vérifier : sur l'iPhone, Réglages › Wi-Fi › le **ⓘ** bleu › **Adresse IP**. Compare
+avec ce qu'affiche `npm run adresse` sur l'ordinateur. Les trois premiers nombres
+doivent être identiques.
+
+La solution qui marche à tous les coups, sans toucher à la box :
+1. sur le téléphone, active le **partage de connexion** ;
+2. connecte **l'ordinateur** à ce réseau (icône Wi-Fi du Mac, nom de ton iPhone) ;
+3. relance `npm run adresse` : elle donne la nouvelle adresse, à ouvrir sur le téléphone.
+
+Les deux appareils sont alors sur le même réseau par construction.
 
 ## Bonnes habitudes (documentation officielle)
 - Une session = une tâche. Entre deux sujets différents : `/clear`.

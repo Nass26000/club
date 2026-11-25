@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
+    "adresse": "node outils/adresse-locale.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",

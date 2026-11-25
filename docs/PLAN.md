@@ -31,8 +31,12 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 - [x] Accueil provisoire protégé + manifeste et icônes de l'application
 - [x] Prototype détente verticale en vidéo image par image (E17) : cadence lue dans le
       fichier, refus sous 120 images/s, contrôle 0,50 s → 30,7 cm vérifié — D16
-- [ ] Connexion depuis un téléphone (même Wi-Fi, adresse IP de l'ordinateur) : à vérifier
-      par Nassim
+- [ ] Connexion depuis un téléphone : à vérifier par Nassim. Premier essai du
+      25 nov. échoué — le Wi-Fi de la maison sépare l'ordinateur (`192.168.1.x`) et
+      l'iPhone (`192.168.0.x`) en deux réseaux, probablement via un répéteur. Ce
+      n'est pas un défaut de l'application. Contournement vérifié : partage de
+      connexion de l'iPhone, ordinateur connecté dessus. Commande `npm run adresse`
+      ajoutée pour donner l'adresse à jour et la marche à suivre.
 - [ ] Prototype vidéo essayé sur un vrai iPhone puis sur un Android de l'équipe
 - [x] Tests de permissions (`tests/rls`) et parcours de compte joués pour de vrai
       contre la base « dev » : 75 tests verts, 15 parcours Playwright verts, plus
