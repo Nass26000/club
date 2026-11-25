@@ -99,6 +99,11 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->
 - 25 nov. 2026 · Dépôt git créé, dossier `.claude` en place, décisions D13 à D16,
   spec du Palier 0-1 rédigée · Prochaine étape : implémenter la spec.
+- 25 nov. 2026 · `npm run adresse` ajoutée (donne l'adresse à ouvrir depuis un
+  téléphone) après l'échec du premier essai iPhone : le Wi-Fi de la maison sépare
+  l'ordinateur et le téléphone en deux réseaux. Piège documenté dans
+  `COMMENT-DEMARRER.md`. · Reste à faire avant la recette : essai depuis l'iPhone et
+  mesure d'une vraie vidéo au ralenti 240 images/s.
 - 25 nov. 2026 · Base « dev » créée avec Nassim (projet `clubxi-dev`, Irlande,
   confirmation d'e-mail coupée, migration jouée). Les 15 tests de permissions et les
   4 parcours de compte tournent maintenant pour de vrai : 75 tests verts et 15
