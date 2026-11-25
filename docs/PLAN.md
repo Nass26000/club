@@ -5,9 +5,10 @@ Chaque palier se termine par une recette validée par Nassim (`/recette-palier`)
 Claude met ce fichier à jour à la fin de chaque session.
 
 ## Palier en cours
-**Palier 0-1 — Cadrage et fondations** · Spec implémentée le 25 novembre 2026.
-Prochaine étape pour Nassim : créer le projet Supabase « dev » en suivant
-`docs/CREER-LA-BASE-SUPABASE.md`, puis faire la recette (`/recette-palier 0-1`).
+**Palier 0-1 — Cadrage et fondations** · Spec implémentée et base « dev » en place
+le 25 novembre 2026. Tout est automatiquement vérifié.
+Prochaine étape pour Nassim : la recette à la main (`/recette-palier 0-1`) —
+surtout l'essai depuis l'iPhone et une vraie vidéo au ralenti à 240 images/s.
 Mode de travail : tout se voit et se corrige en local avant toute mise en ligne (D13).
 
 ## Paliers
@@ -17,8 +18,9 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 - [ ] Liste des tests signée par les trois éducateurs *(bloque le Palier 5, pas celui-ci)*
 - [x] Next.js en local (`npm run dev`) : App Router, TypeScript strict, Tailwind, ESLint,
       Prettier, Vitest, Playwright — D13
-- [ ] Projet Supabase « dev » hébergé en région UE créé par Nassim — D14
-      → `docs/CREER-LA-BASE-SUPABASE.md`
+- [x] Projet Supabase « dev » hébergé en région UE créé par Nassim — D14
+      (`clubxi-dev`, UE occidentale / Irlande, offre gratuite, confirmation
+      d'e-mail désactivée, migration `0001_profiles.sql` jouée)
 - [x] Migration `0001_profiles.sql` : table des comptes, RLS activée, deux politiques,
       déclencheur à l'inscription
 - [ ] Mise en ligne (Vercel, base « prod ») : reportée, au plus tard au Palier 4
@@ -32,8 +34,9 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 - [ ] Connexion depuis un téléphone (même Wi-Fi, adresse IP de l'ordinateur) : à vérifier
       par Nassim
 - [ ] Prototype vidéo essayé sur un vrai iPhone puis sur un Android de l'équipe
-- [ ] Tests de permissions (`tests/rls`) et parcours de compte joués pour de vrai : en
-      attente du projet Supabase — D18
+- [x] Tests de permissions (`tests/rls`) et parcours de compte joués pour de vrai
+      contre la base « dev » : 75 tests verts, 15 parcours Playwright verts, plus
+      rien en attente
 - [x] `.env.local.example` créé par Nassim. La règle `deny: Edit(./.env.*)` de
       `.claude/settings.json` interdit à Claude d'écrire tout fichier commençant par
       `.env`, modèle sans valeur compris : c'est volontaire et la règle reste telle
@@ -92,6 +95,10 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->
 - 25 nov. 2026 · Dépôt git créé, dossier `.claude` en place, décisions D13 à D16,
   spec du Palier 0-1 rédigée · Prochaine étape : implémenter la spec.
+- 25 nov. 2026 · Base « dev » créée avec Nassim (projet `clubxi-dev`, Irlande,
+  confirmation d'e-mail coupée, migration jouée). Les 15 tests de permissions et les
+  4 parcours de compte tournent maintenant pour de vrai : 75 tests verts et 15
+  parcours verts, plus rien en attente. · Prochaine étape : recette à la main.
 - 25 nov. 2026 · Palier 0-1 implémenté. Projet Next.js 16 + TypeScript strict + Tailwind 4
   + ESLint + Prettier + Vitest + Playwright. Charte en jetons (`src/lib/charte.ts`),
   tous les textes dans `src/textes/fr.ts`, règle ESLint `clubxi/pas-de-texte-en-dur`

@@ -15,7 +15,8 @@ test.describe("accès aux écrans", () => {
   test("E01 est en français et aux couleurs de la charte", async ({ page }) => {
     await page.goto("/connexion");
 
-    await expect(page.getByRole("heading", { name: "CLUB XI" })).toBeVisible();
+    // `exact` : sans lui, « Ajouter CLUB XI à l'écran d'accueil » répond aussi.
+    await expect(page.getByRole("heading", { name: "CLUB XI", exact: true })).toBeVisible();
     await expect(page.getByTestId("onglet-connexion")).toHaveText("Se connecter");
     await expect(page.getByTestId("onglet-inscription")).toHaveText("Créer un compte");
 
