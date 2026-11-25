@@ -4,9 +4,21 @@ import type { SensProtocole } from "@/lib/donnees/types";
  * Classement interne (XI-01) et lecture d'une progression.
  *
  * Deux règles non négociables :
- *  - deux mesures plus proches que l'erreur type du protocole sont ex aequo ;
+ *  - deux mesures trop proches pour être distinguées sont ex aequo ;
  *  - un écart n'est un progrès que s'il dépasse 2 × l'erreur type, sinon il est
  *    « incertain ». Jamais de note globale, jamais de score sur 100.
+ *
+ * Attention, point à faire trancher par la spec du Palier 5 (décision D22) :
+ * la règle « écart < erreur type → ex aequo » ne peut PAS être satisfaite à la
+ * lettre, parce que « être proche » ne se transmet pas : A peut être proche de
+ * B, B proche de C, sans que A soit proche de C. Aucun classement en rangs
+ * uniques ne peut donc respecter la règle sur toutes les paires.
+ *
+ * Règle retenue ici, la plus simple et la plus explicable :
+ *   rang = 1 + le nombre de joueurs qui font MIEUX de plus d'une erreur type.
+ * Autrement dit, on n'est devancé que par ceux dont on est sûr qu'ils font
+ * mieux. Deux mesures identiques ont toujours le même rang, et le résultat ne
+ * dépend pas de l'ordre de tri.
  */
 
 export type MesureClassable = {
@@ -18,43 +30,45 @@ export type LigneClassement = MesureClassable & {
   rang: number;
   /** Nombre total de joueurs classés : « 3e sur 22 ». */
   total: number;
+  /** Vrai si un autre joueur est trop proche pour être départagé. */
   exAequo: boolean;
 };
+
+/** De combien `valeur` est-elle meilleure que `reference` ? Négatif = moins bonne. */
+function avance(valeur: number, reference: number, sens: SensProtocole): number {
+  return sens === "plus_haut" ? valeur - reference : reference - valeur;
+}
 
 export function classer(
   mesures: readonly MesureClassable[],
   sens: SensProtocole,
   erreurType: number
 ): LigneClassement[] {
-  const triees = [...mesures].sort((a, b) =>
-    sens === "plus_haut" ? b.valeur - a.valeur : a.valeur - b.valeur
-  );
-  const total = triees.length;
-  const lignes: LigneClassement[] = [];
+  const total = mesures.length;
+  const marge = Math.max(0, erreurType);
 
-  let rangDuGroupe = 1;
-  let valeurDeTete: number | null = null;
+  const lignes = mesures.map((mesure) => {
+    let devancants = 0;
+    let aUnVoisin = false;
 
-  for (const [index, mesure] of triees.entries()) {
-    // Un nouveau groupe commence dès que l'écart avec la tête du groupe
-    // dépasse l'erreur type. On compare à la tête, pas au voisin : sinon une
-    // longue chaîne de petits écarts rendrait tout le monde ex aequo.
-    if (valeurDeTete === null || Math.abs(mesure.valeur - valeurDeTete) >= erreurType) {
-      rangDuGroupe = index + 1;
-      valeurDeTete = mesure.valeur;
+    for (const autre of mesures) {
+      if (autre === mesure) continue;
+      const ecart = avance(autre.valeur, mesure.valeur, sens);
+      // Devancé seulement si l'autre fait mieux de PLUS d'une erreur type :
+      // en deçà, l'écart peut venir de la mesure elle-même.
+      if (ecart > marge) devancants++;
+      else if (Math.abs(ecart) <= marge) aUnVoisin = true;
     }
-    lignes.push({ ...mesure, rang: rangDuGroupe, total, exAequo: false });
-  }
 
-  // Un rang partagé par plusieurs joueurs est un ex aequo.
-  const effectifParRang = new Map<number, number>();
-  for (const ligne of lignes) {
-    effectifParRang.set(ligne.rang, (effectifParRang.get(ligne.rang) ?? 0) + 1);
-  }
-  return lignes.map((ligne) => ({
-    ...ligne,
-    exAequo: (effectifParRang.get(ligne.rang) ?? 1) > 1,
-  }));
+    return {
+      ...mesure,
+      rang: devancants + 1,
+      total,
+      exAequo: aUnVoisin,
+    };
+  });
+
+  return lignes.sort((a, b) => a.rang - b.rang || avance(b.valeur, a.valeur, sens));
 }
 
 export type LectureProgression = "progres" | "incertain" | "recul";
@@ -69,8 +83,7 @@ export function lireProgression(
   sens: SensProtocole,
   erreurType: number
 ): LectureProgression {
-  const brut = apres - avant;
-  const gain = sens === "plus_haut" ? brut : -brut;
+  const gain = avance(apres, avant, sens);
   const seuil = 2 * erreurType;
 
   if (gain > seuil) return "progres";

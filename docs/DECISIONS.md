@@ -141,3 +141,32 @@ au code versionné ; écrire en base demanderait les tables qui n'existent pas.
 
 - L'écran le dit clairement, pour que personne ne croie avoir perdu un vrai travail.
 - `npm run dev` relancé = données de démonstration remises à neuf.
+
+**D22 · 26 nov. 2026 · Le rang d'un joueur est « 1 + le nombre de joueurs qui font mieux
+de plus d'une erreur type ».** Pourquoi : la règle du PRD « écart entre deux joueurs
+inférieur à la marge d'erreur → ex aequo » ne peut pas être appliquée à la lettre.
+
+« Être proche » ne se transmet pas : A peut être trop proche de B pour être départagé,
+B trop proche de C, sans que A et C soient proches. Aucun classement en rangs uniques ne
+peut donc respecter la règle sur toutes les paires — ce n'est pas un défaut de code, c'est
+une impossibilité.
+
+La règle retenue est la plus simple à expliquer à un éducateur : **on n'est devancé que
+par ceux dont on est sûr qu'ils font mieux**. Elle a trois bonnes propriétés :
+- deux mesures identiques ont toujours le même rang, même si l'erreur type vaut zéro ;
+- le résultat ne dépend pas de l'ordre dans lequel on lit les mesures ;
+- la mention « ex aequo » signale qu'au moins un autre joueur est trop proche pour être
+  départagé.
+
+**À confirmer dans la spec du Palier 5** (XI-01). Autres possibilités à peser : afficher
+un intervalle (« entre 4e et 9e ») plutôt qu'un rang, ou ne pas classer du tout quand
+l'erreur type dépasse l'écart entre la plupart des joueurs. Question ouverte n° 10.
+
+**D23 · 26 nov. 2026 · Le taux de présence ne compte que les séances, pas les matchs.**
+Pourquoi : être retenu pour un match est une sélection décidée par l'entraîneur, pas une
+présence du joueur. Les mélanger rendrait le taux illisible et pénaliserait un joueur
+assidu rarement sélectionné.
+
+- Le temps de jeu, lui, ne compte que les matchs : les deux chiffres ne parlent pas de
+  la même chose et restent séparés sur la fiche.
+- À confirmer au Palier 4, où le taux sert à la règle de sélection (XI-07).

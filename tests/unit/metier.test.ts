@@ -209,3 +209,14 @@ describe("chaîne complète : des images à la hauteur", () => {
     expect(formaterMesure(hauteur, "cm", marge)).toBe("30,7 cm ± 1,1 cm");
   });
 });
+
+describe("formaterMesure : la marge affichée doit rester celle du protocole", () => {
+  it("garde les décimales du protocole, même si la marge en demande moins", () => {
+    // T-test : erreur type 0,15 s, protocole à 2 décimales.
+    // Sans la précision du protocole, on afficherait « 10,2 s ± 0,2 s » :
+    // une incertitude annoncée 33 % plus grande que celle qui sert aux calculs,
+    // et deux joueurs départagés alors qu'ils s'affichent pareil.
+    expect(formaterMesure(10.18, "s", 0.15, 2)).toBe("10,18 s ± 0,15 s");
+    expect(formaterMesure(9.63, "s", 0.15, 2)).toBe("9,63 s ± 0,15 s");
+  });
+});

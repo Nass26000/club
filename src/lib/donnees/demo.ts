@@ -43,7 +43,13 @@ function generateur(graine: number) {
   };
 }
 
-const alea = generateur(20270303); // semaine 0 du pilote
+/** Graine figée : semaine 0 du pilote. Même graine, mêmes données. */
+const GRAINE = 20270303;
+
+// Réinitialisé par `fabriquerDonneesDemo()` : sans cela, deux appels successifs
+// fabriqueraient deux clubs différents, et `reinitialiser()` ne remettrait rien
+// à neuf (contrairement à ce qu'annonce la décision D21).
+let alea = generateur(GRAINE);
 
 function entre(min: number, max: number): number {
   return min + alea() * (max - min);
@@ -244,7 +250,7 @@ function construireJoueurs(): Joueur[] {
         equipeId: equipe.id,
         prenom,
         nom,
-        dateNaissance: `${entier(1991, 2008)}-${String(entier(1, 12)).padStart(2, "0")}-${String(entier(1, 28)).padStart(2, "0")}`,
+        dateNaissance: `${entier(1991, 2007)}-${String(entier(1, 12)).padStart(2, "0")}-${String(entier(1, 28)).padStart(2, "0")}`,
         postes: postesDuJoueur,
         piedFort: parmi(PIEDS_TIRAGE),
         numero: rang + 1,
@@ -486,9 +492,11 @@ function construirePresence(
   const blessure = new Map<string, { debut: number; fin: number }>();
   for (const joueur of joueurs) {
     assiduite.set(joueur.id, entre(0.55, 0.98));
-    if (chance(0.15)) {
-      const debut = entier(0, 40);
-      blessure.set(joueur.id, { debut, fin: debut + entier(4, 10) });
+    if (chance(0.25)) {
+      // 22 événements par équipe : la fenêtre doit tomber dedans, sinon la
+      // blessure n'existe que sur le papier et la règle XI-06 ne se voit pas.
+      const debut = entier(0, 16);
+      blessure.set(joueur.id, { debut, fin: debut + entier(3, 7) });
     }
   }
 
@@ -534,18 +542,33 @@ function construirePresence(
       // Composition : un gardien, puis dix joueurs de champ, puis cinq remplaçants.
       const gardiens = disponibles.filter((j) => j.postes.includes("gardien"));
       const champ = disponibles.filter((j) => !j.postes.includes("gardien"));
-      const titulaires = [...gardiens.slice(0, 1), ...champ.slice(0, 10)];
+      const titulairesChamp = champ.slice(0, 10);
+      const titulaires = [...gardiens.slice(0, 1), ...titulairesChamp];
       const remplacants = champ.slice(10, 15);
       const butsAMarquer = evenement.scorePour ?? 0;
 
+      // Chaque entrant remplace quelqu'un : sans ça, on se retrouverait à treize
+      // sur le terrain, ce qui rendrait la maquette inutilisable pour juger
+      // l'écran de feuille de match.
+      const nombreChangements = Math.min(entier(0, 3), remplacants.length, titulairesChamp.length);
+      const sortants = new Map<string, number>();
+      const entrants = new Map<string, number>();
+      for (let changement = 0; changement < nombreChangements; changement++) {
+        const sortant = titulairesChamp[changement];
+        const entrant = remplacants[changement];
+        if (sortant === undefined || entrant === undefined) continue;
+        const minute = entier(55, 85);
+        sortants.set(sortant.id, minute);
+        entrants.set(entrant.id, minute);
+      }
+
       for (const joueur of titulaires) {
-        const sorti = chance(0.35);
         feuilles.push({
           evenementId: evenement.id,
           joueurId: joueur.id,
           titulaire: true,
           minuteEntree: 0,
-          minuteSortie: sorti ? entier(55, 85) : 90,
+          minuteSortie: sortants.get(joueur.id) ?? 90,
           buts: 0,
           passesD: 0,
           cartonsJaunes: chance(0.12) ? 1 : 0,
@@ -553,8 +576,7 @@ function construirePresence(
         });
       }
       for (const joueur of remplacants) {
-        const entre70 = chance(0.6);
-        const entree = entre70 ? entier(60, 80) : null;
+        const entree = entrants.get(joueur.id) ?? null;
         feuilles.push({
           evenementId: evenement.id,
           joueurId: joueur.id,
@@ -592,6 +614,8 @@ function construirePresence(
 // ---------------------------------------------------------------------------
 
 export function fabriquerDonneesDemo(): DonneesDemo {
+  alea = generateur(GRAINE);
+
   const joueurs = construireJoueurs();
   const evenements = construireEvenements();
   const { convocations, feuilles } = construirePresence(joueurs, evenements);

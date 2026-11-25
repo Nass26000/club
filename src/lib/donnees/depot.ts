@@ -29,6 +29,15 @@ function donnees(): DonneesDemo {
   return memoire;
 }
 
+/**
+ * Date à laquelle la démonstration se place. Les écrans passent par ici :
+ * ils ne doivent jamais lire `demo.ts` directement, sinon brancher Supabase
+ * demanderait de les modifier aussi (décision D20).
+ */
+export async function dateDuJour(): Promise<string> {
+  return FIN_DE_PERIODE;
+}
+
 /** Remet les données de démonstration à neuf. */
 export async function reinitialiser(): Promise<void> {
   memoire = null;
@@ -278,25 +287,38 @@ export type ChampsJoueurModifiables = {
   equipeId: string;
 };
 
+/**
+ * Enregistre une fiche. La validation est faite ICI, côté serveur, et pas
+ * seulement par les champs du formulaire : c'est le serveur qui décide, jamais
+ * l'affichage (règle non négociable de CLAUDE.md). Une valeur refusée laisse
+ * l'ancienne en place plutôt que d'abîmer la fiche.
+ */
 export async function modifierJoueur(
   joueurId: string,
   champs: ChampsJoueurModifiables
 ): Promise<void> {
   const base = donnees();
   const index = base.joueurs.findIndex((joueur) => joueur.id === joueurId);
-  if (index === -1) throw new Error("joueur introuvable");
-
-  const existant = base.joueurs[index];
+  const existant = index === -1 ? undefined : base.joueurs[index];
   if (existant === undefined) throw new Error("joueur introuvable");
+
+  const prenom = champs.prenom.trim();
+  const nom = champs.nom.trim();
+  // Une équipe inconnue rendrait le joueur orphelin, et sa propre fiche
+  // introuvable : on garde la sienne.
+  const equipeConnue = base.equipes.some((equipe) => equipe.id === champs.equipeId);
+  const dateValide = /^\d{4}-\d{2}-\d{2}$/u.test(champs.dateNaissance);
+  const numeroValide =
+    Number.isInteger(champs.numero) && champs.numero >= 1 && champs.numero <= 99;
 
   base.joueurs[index] = {
     ...existant,
-    prenom: champs.prenom,
-    nom: champs.nom,
-    dateNaissance: champs.dateNaissance,
-    numero: champs.numero,
+    prenom: prenom.length > 0 ? prenom.slice(0, 60) : existant.prenom,
+    nom: nom.length > 0 ? nom.slice(0, 60) : existant.nom,
+    dateNaissance: dateValide ? champs.dateNaissance : existant.dateNaissance,
+    numero: numeroValide ? champs.numero : existant.numero,
     piedFort: champs.piedFort,
     postes: champs.postes.length > 0 ? champs.postes : existant.postes,
-    equipeId: champs.equipeId,
+    equipeId: equipeConnue ? champs.equipeId : existant.equipeId,
   };
 }

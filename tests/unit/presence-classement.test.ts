@@ -38,6 +38,18 @@ describe("fenêtre glissante", () => {
   });
 });
 
+describe("bornes exactes de la fenêtre de 4 semaines", () => {
+  it("inclut le 28e jour et exclut le 29e", () => {
+    const pointages = [
+      { present: true, motif: null, date: "2026-10-26" }, // 28 jours avant : dehors
+      { present: true, motif: null, date: "2026-10-27" }, // 27 jours avant : dedans
+      { present: true, motif: null, date: "2026-11-23" }, // le jour même : dedans
+    ];
+    const recents = fenetreGlissante(pointages, "2026-11-23", 4);
+    expect(recents.map((pointage) => pointage.date)).toEqual(["2026-10-27", "2026-11-23"]);
+  });
+});
+
 describe("série de présence (XI-06)", () => {
   it("compte les séances suivies d'affilée en remontant", () => {
     expect(
@@ -110,6 +122,53 @@ describe("classement interne (XI-01)", () => {
       1.5
     );
     expect(classement[0]?.joueurId).toBe("b");
+  });
+
+  it("ne dépend pas de l'ordre dans lequel on lui donne les mesures", () => {
+    const mesures = [
+      { joueurId: "a", valeur: 4.3 },
+      { joueurId: "b", valeur: 4.1 },
+      { joueurId: "c", valeur: 4.62 },
+      { joueurId: "d", valeur: 4.6 },
+    ];
+    const rangs = (liste: typeof mesures) =>
+      Object.fromEntries(
+        classer(liste, "plus_bas", erreurType).map((ligne) => [ligne.joueurId, ligne.rang])
+      );
+    expect(rangs(mesures)).toEqual(rangs([...mesures].reverse()));
+  });
+
+  it("donne toujours le même rang à deux mesures identiques, même sans marge", () => {
+    const classement = classer(
+      [
+        { joueurId: "a", valeur: 10 },
+        { joueurId: "b", valeur: 10 },
+      ],
+      "plus_bas",
+      0
+    );
+    expect(classement[0]?.rang).toBe(1);
+    expect(classement[1]?.rang).toBe(1);
+  });
+
+  it("n'est devancé que par ceux qui font mieux de plus d'une erreur type", () => {
+    // b fait 0,04 s de mieux que a : moins que l'erreur type, donc a n'est pas devancé.
+    // c fait 0,30 s de mieux : là, a est bien devancé.
+    const classement = classer(
+      [
+        { joueurId: "a", valeur: 4.4 },
+        { joueurId: "b", valeur: 4.36 },
+        { joueurId: "c", valeur: 4.1 },
+      ],
+      "plus_bas",
+      erreurType
+    );
+    const parJoueur = Object.fromEntries(
+      classement.map((ligne) => [ligne.joueurId, ligne.rang])
+    );
+    expect(parJoueur["c"]).toBe(1);
+    expect(parJoueur["a"]).toBe(2);
+    expect(parJoueur["b"]).toBe(2);
   });
 
   it("met ex aequo deux mesures plus proches que l'erreur type", () => {

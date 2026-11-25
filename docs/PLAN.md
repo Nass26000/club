@@ -55,9 +55,14 @@ se modifie depuis l'écran.
 
 ### Tes questions
 
-Elles sont dans **`docs/QUESTIONS-POUR-NASSIM.md`**. La plus importante est la première :
-cette maquette est-elle bien ce que tu attendais, ou voulais-tu la vraie fonction ? La
-réponse change l'ordre des paliers.
+Elles sont dans **`docs/QUESTIONS-POUR-NASSIM.md`** (11 points). Deux comptent vraiment :
+
+1. **La première** : cette maquette est-elle bien ce que tu attendais, ou voulais-tu la
+   vraie fonction ? La réponse change l'ordre des paliers.
+2. **La huitième** : le classement interne ne peut pas suivre la règle du PRD à la
+   lettre — ce n'est pas un défaut de code, c'est mathématiquement impossible. J'ai pris
+   la règle la plus explicable (décision D22), mais c'est à toi de trancher ce qu'un
+   joueur doit lire.
 
 ---
 
@@ -156,6 +161,13 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->
 - 25 nov. 2026 · Dépôt git créé, dossier `.claude` en place, décisions D13 à D16,
   spec du Palier 0-1 rédigée · Prochaine étape : implémenter la spec.
+- 26 nov. 2026 (nuit) · Maquette relue par le sous-agent `verificateur`. Trois défauts
+  réels corrigés : le T-test affichait « ± 0,2 s » au lieu de son erreur type de 0,15 s
+  (incertitude annoncée trop grande, et deux joueurs départagés alors qu'ils
+  s'affichaient pareil) ; le tirage des données n'était pas reproductible malgré D21 ;
+  les feuilles de match mettaient jusqu'à treize joueurs sur le terrain. Règle de rang
+  refaite (D22), taux de présence acté (D23), validation ajoutée côté serveur, couche
+  d'accès rendue étanche. 115 tests verts, 21 parcours verts.
 - 26 nov. 2026 (nuit) · Maquette vivante construite en autonomie : données de
   démonstration (club fictif, 40 joueurs, 8 semaines d'activité, 2 journées
   d'évaluation), couche d'accès unique `src/lib/donnees/`, calculs de présence, séries,

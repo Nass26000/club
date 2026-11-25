@@ -85,7 +85,38 @@ sur les téléphones des éducateurs.
 **Question :** as-tu un répéteur Wi-Fi ou deux box à la maison ? Si oui, on pourra
 brancher le téléphone sur le même réseau que l'ordinateur une bonne fois pour toutes.
 
-## 8. La maquette ne demande pas de se connecter
+## 8. Le classement ne peut pas suivre la règle du PRD à la lettre — décision à prendre
+
+Le PRD dit : « écart entre deux joueurs inférieur à la marge d'erreur → ex aequo ».
+C'est impossible à appliquer tel quel, et ce n'est pas un problème de code.
+
+Imagine trois joueurs au T-test : 9,80 s, 9,90 s et 10,00 s, avec une erreur type de
+0,15 s. Le premier et le deuxième sont trop proches pour être départagés. Le deuxième et
+le troisième aussi. Mais le premier et le troisième sont séparés de 0,20 s, donc bien
+départagés. Impossible de donner trois rangs qui respectent les trois règles à la fois.
+
+**Ce que j'ai fait en attendant** (décision D22) : on n'est devancé que par ceux dont on
+est sûr qu'ils font mieux. Le rang est donc « 1 + le nombre de joueurs qui font mieux de
+plus d'une erreur type ». C'est stable, explicable, et deux mesures identiques sont
+toujours ex aequo.
+
+**La question** : est-ce ce que tu veux montrer aux joueurs ? Deux autres options :
+- afficher un intervalle : « entre 4e et 9e sur 22 » — plus honnête, moins parlant ;
+- ne pas afficher de rang du tout quand l'erreur type est trop grande devant les écarts
+  réels — c'est le cas du T-test aujourd'hui, où presque tout le monde est ex aequo.
+
+Ça se tranche dans la spec du Palier 5. C'est la décision la plus importante du
+classement interne (XI-01), celle qui décide de ce qu'un joueur lit sur sa carte.
+
+## 9. Le taux de présence compte-t-il les matchs ?
+
+J'ai décidé que **non** (décision D23) : être retenu pour un match est une sélection de
+l'entraîneur, pas une présence du joueur. Un joueur assidu mais peu sélectionné ne doit
+pas être puni par le chiffre.
+
+À confirmer au Palier 4, parce que ce taux sert ensuite à la règle de sélection (XI-07).
+
+## 10. La maquette ne demande pas de se connecter
 
 `/effectif` et `/joueurs/…` s'ouvrent sans compte, et montrent tout à tout le monde.
 C'est volontaire pour une maquette sur données fictives : rien de réel n'y est exposé,
@@ -95,7 +126,7 @@ et protéger ces écrans aurait demandé d'inventer des rôles avant le Palier 2
 joueur ne voit que sa propre fiche (T03), un entraîneur seulement ses équipes, et chaque
 accès à une fiche est journalisé. Rien de tout cela n'existe dans la maquette.
 
-## 9. Ce que je n'ai pas eu le temps de faire cette nuit
+## 11. Ce que je n'ai pas eu le temps de faire cette nuit
 
 La consigne « tous les champs modifiables » est faite pour les **joueurs** (chaque
 information de la fiche se modifie depuis l'écran). Pas encore pour les équipes, les

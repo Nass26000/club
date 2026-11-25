@@ -3,8 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BandeauDemo } from "@/components/BandeauDemo";
-import { FIN_DE_PERIODE } from "@/lib/donnees/demo";
-import { lireJoueur, listerEquipes, type ResultatProtocole } from "@/lib/donnees/depot";
+import {
+  dateDuJour,
+  lireJoueur,
+  listerEquipes,
+  type ResultatProtocole,
+} from "@/lib/donnees/depot";
 import { PIEDS, POSTES } from "@/lib/donnees/types";
 import {
   ageEnAnnees,
@@ -39,7 +43,12 @@ function LigneResultat({ resultat }: { resultat: ResultatProtocole }) {
       ) : (
         <>
           <p className="mesure mt-1" data-test="mesure">
-            {formaterMesure(derniere.valeur, protocole.unite, protocole.erreurType)}
+            {formaterMesure(
+              derniere.valeur,
+              protocole.unite,
+              protocole.erreurType,
+              protocole.decimales
+            )}
           </p>
           <p className="mt-1 text-xs text-secondaire">
             {derniere.journeeLibelle} · {formaterDate(derniere.journeeDate)}
@@ -102,6 +111,7 @@ export default async function PageFicheJoueur({
   if (fiche === null) notFound();
 
   const equipes = await listerEquipes();
+  const aujourdhui = await dateDuJour();
   const { joueur, equipe, resultats, presence, jeu } = fiche;
   const enModification = parametres.modifier === "1";
   const aucunResultat = resultats.every((resultat) => resultat.derniere === null);
@@ -255,7 +265,7 @@ export default async function PageFicheJoueur({
             <div>
               <dt className="text-xs text-secondaire">{textes.fiche.age}</dt>
               <dd className="tabular-nums">
-                {formaterNombre(ageEnAnnees(joueur.dateNaissance, FIN_DE_PERIODE))}{" "}
+                {formaterNombre(ageEnAnnees(joueur.dateNaissance, aujourdhui))}{" "}
                 {textes.fiche.ans}
               </dd>
             </div>
