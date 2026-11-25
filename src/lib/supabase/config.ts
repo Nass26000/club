@@ -1,7 +1,8 @@
 /**
  * Les deux clés du projet Supabase « dev » (décision D14).
  * Elles vivent dans `.env.local`, jamais dans le code ni dans git.
- * Marche à suivre complète : `docs/CREER-LA-BASE-SUPABASE.md`.
+ * Noms exacts : `.env.local.example`. Marche à suivre complète et création
+ * du projet Supabase : `docs/CREER-LA-BASE-SUPABASE.md`.
  */
 export const URL_SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 export const CLE_PUBLIQUE_SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";

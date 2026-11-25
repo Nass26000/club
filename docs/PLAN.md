@@ -34,10 +34,10 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 - [ ] Prototype vidéo essayé sur un vrai iPhone puis sur un Android de l'équipe
 - [ ] Tests de permissions (`tests/rls`) et parcours de compte joués pour de vrai : en
       attente du projet Supabase — D18
-- [ ] `.env.local.example` créé : la règle `deny: Edit(./.env.*)` de
+- [x] `.env.local.example` créé par Nassim. La règle `deny: Edit(./.env.*)` de
       `.claude/settings.json` interdit à Claude d'écrire tout fichier commençant par
-      `.env`, y compris le modèle sans valeur. Nassim le crée lui-même (une commande
-      donnée en fin de session), ou on précise la règle de permission.
+      `.env`, modèle sans valeur compris : c'est volontaire et la règle reste telle
+      quelle. Marche à suivre : `docs/CREER-LA-BASE-SUPABASE.md`.
 - [ ] Recette validée
 
 ### Palier 2 · Club et rôles · 14 déc. – 27 déc.
