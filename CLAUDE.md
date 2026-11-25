@@ -1,0 +1,68 @@
+# CLUB XI — Instructions pour Claude
+
+Application web responsive (téléphone d'abord) qui mesure l'effectif d'un club de foot,
+organise ses évaluations, suit la présence et tient la feuille de match.
+Pilote : un club de Régional 3 en France (seniors R3 + réserve). Semaine 0 : 3 mars 2027.
+
+Le porteur du projet (Nassim) ne code pas. Explique tes choix en français simple,
+montre les preuves (sortie des tests, captures), ne demande jamais de copier-coller du code :
+écris directement dans les fichiers du projet.
+
+## Où trouver l'information (lire AVANT d'agir, seulement le document utile)
+- Produit, exigences et critères de recette : `docs/PRD.md`
+- Architecture, base de données, RLS, hors ligne, vidéo : `docs/TRD.md`
+- Charte graphique et écrans E01 à E19 : `docs/DESIGN.md`
+- Palier en cours et ce qui est fait : `docs/PLAN.md`
+- Décisions prises (D1, D2…) : `docs/DECISIONS.md`
+- Spécification du palier en cours : `docs/specs/`
+
+## Stack
+Next.js (App Router) + TypeScript strict + Tailwind CSS · Supabase (PostgreSQL, Auth,
+Storage, RLS) en région UE · Vercel · Vitest (unitaires + RLS) · Playwright (parcours).
+
+## Commandes
+- `npm run dev` : lancer en local
+- `npm run typecheck` / `npm run lint` / `npm test` / `npm run test:e2e`
+- `npm run verify` : typecheck + lint + tests. DOIT passer avant de dire « terminé ».
+- `npx supabase migration new <nom>` : toute modification de la base passe par une migration.
+
+## Règles non négociables
+- IMPORTANT : chaque table métier porte `club_id` et une politique RLS. Aucune donnée
+  ne passe d'un club à l'autre. Les permissions sont vérifiées par le serveur (RLS),
+  jamais par l'affichage seul.
+- Règle L1 : tout en français. Aucun travail sur l'arabe ni le RTL. Tous les textes de
+  l'interface sont dans `src/textes/fr.ts`, jamais écrits en dur dans un composant.
+- Aucune note globale, aucun score sur 100. On affiche la mesure brute + unité + marge
+  d'erreur. Pas de test validé → état « non évalué » (gris).
+- Progrès déclaré seulement si l'écart dépasse 2 × l'erreur type du protocole, sinon
+  « incertain » (orange). Jamais de comparaison entre deux versions d'un protocole.
+- Rangs et séries de présence : calculés à la volée (vues SQL ou fonctions), jamais stockés.
+- Charte figée : fond #050A09, accent #5AF502, bouton vert = texte noir. Violet et
+  magenta interdits dans l'app. Aucun logo de ligue, compétition ou club tiers.
+- Accès aux fiches, aux vidéos et modifications sensibles : journalisés (table `audit_log`).
+- Jamais de secret dans le code. Les clés sont dans `.env.local` (non versionné).
+- Aucune fonction hors du périmètre de `docs/PRD.md`. Si une idée sort du périmètre,
+  propose-la et note-la, ne la code pas.
+
+## Méthode de travail
+1. Lis `docs/PLAN.md` pour savoir où on en est.
+2. Pour toute tâche touchant plusieurs fichiers : mode plan d'abord, puis plan validé.
+3. Écris les tests en même temps que le code (permissions et isolement des clubs en priorité).
+4. Lance `npm run verify` et corrige jusqu'à ce que ça passe. Montre la sortie.
+5. Pour toute modification de la base ou des droits : fais relire par le sous-agent
+   `revue-securite`. En fin de tâche : sous-agent `verificateur` contre la spec du palier.
+6. Mets à jour `docs/PLAN.md` (cases cochées, prochaine étape). Nouvelle décision →
+   `docs/DECISIONS.md`.
+7. Commit git avec un message clair en français.
+
+## Pièges connus
+- iPhone : les notifications web n'arrivent que si l'app est ajoutée à l'écran d'accueil
+  (iOS 16.4 minimum). Écran d'aide prévu en E01.
+- Vidéo au ralenti : la cadence réelle (images/s) doit être lue dans le fichier, pas devinée.
+  Vidéo < 120 images/s refusée pour sprint et détente. Voir `docs/TRD.md` §6.
+- Saisie terrain hors réseau : identifiants générés côté téléphone (UUID), écritures
+  idempotentes. Voir `docs/TRD.md` §5.
+
+## Compaction
+Quand tu résumes la conversation, garde toujours : le palier en cours, la liste des
+fichiers modifiés, les commandes de test et les décisions prises dans la session.

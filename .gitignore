@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env
+.env.*
+!.env.local.example
+.claude/settings.local.json
+supabase/.temp/
+playwright-report/
+test-results/
+coverage/
+.DS_Store

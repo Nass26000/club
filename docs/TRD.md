@@ -1,0 +1,150 @@
+# CLUB XI — TRD (exigences techniques) V1
+
+Ce document dit **comment** construire ce que décrit `PRD.md`.
+Les points marqués **À VALIDER** sont des propositions techniques à confirmer au
+palier indiqué ; Claude les tranche avec Nassim et note la décision dans `DECISIONS.md`.
+
+## 1. Architecture
+
+```
+Téléphone / ordinateur (navigateur, PWA)
+   │  Next.js (App Router, TypeScript, Tailwind) — hébergé sur Vercel (région UE)
+   │  Service worker : notifications web + file d'attente hors ligne
+   ▼
+Supabase (région UE)
+   ├─ Auth (e-mail + lien magique / mot de passe)
+   ├─ PostgreSQL + RLS (isolement des clubs garanti par la base)
+   ├─ Storage : bucket `videos-mesure`, chemins `club/<club_id>/...`
+   └─ Edge Functions : envoi des notifications web, e-mails
+```
+
+- Trois environnements séparés : **dev** (local), **test** (projet Supabase dédié +
+  préversion Vercel), **production**. Jamais de données réelles hors production.
+- Architecture prévue pour une installation séparée par pays (Algérie : hébergement
+  à trancher, loi 18-07 modifiée par la loi 25-11). Aucune valeur « France » codée en dur
+  hors configuration.
+- Point d'entrée générique `mesures externes` prévu pour brancher plus tard caméras et
+  capteurs (table `source` sur les tentatives : `video_telephone`, `saisie`, futur `capteur`).
+
+## 2. Organisation du code
+
+```
+src/
+  app/            routes Next.js (une route par écran E01–E19)
+  components/     composants d'interface
+  lib/supabase/   clients serveur et navigateur
+  lib/metier/     calculs purs testables (rangs, détente, progrès, séries)
+  lib/horsligne/  file d'attente IndexedDB et synchronisation
+  textes/fr.ts    TOUS les textes de l'interface (règle L1)
+supabase/
+  migrations/     une migration SQL par changement de schéma
+  seed.sql        données fictives (2 clubs) pour dev et tests
+tests/
+  unit/           Vitest — lib/metier
+  rls/            Vitest — permissions et isolement, contre Supabase de test
+  e2e/            Playwright — parcours écrans
+```
+
+Base de données de test : Supabase local (CLI + Docker) si Docker est installé,
+sinon un projet Supabase « test » dédié. **À VALIDER au Palier 1.**
+
+## 3. Modèle de données (14 entités)
+
+Règle : chaque table métier a `id uuid`, `club_id uuid not null`, `created_at`,
+`updated_at`. Toutes les dates en UTC, affichées en heure de Paris.
+
+| Table | Champs essentiels | Liens |
+|---|---|---|
+| `profiles` (Utilisateur) | nom, prénom, e-mail, date_naissance, abonnement_push (json) | auth.users |
+| `clubs` | nom, pays, ville, logo_url | — |
+| `saisons` | libelle, debut, fin, active (1 seule active par club) | club |
+| `equipes` | nom, categorie (`seniors_r3`, `reserve`…) | club, saison |
+| `adhesions` | user_id, role (`responsable`,`entraineur`,`joueur`), perimetre (`club`/`equipe`), equipe_id?, debut, fin | user, club, équipe |
+| `joueurs` | user_id?, postes[], pied_fort, numero, consentements (json : donnees, partage_carte), representant_legal (si mineur) | user (facultatif), équipes via `joueurs_equipes` |
+| `protocoles` | nom, version, dimension, materiel, consignes, nb_tentatives, unite, sens (`plus_haut`/`plus_bas`), methode (`video`,`saisie`), erreur_type, verrouille | — |
+| `journees_eval` | date, lieu, conditions (météo, terrain), statut (`brouillon`,`en_cours`,`publiee`), type (`reference`,`retest`,`essai_blanc`) | ateliers, groupes |
+| `ateliers` | journee_id, protocole_id, evaluateur_id, groupe (`gardiens_defenseurs`,`milieux`,`attaquants`) | journée, protocole |
+| `tentatives` | atelier_id, joueur_id, adversaire_id?, valeur_brute, unite, horodatage, valide, source | atelier, joueur, vidéo |
+| `videos_mesure` | tentative_id, chemin_fichier, fps_reel, image_depart, image_arrivee, marque_par | tentative |
+| `evenements` | type (`seance`,`match`), date, lieu, objectif, bilan, adversaire?, score_pour?, score_contre? | équipe |
+| `convocations` | evenement_id, joueur_id, reponse (`oui`,`non`,null), motif (liste fermée), present, retard_min | événement, joueur |
+| `feuille_match` | evenement_id, joueur_id, titulaire, minute_entree, minute_sortie, buts, passes_d, cartons_jaunes, carton_rouge | événement, joueur |
+| `regles_selection` | equipe_id, seuil_pct, periode_semaines, active | équipe |
+| `audit_log` | user_id, action, table, ligne_id, horodatage | — (lecture responsable seulement) |
+
+Motifs d'absence (enum) : `travail_horaires`, `blesse`, `transport`, `personnel`, `autre`.
+
+Calculé, jamais stocké (vues ou fonctions SQL) :
+- `v_rangs` : rang par protocole + journée + équipe ; ex aequo si écart < erreur_type.
+- `v_series_presence` : séances suivies d'affilée ; `blesse` ne casse pas la série.
+- `v_taux_presence` : 4 semaines glissantes et saison.
+- `v_temps_jeu` : minutes cumulées par joueur.
+
+## 4. Sécurité et RLS
+
+- RLS activée sur **toutes** les tables. Aucune table sans politique.
+- Fonctions d'aide `SECURITY DEFINER` : `est_membre(club_id)`, `a_role(club_id, role)`,
+  `entraine_equipe(equipe_id)`, `est_le_joueur(joueur_id)`.
+- Les politiques traduisent exactement la matrice de `PRD.md` §2.
+- Résultats visibles par le joueur seulement si `journees_eval.statut = 'publiee'`.
+- Storage : politique sur le chemin `club/<club_id>/` ; vidéo lisible par le staff du
+  club et par le joueur concerné uniquement ; URL signées à courte durée.
+- Clé `service_role` : uniquement côté serveur (Edge Functions), jamais dans le navigateur.
+- Tests obligatoires (`tests/rls/`) avec 2 clubs fictifs : chaque ligne de la matrice
+  testée en positif et en négatif. T03 : joueur A ne lit pas joueur B.
+
+## 5. Hors ligne (EVAL-F03)
+
+**À VALIDER au Palier 5.** Proposition :
+- File d'attente locale en IndexedDB (bibliothèque Dexie) ; vidéos stockées localement
+  jusqu'à l'envoi.
+- Identifiants UUID générés sur le téléphone → l'envoi est idempotent (`upsert`) :
+  renvoyer deux fois ne crée pas de doublon.
+- Conflits rares par conception : un atelier n'a qu'un évaluateur. Règle : dernière
+  écriture gagne pour les corrections, et chaque correction est tracée dans `audit_log`.
+- Envoi des vidéos par téléversement reprenable (protocole TUS, pris en charge par
+  Supabase Storage).
+- Indicateur visible : « 3 éléments en attente d'envoi ».
+
+## 6. Mesure par vidéo (XI-03) — risque technique n° 1
+
+Principe : vidéo au ralenti (240 images/s si possible), l'entraîneur avance image par
+image et marque départ et arrivée ; l'app calcule et garde la vidéo liée à la tentative.
+
+- **Cadence réelle** : lue dans les métadonnées du fichier MP4/MOV (bibliothèque
+  mp4box.js : échelle de temps et nombre d'images de la piste vidéo), jamais devinée.
+  Attention : certains téléphones exportent le ralenti à 30 images/s de lecture ;
+  il faut la cadence d'enregistrement. **À vérifier sur les téléphones des éducateurs.**
+- Refus si cadence < 120 images/s pour sprint et détente.
+- Navigation image par image : `requestVideoFrameCallback` + positionnement par
+  `currentTime = (n + 0,5) / fps` ; afficher le numéro d'image courant.
+- Sprint : `temps = (image_arrivee − image_depart) / fps`. Départ = premier mouvement
+  du pied arrière ; arrivée = torse sur la ligne.
+- Détente : `t = (image_atterrissage − image_decollage) / fps` ;
+  `h = g·t² / 8` avec g = 9,81 m/s². Contrôle : t = 0,50 s → h ≈ 30,7 cm.
+- Contrôle qualité : deux entraîneurs marquent les mêmes 10 vidéos ; écart attendu
+  ≤ 2 images.
+- **Prototype dès le Palier 1** (page isolée) testé sur iPhone et Android. S'il échoue,
+  le protocole de preuve est menacé : on le sait tôt.
+
+## 7. Notifications (XI-04, XI-05)
+
+- Web Push (clés VAPID) via service worker ; abonnement stocké dans `profiles`.
+- iPhone : seulement si l'app est ajoutée à l'écran d'accueil (iOS 16.4+).
+- E-mail en doublon (fournisseur : **À VALIDER au Palier 4**, ex. Resend).
+- WhatsApp : lien `https://wa.me/?text=<message encodé>` avec le lien de réponse.
+
+## 8. Qualité
+
+- TypeScript strict, ESLint, Prettier.
+- `npm run verify` = typecheck + lint + tests unitaires et RLS. Doit passer avant tout commit.
+- Fonctions de calcul (`lib/metier`) : 100 % testées (formule détente, rangs, ex aequo,
+  progrès/incertain, séries, taux de présence).
+- Accessibilité : contraste ≥ 4,5:1 (déjà garanti par la charte), cibles tactiles ≥ 44 px.
+- Sauvegardes : sauvegardes quotidiennes Supabase activées avant la mise en service.
+
+## 9. RGPD (pilote France)
+
+- Hébergement UE. Consentements enregistrés avec date.
+- Données minimales (pas de données de santé : le motif « blessé » n'a pas de détail).
+- Export des données personnelles par le joueur. Suppression sur demande.
