@@ -70,8 +70,9 @@ function LigneResultat({ resultat }: { resultat: ResultatProtocole }) {
                   ? textes.fiche.progres
                   : progression === "recul"
                     ? textes.fiche.recul
-                    : textes.fiche.incertain}{" "}
-                {textes.fiche.precedent}{" "}
+                    : textes.fiche.incertain}
+                {" · "}
+                {textes.fiche.avant}{" "}
                 {formaterMesure(
                   precedente.valeur,
                   protocole.unite,

@@ -4,6 +4,63 @@ Budget : ~11 h/semaine, ~150 h au total, du 30 novembre 2026 au 28 février 2027
 Chaque palier se termine par une recette validée par Nassim (`/recette-palier`).
 Claude met ce fichier à jour à la fin de chaque session.
 
+## Au réveil, Nassim : lis ceci d'abord
+
+**Résumé de la nuit du 25 au 26 novembre 2026.** Travail fait en autonomie, sans
+pouvoir te poser de question. Tout est commité, rien n'est poussé.
+
+### Ce qui marche, et comment le voir
+
+```
+npm run dev
+```
+
+puis sur l'ordinateur : `http://localhost:3000`
+(pour le téléphone : `npm run adresse` donne l'adresse et la marche à suivre)
+
+| Écran | Adresse | État |
+|---|---|---|
+| Connexion / inscription (E01) | `/connexion` | **Vrai**, branché sur la base |
+| Accueil provisoire | `/accueil` | **Vrai**, protégé |
+| Mesure d'une détente (E17) | `/labo/video` | **Vrai** prototype |
+| Liste de l'effectif (E06) | `/effectif` | **Maquette**, données fictives |
+| Fiche joueur (E07) | `/joueurs/…` | **Maquette**, données fictives |
+
+Captures dans `docs/maquettes/` si tu veux voir avant de lancer quoi que ce soit.
+
+La maquette contient un club fictif « CLUB DÉMO », 22 joueurs en seniors R3 et 18 en
+réserve, 8 semaines d'activité (16 séances et 6 matchs par équipe), 2 journées
+d'évaluation sur 4 tests. Taux de présence, séries, temps de jeu et rangs sont
+**calculés** à partir de cette activité, jamais saisis. Chaque champ d'une fiche joueur
+se modifie depuis l'écran.
+
+### Ce qu'il faut que tu saches
+
+- **Le point 1 de ta consigne était déjà fait** : le Palier 0-1 a été réalisé plus tôt
+  dans la soirée, avec toi, base Supabase comprise. Je ne l'ai pas refait.
+- **E06 et E07 appartiennent aux paliers 3 à 5**, pas au palier en cours. Je les ai donc
+  livrés en **maquette** : écrans réels, données fictives, aucune base, aucun rôle,
+  aucune permission (décision D19). Un bandeau orange le dit sur chaque écran. C'était
+  l'option la plus réversible : on peut tout jeter sans rien casser.
+- **Rien n'est enregistré** dans la maquette : les modifications disparaissent au
+  redémarrage du serveur (décision D21).
+
+### Ce qui reste
+
+- Les deux essais à la main du Palier 0-1 : ouverture depuis l'iPhone, et mesure d'une
+  **vraie** vidéo au ralenti 240 images/s. Le risque n° 1 du projet n'est toujours pas levé.
+- « Tous les champs modifiables » : fait pour les joueurs. Pas encore pour les équipes,
+  les séances ni les feuilles de match.
+- Décider de la suite : voir les questions ci-dessous.
+
+### Tes questions
+
+Elles sont dans **`docs/QUESTIONS-POUR-NASSIM.md`**. La plus importante est la première :
+cette maquette est-elle bien ce que tu attendais, ou voulais-tu la vraie fonction ? La
+réponse change l'ordre des paliers.
+
+---
+
 ## Palier en cours
 **Palier 0-1 — Cadrage et fondations** · Spec implémentée et base « dev » en place
 le 25 novembre 2026. Tout est automatiquement vérifié.
@@ -99,6 +156,14 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->
 - 25 nov. 2026 · Dépôt git créé, dossier `.claude` en place, décisions D13 à D16,
   spec du Palier 0-1 rédigée · Prochaine étape : implémenter la spec.
+- 26 nov. 2026 (nuit) · Maquette vivante construite en autonomie : données de
+  démonstration (club fictif, 40 joueurs, 8 semaines d'activité, 2 journées
+  d'évaluation), couche d'accès unique `src/lib/donnees/`, calculs de présence, séries,
+  temps de jeu et rangs, écrans E06 et E07 avec modification des fiches. Décisions D19,
+  D20, D21. Deux défauts trouvés et corrigés au passage : la marge d'erreur était
+  arrondie vers le bas, et le taux de présence comptait les matchs. 105 tests verts,
+  21 parcours verts. · Prochaine étape : réponse de Nassim aux questions de
+  `docs/QUESTIONS-POUR-NASSIM.md`, puis spec du Palier 2.
 - 25 nov. 2026 · `npm run adresse` ajoutée (donne l'adresse à ouvrir depuis un
   téléphone) après l'échec du premier essai iPhone : le Wi-Fi de la maison sépare
   l'ordinateur et le téléphone en deux réseaux. Piège documenté dans

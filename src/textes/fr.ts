@@ -196,7 +196,7 @@ export const textes = {
     incertain: "Incertain",
     incertainAide:
       "L'écart est plus petit que deux fois l'erreur type du test : on ne peut pas conclure.",
-    precedent: "précédent :",
+    avant: "avant",
     titrePresence: "Présence",
     tauxSaison: "Sur la période",
     tauxQuatreSemaines: "4 dernières semaines",
