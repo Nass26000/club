@@ -5,8 +5,8 @@ Chaque palier se termine par une recette validée par Nassim (`/recette-palier`)
 Claude met ce fichier à jour à la fin de chaque session.
 
 ## Palier en cours
-**Palier 0-1 — Cadrage et fondations** · Prochaine étape : rédiger `docs/specs/palier-0-1.md`
-avec `/nouvelle-spec`, puis initialiser le projet.
+**Palier 0-1 — Cadrage et fondations** · Spec rédigée et validée le 25 novembre 2026.
+Prochaine étape : nouvelle session, demander « implémente docs/specs/palier-0-1.md ».
 Mode de travail : tout se voit et se corrige en local avant toute mise en ligne (D13).
 
 ## Paliers
@@ -18,7 +18,7 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 - [ ] Mise en ligne (Vercel, base « prod ») : reportée, au plus tard au Palier 4
 - [ ] Charte (couleurs, polices) et fichier `src/textes/fr.ts` en place
 - [ ] Connexion possible depuis un téléphone (même Wi-Fi, adresse IP de l'ordinateur)
-- [ ] Prototype marquage vidéo image par image testé sur iPhone et Android
+- [ ] Prototype détente verticale en vidéo image par image, testé sur iPhone puis Android — D16
 - [ ] Recette validée
 
 ### Palier 2 · Club et rôles · 14 déc. – 27 déc.
@@ -71,3 +71,5 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 
 ## Journal des sessions
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->
+- 25 nov. 2026 · Dépôt git créé, dossier `.claude` en place, décisions D13 à D16,
+  spec du Palier 0-1 rédigée · Prochaine étape : implémenter la spec.

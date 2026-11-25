@@ -30,6 +30,7 @@ Format pour les suivantes : `D13 · date · décision · pourquoi`.
 - Liste définitive des tests, signée par les trois éducateurs.
 - Seuil de la règle de sélection (ex. 70 % sur 4 semaines).
 - Téléphones des éducateurs : filment-ils à 240 images/s ? Un trépied par atelier ?
+  D16 : iPhone récent en référence ; modèles Android exacts à confirmer avant le Palier 5.
 - Matériel (caméras, capteurs) après le rendez-vous avec la personne qui l'a proposé.
 - Hébergement Algérie : loi 18-07 modifiée par la loi 25-11 (24 juillet 2025) ; transfert
   hors du pays soumis à autorisation de l'ANPDP. Hébergement local ou autorisation.
@@ -67,3 +68,23 @@ remplace la question « Supabase local (Docker) ou projet test ? ».
 - Conséquence acceptée : il faut du réseau pour développer ; la base ne marche pas
   hors ligne (la file d'attente hors ligne du Palier 5 reste prévue, TRD §5).
 
+**D15 · 25 nov. 2026 · Au Palier 0-1, toute adresse e-mail peut créer un compte, et la
+confirmation d'adresse reste désactivée tant qu'on travaille en local.** Pourquoi : être
+connecté tout de suite rend chaque essai immédiat, et le risque est nul puisque
+l'application ne tourne que sur l'ordinateur de Nassim (D13).
+
+- À rallumer avant la mise en ligne, donc avant qu'un vrai joueur s'inscrive. C'est une
+  case à cocher de la recette du Palier 4.
+- Le choix du fournisseur d'e-mail reste au Palier 4.
+- Les invitations par lien et les rôles arrivent au Palier 2 : à ce palier, un compte ne
+  donne accès à rien d'autre qu'à son propre nom.
+
+**D16 · 25 nov. 2026 · Le prototype vidéo du Palier 0-1 mesure la détente verticale, pas
+le sprint.** Pourquoi : la détente se filme seul, sans terrain ni deuxième personne, et on
+connaît d'avance le résultat attendu (0,50 s de vol = 30,7 cm) ; c'est donc la meilleure
+preuve que la mesure est juste. Le sprint 30 m est ajouté au Palier 5.
+
+- Téléphone de référence : iPhone récent en ralenti 240 images/s.
+- L'équipe mélange iPhone et Android : le prototype est vérifié sur les deux, mais un
+  écart de cadence sur Android n'empêche pas de valider le Palier 0-1 ; il devient un
+  risque à traiter avant le Palier 5.
