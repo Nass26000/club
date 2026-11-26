@@ -546,6 +546,7 @@ export default async function PageParametres({
                   >
                     {textes.parametres.terminer}
                   </button>
+                  <p className="text-xs text-secondaire">{textes.parametres.terminerAide}</p>
                 </form>
               </li>
             ))}

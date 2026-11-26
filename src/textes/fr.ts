@@ -314,7 +314,9 @@ export const textes = {
     activer: "Activer",
     active: "Saison active",
     revoquer: "Révoquer",
-    terminer: "Mettre fin",
+    terminer: "Retirer du club",
+    terminerAide:
+      "Retire le rôle tout de suite. Pour une fin prévue à l'avance, renseignez plutôt la date ci-dessus.",
 
     saisonLibelle: "Nom de la saison",
     saisonDebut: "Début",
