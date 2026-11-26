@@ -50,6 +50,8 @@ type Decor = {
   equipeReserve: string;
   ficheA: string;
   ficheB: string;
+  /** Coéquipier de A, dans les seniors, sans compte. */
+  ficheC: string;
   /** Séance des seniors. */
   seance: string;
   /** Convocation du joueur A à cette séance. */
@@ -109,6 +111,7 @@ describe.skipIf(!TABLES_PRETES)("permissions de la présence (RLS)", () => {
 
     const ficheA = await creerFiche(resp, club, "Joueur A", equipeSeniors, compteA.identifiant);
     const ficheB = await creerFiche(resp, club, "Joueur B", equipeReserve, compteB.identifiant);
+    const ficheC = await creerFiche(resp, club, "Joueur C", equipeSeniors, null);
 
     const { data: evenement, error: erreurEvenement } = await resp.client
       .from("evenements")
@@ -143,6 +146,7 @@ describe.skipIf(!TABLES_PRETES)("permissions de la présence (RLS)", () => {
       equipeReserve,
       ficheA,
       ficheB,
+      ficheC,
       seance,
       convocationA: (convocation ?? [])[0]?.id as string,
     };
@@ -221,18 +225,18 @@ describe.skipIf(!TABLES_PRETES)("permissions de la présence (RLS)", () => {
     it("il ne répond pas à la convocation de quelqu'un d'autre", async () => {
       const { data: autre } = await d.resp.client
         .from("convocations")
-        .insert({ club_id: d.club, evenement_id: d.seance, joueur_id: d.ficheB })
+        .insert({ club_id: d.club, evenement_id: d.seance, joueur_id: d.ficheC })
         .select("id");
-      const convocationB = (autre ?? [])[0]?.id as string;
+      const convocationC = (autre ?? [])[0]?.id as string;
 
       const { error } = await d.compteA.client.rpc("repondre_a_convocation", {
-        p_convocation: convocationB,
+        p_convocation: convocationC,
         p_reponse: "oui",
       });
       expect(error).not.toBeNull();
       expect(error?.message).toContain("CONVOCATION_INCONNUE");
 
-      await d.resp.client.from("convocations").delete().eq("id", convocationB);
+      await d.resp.client.from("convocations").delete().eq("id", convocationC);
     });
 
     it("une réponse inventée est refusée", async () => {
@@ -244,13 +248,118 @@ describe.skipIf(!TABLES_PRETES)("permissions de la présence (RLS)", () => {
     });
   });
 
+  describe("non-régressions des deux failles bloquantes", () => {
+    it("un entraîneur ne convoque pas un joueur hors de ses équipes", async () => {
+      // Sinon il récupérait le motif d'absence d'un joueur dont il n'a pas la
+      // fiche, et dégradait son taux de présence en silence.
+      const { error } = await d.entrSeniors.client
+        .from("convocations")
+        .insert({ club_id: d.club, evenement_id: d.seance, joueur_id: d.ficheB });
+      expect(error).not.toBeNull();
+    });
+
+    it("mais il convoque bien un joueur de son équipe", async () => {
+      const { data, error } = await d.entrSeniors.client
+        .from("convocations")
+        .insert({ club_id: d.club, evenement_id: d.seance, joueur_id: d.ficheC })
+        .select("id");
+      expect(error).toBeNull();
+      expect(data).toHaveLength(1);
+      await d.resp.client
+        .from("convocations")
+        .delete()
+        .eq("id", (data ?? [])[0]?.id as string);
+    });
+
+    it("un joueur ne réécrit pas sa réponse après le pointage du staff", async () => {
+      // Sinon, pointé absent, il se déclarait « blessé » et sa série survivait.
+      await d.entrSeniors.client
+        .from("convocations")
+        .update({ present: false, pointe_le: new Date().toISOString() })
+        .eq("id", d.convocationA);
+
+      const { error } = await d.compteA.client.rpc("repondre_a_convocation", {
+        p_convocation: d.convocationA,
+        p_reponse: "non",
+        p_motif: "blesse",
+      });
+      expect(error).not.toBeNull();
+      expect(error?.message).toContain("SEANCE_DEJA_POINTEE");
+
+      // On remet la convocation à zéro pour les tests suivants.
+      await d.entrSeniors.client
+        .from("convocations")
+        .update({ present: null, pointe_le: null })
+        .eq("id", d.convocationA);
+    });
+
+    it("le staff corrige le motif par `motif_constate`, le joueur non", async () => {
+      const { error: parLeStaff } = await d.entrSeniors.client
+        .from("convocations")
+        .update({ present: false, pointe_le: new Date().toISOString(), motif_constate: "autre" })
+        .eq("id", d.convocationA);
+      expect(parLeStaff).toBeNull();
+
+      const { error: parLeJoueur } = await d.compteA.client
+        .from("convocations")
+        .update({ motif_constate: "blesse" })
+        .eq("id", d.convocationA);
+      expect(parLeJoueur).not.toBeNull();
+
+      await d.entrSeniors.client
+        .from("convocations")
+        .update({ present: null, pointe_le: null, motif_constate: null })
+        .eq("id", d.convocationA);
+    });
+
+    it("le staff saisit la réponse d'un joueur sans compte", async () => {
+      const { data: creee } = await d.resp.client
+        .from("convocations")
+        .insert({ club_id: d.club, evenement_id: d.seance, joueur_id: d.ficheC })
+        .select("id");
+      const convocationC = (creee ?? [])[0]?.id as string;
+
+      const { error } = await d.entrSeniors.client.rpc("saisir_reponse_pour", {
+        p_convocation: convocationC,
+        p_reponse: "non",
+        p_motif: "transport",
+      });
+      expect(error).toBeNull();
+
+      const { data } = await d.resp.client
+        .from("convocations")
+        .select("reponse, motif")
+        .eq("id", convocationC);
+      expect(data?.[0]?.reponse).toBe("non");
+      expect(data?.[0]?.motif).toBe("transport");
+
+      await d.resp.client.from("convocations").delete().eq("id", convocationC);
+    });
+
+    it("un joueur ne saisit pas la réponse d'un autre par cette fonction", async () => {
+      const { data: creee } = await d.resp.client
+        .from("convocations")
+        .insert({ club_id: d.club, evenement_id: d.seance, joueur_id: d.ficheC })
+        .select("id");
+      const convocationC = (creee ?? [])[0]?.id as string;
+
+      const { error } = await d.compteA.client.rpc("saisir_reponse_pour", {
+        p_convocation: convocationC,
+        p_reponse: "oui",
+      });
+      expect(error).not.toBeNull();
+
+      await d.resp.client.from("convocations").delete().eq("id", convocationC);
+    });
+  });
+
   // ---- ce que chacun voit -------------------------------------------------
 
   describe("ce que chacun voit", () => {
     it("le joueur ne voit QUE sa convocation", async () => {
       const { data: autre } = await d.resp.client
         .from("convocations")
-        .insert({ club_id: d.club, evenement_id: d.seance, joueur_id: d.ficheB })
+        .insert({ club_id: d.club, evenement_id: d.seance, joueur_id: d.ficheC })
         .select("id");
 
       const { data } = await d.compteA.client.from("convocations").select("joueur_id");

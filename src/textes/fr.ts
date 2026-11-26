@@ -141,6 +141,12 @@ export const textes = {
     dejaConvoque: "Ce joueur est déjà convoqué à cet événement.",
     convocationInconnue:
       "Cette convocation n'existe pas, ou elle ne vous concerne pas.",
+    seanceDejaPointee:
+      "L'entraîneur a déjà pointé cette séance : votre réponse ne la change plus. Parlez-lui si le pointage est faux.",
+    joueurHorsDeLEquipe:
+      "Ce joueur n'est pas rattaché à l'équipe de cet événement. Rattachez-le depuis sa fiche d'abord.",
+    seuilDejaRegle:
+      "Un seuil est déjà réglé pour cette équipe. Modifiez-le au lieu d'en créer un second.",
     consentementDateDansLeFutur: "Un consentement ne peut pas être daté du futur.",
     rattachementEnDouble:
       "Ce joueur est déjà dans cette équipe sur cette période. Retirez-le d'abord si vous voulez changer les dates.",
@@ -521,6 +527,10 @@ export const textes = {
       "Ouvre WhatsApp avec le message déjà écrit. Vous choisissez le groupe et vous envoyez.",
 
     maReponse: "Ma réponse",
+    saisirPour: "Saisir sa réponse",
+    saisirPourAide:
+      "Pour un joueur qui n'a pas de compte : vous répondez à sa place, et le journal garde qui l'a fait.",
+    dejaPointe: "Déjà pointé",
     jeViens: "Je viens",
     jeNeViensPas: "Je ne viens pas",
     changerMaReponse: "Changer ma réponse",

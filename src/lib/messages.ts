@@ -77,6 +77,12 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.dejaConvoque;
     case "CONVOCATION_INCONNUE":
       return textes.erreurs.convocationInconnue;
+    case "SEANCE_DEJA_POINTEE":
+      return textes.erreurs.seanceDejaPointee;
+    case "JOUEUR_HORS_DE_L_EQUIPE":
+      return textes.erreurs.joueurHorsDeLEquipe;
+    case "SEUIL_DEJA_REGLE":
+      return textes.erreurs.seuilDejaRegle;
     case "CONSENTEMENT_DATE_DANS_LE_FUTUR":
       return textes.erreurs.consentementDateDansLeFutur;
     case "AUCUNE_EQUIPE":

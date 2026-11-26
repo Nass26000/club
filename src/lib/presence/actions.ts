@@ -21,6 +21,7 @@ import {
   pointer,
   reglerSeuil,
   repondre,
+  saisirReponsePour,
 } from "./depot";
 import { estMotif, estReponse, estTypeEvenement, type Motif, type Reponse } from "./types";
 
@@ -176,6 +177,24 @@ export async function repondreAMaConvocation(donnees: FormData): Promise<void> {
     retour("/calendrier", codeDe(souci));
   }
   retour("/calendrier", undefined, "repondu=1");
+}
+
+/** Le staff répond pour un joueur sans compte. */
+export async function saisirReponse(donnees: FormData): Promise<void> {
+  const evenementId = texte(donnees, "evenementId", 40);
+  const convocationId = texte(donnees, "convocationId", 40);
+  const brutReponse = donnees.get("reponse");
+  const brutMotif = donnees.get("motif");
+
+  const reponse: Reponse | null = estReponse(brutReponse) ? brutReponse : null;
+  const motif: Motif | null = estMotif(brutMotif) ? brutMotif : null;
+
+  try {
+    await saisirReponsePour(convocationId, reponse, reponse === "non" ? motif : null);
+  } catch (souci) {
+    retour(`/evenements/${evenementId}`, codeDe(souci));
+  }
+  retour(`/evenements/${evenementId}`, undefined, "pointe=1");
 }
 
 export async function enregistrerSeuil(donnees: FormData): Promise<void> {

@@ -10,8 +10,10 @@ import {
   convoquer,
   enregistrerLeBilan,
   enregistrerPointage,
+  saisirReponse,
 } from "@/lib/presence/actions";
 import { lireEvenement, listerConvocations } from "@/lib/presence/depot";
+import { MOTIFS } from "@/lib/presence/types";
 import { lienWhatsApp, messageDeConvocation } from "@/lib/presence/whatsapp";
 import { formaterDate } from "@/lib/affichage";
 import { messageErreur, messageErreurBase } from "@/lib/messages";
@@ -158,27 +160,68 @@ export default async function PageEvenement({
         {convocations.length === 0 ? (
           <p className="mt-2 text-sm text-secondaire">{textes.evenements.aucunConvoque}</p>
         ) : (
-          <ul className="mt-3 space-y-2 text-sm">
+          <>
+            <p className="mt-1 text-xs text-secondaire">{textes.evenements.saisirPourAide}</p>
+            <ul className="mt-3 space-y-4 text-sm">
             {convocations.map((convocation) => (
-              <li key={convocation.id} className="flex justify-between gap-3" data-test="convoque">
-                <span className="text-texte">
-                  {convocation.numero === null ? "" : `${formaterNombre(convocation.numero)} · `}
-                  {convocation.joueurNom}
-                </span>
-                <span className="shrink-0 text-secondaire">
-                  {convocation.reponse === "oui"
-                    ? textes.evenements.reponseOui
-                    : convocation.reponse === "non"
-                      ? `${textes.evenements.reponseNon}${
-                          convocation.motif === null
-                            ? ""
-                            : ` · ${textes.motifs[convocation.motif]}`
-                        }`
-                      : textes.evenements.sansReponse}
-                </span>
+              <li key={convocation.id} data-test="convoque">
+                <div className="flex justify-between gap-3">
+                  <span className="text-texte">
+                    {convocation.numero === null ? "" : `${formaterNombre(convocation.numero)} · `}
+                    {convocation.joueurNom}
+                  </span>
+                  <span className="shrink-0 text-secondaire">
+                    {convocation.reponse === "oui"
+                      ? textes.evenements.reponseOui
+                      : convocation.reponse === "non"
+                        ? `${textes.evenements.reponseNon}${
+                            convocation.motif === null
+                              ? ""
+                              : ` · ${textes.motifs[convocation.motif]}`
+                          }`
+                        : textes.evenements.sansReponse}
+                  </span>
+                </div>
+
+                {encadre && !annule && convocation.pointeLe === null ? (
+                  <form
+                    action={saisirReponse}
+                    className="mt-2 flex flex-wrap items-end gap-2"
+                    data-test="saisir-reponse"
+                  >
+                    <input type="hidden" name="evenementId" value={evenement.id} />
+                    <input type="hidden" name="convocationId" value={convocation.id} />
+                    <select
+                      name="reponse"
+                      className="champ w-auto"
+                      defaultValue={convocation.reponse ?? ""}
+                      aria-label={textes.evenements.saisirPour}
+                    >
+                      <option value="">{textes.evenements.sansReponse}</option>
+                      <option value="oui">{textes.evenements.jeViens}</option>
+                      <option value="non">{textes.evenements.jeNeViensPas}</option>
+                    </select>
+                    <select
+                      name="motif"
+                      className="champ w-auto"
+                      defaultValue={convocation.motif ?? "autre"}
+                      aria-label={textes.evenements.motifDeLAbsence}
+                    >
+                      {MOTIFS.map((motif) => (
+                        <option key={motif} value={motif}>
+                          {textes.motifs[motif]}
+                        </option>
+                      ))}
+                    </select>
+                    <button type="submit" className="bouton-secondaire">
+                      {textes.evenements.saisirPour}
+                    </button>
+                  </form>
+                ) : null}
               </li>
             ))}
-          </ul>
+            </ul>
+          </>
         )}
 
         {encadre && !annule ? (

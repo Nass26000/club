@@ -88,3 +88,23 @@ delete from public.clubs where nom like 'ESSAI%';
 Les saisons, équipes, adhésions, invitations et lignes de journal de ces clubs partent
 avec eux. Les comptes d'essai (`@clubxi-test.fr`) se suppriment depuis
 **Authentication › Users**, en filtrant sur `clubxi-test.fr`.
+
+---
+
+## Si les tests disent « Request rate limit reached »
+
+Supabase limite le nombre d'inscriptions par tranche de temps, et la suite complète crée
+une quarantaine de comptes jetables. Les tests patientent et recommencent tout seuls,
+mais au-delà d'un certain point ils abandonnent.
+
+Deux façons de régler ça, au choix :
+
+**La plus simple**, dans le tableau de bord Supabase : **Authentication › Rate Limits**,
+et monter « Sign ups and sign ins » de 30 à 150 par heure. C'est une base de
+développement, personne d'autre ne s'y inscrit.
+
+**Ou simplement relancer plus tard** : `npm test` seul relance tout, et la limite se
+relâche d'elle-même au bout de quelques minutes.
+
+Pour faire le ménage des comptes d'essai, dans **Authentication › Users**, filtre sur
+`clubxi-test.fr`.

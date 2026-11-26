@@ -396,3 +396,47 @@ c'est **hors périmètre** (et je le note au lieu de le coder).
 - la **mise en service au club le 24 janvier**, qui demande présence et notifications ;
 - l'**essai à blanc du 24 février**, qui donne l'erreur type de chaque test — sans elle,
   aucun « progrès » ne peut être affirmé le 3 mars.
+
+**D44 · 26 nov. 2026 · Un joueur déclare, l'entraîneur constate — et c'est le constat qui
+compte.** La convocation porte deux motifs : celui que le joueur annonce (`motif`) et
+celui que l'entraîneur constate le jour venu (`motif_constate`). C'est le second qui
+décide du calcul des séries.
+
+Pourquoi : sans cela, un joueur pointé absent se déclarait « blessé » après coup — une
+absence blessée ne cassant pas la série (XI-06), il neutralisait son absence lui-même.
+Et personne ne pouvait le corriger, puisque le motif appartenait au joueur. Trouvé par la
+relecture de sécurité, reproduit en trois ordres SQL.
+
+Deux verrous désormais : la réponse d'un joueur est refusée une fois la séance pointée, et
+l'entraîneur peut poser son propre constat.
+
+**D45 · 26 nov. 2026 · On ne convoque qu'un joueur rattaché à l'équipe de l'événement.**
+Un entraîneur convoquait à sa séance un joueur dont il n'a pas le droit de lire la fiche,
+et récupérait ainsi son motif d'absence tout en dégradant son taux de présence. Même
+classe de faille que celle fermée au Palier 3 pour les rattachements d'équipe : on ne
+rattache à quelque chose que ce qu'on a déjà le droit de voir.
+
+**D46 · 26 nov. 2026 · Le taux de présence ne compte que les séances POINTÉES, et la
+« saison » est bornée par la saison de l'équipe.** Trois erreurs de calcul corrigées d'un
+coup, toutes trouvées par la relecture :
+
+- une séance à venir comptait déjà comme une absence. Un joueur présent 5 fois sur 6
+  affichait 71 % au lieu de 83 %, et passait sous un seuil de 70 % à cause d'une séance
+  qui n'avait pas eu lieu ;
+- un joueur convoqué mais jamais pointé affichait **0 %**, alors que la règle est
+  claire : un zéro accuse à tort. Il n'apparaît plus, et l'écran affiche « — » ;
+- un joueur dont la dernière séance est une absence **disparaissait** du tableau des
+  séries, au lieu d'afficher « série : 0 » — la lecture inverse de la vérité.
+
+Conséquence à connaître : une séance datée hors de la saison de l'équipe ne compte pas
+dans le taux « saison ». C'est le sens de la phrase, mais il faut le savoir quand on
+saisit de l'historique.
+
+**D47 · 26 nov. 2026 · Le tableau de présence de l'équipe (E16) est réservé au staff.**
+XI-06 dit que les séries sont « visibles par le joueur et l'équipe ». La base, elle, ne
+montre à un joueur que ses propres lignes — ouvrir celles des coéquipiers exposerait leurs
+motifs d'absence, que le TRD §9 traite avec prudence.
+
+Retenu : le joueur voit SA série et SON taux sur sa fiche ; le tableau d'équipe reste au
+staff. À rouvrir si tu veux un classement de présence visible de tous — ce serait alors
+sans les motifs.

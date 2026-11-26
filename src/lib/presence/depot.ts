@@ -461,6 +461,25 @@ export async function repondre(
   leverSiErreur(error);
 }
 
+/**
+ * Le staff saisit la réponse d'un joueur qui n'a pas de compte — le cas
+ * courant au début. La base vérifie qu'il encadre bien l'équipe, et le journal
+ * garde qui a répondu pour qui.
+ */
+export async function saisirReponsePour(
+  convocationId: string,
+  reponse: Reponse | null,
+  motif: Motif | null
+): Promise<void> {
+  const supabase = await clientServeur();
+  const { error } = await supabase.rpc("saisir_reponse_pour", {
+    p_convocation: convocationId,
+    p_reponse: reponse,
+    p_motif: motif,
+  });
+  leverSiErreur(error);
+}
+
 export async function enregistrerBilan(
   evenementId: string,
   bilan: string | null,

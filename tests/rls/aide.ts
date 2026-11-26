@@ -32,7 +32,21 @@ export function clientNeuf(): SupabaseClient {
   });
 }
 
-export async function creerCompte(etiquette: string): Promise<Compte> {
+/**
+ * Supabase limite le nombre d'inscriptions par tranche de temps, et la suite
+ * complète en crée une quarantaine. Une limite atteinte est une condition
+ * d'infrastructure passagère, pas un résultat de test : on attend et on
+ * recommence, plutôt que de rendre la suite rouge au hasard.
+ */
+async function patienter(millisecondes: number): Promise<void> {
+  await new Promise((suite) => setTimeout(suite, millisecondes));
+}
+
+function estLimiteAtteinte(message: string): boolean {
+  return /rate limit|too many requests|429/iu.test(message);
+}
+
+export async function creerCompte(etiquette: string, essai = 0): Promise<Compte> {
   const hasard = Math.random().toString(36).slice(2, 8);
   const email = `essai-${etiquette}-${Date.now()}-${hasard}@clubxi-test.fr`;
   const nom = `${PREFIXE_ESSAI} ${etiquette.toUpperCase()}`;
@@ -43,6 +57,16 @@ export async function creerCompte(etiquette: string): Promise<Compte> {
     password: `motdepasse-${Math.random().toString(36).slice(2, 10)}`,
     options: { data: { nom } },
   });
+
+  if (error !== null && estLimiteAtteinte(error.message) && essai < 5) {
+    const attente = 30_000 * (essai + 1);
+    console.warn(
+      `  Limite d'inscriptions Supabase atteinte : nouvelle tentative dans ${attente / 1000} s.`
+    );
+    await patienter(attente);
+    return creerCompte(etiquette, essai + 1);
+  }
+
   if (error !== null) throw new Error(`inscription impossible : ${error.message}`);
 
   const identifiant = data.user?.id;

@@ -32,6 +32,12 @@ export const CODES_ERREUR_BASE = [
   "DEJA_CONVOQUE",
   /** La convocation n'existe pas, ou n'est pas la vôtre. */
   "CONVOCATION_INCONNUE",
+  /** Le staff a déjà pointé : la réponse ne se change plus. */
+  "SEANCE_DEJA_POINTEE",
+  /** Ce joueur n'est pas rattaché à l'équipe de cet événement. */
+  "JOUEUR_HORS_DE_L_EQUIPE",
+  /** Une règle de sélection est déjà active pour cette équipe. */
+  "SEUIL_DEJA_REGLE",
   /** Un consentement ne peut pas être daté du futur. */
   "CONSENTEMENT_DATE_DANS_LE_FUTUR",
   /** Le club n'a aucune équipe : rien à quoi rattacher un joueur. */
@@ -110,6 +116,8 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("DATE_DE_NAISSANCE_DANS_LE_FUTUR")) return "DATE_DANS_LE_FUTUR";
   if (texte.includes("DATE_DE_NAISSANCE_TROP_ANCIENNE")) return "DATE_TROP_ANCIENNE";
   if (texte.includes("CONVOCATION_INCONNUE")) return "CONVOCATION_INCONNUE";
+  if (texte.includes("SEANCE_DEJA_POINTEE")) return "SEANCE_DEJA_POINTEE";
+  if (texte.includes("regle_active_unique_par_equipe")) return "SEUIL_DEJA_REGLE";
   if (texte.includes("convocation_unique")) return "DEJA_CONVOQUE";
   if (
     texte.includes("evenement_match_seulement") ||
