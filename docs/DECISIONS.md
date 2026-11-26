@@ -371,3 +371,28 @@ Mesuré sur le vrai gabarit iPhone 13 (390 × 664) : avant, le bas du bouton tom
 chaque exécution, puisqu'ils cliquent vraiment dessus.
 
 C'est aussi un confort : le pouce atteint mal le tout dernier pixel d'un écran.
+
+**D43 · 26 nov. 2026 · Nassim dit quoi faire, dans l'ordre qu'il veut ; les paliers
+deviennent une liste de contrôle à solder à la fin, plus un calendrier à suivre.**
+Pourquoi : il voit l'application vivre et sait mieux que le plan ce qu'il a besoin de
+regarder ensuite. Le plan a été écrit avant d'avoir rien sous les yeux.
+
+Ce qui ne change pas, et qui n'est pas négociable :
+
+1. **Rien hors du périmètre de `docs/PRD.md`.** Une idée qui en sort est notée dans
+   `docs/IDEES-HORS-PERIMETRE.md` et n'est pas codée. C'est la règle de `CLAUDE.md`, et
+   elle protège les 150 heures du projet.
+2. **Chaque table métier garde son `club_id`, sa RLS et ses tests** — dans la même
+   migration. Travailler hors ordre ne veut pas dire travailler sans filet.
+3. **`docs/PLAN.md` reste le registre** : chaque chose faite y est cochée, même faite
+   hors de son palier. À la fin, on relit la liste et on solde ce qui manque.
+
+Ce que je dirai à chaque demande, en une ligne : si c'est **dans le PRD et faisable tout
+de suite**, si c'est **dans le PRD mais bloqué par autre chose** (et par quoi), ou si
+c'est **hors périmètre** (et je le note au lieu de le coder).
+
+**Trois choses ne peuvent pas glisser**, quel que soit l'ordre :
+- la **mesure d'une vraie vidéo iPhone à 240 images/s** — risque n° 1, toujours pas levé ;
+- la **mise en service au club le 24 janvier**, qui demande présence et notifications ;
+- l'**essai à blanc du 24 février**, qui donne l'erreur type de chaque test — sans elle,
+  aucun « progrès » ne peut être affirmé le 3 mars.

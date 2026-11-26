@@ -93,6 +93,24 @@ Elles sont dans **`docs/QUESTIONS-POUR-NASSIM.md`** (16 points). Quatre comptent
 
 ---
 
+## Comment on travaille maintenant (décision D43)
+
+**Tu dis ce que tu veux voir ou essayer ; je le fais, dans l'ordre que tu veux.** Les
+paliers ci-dessous ne sont plus un calendrier à suivre mais une **liste de contrôle à
+solder à la fin** : tout ce qui est fait y est coché, même fait hors de son palier.
+
+À chaque demande je te réponds en une ligne : c'est dans le PRD et faisable tout de
+suite · c'est dans le PRD mais il faut d'abord telle chose · c'est hors périmètre, je le
+note dans `docs/IDEES-HORS-PERIMETRE.md` au lieu de le coder.
+
+**Trois échéances ne peuvent pas glisser**, quel que soit l'ordre :
+
+| Quand | Quoi | Pourquoi ça ne peut pas attendre |
+|---|---|---|
+| dès que possible | mesurer une **vraie vidéo iPhone à 240 images/s** | risque n° 1 du projet, jamais levé |
+| 24 janv. 2027 | mise en service au club | demande la présence et les notifications |
+| 24 févr. 2027 | essai à blanc | donne l'erreur type de chaque test — sans elle, aucun « progrès » n'est affirmable le 3 mars |
+
 ## Palier en cours
 **Palier 2 — Club et rôles** · Codé le 26 novembre 2026, en avance sur le calendrier.
 Spécification : `docs/specs/palier-2.md`.
