@@ -161,9 +161,20 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 - [ ] Recette validée
 
 ### Palier 3 · Joueurs · 28 déc. – 3 janv.
-- [ ] M02-F01 à F04 (E06, E07)
-- [ ] T07 « non évalué »
-- [ ] Effectif seniors R3 et réserve saisi
+*Spécification : `docs/specs/palier-3.md`. Codé en avance, le 26 novembre.*
+- [x] Spécification écrite (M02-F01 à F04, T03 entier, T07, journal des accès, RGPD)
+- [x] Migration `0003_joueurs.sql` : `joueurs`, `joueurs_equipes`, RLS et politiques
+      dans la même migration, trois fonctions d'écriture, journal des consultations
+- [x] M02-F01 à F04 (E06, E07) sur la vraie base ; la maquette déménage sous `/demo`
+- [x] T07 « non évalué » : tout l'effectif, tant qu'aucun protocole n'existe (palier 5)
+- [x] **T03 en entier** : un joueur ne lit que sa propre fiche, vérifié en base
+- [x] Relue par `revue-securite` : **deux failles bloquantes** trouvées et reproduites,
+      fermées puis revérifiées (D34 à D38)
+- [ ] Écran pour lier une fiche au compte d'un joueur : la fonction existe en base
+      (`rattacher_compte_au_joueur`), l'écran reste à faire
+- [ ] Relecture `verificateur` contre la spec du palier
+- [ ] **Migrations 0002 et 0003 à jouer par Nassim** (`docs/APPLIQUER-UNE-MIGRATION.md`)
+- [ ] Effectif seniors R3 et réserve réel saisi *(question 12)*
 - [ ] Recette validée
 
 ### Palier 4 · Présence et notifications · 4 janv. – 24 janv.

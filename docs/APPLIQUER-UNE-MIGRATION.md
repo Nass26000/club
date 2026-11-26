@@ -68,6 +68,7 @@ Les parcours du palier doivent passer aussi.
 |---|---|---|
 | `0001_profiles.sql` | table des comptes, RLS, déclencheur d'inscription | **oui**, 25 nov. 2026 |
 | `0002_club_et_roles.sql` | clubs, saisons, équipes, adhésions, invitations, journal d'audit, RLS partout | **à jouer** |
+| `0003_joueurs.sql` | fiches joueurs, rattachement aux équipes, T03, journal des accès | **à jouer, après la 0002** |
 
 ---
 
