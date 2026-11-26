@@ -22,6 +22,12 @@ export const CODES_ERREUR_BASE = [
   "FICHE_JOUEUR_INVALIDE",
   /** Date de naissance dans le futur. */
   "DATE_DANS_LE_FUTUR",
+  /** On ne lie une fiche qu'au compte d'un membre du club (D34). */
+  "COMPTE_PAS_MEMBRE_DU_CLUB",
+  /** Cette fiche est déjà liée à un autre compte. */
+  "FICHE_DEJA_RATTACHEE",
+  /** Ce compte a déjà une fiche dans ce club. */
+  "COMPTE_DEJA_UNE_FICHE",
   "TROP_DE_CLUBS",
   "NOM_DE_CLUB_INVALIDE",
   "NOM_DE_SAISON_INVALIDE",
@@ -84,6 +90,12 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
 
   if (texte.includes("DERNIER_RESPONSABLE")) return "DERNIER_RESPONSABLE";
   if (texte.includes("DATE_DE_NAISSANCE_DANS_LE_FUTUR")) return "DATE_DANS_LE_FUTUR";
+  if (texte.includes("COMPTE_PAS_MEMBRE_DU_CLUB")) return "COMPTE_PAS_MEMBRE_DU_CLUB";
+  if (texte.includes("FICHE_DEJA_RATTACHEE")) return "FICHE_DEJA_RATTACHEE";
+  if (texte.includes("joueur_un_compte_par_club")) return "COMPTE_DEJA_UNE_FICHE";
+  // `FICHE_INCONNUE` dit volontairement la même chose qu'un refus de droit :
+  // on ne confirme jamais qu'une fiche existe.
+  if (texte.includes("FICHE_INCONNUE")) return "ACCES_REFUSE";
   if (texte.includes("rattachement_equipe_du_meme_club")) {
     return /on table "equipes"|table « equipes »/iu.test(texte)
       ? "EQUIPE_AVEC_MEMBRES"

@@ -19,6 +19,7 @@ import {
   detacherEquipe,
   lireJoueur,
   modifierJoueur,
+  rattacherCompte,
   rattacherEquipe,
   supprimerJoueur,
   type ChampsJoueur,
@@ -165,6 +166,22 @@ export async function detacher(donnees: FormData): Promise<void> {
     retour(`/joueurs/${joueurId}`, codeDe(souci));
   }
   retour(`/joueurs/${joueurId}`);
+}
+
+/**
+ * Lie la fiche au compte d'un membre du club, ou l'en détache (champ vide).
+ * Toute la vérification est faite par la base (D34) : on ne décide rien ici.
+ */
+export async function lierCompte(donnees: FormData): Promise<void> {
+  const joueurId = texte(donnees, "joueurId", 40);
+  const compteId = texte(donnees, "compteId", 40);
+
+  try {
+    await rattacherCompte(joueurId, compteId.length > 0 ? compteId : null);
+  } catch (souci) {
+    retour(`/joueurs/${joueurId}`, codeDe(souci));
+  }
+  retour(`/joueurs/${joueurId}`, undefined, "enregistre=1");
 }
 
 /** Aide au développement : remplir un club vide avec des joueurs inventés. */

@@ -3,10 +3,16 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { FormulaireJoueur } from "@/components/FormulaireJoueur";
-import { listerEquipes } from "@/lib/club/depot";
+import { listerEquipes, listerMembres } from "@/lib/club/depot";
 import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
-import { detacher, enregistrerFiche, rattacher, supprimerFiche } from "@/lib/joueurs/actions";
+import {
+  detacher,
+  enregistrerFiche,
+  lierCompte,
+  rattacher,
+  supprimerFiche,
+} from "@/lib/joueurs/actions";
 import { journaliserAccesFiche, lireAccesFiche, lireJoueur } from "@/lib/joueurs/depot";
 import {
   ageALaDate,
@@ -101,6 +107,19 @@ export default async function PageFicheJoueur({
   const dejaRattache = new Set(rattachements.map((lien) => lien.equipeId));
   const equipesDisponibles = equipes.filter((equipe) => !dejaRattache.has(equipe.id));
   const acces = estResponsable ? await lireAccesFiche(joueur.id) : [];
+
+  // Les membres du club à qui proposer de lier la fiche. On n'en propose que
+  // des membres : la base refuse tout le reste (D34). Le staff est exclu —
+  // on lie une fiche au compte du joueur, pas à celui d'un éducateur.
+  const membres = estResponsable ? await listerMembres(clubId) : [];
+  const membresALier = membres
+    .filter((membre) => membre.role === "joueur" && membre.fin === null)
+    .filter(
+      (membre, index, liste) =>
+        liste.findIndex((autre) => autre.userId === membre.userId) === index
+    );
+  const nomDuCompte =
+    membres.find((membre) => membre.userId === joueur.userId)?.nom ?? null;
 
   return (
     <Cadre
@@ -270,6 +289,60 @@ export default async function PageFicheJoueur({
         </p>
         <p className="mt-2 text-xs text-secondaire">{textes.fiche.resultatsPlusTard}</p>
       </section>
+
+      {/* ---------------- Compte du joueur ---------------- */}
+      {estResponsable ? (
+        <section className="panneau mb-4" data-test="section-compte">
+          <h2 className="text-base">{textes.fiche.titreCompte}</h2>
+          <p className="mt-1 text-xs text-secondaire">{textes.fiche.sousTitreCompte}</p>
+
+          {joueur.userId === null ? (
+            <p className="mt-3 text-sm text-secondaire" data-test="compte-non-lie">
+              {textes.fiche.compteNonLie}
+            </p>
+          ) : (
+            <p className="mt-3 text-sm text-texte" data-test="compte-lie">
+              {textes.fiche.compteLie} {nomDuCompte ?? textes.accueil.sansNom}
+            </p>
+          )}
+
+          {joueur.userId === null ? (
+            membresALier.length === 0 ? (
+              <p className="mt-3 text-sm text-secondaire">{textes.fiche.aucunMembreALier}</p>
+            ) : (
+              <form action={lierCompte} className="mt-3 space-y-2">
+                <input type="hidden" name="joueurId" value={joueur.id} />
+                <label className="etiquette" htmlFor="compteId">
+                  {textes.fiche.lierCompte}
+                </label>
+                <select id="compteId" name="compteId" className="champ" defaultValue="">
+                  <option value="">{textes.fiche.compteNonLie}</option>
+                  {membresALier.map((membre) => (
+                    <option key={membre.userId} value={membre.userId}>
+                      {membre.nom ?? textes.accueil.sansNom}
+                    </option>
+                  ))}
+                </select>
+                <button type="submit" className="bouton-secondaire w-full" data-test="lier-compte">
+                  {textes.fiche.lierCompte}
+                </button>
+              </form>
+            )
+          ) : (
+            <form action={lierCompte} className="mt-3">
+              <input type="hidden" name="joueurId" value={joueur.id} />
+              <input type="hidden" name="compteId" value="" />
+              <button
+                type="submit"
+                className="w-full py-2 text-sm text-erreur underline"
+                data-test="delier-compte"
+              >
+                {textes.fiche.delierCompte}
+              </button>
+            </form>
+          )}
+        </section>
+      ) : null}
 
       {/* ---------------- Journal des accès ---------------- */}
       {estResponsable ? (

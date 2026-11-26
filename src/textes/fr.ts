@@ -130,6 +130,11 @@ export const textes = {
     ficheJoueurInvalide:
       "Cette fiche ne peut pas être enregistrée : vérifiez le nom, la date de naissance, les postes et le numéro.",
     dateDansLeFutur: "Une date de naissance ne peut pas être dans le futur.",
+    comptePasMembreDuClub:
+      "Cette personne n'est pas membre du club. Invitez-la d'abord : on ne rattache personne à un club sans son accord.",
+    ficheDejaRattachee:
+      "Cette fiche est déjà liée à un autre compte. Détachez-le d'abord si c'est une erreur.",
+    compteDejaUneFiche: "Ce compte a déjà une fiche dans ce club.",
     equipeAvecMembres:
       "Cette équipe porte encore le rôle de quelqu'un. Retirez-la d'abord de la fiche de ce membre : la supprimer lui ferait perdre son rôle sans qu'il le sache.",
     tropDeClubs: "Vous êtes déjà responsable de trop de clubs.",
@@ -286,6 +291,14 @@ export const textes = {
     representantNom: "Nom du représentant légal",
     representantContact: "Contact (téléphone ou e-mail)",
     consentementRepresentant: "Le représentant légal a donné son accord",
+    titreCompte: "Compte du joueur",
+    sousTitreCompte:
+      "Lier la fiche au compte du joueur lui permet de la consulter — et seulement la sienne. Il faut qu'il soit déjà membre du club.",
+    compteLie: "Lié au compte de",
+    compteNonLie: "Aucun compte lié : personne ne consulte cette fiche en son nom.",
+    lierCompte: "Lier à un compte",
+    delierCompte: "Détacher le compte",
+    aucunMembreALier: "Aucun membre du club n'est disponible. Invitez d'abord le joueur.",
     titreAcces: "Qui a consulté cette fiche",
     sousTitreAcces:
       "Les dernières consultations par quelqu'un d'autre que le joueur. Une par personne et par tranche de dix minutes.",

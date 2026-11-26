@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
 
 test.describe("effectif (E06)", () => {
   test("liste les 40 joueurs du club de démonstration", async ({ page }) => {
-    await page.goto("/effectif");
+    await page.goto("/demo/effectif");
 
     await expect(page.getByRole("heading", { name: "Effectif", exact: true })).toBeVisible();
     await expect(page.getByTestId("bandeau-demo")).toContainText("données fictives");
@@ -17,7 +17,7 @@ test.describe("effectif (E06)", () => {
   });
 
   test("filtre par poste et par équipe", async ({ page }) => {
-    await page.goto("/effectif");
+    await page.goto("/demo/effectif");
 
     await page.getByLabel("Poste").selectOption("gardien");
     await page.getByLabel("Équipe").selectOption({ label: "Seniors R3" });
@@ -35,7 +35,7 @@ test.describe("effectif (E06)", () => {
   });
 
   test("dit clairement quand aucun joueur ne correspond", async ({ page }) => {
-    await page.goto("/effectif?q=zzzzz");
+    await page.goto("/demo/effectif?q=zzzzz");
     await expect(page.getByTestId("aucun-joueur")).toBeVisible();
     await expect(page.getByTestId("nombre-joueurs")).toContainText("0");
   });
@@ -43,10 +43,10 @@ test.describe("effectif (E06)", () => {
 
 test.describe("fiche joueur (E07)", () => {
   test("affiche mesures brutes, marge, rang, présence et temps de jeu", async ({ page }) => {
-    await page.goto("/effectif");
+    await page.goto("/demo/effectif");
     await page.getByTestId("joueur").first().click();
 
-    await expect(page).toHaveURL(/\/joueurs\//u);
+    await expect(page).toHaveURL(/\/demo\/joueurs\//u);
     await expect(page.getByTestId("nom-joueur")).toBeVisible();
 
     // Mesure brute + unité + marge, jamais une note globale.
@@ -64,7 +64,7 @@ test.describe("fiche joueur (E07)", () => {
   });
 
   test("montre « non évalué » pour un joueur sans test", async ({ page }) => {
-    await page.goto("/effectif");
+    await page.goto("/demo/effectif");
     const sansTest = page.getByTestId("joueur").filter({ hasText: "non évalué" });
     await expect(sansTest.first()).toBeVisible();
 
@@ -73,7 +73,7 @@ test.describe("fiche joueur (E07)", () => {
   });
 
   test("chaque champ de la fiche se modifie depuis l'écran", async ({ page }) => {
-    await page.goto("/joueurs/j-eq-reserve-4");
+    await page.goto("/demo/joueurs/j-eq-reserve-4");
 
     await page.getByTestId("modifier").click();
     // On note ce qu'on trouve, pour tout remettre en place à la fin :

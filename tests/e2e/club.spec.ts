@@ -1,6 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 import { tableExiste } from "../rls/aide";
+import { CONFIGURE, compteJetable, creerClub, sInscrire } from "./aide";
 
 /**
  * Parcours du Palier 2 : créer un club, le régler, inviter quelqu'un, changer
@@ -11,40 +12,7 @@ import { tableExiste } from "../rls/aide";
  * parcours sont mis de côté plutôt que rouges.
  */
 
-const CONFIGURE =
-  (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").length > 0 &&
-  (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "").length > 0;
-
 let tablesPretes: boolean | null = null;
-
-function compteJetable(etiquette: string) {
-  const suffixe = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  return {
-    nom: `Essai ${etiquette}`,
-    email: `essai-${etiquette}-${suffixe}@clubxi-test.fr`,
-    motDePasse: `motdepasse-${suffixe}`,
-  };
-}
-
-async function sInscrire(page: Page, etiquette: string) {
-  const compte = compteJetable(etiquette);
-  await page.goto("/connexion");
-  await page.getByTestId("onglet-inscription").click();
-  await page.getByLabel("Nom et prénom").fill(compte.nom);
-  await page.getByLabel("Adresse e-mail").fill(compte.email);
-  await page.getByLabel("Mot de passe").fill(compte.motDePasse);
-  await page.getByTestId("envoyer").click();
-  await expect(page).toHaveURL(/\/accueil$/u);
-  return compte;
-}
-
-/** Crée le club avec les valeurs fictives proposées, sous un nom reconnaissable. */
-async function creerClub(page: Page, nom: string) {
-  await page.goto("/club/nouveau");
-  await page.getByLabel("Nom du club").fill(nom);
-  await page.getByTestId("bouton-creer-club").click();
-  await expect(page).toHaveURL(/\/club\/parametres/u);
-}
 
 test.describe("club et rôles", () => {
   test.skip(!CONFIGURE, "projet Supabase « dev » pas encore configuré (.env.local)");
