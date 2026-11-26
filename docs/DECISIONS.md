@@ -342,3 +342,21 @@ journal, avec sa date de naissance. Le TRD §9 demande « données minimales » 
 Deux issues possibles, à trancher avec la question 15 (durée de conservation) : filtrer
 les colonnes sensibles pour les fiches joueurs, ou purger le journal au-delà d'une durée
 décidée. **À régler avant la mise en service du 24 janvier.**
+
+**D41 · 26 nov. 2026 · Une politique de lecture juge sur les colonnes de la ligne, jamais
+en relisant la table.** `joueur_lecture` appelait `voit_le_joueur(id)`, qui va rechercher
+la ligne dans `public.joueurs` pour décider. Pendant un `insert … returning` — ce que fait
+`supabase-js` dès qu'on demande la ligne créée — la ligne tout juste écrite n'est pas
+encore visible à une requête de la même commande : la fonction ne trouvait rien,
+répondait « non », et PostgreSQL refusait.
+
+La fiche était pourtant écrite. L'écran annonçait une erreur, la personne recommençait, et
+chaque clic laissait une fiche de plus derrière lui.
+
+Comment c'est passé entre les mailles : la migration avait bien été jouée sur un
+PostgreSQL jetable, mais avec un `insert` **sans** `returning`. Le défaut n'est apparu
+qu'au premier vrai appel depuis l'application. Corrigé par `0004_lecture_fiche.sql`.
+
+**La leçon pour les paliers suivants** : toute politique de lecture doit être essayée avec
+un `insert … returning`, pas seulement avec un `select`. C'est le chemin normal de
+l'application, pas un cas tordu.

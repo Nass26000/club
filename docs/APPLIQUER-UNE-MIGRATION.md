@@ -67,8 +67,9 @@ Les parcours du palier doivent passer aussi.
 | Fichier | Ce qu'elle crée | Jouée ? |
 |---|---|---|
 | `0001_profiles.sql` | table des comptes, RLS, déclencheur d'inscription | **oui**, 25 nov. 2026 |
-| `0002_club_et_roles.sql` | clubs, saisons, équipes, adhésions, invitations, journal d'audit, RLS partout | **à jouer** |
-| `0003_joueurs.sql` | fiches joueurs, rattachement aux équipes, T03, journal des accès | **à jouer, après la 0002** |
+| `0002_club_et_roles.sql` | clubs, saisons, équipes, adhésions, invitations, journal d'audit, RLS partout | **oui**, 26 nov. 2026 |
+| `0003_joueurs.sql` | fiches joueurs, rattachement aux équipes, T03, journal des accès | **oui**, 26 nov. 2026 |
+| `0004_lecture_fiche.sql` | corrige la politique de lecture : `insert … returning` se refusait lui-même | **à jouer** |
 
 ---
 
