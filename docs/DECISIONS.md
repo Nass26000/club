@@ -440,3 +440,59 @@ motifs d'absence, que le TRD §9 traite avec prudence.
 Retenu : le joueur voit SA série et SON taux sur sa fiche ; le tableau d'équipe reste au
 staff. À rouvrir si tu veux un classement de présence visible de tous — ce serait alors
 sans les motifs.
+
+**D48 · 27 nov. 2026 · L'évaluateur d'un atelier est un entraîneur du club, et seul le
+responsable le nomme.** Le lien « évaluateur » donne le droit de saisir ET de lire les
+résultats de l'atelier : il ne s'écrit donc pas comme une colonne ordinaire, exactement
+comme le lien entre une fiche et un compte (D34).
+
+Deux abus fermés, reproduits par la relecture : un entraîneur s'inscrivait comme
+évaluateur de l'atelier d'un collègue et lisait les résultats d'équipes qu'il n'encadre
+pas, journée encore en brouillon ; et le responsable pouvait nommer n'importe qui — un
+joueur, ou lui-même — ce qui contournait les deux « Non » de la matrice (« Saisir
+résultats : Responsable = Non, Joueur = Non »).
+
+**D49 · 27 nov. 2026 · Une journée publiée est figée, et un garde-fou qui ne sait pas
+refuse.** Trois trous dans le gel, tous reproduits :
+
+- les **vidéos** n'étaient pas gelées : on pouvait déplacer les images de départ et
+  d'arrivée d'une mesure publiée, et la mesure affichée ne correspondait plus à sa preuve ;
+- **supprimer l'atelier ou la journée** effaçait des résultats publiés **sans un mot** :
+  la cascade supprimait le parent avant que le déclencheur ne cherche son statut, qui
+  valait alors NULL — et le test laissait passer. Un garde-fou qui s'ouvre quand il ne
+  sait pas ne garde rien : il refuse désormais sur NULL, et les mesures retiennent leur
+  atelier (`on delete restrict`) ;
+- le **protocole d'un atelier** était remplaçable : des secondes « plus bas = meilleur »
+  déjà publiées se relisaient en mètres « plus haut = meilleur », sans toucher au
+  protocole. Un atelier change d'évaluateur ou de groupe, jamais de protocole.
+
+**D50 · 27 nov. 2026 · L'erreur type peut passer d'estimée à mesurée, une fois, et
+seulement en changeant de valeur.** Le verrou d'EVAL-F02 gelait tout, erreur type
+comprise. Or l'erreur type **se mesure entre l'essai à blanc du 24 février et la semaine 0
+du 3 mars** — donc forcément après que des tentatives existent. Le protocole de preuve
+était impossible : la seule issue aurait été une version 2, et deux versions ne se
+comparent jamais.
+
+La transition est étroite : d'estimée à mesurée, et la valeur doit changer en même temps.
+Cocher « mesurée » sans rien mesurer est refusé — ce serait présenter une estimation
+comme un étalonnage, ce qu'EVAL-F06 interdit.
+
+**D51 · 27 nov. 2026 · L'évaluateur d'un atelier mesure tous les joueurs de son atelier,
+même hors de ses équipes.** C'est une entorse assumée au « ses équipes » de la matrice, et
+elle vient d'EVAL-F01 : les trois ateliers se découpent **par poste** — gardiens et
+défenseurs, milieux, attaquants — à travers tout le club, pas par équipe. L'entraîneur des
+milieux mesure donc les milieux des seniors et de la réserve.
+
+Ce n'est tenable que parce que D48 ferme le robinet : on ne devient pas évaluateur tout
+seul. Sans lui, ce serait un libre-service.
+
+**D52 · 27 nov. 2026 · Les protocoles portent un `catalogue_code`, dès maintenant.** La
+bibliothèque de tests appartient au club — l'erreur type du sprint 30 m, c'est la
+variation mesurée **avec ce chronomètre, ce terrain, ces éducateurs** — donc `protocoles`
+garde son `club_id`.
+
+Mais sans référence partagée, deux clubs auront deux identifiants pour « le même » sprint
+30 m, et plus rien ne dira que c'est le même test : le rapprochement se ferait sur un nom
+saisi à la main, où « Sprint 30 m » et « sprint 30m » ne se rencontrent jamais. La colonne
+`catalogue_code` s'ajoute donc pendant que la base est vide. La table de catalogue, elle,
+viendra avec la liste signée par les trois éducateurs.
