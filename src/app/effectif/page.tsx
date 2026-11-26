@@ -161,8 +161,16 @@ export default async function PageEffectif({
           </p>
         ) : (
           <section className="panneau" data-test="effectif-vide">
-            <p className="text-texte">{textes.effectif.effectifVide}</p>
-            <p className="mt-1 text-sm text-secondaire">{textes.effectif.effectifVideAide}</p>
+            <p className="text-texte">
+              {estResponsable
+                ? textes.effectif.effectifVide
+                : textes.effectif.effectifVidePourVous}
+            </p>
+            <p className="mt-1 text-sm text-secondaire">
+              {estResponsable
+                ? textes.effectif.effectifVideAide
+                : textes.effectif.effectifVidePourVousAide}
+            </p>
 
             {estResponsable ? (
               <form action={remplirDemonstration} className="mt-4">

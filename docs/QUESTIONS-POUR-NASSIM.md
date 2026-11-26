@@ -238,3 +238,17 @@ de changer la façon dont l'effectif est lu.
 
 **La question** : est-ce acceptable pour le pilote ? Je propose de le rouvrir au Palier 5,
 quand les vidéos arriveront — là, la trace compte vraiment.
+
+## 20. Le journal d'audit garde une copie complète de chaque fiche joueur
+
+Chaque création, modification ou suppression d'une fiche recopie la ligne entière dans le
+journal : prénom, nom, date de naissance, et pour un mineur le nom et le contact du
+représentant légal. Une fiche supprimée à la demande de la personne **survit donc dans le
+journal** (décision D40).
+
+C'est la même famille que la question 15, mais en plus sensible : là, ce sont des données
+de joueurs.
+
+**La question** : on filtre les colonnes sensibles du journal pour les fiches, ou on purge
+le journal au-delà d'une durée que tu fixes ? À régler avant la mise en service du
+24 janvier, dans les deux cas.

@@ -4,9 +4,10 @@ import { redirect } from "next/navigation";
 
 import { FormulaireJoueur } from "@/components/FormulaireJoueur";
 import { listerEquipes, listerMembres } from "@/lib/club/depot";
-import { estCodeErreurBase } from "@/lib/club/erreurs";
+import { estCodeErreurBase, estErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import {
+  consentirAuPartage,
   detacher,
   enregistrerFiche,
   lierCompte,
@@ -72,11 +73,17 @@ export default async function PageFicheJoueur({
 
   let fiche;
   try {
-    fiche = await lireJoueur(id);
+    fiche = await lireJoueur(id, clubId);
   } catch (souci) {
+    // « La base n'est pas à jour » n'est pas une erreur de la personne : elle
+    // s'affiche en orange, comme sur les autres écrans du palier.
+    const pasAJour = estErreurBase(souci) && souci.code === "BASE_PAS_A_JOUR";
     return (
       <Cadre>
-        <p className="message-erreur" data-test="message-erreur">
+        <p
+          className={pasAJour ? "message-attention" : "message-erreur"}
+          data-test={pasAJour ? "base-pas-a-jour" : "message-erreur"}
+        >
           {messageErreur(souci)}
         </p>
       </Cadre>
@@ -120,6 +127,7 @@ export default async function PageFicheJoueur({
     );
   const nomDuCompte =
     membres.find((membre) => membre.userId === joueur.userId)?.nom ?? null;
+  const estLeTitulaire = joueur.userId !== null && joueur.userId === personne.id;
 
   return (
     <Cadre
@@ -245,7 +253,7 @@ export default async function PageFicheJoueur({
               {textes.fiche.rattacher}
             </label>
             <select id="equipeId" name="equipeId" className="champ" defaultValue="">
-              <option value="">{textes.effectif.sansEquipe}</option>
+              <option value="">{textes.fiche.choisirEquipe}</option>
               {equipesDisponibles.map((equipe) => (
                 <option key={equipe.id} value={equipe.id}>
                   {equipe.nom}
@@ -284,11 +292,46 @@ export default async function PageFicheJoueur({
       <section className="panneau mb-4" data-test="section-resultats">
         <h2 className="text-base">{textes.fiche.titreResultats}</h2>
         <p className="mt-1 text-xs text-secondaire">{textes.fiche.sousTitreResultats}</p>
-        <p className="mt-3 text-lg text-secondaire" data-test="non-evalue">
-          {textes.mesure.nonEvalue}
-        </p>
+        {fiche.evalue ? null : (
+          <p className="mt-3 text-lg text-secondaire" data-test="non-evalue">
+            {textes.mesure.nonEvalue}
+          </p>
+        )}
         <p className="mt-2 text-xs text-secondaire">{textes.fiche.resultatsPlusTard}</p>
       </section>
+
+      {estLeTitulaire ? (
+        <section className="panneau mb-4" data-test="section-mon-consentement">
+          <h2 className="text-base">{textes.fiche.monConsentement}</h2>
+          <p className="mt-1 text-xs text-secondaire">{textes.fiche.monConsentementAide}</p>
+          <p className="mt-3 text-sm" data-test="etat-consentement-partage">
+            {joueur.consentementPartageLe === null
+              ? textes.fiche.pasDonne
+              : `${textes.fiche.donneLe} ${formaterHorodatage(joueur.consentementPartageLe)}`}
+          </p>
+          <form action={consentirAuPartage} className="mt-3">
+            <input type="hidden" name="joueurId" value={joueur.id} />
+            <input
+              type="hidden"
+              name="accepte"
+              value={joueur.consentementPartageLe === null ? "1" : "0"}
+            />
+            <button
+              type="submit"
+              className={
+                joueur.consentementPartageLe === null
+                  ? "bouton-principal"
+                  : "bouton-secondaire w-full"
+              }
+              data-test="bouton-consentement-partage"
+            >
+              {joueur.consentementPartageLe === null
+                ? textes.fiche.jAccepteLePartage
+                : textes.fiche.jeRetireMonAccord}
+            </button>
+          </form>
+        </section>
+      ) : null}
 
       {/* ---------------- Compte du joueur ---------------- */}
       {estResponsable ? (

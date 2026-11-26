@@ -61,6 +61,16 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.equipeIntrouvable;
     case "EQUIPE_AVEC_MEMBRES":
       return textes.erreurs.equipeAvecMembres;
+    case "EQUIPE_AVEC_JOUEURS":
+      return textes.erreurs.equipeAvecJoueurs;
+    case "RATTACHEMENT_EN_DOUBLE":
+      return textes.erreurs.rattachementEnDouble;
+    case "EQUIPE_HORS_DE_VOS_EQUIPES":
+      return textes.erreurs.equipeHorsDeVosEquipes;
+    case "DATE_TROP_ANCIENNE":
+      return textes.erreurs.dateTropAncienne;
+    case "CONSENTEMENT_DATE_DANS_LE_FUTUR":
+      return textes.erreurs.consentementDateDansLeFutur;
     case "AUCUNE_EQUIPE":
       return textes.erreurs.aucuneEquipe;
     case "FICHE_JOUEUR_INVALIDE":

@@ -17,17 +17,15 @@ import { estErreurBase, type CodeErreurBase } from "@/lib/club/erreurs";
 import {
   creerJoueur,
   detacherEquipe,
+  enregistrerConsentementPartage,
   lireJoueur,
   modifierJoueur,
   rattacherCompte,
   rattacherEquipe,
   supprimerJoueur,
-  type ChampsJoueur,
 } from "./depot";
 import { remplirEffectifFictif } from "./demonstration";
-import { estPiedFort, estPoste, type PiedFort, type Poste } from "./types";
-
-const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
+import { lireChamps } from "./saisie";
 
 function texte(donnees: FormData, nom: string, longueurMax: number): string {
   const valeur = donnees.get(nom);
@@ -47,50 +45,9 @@ function codeDe(souci: unknown): CodeErreurBase {
   return estErreurBase(souci) ? souci.code : "INATTENDUE";
 }
 
-/**
- * Lit les champs d'une fiche depuis le formulaire, ou `null` si quelque chose
- * ne va pas. Les mêmes bornes que la base : si l'une des deux changeait, la
- * personne verrait un message clair plutôt qu'une erreur de PostgreSQL.
- */
-function lireChamps(donnees: FormData): ChampsJoueur | null {
-  const prenom = texte(donnees, "prenom", 60);
-  const nom = texte(donnees, "nom", 60);
-  const dateNaissance = texte(donnees, "dateNaissance", 10);
-
-  if (prenom.length === 0 || nom.length === 0) return null;
-  if (!FORME_DATE.test(dateNaissance)) return null;
-  // Une date de naissance future est refusée ici ET par la base.
-  if (dateNaissance >= new Date().toISOString().slice(0, 10)) return null;
-
-  const postes = donnees.getAll("postes").filter((valeur): valeur is Poste => estPoste(valeur));
-  if (postes.length === 0 || postes.length > 4) return null;
-
-  const brutPied = donnees.get("piedFort");
-  const piedFort: PiedFort = estPiedFort(brutPied) ? brutPied : "droit";
-
-  const brutNumero = texte(donnees, "numero", 3);
-  let numero: number | null = null;
-  if (brutNumero.length > 0) {
-    const lu = Number(brutNumero);
-    if (!Number.isInteger(lu) || lu < 1 || lu > 99) return null;
-    numero = lu;
-  }
-
-  const representantNom = texte(donnees, "representantLegalNom", 120);
-  const representantContact = texte(donnees, "representantLegalContact", 180);
-
-  return {
-    prenom,
-    nom,
-    dateNaissance,
-    postes,
-    piedFort,
-    numero,
-    consentementDonnees: donnees.get("consentementDonnees") !== null,
-    representantLegalNom: representantNom.length > 0 ? representantNom : null,
-    representantLegalContact: representantContact.length > 0 ? representantContact : null,
-    consentementRepresentant: donnees.get("consentementRepresentant") !== null,
-  };
+/** La date du jour, pour borner la saisie exactement comme la base. */
+function aujourdhui(): string {
+  return new Date().toISOString().slice(0, 10);
 }
 
 // ---------------------------------------------------------------------------
@@ -99,7 +56,7 @@ export async function creerFiche(donnees: FormData): Promise<void> {
   const { clubId } = await lireClubActif();
   if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
 
-  const champs = lireChamps(donnees);
+  const champs = lireChamps(donnees, aujourdhui());
   if (champs === null) retour("/joueurs/nouveau", "FICHE_JOUEUR_INVALIDE");
 
   const equipeId = texte(donnees, "equipeId", 40);
@@ -116,10 +73,13 @@ export async function creerFiche(donnees: FormData): Promise<void> {
 
 export async function enregistrerFiche(donnees: FormData): Promise<void> {
   const joueurId = texte(donnees, "joueurId", 40);
-  const champs = lireChamps(donnees);
+  const { clubId } = await lireClubActif();
+  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+
+  const champs = lireChamps(donnees, aujourdhui());
   if (champs === null) retour(`/joueurs/${joueurId}`, "FICHE_JOUEUR_INVALIDE", "modifier=1");
 
-  const fiche = await lireJoueur(joueurId);
+  const fiche = await lireJoueur(joueurId, clubId);
   if (fiche === null) retour("/effectif", "ACCES_REFUSE");
 
   try {
@@ -178,6 +138,23 @@ export async function lierCompte(donnees: FormData): Promise<void> {
 
   try {
     await rattacherCompte(joueurId, compteId.length > 0 ? compteId : null);
+  } catch (souci) {
+    retour(`/joueurs/${joueurId}`, codeDe(souci));
+  }
+  retour(`/joueurs/${joueurId}`, undefined, "enregistre=1");
+}
+
+/**
+ * Le joueur donne — ou retire — son accord pour partager sa carte de résultats.
+ * Seul le titulaire de la fiche y arrive : la base refuse tout le monde d'autre
+ * (D36), et l'écran n'affiche le bouton qu'à lui.
+ */
+export async function consentirAuPartage(donnees: FormData): Promise<void> {
+  const joueurId = texte(donnees, "joueurId", 40);
+  const accepte = donnees.get("accepte") === "1";
+
+  try {
+    await enregistrerConsentementPartage(joueurId, accepte);
   } catch (souci) {
     retour(`/joueurs/${joueurId}`, codeDe(souci));
   }

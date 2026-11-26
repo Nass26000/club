@@ -45,6 +45,16 @@ export const dynamic = "force-dynamic";
 
 type Parametres = { erreur?: string };
 
+/**
+ * Nomme la table touchée, en français. Une cascade de « sinon » finissait par
+ * appeler « une invitation » tout ce qu'elle ne connaissait pas : dès que les
+ * fiches joueurs sont arrivées, le journal annonçait « Accès · une invitation ».
+ */
+function libelleTableAudit(table: string): string {
+  const libelles: Record<string, string> = textes.parametres.auditTables;
+  return libelles[table] ?? textes.parametres.auditTables.autre;
+}
+
 /** Liste déroulante des équipes du club, pour rattacher un rôle ou une invitation. */
 function ChoixEquipe({
   equipes,
@@ -675,17 +685,7 @@ export default async function PageParametres({
                 <span className="text-texte">
                   {textes.parametres.auditActions[ligne.action]}
                 </span>
-                {` · ${
-                  ligne.tableCible === "clubs"
-                    ? textes.parametres.auditTables.clubs
-                    : ligne.tableCible === "saisons"
-                      ? textes.parametres.auditTables.saisons
-                      : ligne.tableCible === "equipes"
-                        ? textes.parametres.auditTables.equipes
-                        : ligne.tableCible === "adhesions"
-                          ? textes.parametres.auditTables.adhesions
-                          : textes.parametres.auditTables.invitations
-                } · ${formaterHorodatage(ligne.horodatage)}`}
+                {` · ${libelleTableAudit(ligne.tableCible)} · ${formaterHorodatage(ligne.horodatage)}`}
                 {ligne.auteurNom === null ? "" : ` · ${ligne.auteurNom}`}
               </li>
             ))}

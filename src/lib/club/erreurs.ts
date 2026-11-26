@@ -14,8 +14,18 @@ export const CODES_ERREUR_BASE = [
   "SAISON_AVEC_EQUIPES",
   /** Équipe qui n'appartient pas à ce club. */
   "EQUIPE_INTROUVABLE",
-  /** Équipe encore rattachée à un rôle ou à un joueur. */
+  /** Équipe encore rattachée au rôle de quelqu'un. */
   "EQUIPE_AVEC_MEMBRES",
+  /** Équipe encore rattachée à des joueurs. */
+  "EQUIPE_AVEC_JOUEURS",
+  /** Ce joueur est déjà dans cette équipe sur cette période. */
+  "RATTACHEMENT_EN_DOUBLE",
+  /** Un entraîneur ne crée une fiche que dans l'une de ses équipes. */
+  "EQUIPE_HORS_DE_VOS_EQUIPES",
+  /** Date de naissance de plus de cent ans. */
+  "DATE_TROP_ANCIENNE",
+  /** Un consentement ne peut pas être daté du futur. */
+  "CONSENTEMENT_DATE_DANS_LE_FUTUR",
   /** Le club n'a aucune équipe : rien à quoi rattacher un joueur. */
   "AUCUNE_EQUIPE",
   /** Fiche joueur invalide (nom, date, postes, numéro). */
@@ -90,6 +100,18 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
 
   if (texte.includes("DERNIER_RESPONSABLE")) return "DERNIER_RESPONSABLE";
   if (texte.includes("DATE_DE_NAISSANCE_DANS_LE_FUTUR")) return "DATE_DANS_LE_FUTUR";
+  if (texte.includes("DATE_DE_NAISSANCE_TROP_ANCIENNE")) return "DATE_TROP_ANCIENNE";
+  if (texte.includes("CONSENTEMENT_DATE_DANS_LE_FUTUR")) return "CONSENTEMENT_DATE_DANS_LE_FUTUR";
+  if (texte.includes("RATTACHEMENT_EN_DOUBLE")) return "RATTACHEMENT_EN_DOUBLE";
+  if (texte.includes("EQUIPE_HORS_DE_VOS_EQUIPES")) return "EQUIPE_HORS_DE_VOS_EQUIPES";
+  if (texte.includes("rattachement_dates_dans_l_ordre")) return "DATES_DANS_LE_MAUVAIS_ORDRE";
+  // Une équipe qui porte encore des JOUEURS, ce n'est pas la même chose qu'une
+  // équipe qui porte encore le rôle d'un éducateur : le geste à faire diffère.
+  if (texte.includes("rattachement_equipe_du_meme_club")) {
+    return /on table "equipes"|table « equipes »/iu.test(texte)
+      ? "EQUIPE_AVEC_JOUEURS"
+      : "EQUIPE_INTROUVABLE";
+  }
   if (texte.includes("COMPTE_PAS_MEMBRE_DU_CLUB")) return "COMPTE_PAS_MEMBRE_DU_CLUB";
   if (texte.includes("FICHE_DEJA_RATTACHEE")) return "FICHE_DEJA_RATTACHEE";
   if (texte.includes("joueur_un_compte_par_club")) return "COMPTE_DEJA_UNE_FICHE";

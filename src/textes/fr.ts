@@ -130,6 +130,14 @@ export const textes = {
     ficheJoueurInvalide:
       "Cette fiche ne peut pas être enregistrée : vérifiez le nom, la date de naissance, les postes et le numéro.",
     dateDansLeFutur: "Une date de naissance ne peut pas être dans le futur.",
+    dateTropAncienne: "Cette date de naissance remonte à plus de cent ans. Vérifiez-la.",
+    consentementDateDansLeFutur: "Un consentement ne peut pas être daté du futur.",
+    rattachementEnDouble:
+      "Ce joueur est déjà dans cette équipe sur cette période. Retirez-le d'abord si vous voulez changer les dates.",
+    equipeHorsDeVosEquipes:
+      "Vous ne pouvez créer une fiche que dans une équipe que vous entraînez. Demandez au responsable du club pour les autres.",
+    equipeAvecJoueurs:
+      "Cette équipe compte encore des joueurs. Retirez-les de l'équipe depuis leur fiche avant de la supprimer.",
     comptePasMembreDuClub:
       "Cette personne n'est pas membre du club. Invitez-la d'abord : on ne rattache personne à un club sans son accord.",
     ficheDejaRattachee:
@@ -204,6 +212,9 @@ export const textes = {
     ajouterJoueur: "Ajouter un joueur",
     effectifVide: "Cet effectif est vide.",
     effectifVideAide: "Ajoutez vos joueurs un par un, ou commencez avec un effectif inventé.",
+    effectifVidePourVous: "Aucun joueur dans vos équipes.",
+    effectifVidePourVousAide:
+      "Vous voyez les joueurs des équipes que vous entraînez. Le club en compte peut-être d'autres ailleurs.",
     remplirDemo: "Remplir avec un effectif fictif",
     remplirDemoAide:
       "Crée 40 joueurs inventés, répartis entre les deux équipes, pour voir l'application vivre. À remplacer par votre vrai effectif : vous pourrez les modifier ou les supprimer un par un.",
@@ -211,10 +222,9 @@ export const textes = {
     numeroDoublon: "Numéro en double dans l'équipe",
     lienMaquette: "Voir la maquette (présence, résultats, temps de jeu)",
     lienMaquetteAide:
-      "Ces trois sections arrivent aux paliers suivants. La maquette montre à quoi elles ressembleront.",
+      "La présence, les résultats et le temps de jeu ne sont pas encore en service. La maquette, sur des joueurs inventés, montre à quoi ils ressembleront.",
     presence: "Présence",
     matchs: "Matchs",
-    voirLaFiche: "Voir la fiche",
   },
 
   fiche: {
@@ -240,7 +250,6 @@ export const textes = {
     rang: "Rang",
     sur: "sur",
     exAequo: "ex aequo",
-    evolution: "Évolution",
     progres: "Progrès",
     recul: "Recul",
     incertain: "Incertain",
@@ -273,12 +282,13 @@ export const textes = {
     equipes: "Équipes",
     aucuneEquipe: "Ce joueur n'est rattaché à aucune équipe.",
     rattacher: "Rattacher à une équipe",
+    choisirEquipe: "Choisir une équipe…",
     detacher: "Retirer de l'équipe",
     depuisLe: "depuis le",
     titreConsentements: "Consentements",
     sousTitreConsentements:
       "Un consentement est enregistré avec sa date. Décocher efface la date.",
-    consentementDonnees: "Consent au traitement de ses données",
+    consentementDonnees: "Consentement au traitement de ses données",
     consentementPartage: "Accepte de partager sa carte de résultats",
     consentementPartageAuJoueur:
       "Le partage de la carte de résultats ne se coche pas ici : c'est au joueur de le donner lui-même, depuis son compte. Un consentement donné par le club ne vaudrait rien.",
@@ -291,6 +301,11 @@ export const textes = {
     representantNom: "Nom du représentant légal",
     representantContact: "Contact (téléphone ou e-mail)",
     consentementRepresentant: "Le représentant légal a donné son accord",
+    monConsentement: "Partager ma carte de résultats",
+    monConsentementAide:
+      "Votre carte montre vos mesures et vos rangs. Personne ne peut la partager à votre place, et vous pouvez retirer votre accord à tout moment.",
+    jAccepteLePartage: "J'accepte de partager ma carte",
+    jeRetireMonAccord: "Retirer mon accord",
     titreCompte: "Compte du joueur",
     sousTitreCompte:
       "Lier la fiche au compte du joueur lui permet de la consulter — et seulement la sienne. Il faut qu'il soit déjà membre du club.",
@@ -304,7 +319,7 @@ export const textes = {
       "Les dernières consultations par quelqu'un d'autre que le joueur. Une par personne et par tranche de dix minutes.",
     aucunAcces: "Aucune consultation enregistrée.",
     resultatsPlusTard:
-      "Les résultats des tests arrivent au palier 5, avec les journées d'évaluation. Tant qu'aucun test n'est validé, ce joueur reste « non évalué ».",
+      "Les journées d'évaluation ne sont pas encore en service. Tant qu'aucun test n'est validé, ce joueur reste « non évalué » : jamais une note inventée.",
   },
 
   roles: {
@@ -430,9 +445,12 @@ export const textes = {
       equipes: "une équipe",
       adhesions: "une adhésion",
       invitations: "une invitation",
+      joueurs: "une fiche joueur",
+      joueurs_equipes: "le rattachement d'un joueur à une équipe",
+      autre: "une donnée du club",
     },
     auditAide:
-      "Les 20 dernières modifications du club. Les accès aux fiches joueurs et aux vidéos seront journalisés avec elles.",
+      "Les 20 dernières modifications du club, et les consultations de fiches joueurs. Les accès aux vidéos s'y ajouteront quand elles arriveront.",
   },
 
   // S-01 — rejoindre un club par lien

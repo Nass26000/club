@@ -163,9 +163,10 @@ test.describe("effectif et fiches joueurs", () => {
     await pageJoueur.goto(lienSienne ?? "");
     await expect(pageJoueur.getByTestId("modifier")).toHaveCount(0);
 
-    // Côté responsable, la consultation a laissé une trace.
+    // Côté responsable, la consultation a laissé une trace NOMMÉE : le cadre
+    // est toujours visible, même vide — c'est la ligne qu'il faut vérifier.
     await page.goto(lienSienne ?? "");
-    await expect(page.getByTestId("section-acces")).toBeVisible();
+    await expect(page.getByTestId("ligne-acces").first()).toContainText(compte.nom);
 
     await autre.close();
   });

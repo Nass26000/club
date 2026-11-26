@@ -167,13 +167,16 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
       dans la même migration, trois fonctions d'écriture, journal des consultations
 - [x] M02-F01 à F04 (E06, E07) sur la vraie base ; la maquette déménage sous `/demo`
 - [x] T07 « non évalué » : tout l'effectif, tant qu'aucun protocole n'existe (palier 5)
-- [x] **T03 en entier** : un joueur ne lit que sa propre fiche, vérifié en base
+- [x] **T03 en entier** : un joueur ne lit que sa propre fiche. Les politiques sont
+      vérifiées sur un PostgreSQL jetable ; les tests contre la base « dev »
+      s'exécuteront quand la migration sera jouée
 - [x] Relue par `revue-securite` : **deux failles bloquantes** trouvées et reproduites,
       fermées puis revérifiées (D34 à D38)
 - [x] Écran pour lier une fiche au compte d'un joueur (bloc « Compte du joueur »
       sur la fiche, réservé au responsable)
 - [x] Parcours Playwright du palier, dont T03 de bout en bout
-- [ ] Relecture `verificateur` contre la spec du palier
+- [x] Relecture `verificateur` contre la spec : trois points bloquants et douze
+      écarts, tous corrigés (décisions D39 et D40)
 - [ ] **Migrations 0002 et 0003 à jouer par Nassim** (`docs/APPLIQUER-UNE-MIGRATION.md`)
 - [ ] Effectif seniors R3 et réserve réel saisi *(question 12)*
 - [ ] Recette validée

@@ -67,6 +67,21 @@ export type FicheJoueur = {
   peutModifier: boolean;
 };
 
+/** Ce qu'un formulaire de fiche peut écrire. Pas `consentement_partage_le` :
+ *  il appartient au joueur (D36). */
+export type ChampsJoueur = {
+  prenom: string;
+  nom: string;
+  dateNaissance: string;
+  postes: Poste[];
+  piedFort: PiedFort;
+  numero: number | null;
+  consentementDonnees: boolean;
+  representantLegalNom: string | null;
+  representantLegalContact: string | null;
+  consentementRepresentant: boolean;
+};
+
 export function estPoste(valeur: unknown): valeur is Poste {
   return typeof valeur === "string" && (POSTES as readonly string[]).includes(valeur);
 }

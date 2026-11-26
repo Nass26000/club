@@ -65,6 +65,14 @@ const FICHE_TYPE = {
   pied_fort: "droit",
 };
 
+/**
+ * Crée une fiche, la rattache à une équipe, et la lie au compte du joueur.
+ *
+ * Le lien vers le compte passe par `rattacher_compte_au_joueur()` : `user_id`
+ * n'est pas dans les droits d'écriture de la table, et c'est voulu (D34).
+ * Écrire cette colonne en direct serait refusé — et un test qui le ferait
+ * échouerait sans que personne ne comprenne pourquoi.
+ */
 async function creerFiche(
   compte: Compte,
   clubId: string,
@@ -74,7 +82,7 @@ async function creerFiche(
 ): Promise<string> {
   const { data, error } = await compte.client
     .from("joueurs")
-    .insert({ club_id: clubId, ...FICHE_TYPE, nom, user_id: userId, numero: null })
+    .insert({ club_id: clubId, ...FICHE_TYPE, nom, numero: null })
     .select("id");
   if (error !== null) throw new Error(`création de fiche impossible : ${error.message}`);
   const identifiant = (data ?? [])[0]?.id as string | undefined;
@@ -85,6 +93,16 @@ async function creerFiche(
       .from("joueurs_equipes")
       .insert({ club_id: clubId, joueur_id: identifiant, equipe_id: equipeId });
     if (erreurLien !== null) throw new Error(`rattachement impossible : ${erreurLien.message}`);
+  }
+
+  if (userId !== null) {
+    const { error: erreurCompte } = await compte.client.rpc("rattacher_compte_au_joueur", {
+      p_joueur: identifiant,
+      p_compte: userId,
+    });
+    if (erreurCompte !== null) {
+      throw new Error(`liaison au compte impossible : ${erreurCompte.message}`);
+    }
   }
   return identifiant;
 }
@@ -261,10 +279,55 @@ describe.skipIf(!TABLES_PRETES)("permissions des fiches joueurs (RLS)", () => {
     it("ne lie pas une fiche au compte de quelqu'un qui n'est pas du club", async () => {
       // Même principe que D26 : on ne rattache personne sans son geste.
       const etranger = await creerCompte("p3-etranger");
+      const fiche = await creerFiche(d.resp, d.club, "Lié de force", d.equipeSeniors, null);
+
+      const { error } = await d.resp.client.rpc("rattacher_compte_au_joueur", {
+        p_joueur: fiche,
+        p_compte: etranger.identifiant,
+      });
+      expect(error).not.toBeNull();
+      expect(error?.message).toContain("COMPTE_PAS_MEMBRE_DU_CLUB");
+
+      await d.resp.client.from("joueurs").delete().eq("id", fiche);
+    });
+
+    it("n'écrit pas user_id en direct : la colonne n'est pas dans ses droits", async () => {
+      // C'est la fermeture de D34 : sans elle, n'importe quel membre du staff
+      // s'inscrivait comme titulaire d'une fiche et la lisait à vie.
       const { error } = await d.resp.client
         .from("joueurs")
-        .insert({ club_id: d.club, ...FICHE_TYPE, nom: "Lié de force", user_id: etranger.identifiant });
+        .update({ user_id: d.resp.identifiant })
+        .eq("id", d.ficheB);
       expect(error).not.toBeNull();
+    });
+
+    it("ne remplace pas le titulaire d'une fiche déjà liée", async () => {
+      const { error } = await d.resp.client.rpc("rattacher_compte_au_joueur", {
+        p_joueur: d.ficheA,
+        p_compte: d.compteB.identifiant,
+      });
+      expect(error).not.toBeNull();
+      expect(error?.message).toContain("FICHE_DEJA_RATTACHEE");
+    });
+
+    it("détache un compte, puis le rattache", async () => {
+      const { error: erreurDetache } = await d.resp.client.rpc("rattacher_compte_au_joueur", {
+        p_joueur: d.ficheB,
+        p_compte: null,
+      });
+      expect(erreurDetache).toBeNull();
+
+      const { data: detachee } = await d.resp.client
+        .from("joueurs")
+        .select("user_id")
+        .eq("id", d.ficheB);
+      expect(detachee?.[0]?.user_id).toBeNull();
+
+      const { error: erreurRattache } = await d.resp.client.rpc("rattacher_compte_au_joueur", {
+        p_joueur: d.ficheB,
+        p_compte: d.compteB.identifiant,
+      });
+      expect(erreurRattache).toBeNull();
     });
   });
 
@@ -330,6 +393,141 @@ describe.skipIf(!TABLES_PRETES)("permissions des fiches joueurs (RLS)", () => {
       await d.entrSeniors.client.from("joueurs").delete().eq("id", d.ficheA);
       const { data } = await d.resp.client.from("joueurs").select("id").eq("id", d.ficheA);
       expect(data).toHaveLength(1);
+    });
+  });
+
+  // ---- creer_joueur : le seul chemin d'un entraîneur ---------------------
+
+  describe("création par un entraîneur (creer_joueur)", () => {
+    it("crée une fiche dans SON équipe, et il la voit aussitôt", async () => {
+      // Sans cette fonction, l'entraîneur fabriquait des fiches orphelines :
+      // écrites en base, invisibles pour lui, impossibles à nettoyer (D35).
+      const { data, error } = await d.entrSeniors.client.rpc("creer_joueur", {
+        p_club: d.club,
+        p_prenom: "Créé",
+        p_nom: "Par entraîneur",
+        p_date_naissance: "2001-04-04",
+        p_postes: ["attaquant"],
+        p_pied_fort: "droit",
+        p_numero: 19,
+        p_equipe: d.equipeSeniors,
+      });
+      expect(error).toBeNull();
+      expect(typeof data).toBe("string");
+
+      const { data: lue } = await d.entrSeniors.client
+        .from("joueurs")
+        .select("id, nom")
+        .eq("id", data as string);
+      expect(lue).toHaveLength(1);
+
+      const { data: rattachee } = await d.entrSeniors.client
+        .from("joueurs_equipes")
+        .select("equipe_id")
+        .eq("joueur_id", data as string);
+      expect(rattachee?.[0]?.equipe_id).toBe(d.equipeSeniors);
+
+      await d.resp.client.from("joueurs").delete().eq("id", data as string);
+    });
+
+    it("refuse de créer dans l'équipe d'un autre entraîneur", async () => {
+      const { error } = await d.entrSeniors.client.rpc("creer_joueur", {
+        p_club: d.club,
+        p_prenom: "Hors",
+        p_nom: "Equipe",
+        p_date_naissance: "2001-04-04",
+        p_postes: ["attaquant"],
+        p_pied_fort: "droit",
+        p_equipe: d.equipeReserve,
+      });
+      expect(error).not.toBeNull();
+      expect(error?.message).toContain("EQUIPE_HORS_DE_VOS_EQUIPES");
+    });
+
+    it("refuse de créer sans équipe : la fiche serait orpheline", async () => {
+      const { error } = await d.entrSeniors.client.rpc("creer_joueur", {
+        p_club: d.club,
+        p_prenom: "Sans",
+        p_nom: "Equipe",
+        p_date_naissance: "2001-04-04",
+        p_postes: ["attaquant"],
+        p_pied_fort: "droit",
+      });
+      expect(error).not.toBeNull();
+    });
+
+    it("refuse à quelqu'un qui n'est ni responsable ni entraîneur", async () => {
+      const { error } = await d.compteA.client.rpc("creer_joueur", {
+        p_club: d.club,
+        p_prenom: "Par",
+        p_nom: "Joueur",
+        p_date_naissance: "2001-04-04",
+        p_postes: ["attaquant"],
+        p_pied_fort: "droit",
+      });
+      expect(error).not.toBeNull();
+    });
+
+    it("refuse une date de naissance de plus de cent ans", async () => {
+      const { error } = await d.resp.client.rpc("creer_joueur", {
+        p_club: d.club,
+        p_prenom: "Vieux",
+        p_nom: "Monsieur",
+        p_date_naissance: "1905-01-01",
+        p_postes: ["gardien"],
+        p_pied_fort: "droit",
+      });
+      expect(error).not.toBeNull();
+      expect(error?.message).toContain("TROP_ANCIENNE");
+    });
+  });
+
+  // ---- consentement au partage (D36) -------------------------------------
+
+  describe("consentement au partage de la carte", () => {
+    it("le joueur le donne et le retire lui-même", async () => {
+      const { error } = await d.compteA.client.rpc("enregistrer_consentement", {
+        p_joueur: d.ficheA,
+        p_partage: true,
+      });
+      expect(error).toBeNull();
+
+      const { data: donne } = await d.resp.client
+        .from("joueurs")
+        .select("consentement_partage_le")
+        .eq("id", d.ficheA);
+      expect(donne?.[0]?.consentement_partage_le).not.toBeNull();
+
+      await d.compteA.client.rpc("enregistrer_consentement", {
+        p_joueur: d.ficheA,
+        p_partage: false,
+      });
+      const { data: retire } = await d.resp.client
+        .from("joueurs")
+        .select("consentement_partage_le")
+        .eq("id", d.ficheA);
+      expect(retire?.[0]?.consentement_partage_le).toBeNull();
+    });
+
+    it("le club ne consent pas à sa place", async () => {
+      // La colonne n'est pas dans les droits d'écriture du staff.
+      const { error } = await d.resp.client
+        .from("joueurs")
+        .update({ consentement_partage_le: new Date().toISOString() })
+        .eq("id", d.ficheA);
+      expect(error).not.toBeNull();
+    });
+
+    it("un autre joueur ne consent pas non plus à sa place", async () => {
+      await d.compteB.client.rpc("enregistrer_consentement", {
+        p_joueur: d.ficheA,
+        p_partage: true,
+      });
+      const { data } = await d.resp.client
+        .from("joueurs")
+        .select("consentement_partage_le")
+        .eq("id", d.ficheA);
+      expect(data?.[0]?.consentement_partage_le).toBeNull();
     });
   });
 
@@ -427,10 +625,15 @@ describe.skipIf(!TABLES_PRETES)("permissions des fiches joueurs (RLS)", () => {
     });
 
     it("refuse deux fiches pour le même compte dans le même club", async () => {
-      const { error } = await d.resp.client
-        .from("joueurs")
-        .insert({ club_id: d.club, ...FICHE_TYPE, nom: "Doublon", user_id: d.compteA.identifiant });
+      const seconde = await creerFiche(d.resp, d.club, "Doublon", d.equipeSeniors, null);
+      const { error } = await d.resp.client.rpc("rattacher_compte_au_joueur", {
+        p_joueur: seconde,
+        p_compte: d.compteA.identifiant,
+      });
       expect(error).not.toBeNull();
+      expect(error?.message).toContain("joueur_un_compte_par_club");
+
+      await d.resp.client.from("joueurs").delete().eq("id", seconde);
     });
   });
 

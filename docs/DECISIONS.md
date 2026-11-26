@@ -317,3 +317,28 @@ les fiches du club.** Ce n'est pas un défaut : c'est la conséquence de `entrai
 dit « ses équipes », et pour un entraîneur rattaché à tout le club, ses équipes sont
 toutes les équipes. À savoir au moment d'inviter : un entraîneur invité **sans équipe**
 reçoit, de fait, les droits de lecture d'un coordinateur. Question ouverte n° 17.
+
+**D39 · 26 nov. 2026 · L'effectif fictif est une aide au développement, pas une fonction
+du produit.** Un effectif vide propose au responsable de le remplir avec les 40 joueurs
+inventés de la maquette. Pourquoi : l'effectif réel du club pilote est encore
+« À COMPLÉTER » dans le PRD, et sans joueurs il n'y a rien à regarder ni à essayer.
+
+- Le bouton ne s'affiche **que** si le club n'a aucun joueur, et seulement au responsable.
+- Un bandeau orange dit ce que c'est et qu'il faut les remplacer.
+- **Ce qui reste à faire avant la mise en ligne** : limiter ce bouton à l'environnement de
+  développement. En l'état, le responsable du club pilote pourrait écrire 40 joueurs
+  inventés dans la base réelle. Ce n'est pas grave en dev, ça le serait après le
+  24 janvier. À traiter au Palier 6 (durcissement).
+
+**D40 · 26 nov. 2026 · Le journal d'audit recopie les fiches joueurs en entier, y compris
+le nom et le contact du représentant légal.** Le déclencheur du palier 2 écrit la ligne
+avant et après dans `audit_log.details` ; depuis le palier 3, cela vaut aussi pour les
+fiches joueurs.
+
+Conséquence à connaître : une fiche supprimée à la demande de la personne survit dans le
+journal, avec sa date de naissance. Le TRD §9 demande « données minimales » et
+« suppression sur demande ».
+
+Deux issues possibles, à trancher avec la question 15 (durée de conservation) : filtrer
+les colonnes sensibles pour les fiches joueurs, ou purger le journal au-delà d'une durée
+décidée. **À régler avant la mise en service du 24 janvier.**

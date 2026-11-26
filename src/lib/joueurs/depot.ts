@@ -12,8 +12,10 @@
 import { clientServeur } from "@/lib/supabase/serveur";
 import { ErreurBase, lireErreurBase, tableAbsente } from "@/lib/club/erreurs";
 
+import { dateDeConsentement } from "./saisie";
 import {
   numerosEnDoublon,
+  type ChampsJoueur,
   type FicheJoueur,
   type Joueur,
   type PiedFort,
@@ -160,16 +162,25 @@ export async function listerJoueurs(
   return { joueurs, basePasAJour: false };
 }
 
+/**
+ * Les rattachements EN COURS, avec exactement les mêmes bornes que
+ * `voit_le_joueur` dans la base : commencé, et pas encore terminé. Un simple
+ * « jusqu est vide » laissait un rattachement daté jusqu'à la fin de saison
+ * invisible à l'écran alors que la base le tenait pour actif — le joueur
+ * s'affichait « sans équipe » et échappait à la détection de doublon.
+ */
 async function lireRattachements(
   joueurIds: string[]
 ): Promise<Map<string, LigneRattachement[]>> {
   if (joueurIds.length === 0) return new Map();
+  const aujourdhui = new Date().toISOString().slice(0, 10);
   const supabase = await clientServeur();
   const { data, error } = await supabase
     .from("joueurs_equipes")
     .select("id, joueur_id, equipe_id, depuis, jusqu")
     .in("joueur_id", joueurIds)
-    .is("jusqu", null)
+    .lte("depuis", aujourdhui)
+    .or(`jusqu.is.null,jusqu.gte.${aujourdhui}`)
     .returns<LigneRattachement[]>();
   leverSiErreur(error);
 
@@ -202,13 +213,20 @@ async function lireNomsEquipes(clubId: string): Promise<Map<string, string>> {
  * ne nous regarde pas (T03). Dire « vous n'avez pas le droit » révélerait son
  * existence.
  */
-export async function lireJoueur(joueurId: string): Promise<FicheJoueur | null> {
+export async function lireJoueur(
+  joueurId: string,
+  clubId: string
+): Promise<FicheJoueur | null> {
   const supabase = await clientServeur();
 
+  // Bornée au club ACTIF (D30) : un responsable de deux clubs qui ouvre
+  // l'adresse d'une fiche de l'autre club verrait sinon une fiche hors de son
+  // contexte, et l'écran lui proposerait les équipes du mauvais club.
   const { data, error } = await supabase
     .from("joueurs")
     .select(COLONNES_JOUEUR)
     .eq("id", joueurId)
+    .eq("club_id", clubId)
     .maybeSingle<LigneJoueur>();
 
   if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
@@ -309,31 +327,7 @@ export async function lireAccesFiche(
 // Écritures
 // ---------------------------------------------------------------------------
 
-export type ChampsJoueur = {
-  prenom: string;
-  nom: string;
-  dateNaissance: string;
-  postes: Poste[];
-  piedFort: PiedFort;
-  numero: number | null;
-  consentementDonnees: boolean;
-  representantLegalNom: string | null;
-  representantLegalContact: string | null;
-  consentementRepresentant: boolean;
-};
-
 type ColonnesJoueur = Record<string, unknown>;
-
-/**
- * Un consentement se GARDE avec sa date. Cocher la case pose la date du jour ;
- * la décocher efface la date. On ne réécrit pas une date déjà posée : la
- * preuve, c'est le moment où la personne a dit oui, pas le dernier
- * enregistrement de la fiche.
- */
-function dateDeConsentement(coche: boolean, dejaPosee: string | null): string | null {
-  if (!coche) return null;
-  return dejaPosee ?? new Date().toISOString();
-}
 
 /**
  * `consentement_partage_le` n'est PAS là, et ce n'est pas un oubli : il
@@ -390,10 +384,15 @@ export async function creerJoueur(
   leverSiErreur(error);
   if (typeof data !== "string") throw new ErreurBase("ACCES_REFUSE");
 
-  // Le reste de la fiche (consentements, représentant légal) se pose ensuite :
-  // `creer_joueur` ne prend que l'identité, pour rester lisible.
-  const reste = colonnes(champs, null);
-  await supabase.from("joueurs").update(reste).eq("id", data);
+  // Le reste de la fiche (consentement au traitement, représentant légal) se
+  // pose ensuite : `creer_joueur` ne prend que l'identité, pour rester lisible.
+  // On lit l'erreur : sans cela, l'écran annoncerait « fiche enregistrée »
+  // avec le représentant légal perdu.
+  const { error: erreurReste } = await supabase
+    .from("joueurs")
+    .update(colonnes(champs, null))
+    .eq("id", data);
+  leverSiErreur(erreurReste);
 
   return data;
 }
@@ -467,13 +466,19 @@ export async function detacherEquipe(rattachementId: string): Promise<void> {
   if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
 }
 
-/** Combien de joueurs dans ce club ? Sert à proposer l'effectif fictif. */
-export async function compterJoueurs(clubId: string): Promise<number> {
+/**
+ * Le joueur enregistre lui-même son accord pour partager sa carte de résultats
+ * (PRD §2, XI-02). La base n'accepte cette écriture que du titulaire de la
+ * fiche : le club ne peut pas consentir à sa place (D36).
+ */
+export async function enregistrerConsentementPartage(
+  joueurId: string,
+  accepte: boolean
+): Promise<void> {
   const supabase = await clientServeur();
-  const { count, error } = await supabase
-    .from("joueurs")
-    .select("id", { count: "exact", head: true })
-    .eq("club_id", clubId);
-  if (error !== null) return 0;
-  return count ?? 0;
+  const { error } = await supabase.rpc("enregistrer_consentement", {
+    p_joueur: joueurId,
+    p_partage: accepte,
+  });
+  leverSiErreur(error);
 }

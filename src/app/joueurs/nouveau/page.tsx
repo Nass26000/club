@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { FormulaireJoueur } from "@/components/FormulaireJoueur";
 import { listerEquipes } from "@/lib/club/depot";
-import { estCodeErreurBase } from "@/lib/club/erreurs";
+import { estCodeErreurBase, estErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { creerFiche } from "@/lib/joueurs/actions";
 import { messageErreur, messageErreurBase } from "@/lib/messages";
@@ -43,9 +43,13 @@ export default async function PageNouveauJoueur({
   try {
     equipes = await listerEquipes(clubId);
   } catch (souci) {
+    const pasAJour = estErreurBase(souci) && souci.code === "BASE_PAS_A_JOUR";
     return (
       <Cadre>
-        <p className="message-erreur" data-test="message-erreur">
+        <p
+          className={pasAJour ? "message-attention" : "message-erreur"}
+          data-test={pasAJour ? "base-pas-a-jour" : "message-erreur"}
+        >
           {messageErreur(souci)}
         </p>
       </Cadre>

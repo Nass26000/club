@@ -32,8 +32,10 @@ Palier 2 n'avait que fondé. Chaque consultation d'une fiche laisse une trace.
   |---|---|---|---|
   | Créer / modifier fiches joueurs | Oui | Ses équipes | Non |
   | Voir fiches joueurs | Toutes | Ses équipes | La sienne |
-  | Exporter des données | Oui | Ses équipes | Ses propres données |
   | Voir le journal d'audit | Oui | Non | Non |
+
+  L'export de données (PRD §2) n'est **pas** de ce palier : il arrive avec les
+  rapports d'évaluation (EVAL-F05, Palier 5). Rien n'exporte ici.
 - **Journal d'audit des ACCÈS** (PRD §3, transverse) : ouvrir la fiche de quelqu'un
   d'autre écrit une ligne `acces` dans `audit_log`. C'est ce palier qui l'apporte ; le
   Palier 2 ne journalisait que les modifications.
@@ -103,6 +105,11 @@ Contraintes tenues par la base :
   « non évalué », modification de tous les champs, et — pour un responsable — les
   dernières lignes d'audit de cette fiche.
 - `src/app/joueurs/nouveau/` → création d'une fiche.
+- Sur E07, pour le responsable seul, un bloc **« Compte du joueur »** : lier la fiche au
+  compte d'un membre du club, ou l'en détacher. Sans lui, aucun joueur ne pourrait voir
+  sa fiche, et T03 ne serait pas vérifiable (étape 5 de la recette).
+- Sur E07, pour le **titulaire seul**, le consentement au partage de sa carte de
+  résultats : lui seul peut le donner, et le retirer (D36).
 - `src/app/demo/effectif/` et `src/app/demo/joueurs/[id]/` → **la maquette déménage là**,
   avec son bandeau orange. Elle garde la présence, le temps de jeu et les résultats, que
   la vraie fiche n'a pas encore : elle sert de référence pour les paliers 4 et 5.
