@@ -1,3 +1,4 @@
+import { estErreurBase, type CodeErreurBase } from "@/lib/club/erreurs";
 import { estErreurCompte, type CodeErreurCompte } from "@/lib/comptes/erreurs";
 import { estErreurMesure, type CodeErreurMesure } from "@/lib/metier";
 import { formaterNombre } from "@/lib/metier";
@@ -39,7 +40,44 @@ export function messageErreur(erreur: unknown): string {
   if (estErreurCompte(erreur)) {
     return messageErreurCompte(erreur.code);
   }
+  if (estErreurBase(erreur)) {
+    return messageErreurBase(erreur.code);
+  }
   return textes.erreurs.inattendue;
+}
+
+/** Traduit un code d'erreur de la base (palier 2) en phrase française. */
+export function messageErreurBase(code: CodeErreurBase): string {
+  switch (code) {
+    case "BASE_PAS_A_JOUR":
+      return textes.erreurs.basePasAJour;
+    case "ACCES_REFUSE":
+      return textes.erreurs.accesResponsableSeulement;
+    case "DERNIER_RESPONSABLE":
+      return textes.erreurs.dernierResponsable;
+    case "SAISON_AVEC_EQUIPES":
+      return textes.erreurs.saisonAvecEquipes;
+    case "EQUIPE_INTROUVABLE":
+      return textes.erreurs.equipeIntrouvable;
+    case "EQUIPE_AVEC_MEMBRES":
+      return textes.erreurs.equipeAvecMembres;
+    case "TROP_DE_CLUBS":
+      return textes.erreurs.tropDeClubs;
+    case "NOM_DE_CLUB_INVALIDE":
+      return textes.erreurs.nomDeClubInvalide;
+    case "NOM_DE_SAISON_INVALIDE":
+      return textes.erreurs.nomDeSaisonInvalide;
+    case "NOM_D_EQUIPE_INVALIDE":
+      return textes.erreurs.nomDEquipeInvalide;
+    case "DATES_DANS_LE_MAUVAIS_ORDRE":
+      return textes.erreurs.datesDansLeMauvaisOrdre;
+    case "AUCUN_CLUB_ACTIF":
+      return textes.erreurs.aucunClubActif;
+    case "PAS_DE_RESEAU":
+      return textes.erreurs.pasDeReseau;
+    case "INATTENDUE":
+      return textes.erreurs.inattendue;
+  }
 }
 
 /** Traduit un code d'erreur de compte en phrase française (règle L1). */

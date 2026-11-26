@@ -15,7 +15,14 @@ import { textes } from "@/textes/fr";
 
 type Mode = "connexion" | "inscription";
 
-export function FormulaireAuthentification({ baseConfiguree }: { baseConfiguree: boolean }) {
+export function FormulaireAuthentification({
+  baseConfiguree,
+  destination = "/accueil",
+}: {
+  baseConfiguree: boolean;
+  /** Où aller après la connexion. Sert aux liens d'invitation (S-01). */
+  destination?: string;
+}) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("connexion");
   const [nom, setNom] = useState("");
@@ -68,7 +75,7 @@ export function FormulaireAuthentification({ baseConfiguree }: { baseConfiguree:
         if (error !== null) throw error;
       }
 
-      router.replace("/accueil");
+      router.replace(destination);
       router.refresh();
     } catch (probleme) {
       if (probleme instanceof ErreurCompte) {

@@ -134,3 +134,73 @@ séances ni les feuilles de match : elles s'affichent mais ne se modifient pas e
 
 **Question :** c'est à faire en priorité, ou on attend la vraie base de données du
 Palier 2 pour ne pas construire deux fois ?
+
+---
+
+# Palier 2 (26 novembre, après-midi)
+
+## 12. Le nom, la ville et l'effectif du club pilote — toujours attendus
+
+C'est la question n° 2, qui revient parce qu'elle bloque maintenant quelque chose de
+concret. Le formulaire de création d'un club est **prérempli de valeurs inventées**
+(« CLUB DÉMO », « Villeneuve-sur-Exemple ») pour que tu puisses essayer tout de suite.
+
+Tu remplaces ces valeurs par les vraies dans l'écran, quand tu les as. Rien d'autre n'en
+dépend : aucune donnée fictive n'est écrite en base sans un clic de ta part.
+
+## 13. Un entraîneur doit-il voir toute la liste des membres du club ?
+
+J'ai retenu l'option la plus stricte : **ses équipes seulement** (décision D29). Un
+entraîneur voit les membres rattachés aux équipes qu'il entraîne, et personne d'autre.
+
+Conséquence à connaître : au palier 2, les joueurs invités arrivent rattachés à « tout le
+club », donc un entraîneur ne voit **personne** tant qu'on ne les rattache pas à une
+équipe. Ça se règle au Palier 3, où chaque joueur appartient à une ou plusieurs équipes.
+
+**La question** : quand ce sera en place, un entraîneur doit-il aussi voir les autres
+membres du staff (les autres éducateurs, le responsable) ? Ou seulement ses joueurs ?
+
+## 14. Supprimer son compte peut rendre un club inadministrable — à traiter
+
+Si la personne qui a créé le club supprime son compte, le club reste en base **sans
+aucun responsable**, et plus personne ne peut l'administrer : ni invitation, ni rôle, ni
+suppression. Vérifié en base.
+
+J'ai laissé passer l'effacement du compte, parce que c'est un droit (RGPD) et qu'il passe
+avant la commodité (décision D27). Mais il faut une issue avant la mise en service du
+24 janvier. Trois possibilités :
+
+- demander de nommer un successeur avant d'effacer son compte (le plus clair) ;
+- un transfert de club entre responsables (une fonction de plus) ;
+- une reprise de club réservée au support, c'est-à-dire à toi.
+
+**La question** : laquelle ? La première me paraît la plus honnête, et c'est la seule qui
+n'ajoute pas de pouvoir caché.
+
+## 15. Combien de temps garde-t-on le journal des modifications ?
+
+Le journal d'audit garde, pour chaque modification, la ligne avant et après — donc
+l'identifiant de l'auteur, et pour une invitation l'adresse e-mail saisie. Y compris après
+l'effacement du compte concerné. Le jeton d'invitation, lui, est bien retiré.
+
+Le RGPD demande une durée de conservation décidée, pas infinie.
+
+**La question** : deux ans ? Un an ? Et accepte-t-on d'effacer l'identifiant de l'auteur
+quand son compte est supprimé, en gardant la trace de l'action ? C'est à trancher avant la
+mise en service.
+
+## 16. La migration 0002 attend d'être jouée par toi
+
+Je ne peux pas l'appliquer moi-même : il n'y a pas de CLI Supabase installée, le projet
+n'est pas relié à la machine, et le mot de passe de la base ne doit pas me passer entre les
+mains. Cinq minutes, marche à suivre dans `docs/APPLIQUER-UNE-MIGRATION.md`.
+
+Je l'ai quand même **vérifiée pour de vrai** : montée sur un PostgreSQL 15 jetable, avec
+une imitation du socle Supabase, et une cinquantaine de scénarios de permissions joués
+dessus. Elle passe, elle est rejouable, et les six défauts trouvés en relecture sont
+corrigés et vérifiés. Mais une base jetable n'est pas ta base : les 52 tests de
+permissions du palier 2 restent en attente jusqu'à ce que tu la joues.
+
+**Si tu veux qu'on relie le projet une bonne fois** (`npx supabase link`), les migrations
+suivantes partiront toutes seules. Il faudra le mot de passe de la base, que tu as rangé
+dans ton gestionnaire de mots de passe le 25 novembre, et que tu saisiras toi-même.

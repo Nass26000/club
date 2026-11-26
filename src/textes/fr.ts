@@ -49,6 +49,14 @@ export const textes = {
     lienEffectifAide: "Maquette : liste des joueurs, fiches, présence et résultats.",
     compte: "Compte",
     sansNom: "Sans nom",
+    clubActif: "Club actif",
+    lienContexte: "Changer de club ou de rôle",
+    lienContexteAide: "Vos clubs et vos rôles.",
+    lienParametres: "Paramètres du club",
+    lienParametresAide: "Équipes, saison, invitations, rôles, journal des modifications.",
+    sansClub: "Vous n'appartenez à aucun club.",
+    sansClubAide: "Créez le vôtre ou ouvrez votre lien d'invitation.",
+    lienCreerClub: "Créer un club",
   },
 
   labo: {
@@ -99,6 +107,27 @@ export const textes = {
     baseNonConfiguree:
       "La base de données n'est pas encore configurée : collez les deux clés Supabase dans le fichier .env.local, puis relancez npm run dev.",
     inattendue: "Quelque chose n'a pas marché. Réessayez.",
+
+    // Club et rôles (palier 2)
+    basePasAJour:
+      "La base de données n'est pas à jour : la migration 0002 (club, équipes, rôles) n'a pas encore été jouée. Marche à suivre dans docs/APPLIQUER-UNE-MIGRATION.md.",
+    accesResponsableSeulement:
+      "Cet écran est réservé au responsable du club. Si vous pensez que c'est une erreur, demandez-lui de changer votre rôle.",
+    aucunClubActif: "Choisissez d'abord un club.",
+    nomDeClubInvalide: "Donnez un nom au club, de 80 caractères au plus.",
+    nomDeSaisonInvalide: "Donnez un nom à la saison, de 60 caractères au plus.",
+    nomDEquipeInvalide: "Donnez un nom à l'équipe, de 60 caractères au plus.",
+    datesDansLeMauvaisOrdre: "La fin doit venir après le début.",
+    dateInvalide: "Cette date n'est pas valide.",
+    dernierResponsable:
+      "Impossible : ce serait le dernier responsable du club, et plus personne ne pourrait l'administrer. Nommez un autre responsable d'abord.",
+    saisonAvecEquipes:
+      "Cette saison porte encore des équipes. Rattachez-les à une autre saison avant de la supprimer.",
+    equipeIntrouvable: "Cette équipe n'appartient pas à ce club.",
+    equipeAvecMembres:
+      "Cette équipe porte encore le rôle de quelqu'un. Retirez-la d'abord de la fiche de ce membre : la supprimer lui ferait perdre son rôle sans qu'il le sache.",
+    tropDeClubs: "Vous êtes déjà responsable de trop de clubs.",
+    invitationImpossible: "Ce lien d'invitation n'a pas pu être créé. Réessayez.",
 
     // Vidéo et mesure
     cadenceInconnue:
@@ -214,12 +243,166 @@ export const textes = {
     introuvable: "Ce joueur n'existe pas.",
   },
 
+  roles: {
+    responsable: "Responsable",
+    entraineur: "Entraîneur",
+    joueur: "Joueur",
+  },
+
+  perimetres: {
+    club: "Tout le club",
+    equipe: "Une équipe",
+  },
+
+  categories: {
+    seniors_r3: "Seniors R3",
+    reserve: "Réserve",
+  },
+
+  // E02 — choix du club et du rôle actif
+  contexte: {
+    titre: "Mes clubs",
+    sousTitre:
+      "Vous pouvez appartenir à plusieurs clubs et y tenir plusieurs rôles. Choisissez celui dans lequel vous travaillez.",
+    actif: "Club actif",
+    choisir: "Travailler dans ce club",
+    role: "Rôle",
+    equipe: "Équipe",
+    aucuneAdhesion: "Vous n'appartenez à aucun club.",
+    aucuneAdhesionAide:
+      "Créez le vôtre, ou ouvrez le lien d'invitation que votre club vous a envoyé.",
+    creerUnClub: "Créer un club",
+    retourAccueil: "Accueil",
+  },
+
+  // Création d'un club
+  creationClub: {
+    titre: "Créer un club",
+    sousTitre: "Vous en devenez le responsable.",
+    valeursFictives:
+      "Ces valeurs sont des exemples, pour que vous puissiez essayer tout de suite. Remplacez-les par celles de votre club : tout reste modifiable ensuite.",
+    champNom: "Nom du club",
+    champVille: "Ville",
+    champPays: "Pays",
+    avecStructure: "Créer aussi la saison et les deux équipes",
+    avecStructureAide:
+      "Une saison active, une équipe seniors R3 et une équipe réserve. Vous pourrez les renommer, les changer ou en ajouter.",
+    champSaison: "Nom de la saison",
+    champSaisonDebut: "Début",
+    champSaisonFin: "Fin",
+    champEquipeSeniors: "Équipe seniors",
+    champEquipeReserve: "Équipe réserve",
+    bouton: "Créer le club",
+    enCours: "Création…",
+  },
+
+  // E05 — paramètres du club
+  parametres: {
+    titre: "Paramètres du club",
+    sousTitre: "Réservé au responsable du club.",
+
+    sectionClub: "Le club",
+    sectionSaisons: "Saisons",
+    sectionEquipes: "Équipes",
+    sectionMembres: "Membres et rôles",
+    sectionInvitations: "Invitations",
+    sectionAudit: "Journal des modifications",
+
+    enregistrer: "Enregistrer",
+    ajouter: "Ajouter",
+    supprimer: "Supprimer",
+    activer: "Activer",
+    active: "Saison active",
+    revoquer: "Révoquer",
+    terminer: "Mettre fin",
+
+    saisonLibelle: "Nom de la saison",
+    saisonDebut: "Début",
+    saisonFin: "Fin",
+    nouvelleSaison: "Nouvelle saison",
+    aucuneSaison: "Aucune saison. Créez-en une : les équipes s'y rattachent.",
+
+    equipeNom: "Nom de l'équipe",
+    equipeCategorie: "Catégorie",
+    equipeSaison: "Saison",
+    nouvelleEquipe: "Nouvelle équipe",
+    aucuneEquipe: "Aucune équipe.",
+    sansSaison: "Sans saison",
+
+    membreRole: "Rôle",
+    membreEquipe: "Équipe",
+    membreDepuis: "Depuis le",
+    membreJusqu: "Jusqu'au",
+    aucunMembre: "Aucun membre.",
+    cestVous: "c'est vous",
+
+    nouvelleInvitation: "Inviter quelqu'un",
+    invitationRole: "Rôle proposé",
+    invitationEquipe: "Équipe",
+    invitationEmail: "Adresse e-mail (facultatif)",
+    invitationEmailAide:
+      "Notée pour mémoire seulement : l'envoi automatique des e-mails arrive au palier 4. En attendant, copiez le lien et partagez-le.",
+    invitationCreer: "Créer le lien",
+    invitationLien: "Lien à partager",
+    copier: "Copier le lien",
+    copie: "Lien copié",
+    invitationExpire: "Valable jusqu'au",
+    invitationUtilisee: "Utilisée le",
+    invitationRevoquee: "Révoquée",
+    invitationPerimee: "Périmée",
+    invitationEnAttente: "En attente",
+    aucuneInvitation: "Aucune invitation.",
+
+    auditQuand: "Quand",
+    auditQui: "Qui",
+    auditQuoi: "Quoi",
+    auditAucun: "Aucune modification enregistrée.",
+    auditActions: {
+      creation: "Création",
+      modification: "Modification",
+      suppression: "Suppression",
+      acces: "Accès",
+    },
+    auditTables: {
+      clubs: "le club",
+      saisons: "une saison",
+      equipes: "une équipe",
+      adhesions: "une adhésion",
+      invitations: "une invitation",
+    },
+    auditAide:
+      "Les 20 dernières modifications du club. Les accès aux fiches joueurs et aux vidéos seront journalisés avec elles.",
+  },
+
+  // S-01 — rejoindre un club par lien
+  invitation: {
+    titre: "Invitation",
+    inviteA: "Vous êtes invité à rejoindre",
+    commeRole: "avec le rôle",
+    pourEquipe: "pour l'équipe",
+    boutonRejoindre: "Rejoindre ce club",
+    boutonConnexion: "Se connecter pour rejoindre",
+    boutonConnexionAide:
+      "Créez votre compte ou connectez-vous : vous reviendrez ici automatiquement.",
+    etatInconnue: "Ce lien d'invitation n'existe pas. Demandez-en un nouveau à votre club.",
+    etatPerimee: "Ce lien a expiré. Demandez-en un nouveau à votre club.",
+    etatUtilisee: "Ce lien a déjà servi. Demandez-en un nouveau à votre club.",
+    etatRevoquee: "Ce lien a été annulé par le club.",
+    etatDejaMembre: "Vous êtes déjà membre de ce club avec ce rôle.",
+    etatRejoint: "C'est fait : vous faites partie du club.",
+    allerAuClub: "Continuer",
+  },
+
   meta: {
     titreEffectif: "Effectif · CLUB XI",
     titreFiche: "Fiche joueur · CLUB XI",
     titreConnexion: "Connexion · CLUB XI",
     titreAccueil: "Accueil · CLUB XI",
     titreLabo: "Mesure d'une détente · CLUB XI",
+    titreContexte: "Mes clubs · CLUB XI",
+    titreCreationClub: "Créer un club · CLUB XI",
+    titreParametres: "Paramètres du club · CLUB XI",
+    titreInvitation: "Invitation · CLUB XI",
   },
 } as const;
 

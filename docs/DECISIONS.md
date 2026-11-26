@@ -170,3 +170,62 @@ assidu rarement sélectionné.
 - Le temps de jeu, lui, ne compte que les matchs : les deux chiffres ne parlent pas de
   la même chose et restent séparés sur la fiche.
 - À confirmer au Palier 4, où le taux sert à la règle de sélection (XI-07).
+
+**D24 · 26 nov. 2026 · Le club et le rôle actifs sont gardés dans un cookie, pas en base.**
+Pourquoi : c'est une préférence d'affichage, pas un droit. C'est l'option la plus simple
+et la plus réversible — aucune table, aucune migration, et on peut la remplacer plus tard
+par une colonne de `profiles` sans rien casser.
+
+- Un cookie trafiqué ne donne accès à rien : la base refait la vérification
+  d'appartenance à chaque requête (RLS). Le cookie dit seulement « montre-moi ce club ».
+- Un cookie qui désigne un club dont on n'est plus membre est ignoré, et le contexte
+  retombe sur la première adhésion active. Testé.
+
+**D25 · 26 nov. 2026 · Le dernier responsable d'un club reste responsable, et sans date
+de fin, jusqu'à ce qu'un autre soit nommé.** Pourquoi : un club sans responsable actif
+n'est plus administrable par personne — ni invitation, ni changement de rôle, ni
+suppression. Il est perdu.
+
+La règle est tenue par un déclencheur, pas par l'écran. Elle refuse les quatre formes du
+même geste : supprimer son adhésion, se rétrograder, et se donner une date de fin
+(aujourd'hui **ou** plus tard). Les deux dernières ont été trouvées par la relecture de
+sécurité : le garde-fou se comptait lui-même et laissait passer.
+
+**D26 · 26 nov. 2026 · On n'entre dans un club que par un lien d'invitation.** Un
+responsable peut ajouter un rôle à quelqu'un qui est **déjà** membre, mais il ne peut pas
+faire entrer un compte qui n'a rien demandé, même s'il connaît son identifiant.
+
+Pourquoi : sans cette règle, connaître l'identifiant d'un compte (ils circulent) suffisait
+à l'ajouter à son club, puis à lire son nom — une porte dérobée au mécanisme d'invitation
+et un moyen d'énumérer des noms. Trouvé par la relecture de sécurité. C'est aussi ce que
+demande le RGPD : on ne rattache pas quelqu'un à un club sans son geste.
+
+**D27 · 26 nov. 2026 · Supprimer son compte peut laisser un club orphelin. Accepté pour
+l'instant, à traiter avant la mise en service.** Pourquoi : le droit à l'effacement
+(TRD §9) passe avant. Si la suppression du compte était refusée parce que la personne est
+le dernier responsable de son club, on ferait passer la commodité avant un droit.
+
+- Conséquence : le club existe toujours, sans responsable, et plus personne ne peut
+  l'administrer.
+- Ce qu'il faudra : soit le transfert de club, soit une fonction de reprise réservée au
+  support, soit demander à la personne de nommer un successeur avant d'effacer son
+  compte. Hors périmètre du palier 2. **Question ouverte n° 14.**
+
+**D28 · 26 nov. 2026 · Le journal d'audit garde la ligne complète, avant et après, mais
+jamais le jeton d'invitation.** Pourquoi : un journal qui recopie un secret devient une
+réserve de secrets. Le jeton est donc retiré des détails (vérifié : aucune ligne de
+journal ne le contient).
+
+- En revanche le journal garde l'identifiant de la personne et, pour une invitation, son
+  adresse e-mail — y compris après l'effacement du compte. Durée de conservation à
+  trancher avant la mise en service. **Question ouverte n° 15.**
+
+**D29 · 26 nov. 2026 · Un entraîneur ne voit que les membres rattachés à ses équipes.**
+Pourquoi : c'est la traduction la plus stricte de la matrice du PRD §2 (« ses équipes »).
+L'élargir plus tard ne casse rien ; l'inverse si.
+
+Conséquence à connaître : une adhésion au périmètre « tout le club » n'est visible
+d'aucun entraîneur. Dans le parcours du palier 2, les joueurs invités arrivent au
+périmètre club, donc un entraîneur ne voit personne tant qu'on ne rattache pas les joueurs
+à une équipe. Ce n'est pas une fuite, c'est l'inverse — mais c'est à régler au Palier 3,
+où les joueurs seront rattachés à leurs équipes par la table `joueurs_equipes`.

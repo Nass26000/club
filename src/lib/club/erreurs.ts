@@ -1,0 +1,101 @@
+/**
+ * Erreurs de la base, traduites en français par les écrans (`textes.erreurs`).
+ * Jamais de message technique anglais à l'écran.
+ */
+
+export const CODES_ERREUR_BASE = [
+  /** La migration 0002 n'a pas encore été jouée : les tables n'existent pas. */
+  "BASE_PAS_A_JOUR",
+  /** La RLS a refusé l'écriture : la personne n'a pas le rôle qu'il faut. */
+  "ACCES_REFUSE",
+  /** Dernier responsable d'un club : retrait refusé par la base. */
+  "DERNIER_RESPONSABLE",
+  /** Saison encore rattachée à des équipes. */
+  "SAISON_AVEC_EQUIPES",
+  /** Équipe qui n'appartient pas à ce club. */
+  "EQUIPE_INTROUVABLE",
+  /** Équipe encore rattachée à un rôle : la supprimer effacerait ce rôle. */
+  "EQUIPE_AVEC_MEMBRES",
+  "TROP_DE_CLUBS",
+  "NOM_DE_CLUB_INVALIDE",
+  "NOM_DE_SAISON_INVALIDE",
+  "NOM_D_EQUIPE_INVALIDE",
+  "DATES_DANS_LE_MAUVAIS_ORDRE",
+  "AUCUN_CLUB_ACTIF",
+  "PAS_DE_RESEAU",
+  "INATTENDUE",
+] as const;
+
+export type CodeErreurBase = (typeof CODES_ERREUR_BASE)[number];
+
+export function estCodeErreurBase(valeur: unknown): valeur is CodeErreurBase {
+  return typeof valeur === "string" && (CODES_ERREUR_BASE as readonly string[]).includes(valeur);
+}
+
+export class ErreurBase extends Error {
+  readonly code: CodeErreurBase;
+
+  constructor(code: CodeErreurBase) {
+    super(code);
+    this.name = "ErreurBase";
+    this.code = code;
+  }
+}
+
+export function estErreurBase(valeur: unknown): valeur is ErreurBase {
+  return valeur instanceof ErreurBase;
+}
+
+type ErreurPostgrest = {
+  code?: string | undefined;
+  message?: string | undefined;
+  details?: string | undefined;
+  hint?: string | undefined;
+};
+
+/**
+ * La table n'existe pas encore : soit PostgreSQL le dit (`42P01`), soit
+ * PostgREST ne la trouve pas dans son cache de schéma (`PGRST205`).
+ */
+export function tableAbsente(erreur: ErreurPostgrest | null): boolean {
+  if (erreur === null) return false;
+  if (erreur.code === "42P01" || erreur.code === "PGRST205") return true;
+  const message = `${erreur.message ?? ""} ${erreur.details ?? ""}`;
+  return /schema cache|does not exist|n'existe pas/iu.test(message);
+}
+
+/**
+ * Traduit une erreur de la base en code interne. L'ordre compte : on regarde
+ * d'abord les cas précis, puis on retombe sur « inattendue ».
+ */
+export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
+  if (erreur === null) return "INATTENDUE";
+  if (tableAbsente(erreur)) return "BASE_PAS_A_JOUR";
+
+  const texte = `${erreur.message ?? ""} ${erreur.details ?? ""} ${erreur.hint ?? ""}`;
+
+  if (texte.includes("DERNIER_RESPONSABLE")) return "DERNIER_RESPONSABLE";
+  if (texte.includes("TROP_DE_CLUBS")) return "TROP_DE_CLUBS";
+  if (texte.includes("NOM_DE_CLUB_INVALIDE")) return "NOM_DE_CLUB_INVALIDE";
+  if (texte.includes("equipe_saison_du_meme_club")) return "SAISON_AVEC_EQUIPES";
+  if (texte.includes("invitation_duree_bornee")) return "DATES_DANS_LE_MAUVAIS_ORDRE";
+  if (
+    texte.includes("adhesion_equipe_du_meme_club") ||
+    texte.includes("invitation_equipe_du_meme_club")
+  ) {
+    // La même contrainte se plaint dans deux situations opposées : on rattache
+    // une équipe d'un autre club à une adhésion, ou on supprime une équipe qui
+    // porte encore un rôle. PostgreSQL nomme la table d'où vient l'écriture.
+    return /on table "equipes"|table « equipes »/iu.test(texte)
+      ? "EQUIPE_AVEC_MEMBRES"
+      : "EQUIPE_INTROUVABLE";
+  }
+
+  // 42501 = droit refusé ; 42P17/PGRST116 = politique qui ne laisse rien passer.
+  if (erreur.code === "42501" || /row-level security|violates row-level/iu.test(texte)) {
+    return "ACCES_REFUSE";
+  }
+  if (/fetch failed|network|ENOTFOUND|ECONNREFUSED/iu.test(texte)) return "PAS_DE_RESEAU";
+
+  return "INATTENDUE";
+}

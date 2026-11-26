@@ -4,10 +4,17 @@ Budget : ~11 h/semaine, ~150 h au total, du 30 novembre 2026 au 28 février 2027
 Chaque palier se termine par une recette validée par Nassim (`/recette-palier`).
 Claude met ce fichier à jour à la fin de chaque session.
 
-## Au réveil, Nassim : lis ceci d'abord
+## Nassim : lis ceci d'abord
 
-**Résumé de la nuit du 25 au 26 novembre 2026.** Travail fait en autonomie, sans
-pouvoir te poser de question. Tout est commité, rien n'est poussé.
+**Où on en est au 26 novembre 2026, fin d'après-midi.** La nuit du 25 au 26 a produit la
+maquette de l'effectif et de la fiche joueur ; l'après-midi du 26, le **Palier 2** entier
+(club, saison, équipes, rôles, invitations, journal d'audit). Tout est commité, rien n'est
+poussé.
+
+**Il y a une chose, et une seule, à faire de ton côté :** jouer la migration
+`supabase/migrations/0002_club_et_roles.sql` dans l'éditeur SQL de Supabase. Cinq minutes,
+marche à suivre dans **`docs/APPLIQUER-UNE-MIGRATION.md`** (et surtout : couper la
+traduction automatique de Chrome avant de coller).
 
 ### Ce qui marche, et comment le voir
 
@@ -21,10 +28,18 @@ puis sur l'ordinateur : `http://localhost:3000`
 | Écran | Adresse | État |
 |---|---|---|
 | Connexion / inscription (E01) | `/connexion` | **Vrai**, branché sur la base |
-| Accueil provisoire | `/accueil` | **Vrai**, protégé |
+| Accueil provisoire | `/accueil` | **Vrai**, protégé, montre le club actif |
+| Mes clubs et mon rôle actif (E02) | `/contexte` | **Vrai** · palier 2 |
+| Créer un club | `/club/nouveau` | **Vrai** · palier 2, prérempli de valeurs fictives |
+| Paramètres du club (E05) | `/club/parametres` | **Vrai** · palier 2, responsable seulement |
+| Rejoindre par invitation (S-01) | `/invitation/…` | **Vrai** · palier 2 |
 | Mesure d'une détente (E17) | `/labo/video` | **Vrai** prototype |
 | Liste de l'effectif (E06) | `/effectif` | **Maquette**, données fictives |
 | Fiche joueur (E07) | `/joueurs/…` | **Maquette**, données fictives |
+
+> Les quatre écrans du **palier 2** ont besoin de la migration `0002_club_et_roles.sql`,
+> qui n'est pas encore jouée. Avant cela, ils affichent en orange « la base de données
+> n'est pas à jour ». Cinq minutes : `docs/APPLIQUER-UNE-MIGRATION.md`.
 
 Captures dans `docs/maquettes/` si tu veux voir avant de lancer quoi que ce soit.
 
@@ -36,41 +51,58 @@ se modifie depuis l'écran.
 
 ### Ce qu'il faut que tu saches
 
-- **Le point 1 de ta consigne était déjà fait** : le Palier 0-1 a été réalisé plus tôt
-  dans la soirée, avec toi, base Supabase comprise. Je ne l'ai pas refait.
-- **E06 et E07 appartiennent aux paliers 3 à 5**, pas au palier en cours. Je les ai donc
-  livrés en **maquette** : écrans réels, données fictives, aucune base, aucun rôle,
-  aucune permission (décision D19). Un bandeau orange le dit sur chaque écran. C'était
-  l'option la plus réversible : on peut tout jeter sans rien casser.
-- **Rien n'est enregistré** dans la maquette : les modifications disparaissent au
-  redémarrage du serveur (décision D21).
+- **Le Palier 2 est vrai, pas une maquette** : club, saison, équipes, rôles et
+  invitations vivent dans la base, et c'est la base qui décide qui voit quoi. Un
+  entraîneur qui forcerait l'adresse des paramètres du club se ferait refuser par
+  PostgreSQL, pas seulement par l'écran.
+- **Le formulaire de création d'un club est prérempli de valeurs inventées**
+  (« CLUB DÉMO », « Villeneuve-sur-Exemple ») parce que le nom et la ville du club pilote
+  sont toujours **À COMPLÉTER** dans le PRD. Tu les remplaces à l'écran quand tu les as ;
+  rien de fictif n'est écrit en base sans un clic de ta part.
+- **E06 et E07 restent une maquette** (décision D19) : écrans réels, données fictives en
+  mémoire, aucun rôle. Un bandeau orange le dit. Elles seront reprises sur la vraie base
+  au Palier 3.
+- **La migration a été vérifiée pour de vrai**, pas seulement relue : montée sur un
+  PostgreSQL 15 jetable avec une imitation du socle Supabase, puis une cinquantaine de
+  scénarios de permissions joués dessus. Six défauts trouvés, corrigés et vérifiés.
 
 ### Ce qui reste
 
+- **Jouer la migration 0002** (toi, cinq minutes). Ensuite 52 tests de permissions et
+  7 parcours de plus deviennent verts.
 - Les deux essais à la main du Palier 0-1 : ouverture depuis l'iPhone, et mesure d'une
   **vraie** vidéo au ralenti 240 images/s. Le risque n° 1 du projet n'est toujours pas levé.
-- « Tous les champs modifiables » : fait pour les joueurs. Pas encore pour les équipes,
-  les séances ni les feuilles de match.
-- Décider de la suite : voir les questions ci-dessous.
+- « Tous les champs modifiables » : fait pour les joueurs (maquette) et pour le club, les
+  saisons, les équipes et les rôles (vrai). Pas encore pour les séances ni les feuilles
+  de match — elles n'existent pas avant les Paliers 4 et 4b.
+- Trois décisions qui t'appartiennent : questions 12, 14 et 15.
 
 ### Tes questions
 
-Elles sont dans **`docs/QUESTIONS-POUR-NASSIM.md`** (11 points). Deux comptent vraiment :
+Elles sont dans **`docs/QUESTIONS-POUR-NASSIM.md`** (16 points). Quatre comptent vraiment :
 
-1. **La première** : cette maquette est-elle bien ce que tu attendais, ou voulais-tu la
-   vraie fonction ? La réponse change l'ordre des paliers.
-2. **La huitième** : le classement interne ne peut pas suivre la règle du PRD à la
+1. **La huitième** : le classement interne ne peut pas suivre la règle du PRD à la
    lettre — ce n'est pas un défaut de code, c'est mathématiquement impossible. J'ai pris
    la règle la plus explicable (décision D22), mais c'est à toi de trancher ce qu'un
    joueur doit lire.
+2. **La douzième** : le nom, la ville et l'effectif réels du club pilote. Tu les saisis
+   toi-même dans l'écran des paramètres, à la place des valeurs inventées.
+3. **La quatorzième** : supprimer son compte peut laisser un club sans responsable, donc
+   inadministrable. À régler avant la mise en service du 24 janvier.
+4. **La quinzième** : combien de temps garde-t-on le journal des modifications (RGPD).
 
 ---
 
 ## Palier en cours
-**Palier 0-1 — Cadrage et fondations** · Spec implémentée et base « dev » en place
-le 25 novembre 2026. Tout est automatiquement vérifié.
-Prochaine étape pour Nassim : la recette à la main (`/recette-palier 0-1`) —
-surtout l'essai depuis l'iPhone et une vraie vidéo au ralenti à 240 images/s.
+**Palier 2 — Club et rôles** · Codé le 26 novembre 2026, en avance sur le calendrier.
+Spécification : `docs/specs/palier-2.md`.
+**Une seule chose t'attend : jouer la migration** `0002_club_et_roles.sql` dans
+l'éditeur SQL de Supabase — cinq minutes, marche à suivre dans
+`docs/APPLIQUER-UNE-MIGRATION.md`. Tant qu'elle n'est pas jouée, les écrans du palier
+affichent « la base n'est pas à jour » et 52 tests de permissions restent en attente.
+
+Le Palier 0-1 attend toujours sa recette à la main : l'essai depuis l'iPhone et, surtout,
+une vraie vidéo au ralenti à 240 images/s. C'est le risque n° 1 du projet.
 Mode de travail : tout se voit et se corrige en local avant toute mise en ligne (D13).
 
 ## Paliers
@@ -110,9 +142,21 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 - [ ] Recette validée
 
 ### Palier 2 · Club et rôles · 14 déc. – 27 déc.
-- [ ] Club, équipes, saison, adhésions, invitations, contexte actif (E02, E05)
-- [ ] RLS sur toutes les tables + journal d'audit
-- [ ] T03 et isolement entre deux clubs : tests automatiques verts
+*Spécification : `docs/specs/palier-2.md`. Codé en avance, le 26 novembre.*
+- [x] Spécification écrite (S-01, S-02, S-03, E02, E05, T03, journal d'audit)
+- [x] Migration `0002_club_et_roles.sql` : `clubs`, `saisons`, `equipes`, `adhesions`,
+      `invitations`, `audit_log`, RLS et politiques dans la même migration
+- [x] Club, équipes, saison, adhésions, invitations, contexte actif (E02, E05)
+- [x] RLS sur toutes les tables + journal d'audit des modifications sensibles
+- [x] Relue par `revue-securite`, qui l'a **jouée** sur un PostgreSQL 15 jetable :
+      six défauts trouvés, corrigés et vérifiés (D25 à D29)
+- [x] T03 (fondation) et isolement entre deux clubs : 52 tests de permissions écrits
+- [ ] **Migration à jouer par Nassim** dans l'éditeur SQL de Supabase
+      (`docs/APPLIQUER-UNE-MIGRATION.md`, 5 minutes). Tant que ce n'est pas fait, les
+      52 tests de permissions et les 7 parcours du palier restent en attente.
+- [ ] Nom, ville et effectif réels du club pilote saisis dans E05 *(question 12)*
+- [ ] Issue pour un club laissé sans responsable *(question 14, avant le 24 janvier)*
+- [ ] Recette validée
 - [ ] Recette validée
 
 ### Palier 3 · Joueurs · 28 déc. – 3 janv.
@@ -159,6 +203,16 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 
 ## Journal des sessions
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->
+- 26 nov. 2026 (après-midi) · **Palier 2 codé en entier** : spec `docs/specs/palier-2.md`,
+  migration `0002_club_et_roles.sql` (6 tables, RLS et politiques dans la même migration,
+  7 fonctions `security definer`, journal d'audit par déclencheur), écrans E02
+  (`/contexte`), création de club, E05 (`/club/parametres`) et invitation par lien
+  (`/invitation/…`). Protection contre la redirection ouverte sur `/connexion?suite=`.
+  Relecture `revue-securite` : elle a **joué la migration** sur un PostgreSQL 15 jetable
+  et trouvé six défauts réels, tous corrigés puis revérifiés de la même façon
+  (décisions D24 à D29). 135 tests verts (+20), 52 en attente de la migration ;
+  21 parcours verts, 7 en attente · **Prochaine étape : Nassim joue la migration**
+  (`docs/APPLIQUER-UNE-MIGRATION.md`), puis recette du palier.
 - 25 nov. 2026 · Dépôt git créé, dossier `.claude` en place, décisions D13 à D16,
   spec du Palier 0-1 rédigée · Prochaine étape : implémenter la spec.
 - 26 nov. 2026 (nuit) · Maquette relue par le sous-agent `verificateur`. Trois défauts

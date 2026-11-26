@@ -1,0 +1,88 @@
+# Jouer une migration dans la base « dev » (pour Nassim)
+
+Cinq minutes. À refaire à chaque fois qu'un fichier nouveau apparaît dans
+`supabase/migrations/`. Tant que ce n'est pas fait, les écrans concernés affichent en
+orange « la base de données n'est pas à jour », et les tests correspondants se mettent en
+attente au lieu d'échouer.
+
+> **Pourquoi à la main.** L'outil en ligne de commande de Supabase a besoin du mot de
+> passe de la base, que Claude n'a pas et ne doit pas avoir. Une fois le projet relié à ta
+> machine (`npx supabase link`), les migrations suivantes pourront être poussées
+> automatiquement. On verra ça quand tu auras une demi-heure.
+
+---
+
+## 1. Couper la traduction automatique — à faire AVANT de coller
+
+C'est le piège n° 1, déjà rencontré le 25 novembre. Google Translate traduit le SQL
+lui-même : `revoke all on function` devient « révoquer tout sur la fonction publique »,
+`authenticated` devient « authentifié ». La migration échoue alors avec un message
+incompréhensible.
+
+Dans Chrome : clic droit sur la page de Supabase → **Traduire en français** doit être
+**décoché**. Ou, plus sûr : clic droit → **Jamais traduire ce site**.
+
+## 2. Copier la migration
+
+Dans le Terminal, depuis le dossier `clubxi` :
+
+```bash
+pbcopy < supabase/migrations/0002_club_et_roles.sql
+```
+
+(Remplace le nom du fichier par celui de la migration à jouer. La commande ne dit rien
+quand elle réussit : c'est normal, le contenu est dans le presse-papier.)
+
+## 3. Coller et exécuter
+
+1. Ouvre **https://supabase.com**, puis le projet **clubxi-dev**.
+2. Menu de gauche : **SQL Editor**, puis **New query**.
+3. Colle **tout le fichier d'un seul coup** (⌘V).
+4. Clique sur **Run** (ou ⌘Entrée).
+
+Tu dois voir **Success. No rows returned**.
+
+> **Colle le fichier entier, jamais morceau par morceau.** Il contient des blocs
+> `$$ … $$` qui ne doivent pas être coupés. Et si une migration échouait au milieu, ne la
+> rejoue pas par morceaux : préviens, on repart d'un schéma propre.
+
+## 4. Vérifier
+
+```bash
+npm test
+```
+
+Les tests de permissions du palier ne doivent plus être « skipped » mais verts. Puis :
+
+```bash
+npm run test:e2e
+```
+
+Les parcours du palier doivent passer aussi.
+
+---
+
+## État des migrations
+
+| Fichier | Ce qu'elle crée | Jouée ? |
+|---|---|---|
+| `0001_profiles.sql` | table des comptes, RLS, déclencheur d'inscription | **oui**, 25 nov. 2026 |
+| `0002_club_et_roles.sql` | clubs, saisons, équipes, adhésions, invitations, journal d'audit, RLS partout | **à jouer** |
+
+---
+
+## Nettoyer les données d'essai (quand tu veux)
+
+Les tests de permissions créent de vrais clubs dans la base « dev », reconnaissables :
+leur nom commence par `ESSAI`. L'application ne sait pas supprimer un club (ce n'est pas
+dans le périmètre du palier 2), donc ils s'accumulent sans gêner personne.
+
+Pour faire le ménage, dans le **SQL Editor** :
+
+```sql
+delete from public.clubs where nom like 'ESSAI%';
+```
+
+Les saisons, équipes, adhésions, invitations et lignes de journal de ces clubs partent
+avec eux. Les comptes d'essai (`@clubxi-test.fr`) se suppriment depuis
+**Authentication › Users**, en filtrant sur `clubxi-test.fr`.

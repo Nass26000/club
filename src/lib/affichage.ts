@@ -1,8 +1,21 @@
+import type { Categorie, Perimetre, Role } from "@/lib/club/types";
 import type { PiedFort, Poste } from "@/lib/donnees/types";
 import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 
 /** Aides de présentation. Tous les mots viennent de `src/textes/fr.ts` (règle L1). */
+
+export function libelleRole(role: Role): string {
+  return textes.roles[role];
+}
+
+export function libellePerimetre(perimetre: Perimetre): string {
+  return textes.perimetres[perimetre];
+}
+
+export function libelleCategorie(categorie: Categorie): string {
+  return textes.categories[categorie];
+}
 
 export function libellePoste(poste: Poste): string {
   return textes.postes[poste];
@@ -42,6 +55,25 @@ export function formaterDate(iso: string): string {
   if (annee === undefined || mois === undefined || jour === undefined) return iso;
   const libelleMois = MOIS[Number(mois) - 1] ?? mois;
   return `${Number(jour)} ${libelleMois} ${annee}`;
+}
+
+/**
+ * « 2026-11-26T14:03:00Z » devient « 26 novembre 2026 à 15:03 ».
+ * Heure de Paris, comme l'exige le TRD §3 (dates stockées en UTC, affichées à
+ * l'heure locale du club pilote).
+ */
+export function formaterHorodatage(iso: string): string {
+  const instant = new Date(iso);
+  if (Number.isNaN(instant.getTime())) return iso;
+  const parties = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(instant);
+  return parties;
 }
 
 export function ageEnAnnees(dateNaissanceIso: string, aujourdhuiIso: string): number {
