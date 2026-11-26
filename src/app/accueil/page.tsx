@@ -90,6 +90,20 @@ export default async function PageAccueil() {
         <p className="text-sm text-secondaire">{textes.accueil.accueilProvisoire}</p>
       </section>
 
+      <Link href="/calendrier" className="panneau mt-4 block" data-test="lien-calendrier">
+        <span className="font-semibold text-accent">{textes.accueil.lienCalendrier}</span>
+        <span className="mt-1 block text-sm text-secondaire">
+          {textes.accueil.lienCalendrierAide}
+        </span>
+      </Link>
+
+      <Link href="/presence" className="panneau mt-4 block" data-test="lien-presence">
+        <span className="font-semibold text-accent">{textes.accueil.lienPresence}</span>
+        <span className="mt-1 block text-sm text-secondaire">
+          {textes.accueil.lienPresenceAide}
+        </span>
+      </Link>
+
       <Link href="/effectif" className="panneau mt-4 block" data-test="lien-effectif">
         <span className="font-semibold text-accent">{textes.accueil.lienEffectif}</span>
         <span className="mt-1 block text-sm text-secondaire">

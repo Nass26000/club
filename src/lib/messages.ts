@@ -69,6 +69,14 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.equipeHorsDeVosEquipes;
     case "DATE_TROP_ANCIENNE":
       return textes.erreurs.dateTropAncienne;
+    case "EVENEMENT_INVALIDE":
+      return textes.erreurs.evenementInvalide;
+    case "SEUIL_INVALIDE":
+      return textes.erreurs.seuilInvalide;
+    case "DEJA_CONVOQUE":
+      return textes.erreurs.dejaConvoque;
+    case "CONVOCATION_INCONNUE":
+      return textes.erreurs.convocationInconnue;
     case "CONSENTEMENT_DATE_DANS_LE_FUTUR":
       return textes.erreurs.consentementDateDansLeFutur;
     case "AUCUNE_EQUIPE":

@@ -47,6 +47,10 @@ export const textes = {
       "Prototype : ouvrez une vidéo au ralenti et mesurez une détente verticale.",
     lienEffectif: "Effectif du club",
     lienEffectifAide: "Les joueurs du club et leurs fiches.",
+    lienCalendrier: "Calendrier",
+    lienCalendrierAide: "Les séances et les matchs. Répondez à vos convocations.",
+    lienPresence: "Présence",
+    lienPresenceAide: "Taux, séries et seuil de sélection de l'équipe.",
     compte: "Compte",
     sansNom: "Sans nom",
     clubActif: "Club actif",
@@ -131,6 +135,12 @@ export const textes = {
       "Cette fiche ne peut pas être enregistrée : vérifiez le nom, la date de naissance, les postes et le numéro.",
     dateDansLeFutur: "Une date de naissance ne peut pas être dans le futur.",
     dateTropAncienne: "Cette date de naissance remonte à plus de cent ans. Vérifiez-la.",
+    evenementInvalide:
+      "Cette séance ne peut pas être enregistrée : vérifiez l'équipe, la date et l'heure.",
+    seuilInvalide: "Le seuil doit être entre 0 et 100 %, sur 1 à 52 semaines.",
+    dejaConvoque: "Ce joueur est déjà convoqué à cet événement.",
+    convocationInconnue:
+      "Cette convocation n'existe pas, ou elle ne vous concerne pas.",
     consentementDateDansLeFutur: "Un consentement ne peut pas être daté du futur.",
     rattachementEnDouble:
       "Ce joueur est déjà dans cette équipe sur cette période. Retirez-le d'abord si vous voulez changer les dates.",
@@ -471,6 +481,96 @@ export const textes = {
     allerAuClub: "Continuer",
   },
 
+
+  // Module Présence (E13 à E16)
+  evenements: {
+    titreCalendrier: "Calendrier",
+    sousTitreCalendrier: "Les séances et les matchs de l'équipe.",
+    aVenir: "À venir",
+    passes: "Passés",
+    aucun: "Aucune séance ni match pour l'instant.",
+    aucunAVenir: "Rien de prévu pour le moment.",
+    seance: "Séance",
+    match: "Match",
+    contre: "contre",
+    a: "à",
+    annule: "Annulé",
+    annuler: "Annuler l'événement",
+    retablir: "Rétablir l'événement",
+    annuleAide:
+      "Un événement annulé ne compte ni en présence ni en absence, pour personne.",
+
+    nouveau: "Nouvelle séance ou match",
+    sousTitreNouveau: "Vous pourrez convoquer juste après.",
+    champType: "Type",
+    champEquipe: "Équipe",
+    champDate: "Date",
+    champHeure: "Heure",
+    champLieu: "Lieu",
+    champObjectif: "Objectif de la séance",
+    champAdversaire: "Adversaire",
+    creer: "Créer",
+
+    convoquer: "Convoquer toute l'équipe",
+    convoquerAide:
+      "Convoque tous les joueurs rattachés à l'équipe. Ceux qui le sont déjà ne le sont pas deux fois.",
+    convoques: "Convoqués",
+    aucunConvoque: "Personne n'est encore convoqué.",
+    partagerWhatsApp: "Partager sur WhatsApp",
+    partagerAide:
+      "Ouvre WhatsApp avec le message déjà écrit. Vous choisissez le groupe et vous envoyez.",
+
+    maReponse: "Ma réponse",
+    jeViens: "Je viens",
+    jeNeViensPas: "Je ne viens pas",
+    changerMaReponse: "Changer ma réponse",
+    reponseOui: "Présent annoncé",
+    reponseNon: "Absence annoncée",
+    sansReponse: "Sans réponse",
+    reponseTardive: "Répondu après l'événement : la réponse n'a plus servi à préparer.",
+    motifDeLAbsence: "Motif",
+
+    pointage: "Pointage",
+    sousTitrePointage: "Qui était là. C'est ce pointage qui compte dans les taux.",
+    pointagePourPlusTard: "Cet événement n'a pas encore eu lieu.",
+    present: "Présent",
+    absent: "Absent",
+    retard: "Retard",
+    minutes: "min",
+    enregistrerPointage: "Enregistrer le pointage",
+    bilan: "Bilan",
+    bilanAide: "Ce qui s'est passé, pour s'en souvenir. Visible du staff seulement.",
+    score: "Score",
+    scorePour: "Nous",
+    scoreContre: "Eux",
+    enregistrerBilan: "Enregistrer le bilan",
+  },
+
+  presence: {
+    titre: "Présence",
+    sousTitre: "Taux, séries et seuil de sélection de l'équipe.",
+    joueur: "Joueur",
+    tauxSaison: "Sur la saison",
+    tauxQuatreSemaines: "4 semaines",
+    serie: "Série",
+    serieAide: "Séances suivies d'affilée. Une absence pour blessure ne la casse pas.",
+    jamaisConvoque: "Jamais convoqué",
+    surNSeances: "sur",
+    seances: "séances",
+    auDessus: "Au-dessus du seuil",
+    enDessous: "En dessous du seuil",
+    aucunJoueur: "Aucun joueur dans cette équipe.",
+
+    titreSeuil: "Seuil de sélection",
+    sousTitreSeuil:
+      "La barre que vous vous fixez. L'application ne refusera jamais une convocation : la décision reste la vôtre.",
+    seuilNonRegle: "Aucun seuil réglé : personne n'est « en dessous ».",
+    champSeuil: "Seuil de présence (%)",
+    champPeriode: "Sur combien de semaines",
+    semaines: "semaines",
+    enregistrerSeuil: "Enregistrer le seuil",
+  },
+
   meta: {
     titreEffectif: "Effectif · CLUB XI",
     titreFiche: "Fiche joueur · CLUB XI",
@@ -482,6 +582,10 @@ export const textes = {
     titreParametres: "Paramètres du club · CLUB XI",
     titreInvitation: "Invitation · CLUB XI",
     titreNouveauJoueur: "Nouveau joueur · CLUB XI",
+    titreCalendrier: "Calendrier · CLUB XI",
+    titreEvenement: "Séance · CLUB XI",
+    titreNouvelEvenement: "Nouvelle séance · CLUB XI",
+    titrePresence: "Présence · CLUB XI",
   },
 } as const;
 

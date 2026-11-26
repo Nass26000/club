@@ -24,6 +24,14 @@ export const CODES_ERREUR_BASE = [
   "EQUIPE_HORS_DE_VOS_EQUIPES",
   /** Date de naissance de plus de cent ans. */
   "DATE_TROP_ANCIENNE",
+  /** Séance ou match mal renseigné. */
+  "EVENEMENT_INVALIDE",
+  /** Seuil de sélection hors des bornes. */
+  "SEUIL_INVALIDE",
+  /** Ce joueur est déjà convoqué à cet événement. */
+  "DEJA_CONVOQUE",
+  /** La convocation n'existe pas, ou n'est pas la vôtre. */
+  "CONVOCATION_INCONNUE",
   /** Un consentement ne peut pas être daté du futur. */
   "CONSENTEMENT_DATE_DANS_LE_FUTUR",
   /** Le club n'a aucune équipe : rien à quoi rattacher un joueur. */
@@ -101,6 +109,16 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("DERNIER_RESPONSABLE")) return "DERNIER_RESPONSABLE";
   if (texte.includes("DATE_DE_NAISSANCE_DANS_LE_FUTUR")) return "DATE_DANS_LE_FUTUR";
   if (texte.includes("DATE_DE_NAISSANCE_TROP_ANCIENNE")) return "DATE_TROP_ANCIENNE";
+  if (texte.includes("CONVOCATION_INCONNUE")) return "CONVOCATION_INCONNUE";
+  if (texte.includes("convocation_unique")) return "DEJA_CONVOQUE";
+  if (
+    texte.includes("evenement_match_seulement") ||
+    texte.includes("convocation_motif_coherent") ||
+    texte.includes("convocation_retard_coherent")
+  ) {
+    return "EVENEMENT_INVALIDE";
+  }
+  if (texte.includes("regles_selection") && texte.includes("check")) return "SEUIL_INVALIDE";
   if (texte.includes("CONSENTEMENT_DATE_DANS_LE_FUTUR")) return "CONSENTEMENT_DATE_DANS_LE_FUTUR";
   if (texte.includes("RATTACHEMENT_EN_DOUBLE")) return "RATTACHEMENT_EN_DOUBLE";
   if (texte.includes("EQUIPE_HORS_DE_VOS_EQUIPES")) return "EQUIPE_HORS_DE_VOS_EQUIPES";
