@@ -73,11 +73,19 @@ test.describe("club et rôles", () => {
     await page.getByTestId("ajouter-equipe").click();
     await expect(page.getByTestId("equipe")).toHaveCount(3);
 
-    const ajoutee = page.getByTestId("equipe").filter({ hasText: "ESSAI U19" });
-    await ajoutee.getByLabel("Catégorie").selectOption("seniors_r3");
-    await ajoutee.getByRole("button", { name: "Enregistrer" }).click();
+    // Le nom de l'équipe est dans un CHAMP DE SAISIE, pas dans le texte :
+    // `hasText` ne le voit pas. On repère la carte par la valeur du champ.
+    const carteU19 = page
+      .getByTestId("equipe")
+      .filter({ has: page.locator('input[value="ESSAI U19"]') });
+    await carteU19.getByLabel("Catégorie").selectOption("seniors_r3");
+    await carteU19.getByRole("button", { name: "Enregistrer" }).click();
+
     await expect(
-      page.getByTestId("equipe").filter({ hasText: "ESSAI U19" }).getByLabel("Catégorie")
+      page
+        .getByTestId("equipe")
+        .filter({ has: page.locator('input[value="ESSAI U19"]') })
+        .getByLabel("Catégorie")
     ).toHaveValue("seniors_r3");
   });
 

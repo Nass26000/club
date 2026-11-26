@@ -79,7 +79,7 @@ export default async function PageNouveauJoueur({
 
 function Cadre({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10">
+    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
       <header className="mb-6">
         <Link href="/effectif" className="text-sm text-secondaire underline">
           {textes.fiche.retourEffectif}

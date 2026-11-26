@@ -35,7 +35,7 @@ export default async function PageAccueil() {
   const active = contexte.active;
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10">
+    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
       <header className="mb-8">
         <p className="text-sm text-secondaire">{textes.accueil.bonjour}</p>
         <h1 className="titre-ecran mt-1 text-texte" data-test="nom-personne">

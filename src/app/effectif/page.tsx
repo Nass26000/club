@@ -52,10 +52,19 @@ export default async function PageEffectif({
   let effectif;
   try {
     equipes = await listerEquipes(clubId);
+    // Un formulaire GET envoie TOUS ses champs, même vides : `equipe=&poste=…`.
+    // Pris tel quel, le champ vide filtrait sur une équipe sans identifiant et
+    // la liste se vidait dès qu'on filtrait par poste seul. On ne retient donc
+    // qu'une équipe qui existe vraiment dans ce club.
+    const equipeChoisie = equipes.some((equipe) => equipe.id === parametres.equipe)
+      ? parametres.equipe
+      : undefined;
+    const recherche = (parametres.q ?? "").trim();
+
     effectif = await listerJoueurs(clubId, {
-      equipeId: parametres.equipe,
+      equipeId: equipeChoisie,
       poste: estPoste(parametres.poste) ? parametres.poste : undefined,
-      recherche: parametres.q,
+      recherche: recherche.length > 0 ? recherche : undefined,
     });
   } catch (souci) {
     return (
@@ -79,9 +88,9 @@ export default async function PageEffectif({
 
   const joueurs = effectif.joueurs;
   const filtreActif =
-    parametres.equipe !== undefined ||
-    parametres.poste !== undefined ||
-    (parametres.q ?? "").length > 0;
+    equipes.some((equipe) => equipe.id === parametres.equipe) ||
+    estPoste(parametres.poste) ||
+    (parametres.q ?? "").trim().length > 0;
 
   return (
     <Cadre>
@@ -199,7 +208,9 @@ export default async function PageEffectif({
               >
                 <p className="font-semibold text-texte">
                   {joueur.numero === null ? "" : `${formaterNombre(joueur.numero)} · `}
-                  {joueur.prenom} {joueur.nom}
+                  <span data-test="nom-du-joueur">
+                    {joueur.prenom} {joueur.nom}
+                  </span>
                 </p>
                 <p className="mt-1 text-sm text-secondaire">
                   {siennes.length === 0
@@ -240,7 +251,7 @@ export default async function PageEffectif({
 
 function Cadre({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10">
+    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
       <header className="mb-6">
         <Link href="/accueil" className="text-sm text-secondaire underline">
           {textes.accueil.titre}

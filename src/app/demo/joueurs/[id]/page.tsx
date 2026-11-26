@@ -117,7 +117,7 @@ export default async function PageFicheJoueur({
   const aucunResultat = resultats.every((resultat) => resultat.derniere === null);
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10">
+    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
       <header className="mb-6">
         <Link href="/demo/effectif" className="text-sm text-secondaire underline">
           {textes.fiche.retourEffectif}

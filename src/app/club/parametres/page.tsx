@@ -119,7 +119,7 @@ export default async function PageParametres({
 
   if (contexte.basePasAJour) {
     return (
-      <main className="mx-auto w-full max-w-md px-4 py-10">
+      <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
         <h1 className="titre-ecran text-accent">{textes.parametres.titre}</h1>
         <p className="message-attention mt-4" data-test="base-pas-a-jour">
           {textes.erreurs.basePasAJour}
@@ -143,7 +143,7 @@ export default async function PageParametres({
     };
   } catch (souci) {
     return (
-      <main className="mx-auto w-full max-w-md px-4 py-10">
+      <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
         <h1 className="titre-ecran text-accent">{textes.parametres.titre}</h1>
         <p className="message-erreur mt-4" data-test="message-erreur">
           {messageErreur(souci)}
@@ -169,7 +169,7 @@ export default async function PageParametres({
   );
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10">
+    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
       <header className="mb-6">
         <Link href="/accueil" className="text-sm text-secondaire underline">
           {textes.accueil.titre}

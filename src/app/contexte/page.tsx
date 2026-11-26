@@ -33,7 +33,7 @@ export default async function PageContexte({
   const { adhesions, active, basePasAJour } = await lireContexte();
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10">
+    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
       <header className="mb-6">
         <Link href="/accueil" className="text-sm text-secondaire underline">
           {textes.contexte.retourAccueil}

@@ -41,7 +41,7 @@ export default async function PageEffectif({
     equipeChoisie !== undefined || posteChoisi !== undefined || recherche.length > 0;
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10">
+    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
       <header className="mb-6">
         <Link href="/accueil" className="text-sm text-secondaire underline">
           {textes.accueil.titre}

@@ -74,8 +74,12 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(page.getByTestId("compte")).toContainText("40");
 
     // Filtre par poste : il en reste moins, et tous sont gardiens.
+    // `count()` n'attend rien : sans attendre la navigation, on compte la page
+    // d'avant — ou celle d'après à moitié rendue.
     await page.getByLabel("Poste").selectOption("gardien");
     await page.getByTestId("filtrer").click();
+    await page.waitForURL(/poste=gardien/u);
+    await expect(page.getByTestId("compte")).toBeVisible();
     const gardiens = await page.getByTestId("joueur").count();
     expect(gardiens).toBeGreaterThan(0);
     expect(gardiens).toBeLessThan(40);
@@ -88,19 +92,25 @@ test.describe("effectif et fiches joueurs", () => {
     );
     await equipes.selectOption(valeurs[0] ?? "");
     await page.getByTestId("filtrer").click();
+    await page.waitForURL(/equipe=/u);
+    await expect(page.getByTestId("compte")).toBeVisible();
     const uneEquipe = await page.getByTestId("joueur").count();
     expect(uneEquipe).toBeGreaterThan(0);
     expect(uneEquipe).toBeLessThan(40);
 
-    // Recherche par nom : on prend le nom du premier joueur affiché.
+    // Recherche par nom : on prend le nom du premier joueur affiché, lu sur son
+    // repère propre — le texte de la carte mêle numéro, équipes et postes.
     await page.goto("/effectif");
-    const premier = await page.getByTestId("joueur").first().textContent();
-    const nom = (premier ?? "").split("·").pop()?.trim().split(" ")[1] ?? "";
-    if (nom.length > 2) {
-      await page.getByLabel("Rechercher un joueur").fill(nom);
-      await page.getByTestId("filtrer").click();
-      expect(await page.getByTestId("joueur").count()).toBeGreaterThan(0);
-    }
+    const nomComplet = (await page.getByTestId("nom-du-joueur").first().textContent()) ?? "";
+    const nom = nomComplet.trim().split(/\s+/u).pop() ?? "";
+    expect(nom.length).toBeGreaterThan(1);
+
+    await page.getByLabel("Rechercher un joueur").fill(nom);
+    await page.getByTestId("filtrer").click();
+    await page.waitForURL(/q=/u);
+    await expect(page.getByTestId("compte")).toBeVisible();
+    expect(await page.getByTestId("joueur").count()).toBeGreaterThan(0);
+    await expect(page.getByTestId("nom-du-joueur").first()).toContainText(nom);
 
     // Un filtre qui ne donne rien le dit.
     await page.goto("/effectif?q=zzzzzzzz");
@@ -108,7 +118,7 @@ test.describe("effectif et fiches joueurs", () => {
   });
 
   test("un joueur ne voit que sa fiche, et aucune autre (T03)", async ({ page, browser }) => {
-    await sInscrire(page, "p3-resp");
+    const staff = await sInscrire(page, "p3-resp");
     await creerClub(page, "ESSAI CLUB T03");
 
     // Deux fiches.
@@ -163,10 +173,12 @@ test.describe("effectif et fiches joueurs", () => {
     await pageJoueur.goto(lienSienne ?? "");
     await expect(pageJoueur.getByTestId("modifier")).toHaveCount(0);
 
-    // Côté responsable, la consultation a laissé une trace NOMMÉE : le cadre
-    // est toujours visible, même vide — c'est la ligne qu'il faut vérifier.
+    // Côté responsable : SA consultation est journalisée, nommée. Celle du
+    // joueur sur sa propre fiche ne l'est pas, et c'est voulu — sinon un
+    // rafraîchissement d'écran remplirait le journal de son propre nom.
     await page.goto(lienSienne ?? "");
-    await expect(page.getByTestId("ligne-acces").first()).toContainText(compte.nom);
+    await expect(page.getByTestId("ligne-acces").first()).toContainText(staff.nom);
+    await expect(page.getByTestId("section-acces")).not.toContainText(compte.nom);
 
     await autre.close();
   });

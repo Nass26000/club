@@ -360,3 +360,14 @@ qu'au premier vrai appel depuis l'application. Corrigé par `0004_lecture_fiche.
 **La leçon pour les paliers suivants** : toute politique de lecture doit être essayée avec
 un `insert … returning`, pas seulement avec un `select`. C'est le chemin normal de
 l'application, pas un cas tordu.
+
+**D42 · 26 nov. 2026 · Les écrans gardent de l'air sous leur dernier élément
+(`pb-28`, 112 px).** Pourquoi : sur un écran d'iPhone, un bouton principal collé au bas
+d'un formulaire long se retrouvait **entièrement sous le pli**, et la page refusait de
+descendre jusqu'à lui. « Créer le club » était inatteignable au doigt.
+
+Mesuré sur le vrai gabarit iPhone 13 (390 × 664) : avant, le bas du bouton tombait à
+708 px pour une fenêtre de 664 ; après, à 636. Les parcours Playwright le vérifient à
+chaque exécution, puisqu'ils cliquent vraiment dessus.
+
+C'est aussi un confort : le pouce atteint mal le tout dernier pixel d'un écran.
