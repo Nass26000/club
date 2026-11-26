@@ -15,6 +15,7 @@ import {
   supprimerFiche,
 } from "@/lib/joueurs/actions";
 import { journaliserAccesFiche, lireAccesFiche, lireJoueur } from "@/lib/joueurs/depot";
+import { lireTempsDeJeu } from "@/lib/presence/feuille";
 import {
   ageALaDate,
   consentementParentalManquant,
@@ -114,6 +115,7 @@ export default async function PageFicheJoueur({
   const dejaRattache = new Set(rattachements.map((lien) => lien.equipeId));
   const equipesDisponibles = equipes.filter((equipe) => !dejaRattache.has(equipe.id));
   const acces = estResponsable ? await lireAccesFiche(joueur.id) : [];
+  const tempsDeJeu = await lireTempsDeJeu(joueur.id);
 
   // Les membres du club à qui proposer de lier la fiche. On n'en propose que
   // des membres : la base refuse tout le reste (D34). Le staff est exclu —
@@ -286,6 +288,47 @@ export default async function PageFicheJoueur({
             />
           ) : null}
         </ul>
+      </section>
+
+      {/* ---------------- Temps de jeu (XI-08) ---------------- */}
+      <section className="panneau mb-4" data-test="section-temps-de-jeu">
+        <h2 className="text-base">{textes.feuille.titreTempsDeJeu}</h2>
+        {tempsDeJeu === null || tempsDeJeu.matchsJoues === 0 ? (
+          <p className="mt-2 text-sm text-secondaire" data-test="aucun-match">
+            {textes.feuille.aucunMatch}
+          </p>
+        ) : (
+          <dl className="mt-3 grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <dt className="text-xs text-secondaire">{textes.feuille.minutesJouees}</dt>
+              <dd className="tabular-nums" data-test="minutes-jouees">
+                {formaterNombre(tempsDeJeu.minutes)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-secondaire">{textes.feuille.matchsJoues}</dt>
+              <dd className="tabular-nums">
+                {formaterNombre(tempsDeJeu.matchsJoues)} ·{" "}
+                {formaterNombre(tempsDeJeu.matchsTitulaire)} {textes.feuille.commeTitulaire}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-secondaire">{textes.feuille.buts}</dt>
+              <dd className="tabular-nums">{formaterNombre(tempsDeJeu.buts)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-secondaire">{textes.feuille.passesD}</dt>
+              <dd className="tabular-nums">{formaterNombre(tempsDeJeu.passesD)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-secondaire">{textes.fiche.cartons}</dt>
+              <dd className="tabular-nums">
+                {formaterNombre(tempsDeJeu.cartonsJaunes)} {textes.fiche.jaunes} ·{" "}
+                {formaterNombre(tempsDeJeu.cartonsRouges)} {textes.fiche.rouges}
+              </dd>
+            </div>
+          </dl>
+        )}
       </section>
 
       {/* ---------------- Résultats ---------------- */}

@@ -1,0 +1,295 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { estCodeErreurBase } from "@/lib/club/erreurs";
+import { lireClubActif } from "@/lib/club/session";
+import { enregistrerLaFeuille } from "@/lib/presence/actions";
+import { lireEvenement, listerConvocations } from "@/lib/presence/depot";
+import { lireFeuille, totalFeuille, type LigneFeuille } from "@/lib/presence/feuille";
+import { formaterDate } from "@/lib/affichage";
+import { messageErreur, messageErreurBase } from "@/lib/messages";
+import { formaterNombre } from "@/lib/metier";
+import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
+import { textes } from "@/textes/fr";
+
+export const metadata: Metadata = { title: textes.meta.titreFeuille };
+export const dynamic = "force-dynamic";
+
+type Parametres = { erreur?: string; enregistre?: string };
+
+/** E18 — la feuille de match (XI-08). Réservée au staff de l'équipe. */
+export default async function PageFeuille({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Parametres>;
+}) {
+  const personne = await personneConnectee();
+  if (personne === null) redirect("/connexion");
+
+  const { id } = await params;
+  const parametres = await searchParams;
+  const { clubId, contexte } = await lireClubActif();
+
+  if (contexte.basePasAJour) {
+    return (
+      <Cadre>
+        <p className="message-attention" data-test="base-pas-a-jour">
+          {textes.erreurs.basePasAJour}
+        </p>
+      </Cadre>
+    );
+  }
+  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+
+  let evenement: Awaited<ReturnType<typeof lireEvenement>> = null;
+  let convocations: Awaited<ReturnType<typeof listerConvocations>> = [];
+  let feuille: LigneFeuille[] = [];
+  let souci: unknown = null;
+
+  try {
+    evenement = await lireEvenement(id, clubId);
+    if (evenement !== null) {
+      convocations = await listerConvocations(id);
+      feuille = await lireFeuille(id);
+    }
+  } catch (probleme) {
+    souci = probleme;
+  }
+
+  if (souci !== null) {
+    return (
+      <Cadre>
+        <p className="message-erreur" data-test="message-erreur">
+          {messageErreur(souci)}
+        </p>
+      </Cadre>
+    );
+  }
+  if (evenement === null) {
+    return (
+      <Cadre>
+        <p className="panneau text-secondaire" data-test="evenement-introuvable">
+          {textes.evenements.aucun}
+        </p>
+      </Cadre>
+    );
+  }
+  if (evenement.type !== "match") {
+    return (
+      <Cadre>
+        <p className="message-attention" data-test="pas-un-match">
+          {textes.feuille.pasUnMatch}
+        </p>
+      </Cadre>
+    );
+  }
+
+  const supabase = await clientServeur();
+  const { data: droit } = await supabase.rpc("encadre_l_equipe", {
+    p_equipe: evenement.equipeId,
+  });
+  if (droit !== true) redirect(`/evenements/${id}`);
+
+  // Une ligne par convoqué, déjà remplie quand elle existe.
+  const parJoueur = new Map(feuille.map((ligne) => [ligne.joueurId, ligne]));
+  const lignes = convocations.map((convocation) => {
+    const existante = parJoueur.get(convocation.joueurId);
+    return {
+      joueurId: convocation.joueurId,
+      joueurNom: convocation.joueurNom,
+      numero: convocation.numero,
+      titulaire: existante?.titulaire ?? false,
+      minuteEntree: existante?.minuteEntree ?? null,
+      minuteSortie: existante?.minuteSortie ?? null,
+      buts: existante?.buts ?? 0,
+      passesD: existante?.passesD ?? 0,
+      cartonsJaunes: existante?.cartonsJaunes ?? 0,
+      cartonRouge: existante?.cartonRouge ?? false,
+    };
+  });
+
+  const total = totalFeuille(
+    lignes.map((ligne) => ({ ...ligne, id: ligne.joueurId }))
+  );
+
+  return (
+    <Cadre
+      sousTitre={`${formaterDate(evenement.date)}${
+        evenement.adversaire === null
+          ? ""
+          : ` · ${textes.evenements.contre} ${evenement.adversaire}`
+      }`}
+    >
+      {parametres.enregistre === "1" ? (
+        <p className="panneau mb-4 text-sm text-accent" data-test="enregistre">
+          {textes.fiche.enregistre}
+        </p>
+      ) : null}
+
+      {estCodeErreurBase(parametres.erreur) ? (
+        <p className="message-erreur mb-4" data-test="message-erreur">
+          {messageErreurBase(parametres.erreur)}
+        </p>
+      ) : null}
+
+      {total.tropDeTitulaires ? (
+        <p className="message-attention mb-4" data-test="trop-de-titulaires">
+          {textes.feuille.tropDeTitulaires}
+        </p>
+      ) : null}
+
+      {lignes.length === 0 ? (
+        <p className="panneau text-sm text-secondaire" data-test="aucun-convoque">
+          {textes.feuille.aucunConvoque}
+        </p>
+      ) : (
+        <form action={enregistrerLaFeuille} className="space-y-4" data-test="formulaire-feuille">
+          <input type="hidden" name="evenementId" value={evenement.id} />
+
+          {lignes.map((ligne) => (
+            <section key={ligne.joueurId} className="panneau" data-test="ligne-feuille">
+              <input type="hidden" name="joueurId" value={ligne.joueurId} />
+              <p className="font-semibold text-texte">
+                {ligne.numero === null ? "" : `${formaterNombre(ligne.numero)} · `}
+                {ligne.joueurNom}
+              </p>
+
+              <label className="mt-3 flex items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  name={`titulaire-${ligne.joueurId}`}
+                  defaultChecked={ligne.titulaire}
+                  className="size-5 accent-accent"
+                />
+                {textes.feuille.titulaire}
+              </label>
+
+              <div className="mt-3 flex gap-3">
+                <div className="flex-1">
+                  <label className="etiquette" htmlFor={`entree-${ligne.joueurId}`}>
+                    {textes.feuille.entree} ({textes.feuille.minute})
+                  </label>
+                  <input
+                    id={`entree-${ligne.joueurId}`}
+                    name={`entree-${ligne.joueurId}`}
+                    type="number"
+                    min="0"
+                    max="120"
+                    className="champ"
+                    defaultValue={ligne.minuteEntree ?? ""}
+                  />
+                </div>
+                <div className="flex-1">
+                  <label className="etiquette" htmlFor={`sortie-${ligne.joueurId}`}>
+                    {textes.feuille.sortie} ({textes.feuille.minute})
+                  </label>
+                  <input
+                    id={`sortie-${ligne.joueurId}`}
+                    name={`sortie-${ligne.joueurId}`}
+                    type="number"
+                    min="0"
+                    max="120"
+                    className="champ"
+                    defaultValue={ligne.minuteSortie ?? ""}
+                  />
+                </div>
+              </div>
+
+              <div className="mt-3 grid grid-cols-3 gap-3">
+                <div>
+                  <label className="etiquette" htmlFor={`buts-${ligne.joueurId}`}>
+                    {textes.feuille.buts}
+                  </label>
+                  <input
+                    id={`buts-${ligne.joueurId}`}
+                    name={`buts-${ligne.joueurId}`}
+                    type="number"
+                    min="0"
+                    max="20"
+                    className="champ"
+                    defaultValue={ligne.buts}
+                  />
+                </div>
+                <div>
+                  <label className="etiquette" htmlFor={`passes-${ligne.joueurId}`}>
+                    {textes.feuille.passesD}
+                  </label>
+                  <input
+                    id={`passes-${ligne.joueurId}`}
+                    name={`passes-${ligne.joueurId}`}
+                    type="number"
+                    min="0"
+                    max="20"
+                    className="champ"
+                    defaultValue={ligne.passesD}
+                  />
+                </div>
+                <div>
+                  <label className="etiquette" htmlFor={`jaunes-${ligne.joueurId}`}>
+                    {textes.feuille.jaunes}
+                  </label>
+                  <input
+                    id={`jaunes-${ligne.joueurId}`}
+                    name={`jaunes-${ligne.joueurId}`}
+                    type="number"
+                    min="0"
+                    max="2"
+                    className="champ"
+                    defaultValue={ligne.cartonsJaunes}
+                  />
+                </div>
+              </div>
+
+              <label className="mt-3 flex items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  name={`rouge-${ligne.joueurId}`}
+                  defaultChecked={ligne.cartonRouge}
+                  className="size-5 accent-erreur"
+                />
+                {textes.feuille.rouge}
+              </label>
+
+              {ligne.minuteEntree === null ? (
+                <p className="mt-2 text-xs text-secondaire">{textes.feuille.pasEntre}</p>
+              ) : null}
+            </section>
+          ))}
+
+          <p className="text-xs text-secondaire">{textes.feuille.sortieVideAide}</p>
+
+          <section className="panneau" data-test="total-feuille">
+            <h2 className="text-base">{textes.feuille.total}</h2>
+            <p className="mt-2 text-sm text-secondaire">
+              {formaterNombre(total.titulaires)} {textes.feuille.titulaires} ·{" "}
+              {formaterNombre(total.entres)} {textes.feuille.entres} ·{" "}
+              {formaterNombre(total.buts)} {textes.feuille.buts}
+            </p>
+          </section>
+
+          <button type="submit" className="bouton-principal" data-test="enregistrer-feuille">
+            {textes.feuille.enregistrer}
+          </button>
+        </form>
+      )}
+    </Cadre>
+  );
+}
+
+function Cadre({ children, sousTitre }: { children: React.ReactNode; sousTitre?: string }) {
+  return (
+    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
+      <header className="mb-6">
+        <Link href="/calendrier" className="text-sm text-secondaire underline">
+          {textes.evenements.titreCalendrier}
+        </Link>
+        <h1 className="titre-ecran mt-2 text-accent">{textes.feuille.titre}</h1>
+        <p className="mt-1 text-sm text-secondaire">{sousTitre ?? textes.feuille.sousTitre}</p>
+      </header>
+      {children}
+    </main>
+  );
+}

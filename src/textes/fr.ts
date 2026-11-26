@@ -556,6 +556,37 @@ export const textes = {
     enregistrerBilan: "Enregistrer le bilan",
   },
 
+  feuille: {
+    titre: "Feuille de match",
+    sousTitre: "Qui a joué, combien de minutes, et ce qu'il s'est passé.",
+    lien: "Remplir la feuille de match",
+    titulaire: "Titulaire",
+    entree: "Entrée",
+    sortie: "Sortie",
+    minute: "min",
+    sortieVideAide:
+      "Sortie laissée vide : le joueur a fini le match, on compte 90 minutes.",
+    buts: "Buts",
+    passesD: "Passes D.",
+    jaunes: "Jaunes",
+    rouge: "Rouge",
+    enregistrer: "Enregistrer la feuille",
+    aucunConvoque:
+      "Personne n'est convoqué à ce match. Convoquez d'abord, puis revenez ici.",
+    pasUnMatch: "Cet événement est une séance : il n'y a pas de feuille de match.",
+    total: "Total",
+    titulaires: "titulaires",
+    entres: "entrés en jeu",
+    tropDeTitulaires:
+      "Plus de onze titulaires sur la feuille. Ce n'est pas bloqué, mais vérifiez.",
+    pasEntre: "Pas entré en jeu",
+    titreTempsDeJeu: "Temps de jeu",
+    minutesJouees: "Minutes jouées",
+    matchsJoues: "Matchs joués",
+    commeTitulaire: "dont titulaire",
+    aucunMatch: "Aucun match joué pour l'instant.",
+  },
+
   presence: {
     titre: "Présence",
     sousTitre: "Taux, séries et seuil de sélection de l'équipe.",
@@ -596,6 +627,7 @@ export const textes = {
     titreEvenement: "Séance · CLUB XI",
     titreNouvelEvenement: "Nouvelle séance · CLUB XI",
     titrePresence: "Présence · CLUB XI",
+    titreFeuille: "Feuille de match · CLUB XI",
   },
 } as const;
 

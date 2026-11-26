@@ -511,6 +511,138 @@ describe.skipIf(!TABLES_PRETES)("permissions de la présence (RLS)", () => {
     });
   });
 
+  // ---- feuille de match (XI-08) ------------------------------------------
+
+  describe("feuille de match", () => {
+    let matchId = "";
+
+    it("le staff crée un match et remplit la feuille", async () => {
+      const { data: cree } = await d.resp.client
+        .from("evenements")
+        .insert({
+          club_id: d.club,
+          equipe_id: d.equipeSeniors,
+          type: "match",
+          date: new Date().toISOString().slice(0, 10),
+          adversaire: "ESSAI Adversaire",
+        })
+        .select("id");
+      matchId = (cree ?? [])[0]?.id as string;
+      expect(matchId).toBeDefined();
+
+      const { data, error } = await d.entrSeniors.client
+        .from("feuille_match")
+        .insert({
+          club_id: d.club,
+          evenement_id: matchId,
+          joueur_id: d.ficheA,
+          titulaire: true,
+          minute_entree: 0,
+          minute_sortie: 75,
+          buts: 1,
+        })
+        .select("id");
+      expect(error).toBeNull();
+      expect(data).toHaveLength(1);
+    });
+
+    it("refuse une feuille sur une séance", async () => {
+      const { error } = await d.resp.client.from("feuille_match").insert({
+        club_id: d.club,
+        evenement_id: d.seance,
+        joueur_id: d.ficheA,
+      });
+      expect(error).not.toBeNull();
+      expect(error?.message).toContain("PAS_UN_MATCH");
+    });
+
+    it("refuse des buts à quelqu'un qui n'est jamais entré", async () => {
+      const { error } = await d.resp.client.from("feuille_match").insert({
+        club_id: d.club,
+        evenement_id: matchId,
+        joueur_id: d.ficheC,
+        buts: 2,
+      });
+      expect(error).not.toBeNull();
+    });
+
+    it("refuse d'inscrire un joueur d'une autre équipe", async () => {
+      const { error } = await d.resp.client.from("feuille_match").insert({
+        club_id: d.club,
+        evenement_id: matchId,
+        joueur_id: d.ficheB,
+      });
+      expect(error).not.toBeNull();
+    });
+
+    it("refuse de sortir avant d'être entré", async () => {
+      const { error } = await d.resp.client.from("feuille_match").insert({
+        club_id: d.club,
+        evenement_id: matchId,
+        joueur_id: d.ficheC,
+        minute_entree: 70,
+        minute_sortie: 60,
+      });
+      expect(error).not.toBeNull();
+    });
+
+    it("le joueur lit SA ligne, et ne l'écrit pas", async () => {
+      const { data } = await d.compteA.client.from("feuille_match").select("joueur_id");
+      for (const ligne of data ?? []) expect(ligne.joueur_id).toBe(d.ficheA);
+
+      const { data: modifiee } = await d.compteA.client
+        .from("feuille_match")
+        .update({ buts: 9 })
+        .eq("joueur_id", d.ficheA)
+        .select("id");
+      expect(modifiee ?? []).toEqual([]);
+    });
+
+    it("l'entraîneur de la réserve ne voit pas cette feuille", async () => {
+      const { data } = await d.entrReserve.client
+        .from("feuille_match")
+        .select("id")
+        .eq("evenement_id", matchId);
+      expect(data ?? []).toEqual([]);
+    });
+
+    it("le temps de jeu se lit dans la vue, et ne fuit pas", async () => {
+      const { data } = await d.resp.client
+        .from("v_temps_jeu")
+        .select("joueur_id, minutes, buts, matchs_joues")
+        .eq("joueur_id", d.ficheA);
+      expect(data?.[0]?.minutes).toBe(75);
+      expect(data?.[0]?.buts).toBe(1);
+      expect(data?.[0]?.matchs_joues).toBe(1);
+
+      const { data: vuDAilleurs } = await d.resp2.client
+        .from("v_temps_jeu")
+        .select("joueur_id")
+        .eq("club_id", d.club);
+      expect(vuDAilleurs ?? []).toEqual([]);
+
+      const { data: vuDuVisiteur, error } = await d.visiteur
+        .from("v_temps_jeu")
+        .select("joueur_id");
+      expect(error === null ? (vuDuVisiteur ?? []) : []).toEqual([]);
+    });
+
+    it("un match annulé ne compte plus dans le temps de jeu", async () => {
+      await d.resp.client
+        .from("evenements")
+        .update({ annule_le: new Date().toISOString() })
+        .eq("id", matchId);
+
+      const { data } = await d.resp.client
+        .from("v_temps_jeu")
+        .select("minutes")
+        .eq("joueur_id", d.ficheA);
+      expect(data ?? []).toEqual([]);
+
+      await d.resp.client.from("evenements").update({ annule_le: null }).eq("id", matchId);
+    });
+  });
+
   // ---- règles tenues par la base -----------------------------------------
 
   describe("règles tenues par la base", () => {

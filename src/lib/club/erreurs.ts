@@ -38,6 +38,8 @@ export const CODES_ERREUR_BASE = [
   "JOUEUR_HORS_DE_L_EQUIPE",
   /** Une règle de sélection est déjà active pour cette équipe. */
   "SEUIL_DEJA_REGLE",
+  /** Une feuille de match ne se remplit que pour un match. */
+  "PAS_UN_MATCH",
   /** Un consentement ne peut pas être daté du futur. */
   "CONSENTEMENT_DATE_DANS_LE_FUTUR",
   /** Le club n'a aucune équipe : rien à quoi rattacher un joueur. */
@@ -117,6 +119,7 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("DATE_DE_NAISSANCE_TROP_ANCIENNE")) return "DATE_TROP_ANCIENNE";
   if (texte.includes("CONVOCATION_INCONNUE")) return "CONVOCATION_INCONNUE";
   if (texte.includes("SEANCE_DEJA_POINTEE")) return "SEANCE_DEJA_POINTEE";
+  if (texte.includes("PAS_UN_MATCH")) return "PAS_UN_MATCH";
   if (texte.includes("regle_active_unique_par_equipe")) return "SEUIL_DEJA_REGLE";
   if (texte.includes("convocation_unique")) return "DEJA_CONVOQUE";
   if (

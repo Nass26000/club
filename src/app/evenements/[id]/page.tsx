@@ -317,6 +317,17 @@ export default async function PageEvenement({
         </section>
       ) : null}
 
+      {encadre && evenement.type === "match" ? (
+        <Link
+          href={`/evenements/${evenement.id}/feuille`}
+          className="panneau mb-4 block"
+          data-test="lien-feuille"
+        >
+          <span className="font-semibold text-accent">{textes.feuille.lien}</span>
+          <span className="mt-1 block text-sm text-secondaire">{textes.feuille.sousTitre}</span>
+        </Link>
+      ) : null}
+
       {/* ---------------- Bilan ---------------- */}
       {encadre ? (
         <section className="panneau mb-4" data-test="section-bilan">

@@ -23,6 +23,7 @@ import {
   repondre,
   saisirReponsePour,
 } from "./depot";
+import { enregistrerFeuille } from "./feuille";
 import { estMotif, estReponse, estTypeEvenement, type Motif, type Reponse } from "./types";
 
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
@@ -195,6 +196,38 @@ export async function saisirReponse(donnees: FormData): Promise<void> {
     retour(`/evenements/${evenementId}`, codeDe(souci));
   }
   retour(`/evenements/${evenementId}`, undefined, "pointe=1");
+}
+
+/** La feuille de match entière, d'un seul enregistrement (XI-08). */
+export async function enregistrerLaFeuille(donnees: FormData): Promise<void> {
+  const { clubId } = await lireClubActif();
+  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+
+  const evenementId = texte(donnees, "evenementId", 40);
+  const joueurs = donnees
+    .getAll("joueurId")
+    .filter((valeur): valeur is string => typeof valeur === "string");
+
+  const saisies = joueurs.map((joueurId) => {
+    const entree = nombre(donnees, `entree-${joueurId}`, 0, 120);
+    return {
+      joueurId,
+      titulaire: donnees.get(`titulaire-${joueurId}`) !== null,
+      minuteEntree: entree,
+      minuteSortie: nombre(donnees, `sortie-${joueurId}`, 0, 120),
+      buts: nombre(donnees, `buts-${joueurId}`, 0, 20) ?? 0,
+      passesD: nombre(donnees, `passes-${joueurId}`, 0, 20) ?? 0,
+      cartonsJaunes: nombre(donnees, `jaunes-${joueurId}`, 0, 2) ?? 0,
+      cartonRouge: donnees.get(`rouge-${joueurId}`) !== null,
+    };
+  });
+
+  try {
+    await enregistrerFeuille(clubId, evenementId, saisies);
+  } catch (souci) {
+    retour(`/evenements/${evenementId}/feuille`, codeDe(souci));
+  }
+  retour(`/evenements/${evenementId}/feuille`, undefined, "enregistre=1");
 }
 
 export async function enregistrerSeuil(donnees: FormData): Promise<void> {

@@ -83,6 +83,8 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.joueurHorsDeLEquipe;
     case "SEUIL_DEJA_REGLE":
       return textes.erreurs.seuilDejaRegle;
+    case "PAS_UN_MATCH":
+      return textes.feuille.pasUnMatch;
     case "CONSENTEMENT_DATE_DANS_LE_FUTUR":
       return textes.erreurs.consentementDateDansLeFutur;
     case "AUCUNE_EQUIPE":
