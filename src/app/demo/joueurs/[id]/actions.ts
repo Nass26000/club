@@ -40,5 +40,5 @@ export async function enregistrerJoueur(formulaire: FormData): Promise<void> {
     equipeId: lireTexte(formulaire, "equipeId"),
   });
 
-  redirect(`/joueurs/${joueurId}?enregistre=1`);
+  redirect(`/demo/joueurs/${joueurId}?enregistre=1`);
 }

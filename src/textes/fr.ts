@@ -46,7 +46,7 @@ export const textes = {
     lienLaboVideoAide:
       "Prototype : ouvrez une vidéo au ralenti et mesurez une détente verticale.",
     lienEffectif: "Effectif du club",
-    lienEffectifAide: "Maquette : liste des joueurs, fiches, présence et résultats.",
+    lienEffectifAide: "Les joueurs du club et leurs fiches.",
     compte: "Compte",
     sansNom: "Sans nom",
     clubActif: "Club actif",
@@ -125,6 +125,11 @@ export const textes = {
     saisonAvecEquipes:
       "Cette saison porte encore des équipes. Rattachez-les à une autre saison avant de la supprimer.",
     equipeIntrouvable: "Cette équipe n'appartient pas à ce club.",
+    aucuneEquipe:
+      "Ce club n'a aucune équipe. Créez-en une dans les paramètres du club avant d'ajouter des joueurs.",
+    ficheJoueurInvalide:
+      "Cette fiche ne peut pas être enregistrée : vérifiez le nom, la date de naissance, les postes et le numéro.",
+    dateDansLeFutur: "Une date de naissance ne peut pas être dans le futur.",
     equipeAvecMembres:
       "Cette équipe porte encore le rôle de quelqu'un. Retirez-la d'abord de la fiche de ce membre : la supprimer lui ferait perdre son rôle sans qu'il le sache.",
     tropDeClubs: "Vous êtes déjà responsable de trop de clubs.",
@@ -191,6 +196,17 @@ export const textes = {
     compte: "joueurs",
     compteUn: "joueur",
     aucunJoueur: "Aucun joueur ne correspond à ces filtres.",
+    ajouterJoueur: "Ajouter un joueur",
+    effectifVide: "Cet effectif est vide.",
+    effectifVideAide: "Ajoutez vos joueurs un par un, ou commencez avec un effectif inventé.",
+    remplirDemo: "Remplir avec un effectif fictif",
+    remplirDemoAide:
+      "Crée 40 joueurs inventés, répartis entre les deux équipes, pour voir l'application vivre. À remplacer par votre vrai effectif : vous pourrez les modifier ou les supprimer un par un.",
+    sansEquipe: "Sans équipe",
+    numeroDoublon: "Numéro en double dans l'équipe",
+    lienMaquette: "Voir la maquette (présence, résultats, temps de jeu)",
+    lienMaquetteAide:
+      "Ces trois sections arrivent aux paliers suivants. La maquette montre à quoi elles ressembleront.",
     presence: "Présence",
     matchs: "Matchs",
     voirLaFiche: "Voir la fiche",
@@ -241,6 +257,41 @@ export const textes = {
     jaunes: "jaunes",
     rouges: "rouges",
     introuvable: "Ce joueur n'existe pas.",
+
+    // Palier 3 — la fiche sur la vraie base
+    titreNouveau: "Nouveau joueur",
+    sousTitreNouveau: "Vous pourrez tout modifier ensuite.",
+    creer: "Créer la fiche",
+    supprimerFiche: "Supprimer cette fiche",
+    supprimerFicheAide:
+      "La fiche disparaît pour tout le monde. La suppression est gardée dans le journal du club.",
+    equipes: "Équipes",
+    aucuneEquipe: "Ce joueur n'est rattaché à aucune équipe.",
+    rattacher: "Rattacher à une équipe",
+    detacher: "Retirer de l'équipe",
+    depuisLe: "depuis le",
+    titreConsentements: "Consentements",
+    sousTitreConsentements:
+      "Un consentement est enregistré avec sa date. Décocher efface la date.",
+    consentementDonnees: "Consent au traitement de ses données",
+    consentementPartage: "Accepte de partager sa carte de résultats",
+    consentementPartageAuJoueur:
+      "Le partage de la carte de résultats ne se coche pas ici : c'est au joueur de le donner lui-même, depuis son compte. Un consentement donné par le club ne vaudrait rien.",
+    donneLe: "donné le",
+    pasDonne: "pas donné",
+    titreRepresentant: "Représentant légal",
+    joueurMineur: "Ce joueur est mineur.",
+    consentementParentalManquant:
+      "Consentement du représentant légal manquant : renseignez son nom, son contact et cochez la case.",
+    representantNom: "Nom du représentant légal",
+    representantContact: "Contact (téléphone ou e-mail)",
+    consentementRepresentant: "Le représentant légal a donné son accord",
+    titreAcces: "Qui a consulté cette fiche",
+    sousTitreAcces:
+      "Les dernières consultations par quelqu'un d'autre que le joueur. Une par personne et par tranche de dix minutes.",
+    aucunAcces: "Aucune consultation enregistrée.",
+    resultatsPlusTard:
+      "Les résultats des tests arrivent au palier 5, avec les journées d'évaluation. Tant qu'aucun test n'est validé, ce joueur reste « non évalué ».",
   },
 
   roles: {
@@ -399,6 +450,7 @@ export const textes = {
     titreCreationClub: "Créer un club · CLUB XI",
     titreParametres: "Paramètres du club · CLUB XI",
     titreInvitation: "Invitation · CLUB XI",
+    titreNouveauJoueur: "Nouveau joueur · CLUB XI",
   },
 } as const;
 

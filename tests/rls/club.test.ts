@@ -5,8 +5,12 @@ import {
   avertirEnAttente,
   clientNeuf,
   CONFIGURE,
+  creerClub,
   creerCompte,
+  equipeDeCategorie,
+  inviter,
   PREFIXE_ESSAI,
+  rejoindre,
   tableExiste,
   type Compte,
 } from "./aide";
@@ -50,63 +54,6 @@ type Decor = {
   equipeSeniors2: string;
 };
 
-async function creerClub(compte: Compte, nom: string): Promise<string> {
-  const { data, error } = await compte.client.rpc("creer_club", {
-    p_nom: nom,
-    p_ville: "Villeneuve-sur-Exemple",
-    p_pays: "France",
-    p_avec_structure: true,
-  });
-  if (error !== null) throw new Error(`creer_club a échoué : ${error.message}`);
-  if (typeof data !== "string") throw new Error("creer_club n'a pas rendu d'identifiant");
-  return data;
-}
-
-async function premiereEquipe(compte: Compte, clubId: string): Promise<string> {
-  const { data, error } = await compte.client
-    .from("equipes")
-    .select("id, categorie")
-    .eq("club_id", clubId)
-    .eq("categorie", "seniors_r3");
-  if (error !== null) throw new Error(`lecture des équipes impossible : ${error.message}`);
-  const premiere = (data ?? [])[0] as { id: string } | undefined;
-  if (premiere === undefined) throw new Error("aucune équipe seniors créée");
-  return premiere.id;
-}
-
-/** Crée une invitation et rend son jeton. */
-async function inviter(
-  compte: Compte,
-  clubId: string,
-  role: string,
-  equipeId: string | null
-): Promise<string> {
-  const { data, error } = await compte.client
-    .from("invitations")
-    .insert({
-      club_id: clubId,
-      role,
-      perimetre: equipeId === null ? "club" : "equipe",
-      equipe_id: equipeId,
-      cree_par: compte.identifiant,
-    })
-    .select("jeton");
-  if (error !== null) throw new Error(`invitation impossible : ${error.message}`);
-  const premiere = (data ?? [])[0] as { jeton: string } | undefined;
-  if (premiere === undefined) throw new Error("invitation créée sans jeton lisible");
-  return premiere.jeton;
-}
-
-type RetourAdhesion = { etat: string; club_id: string | null; club_nom: string | null };
-
-async function rejoindre(compte: Compte, jeton: string): Promise<RetourAdhesion> {
-  const { data, error } = await compte.client.rpc("rejoindre_club", { p_jeton: jeton });
-  if (error !== null) throw new Error(`rejoindre_club a échoué : ${error.message}`);
-  const premiere = (data ?? [])[0] as RetourAdhesion | undefined;
-  if (premiere === undefined) throw new Error("rejoindre_club n'a rien rendu");
-  return premiere;
-}
-
 describe.skipIf(!TABLES_PRETES)("permissions du club (RLS)", () => {
   let d: Decor;
 
@@ -119,8 +66,8 @@ describe.skipIf(!TABLES_PRETES)("permissions du club (RLS)", () => {
     const club1 = await creerClub(resp1, `${PREFIXE_ESSAI} CLUB UN`);
     const club2 = await creerClub(resp2, `${PREFIXE_ESSAI} CLUB DEUX`);
 
-    const equipeSeniors1 = await premiereEquipe(resp1, club1);
-    const equipeSeniors2 = await premiereEquipe(resp2, club2);
+    const equipeSeniors1 = await equipeDeCategorie(resp1, club1, "seniors_r3");
+    const equipeSeniors2 = await equipeDeCategorie(resp2, club2, "seniors_r3");
 
     // L'entraîneur et le joueur rejoignent le club 1 par invitation (S-01).
     await rejoindre(entr1, await inviter(resp1, club1, "entraineur", equipeSeniors1));

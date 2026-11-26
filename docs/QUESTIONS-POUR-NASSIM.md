@@ -204,3 +204,37 @@ permissions du palier 2 restent en attente jusqu'à ce que tu la joues.
 **Si tu veux qu'on relie le projet une bonne fois** (`npx supabase link`), les migrations
 suivantes partiront toutes seules. Il faudra le mot de passe de la base, que tu as rangé
 dans ton gestionnaire de mots de passe le 25 novembre, et que tu saisiras toi-même.
+
+---
+
+# Palier 3 (26 novembre, soir)
+
+## 17. Un entraîneur invité « sans équipe » voit tout le club
+
+Quand tu crées une invitation « entraîneur », tu peux choisir une équipe ou laisser
+« tout le club ». Si tu laisses « tout le club », cet entraîneur voit et modifie **toutes
+les fiches du club**, pas seulement celles de ses joueurs (décision D38).
+
+Ce n'est pas un défaut de code : « ses équipes », pour quelqu'un rattaché à tout le club,
+veut dire toutes les équipes. Mais c'est à savoir au moment de cliquer.
+
+**La question** : veux-tu que ce soit impossible — un entraîneur devrait alors toujours
+être rattaché à une équipe précise — ou gardes-tu la souplesse pour un coordinateur ?
+
+## 18. Le numéro de maillot : unique dans le club, ou dans l'équipe ?
+
+La base accepte deux joueurs avec le même numéro (les seniors et la réserve ont chacune
+leur n° 10). L'écran signale en orange un doublon **dans la même équipe**, sans rien
+bloquer.
+
+**La question** : est-ce le bon comportement, ou veux-tu que ce soit refusé ?
+
+## 19. Le journal des accès n'est pas une preuve
+
+Il enregistre qui ouvre une fiche depuis l'application. Mais quelqu'un qui appellerait
+l'API directement, avec la clé publique et son propre compte, lirait les fiches de son
+club sans laisser de trace (décision D37). Fermer cette porte est faisable, mais demande
+de changer la façon dont l'effectif est lu.
+
+**La question** : est-ce acceptable pour le pilote ? Je propose de le rouvrir au Palier 5,
+quand les vidéos arriveront — là, la trace compte vraiment.

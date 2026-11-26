@@ -61,6 +61,12 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.equipeIntrouvable;
     case "EQUIPE_AVEC_MEMBRES":
       return textes.erreurs.equipeAvecMembres;
+    case "AUCUNE_EQUIPE":
+      return textes.erreurs.aucuneEquipe;
+    case "FICHE_JOUEUR_INVALIDE":
+      return textes.erreurs.ficheJoueurInvalide;
+    case "DATE_DANS_LE_FUTUR":
+      return textes.erreurs.dateDansLeFutur;
     case "TROP_DE_CLUBS":
       return textes.erreurs.tropDeClubs;
     case "NOM_DE_CLUB_INVALIDE":

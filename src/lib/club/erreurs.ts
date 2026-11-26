@@ -14,8 +14,14 @@ export const CODES_ERREUR_BASE = [
   "SAISON_AVEC_EQUIPES",
   /** Équipe qui n'appartient pas à ce club. */
   "EQUIPE_INTROUVABLE",
-  /** Équipe encore rattachée à un rôle : la supprimer effacerait ce rôle. */
+  /** Équipe encore rattachée à un rôle ou à un joueur. */
   "EQUIPE_AVEC_MEMBRES",
+  /** Le club n'a aucune équipe : rien à quoi rattacher un joueur. */
+  "AUCUNE_EQUIPE",
+  /** Fiche joueur invalide (nom, date, postes, numéro). */
+  "FICHE_JOUEUR_INVALIDE",
+  /** Date de naissance dans le futur. */
+  "DATE_DANS_LE_FUTUR",
   "TROP_DE_CLUBS",
   "NOM_DE_CLUB_INVALIDE",
   "NOM_DE_SAISON_INVALIDE",
@@ -77,6 +83,15 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   const texte = `${erreur.message ?? ""} ${erreur.details ?? ""} ${erreur.hint ?? ""}`;
 
   if (texte.includes("DERNIER_RESPONSABLE")) return "DERNIER_RESPONSABLE";
+  if (texte.includes("DATE_DE_NAISSANCE_DANS_LE_FUTUR")) return "DATE_DANS_LE_FUTUR";
+  if (texte.includes("rattachement_equipe_du_meme_club")) {
+    return /on table "equipes"|table « equipes »/iu.test(texte)
+      ? "EQUIPE_AVEC_MEMBRES"
+      : "EQUIPE_INTROUVABLE";
+  }
+  if (texte.includes("joueurs_postes_check") || texte.includes("joueurs_pied_fort_check")) {
+    return "FICHE_JOUEUR_INVALIDE";
+  }
   if (texte.includes("TROP_DE_CLUBS")) return "TROP_DE_CLUBS";
   if (texte.includes("NOM_DE_CLUB_INVALIDE")) return "NOM_DE_CLUB_INVALIDE";
   if (texte.includes("equipe_saison_du_meme_club")) return "SAISON_AVEC_EQUIPES";

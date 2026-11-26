@@ -266,3 +266,54 @@ tout le reste du projet ; `audit_log.club_id` accepte `null` alors que le TRD im
 `not null` — la politique de lecture exige `club_id is not null` et le déclencheur
 n'écrit jamais sans club, donc le trou est fermé en pratique. À reporter dans le TRD à la
 prochaine passe sur ce document.
+
+**D34 · 26 nov. 2026 · Le lien entre une fiche joueur et un COMPTE ne s'écrit jamais
+directement : il passe par `rattacher_compte_au_joueur()`.** Pourquoi : c'est ce lien qui
+donne le droit de lire la fiche. Tant qu'il était une colonne modifiable comme une autre,
+la relecture de sécurité a montré deux abus, reproduits en quatre ordres SQL :
+
+- un entraîneur s'inscrivait comme titulaire d'une fiche et la lisait ensuite **à vie**,
+  y compris après la fin de son adhésion — en expulsant au passage le vrai joueur de sa
+  propre fiche ;
+- un responsable ouvrait une fiche à un compte **étranger au club**, sans invitation ni
+  consentement.
+
+La fonction exige que le compte soit membre du club (même règle que D26) et refuse de
+remplacer un titulaire déjà en place. En plus, `voit_le_joueur` ne reconnaît le titulaire
+que tant qu'il est **membre actif** : une adhésion terminée ferme l'accès. Vérifié.
+
+**D35 · 26 nov. 2026 · Une fiche joueur se crée par `creer_joueur()`, pas par une
+insertion directe.** Pourquoi : au moment de la création, une politique RLS ne peut juger
+que du club et du rôle — la fiche n'existe pas encore. Un entraîneur créait donc des
+fiches qu'il ne pouvait ensuite ni voir, ni rattacher, ni supprimer, et `insert …
+returning` lui rendait une erreur **alors que la ligne était écrite** : un clic de plus,
+une fiche orpheline de plus.
+
+La fonction oblige un entraîneur à désigner une de ses équipes : il voit donc toujours ce
+qu'il vient de créer. Un responsable, qui voit tout son club, garde la création directe.
+
+**D36 · 26 nov. 2026 · Le consentement au partage de la carte de résultats n'est écrit
+que par le joueur lui-même.** Le club ne peut pas le cocher à sa place : la colonne est
+retirée de ses droits d'écriture, et seule `enregistrer_consentement()` la pose, pour le
+titulaire de la fiche. Pourquoi : le PRD §2 dit « La sienne, s'il y consent ». Un
+consentement donné par quelqu'un d'autre ne prouve rien, et XI-02 ne pourrait pas s'y
+appuyer. Le consentement au **traitement des données**, lui, reste saisi par le club :
+c'est celui qu'on recueille sur papier à l'inscription.
+
+**D37 · 26 nov. 2026 · Le journal des accès enregistre les consultations d'un client
+honnête, il n'est pas une preuve contre un client malveillant.** Pourquoi : la table
+`joueurs` est lisible directement par PostgREST avec la clé publique. Quelqu'un qui
+appelle l'API sans passer par l'application lit les fiches de son club sans laisser de
+trace, et la liste de l'effectif n'est pas journalisée non plus.
+
+Fermer cette porte demanderait d'exposer les fiches par une fonction `security definer` et
+de retirer le droit de lecture direct — ce qui casserait les filtres de E06. Décision
+retenue : on l'écrit ici plutôt que de laisser croire que le journal est une preuve.
+**À rouvrir au Palier 5**, quand les vidéos arriveront : là, la trace compte vraiment.
+
+**D38 · 26 nov. 2026 · Un entraîneur au périmètre « tout le club » voit et modifie toutes
+les fiches du club.** Ce n'est pas un défaut : c'est la conséquence de `entraine_equipe()`
+(palier 2), qui traite le périmètre club comme « toutes les équipes ». La matrice du PRD
+dit « ses équipes », et pour un entraîneur rattaché à tout le club, ses équipes sont
+toutes les équipes. À savoir au moment d'inviter : un entraîneur invité **sans équipe**
+reçoit, de fait, les droits de lecture d'un coordinateur. Question ouverte n° 17.

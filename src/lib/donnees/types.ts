@@ -6,11 +6,13 @@
  * arrivent avec la spec de chaque palier.
  */
 
-export const POSTES = ["gardien", "defenseur", "milieu", "attaquant"] as const;
-export type Poste = (typeof POSTES)[number];
+// Les listes fermées du métier vivent dans `src/lib/joueurs/types.ts` depuis le
+// palier 3 : la maquette les réexporte pour qu'il n'y ait jamais deux listes
+// qui divergent.
+import type { PiedFort, Poste } from "@/lib/joueurs/types";
 
-export const PIEDS = ["droit", "gauche", "les_deux"] as const;
-export type PiedFort = (typeof PIEDS)[number];
+export { PIEDS, POSTES } from "@/lib/joueurs/types";
+export type { PiedFort, Poste } from "@/lib/joueurs/types";
 
 export const CATEGORIES_EQUIPE = ["seniors_r3", "reserve"] as const;
 export type CategorieEquipe = (typeof CATEGORIES_EQUIPE)[number];

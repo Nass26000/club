@@ -1,56 +1,95 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
-import { BandeauDemo } from "@/components/BandeauDemo";
-import { listerEquipes, listerJoueurs } from "@/lib/donnees/depot";
-import { POSTES, type Poste } from "@/lib/donnees/types";
-import { formaterPourcentage, libellePostes } from "@/lib/affichage";
+import { listerEquipes } from "@/lib/club/depot";
+import { estCodeErreurBase } from "@/lib/club/erreurs";
+import { lireClubActif } from "@/lib/club/session";
+import { remplirDemonstration } from "@/lib/joueurs/actions";
+import { listerJoueurs } from "@/lib/joueurs/depot";
+import { estPoste, POSTES, type Poste } from "@/lib/joueurs/types";
+import { libellePostes } from "@/lib/affichage";
+import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { formaterNombre } from "@/lib/metier";
+import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreEffectif };
+export const dynamic = "force-dynamic";
 
-type Parametres = { equipe?: string; poste?: string; q?: string };
+type Parametres = { equipe?: string; poste?: string; q?: string; erreur?: string };
 
-function estPoste(valeur: string | undefined): valeur is Poste {
-  return valeur !== undefined && (POSTES as readonly string[]).includes(valeur);
-}
-
-/** E06 — liste de l'effectif, avec filtres par équipe et par poste. */
+/**
+ * E06 — liste de l'effectif, sur la vraie base.
+ *
+ * Ce que chacun voit est décidé par la RLS : un responsable voit tout son club,
+ * un entraîneur ses équipes, un joueur lui-même. Cet écran demande tout et
+ * affiche ce que la base lui rend.
+ */
 export default async function PageEffectif({
   searchParams,
 }: {
   searchParams: Promise<Parametres>;
 }) {
+  const personne = await personneConnectee();
+  if (personne === null) redirect("/connexion");
+
   const parametres = await searchParams;
-  const equipes = await listerEquipes();
+  const { clubId, estResponsable, contexte } = await lireClubActif();
 
-  const equipeChoisie = equipes.some((equipe) => equipe.id === parametres.equipe)
-    ? parametres.equipe
-    : undefined;
-  const posteChoisi = estPoste(parametres.poste) ? parametres.poste : undefined;
-  const recherche = parametres.q ?? "";
+  if (contexte.basePasAJour) {
+    return (
+      <Cadre>
+        <p className="message-attention" data-test="base-pas-a-jour">
+          {textes.erreurs.basePasAJour}
+        </p>
+      </Cadre>
+    );
+  }
+  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
 
-  const joueurs = await listerJoueurs({
-    equipeId: equipeChoisie,
-    poste: posteChoisi,
-    recherche,
-  });
+  let equipes;
+  let effectif;
+  try {
+    equipes = await listerEquipes(clubId);
+    effectif = await listerJoueurs(clubId, {
+      equipeId: parametres.equipe,
+      poste: estPoste(parametres.poste) ? parametres.poste : undefined,
+      recherche: parametres.q,
+    });
+  } catch (souci) {
+    return (
+      <Cadre>
+        <p className="message-erreur" data-test="message-erreur">
+          {messageErreur(souci)}
+        </p>
+      </Cadre>
+    );
+  }
 
+  if (effectif.basePasAJour) {
+    return (
+      <Cadre>
+        <p className="message-attention" data-test="base-pas-a-jour">
+          {textes.erreurs.basePasAJour}
+        </p>
+      </Cadre>
+    );
+  }
+
+  const joueurs = effectif.joueurs;
   const filtreActif =
-    equipeChoisie !== undefined || posteChoisi !== undefined || recherche.length > 0;
+    parametres.equipe !== undefined ||
+    parametres.poste !== undefined ||
+    (parametres.q ?? "").length > 0;
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10">
-      <header className="mb-6">
-        <Link href="/accueil" className="text-sm text-secondaire underline">
-          {textes.accueil.titre}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.effectif.titre}</h1>
-        <p className="mt-1 text-sm text-secondaire">{textes.effectif.sousTitre}</p>
-      </header>
-
-      <BandeauDemo />
+    <Cadre>
+      {estCodeErreurBase(parametres.erreur) ? (
+        <p className="message-erreur mb-4" data-test="message-erreur">
+          {messageErreurBase(parametres.erreur)}
+        </p>
+      ) : null}
 
       <form className="panneau mb-4 space-y-3" method="get" data-test="filtres">
         <div>
@@ -60,8 +99,8 @@ export default async function PageEffectif({
           <select
             id="equipe"
             name="equipe"
-            defaultValue={equipeChoisie ?? ""}
             className="champ"
+            defaultValue={parametres.equipe ?? ""}
           >
             <option value="">{textes.effectif.toutes}</option>
             {equipes.map((equipe) => (
@@ -76,11 +115,16 @@ export default async function PageEffectif({
           <label className="etiquette" htmlFor="poste">
             {textes.effectif.filtrePoste}
           </label>
-          <select id="poste" name="poste" defaultValue={posteChoisi ?? ""} className="champ">
+          <select
+            id="poste"
+            name="poste"
+            className="champ"
+            defaultValue={parametres.poste ?? ""}
+          >
             <option value="">{textes.effectif.tous}</option>
             {POSTES.map((poste) => (
               <option key={poste} value={poste}>
-                {textes.postes[poste]}
+                {textes.postes[poste as Poste]}
               </option>
             ))}
           </select>
@@ -90,63 +134,79 @@ export default async function PageEffectif({
           <label className="etiquette" htmlFor="q">
             {textes.effectif.recherche}
           </label>
-          <input id="q" name="q" type="search" defaultValue={recherche} className="champ" />
+          <input id="q" name="q" className="champ" defaultValue={parametres.q ?? ""} />
         </div>
 
-        <button type="submit" className="bouton-principal" data-test="filtrer">
-          {textes.effectif.filtrer}
-        </button>
-
-        {filtreActif ? (
-          <Link
-            href="/effectif"
-            className="block pt-1 text-center text-sm text-secondaire underline"
-          >
-            {textes.effectif.effacerFiltres}
-          </Link>
-        ) : null}
+        <div className="flex gap-3">
+          <button type="submit" className="bouton-principal" data-test="filtrer">
+            {textes.effectif.filtrer}
+          </button>
+          {filtreActif ? (
+            <Link href="/effectif" className="bouton-secondaire">
+              {textes.effectif.effacerFiltres}
+            </Link>
+          ) : null}
+        </div>
       </form>
 
-      <p className="mb-3 text-sm text-secondaire" data-test="nombre-joueurs">
+      <p className="mb-4 text-sm text-secondaire" data-test="compte">
         {formaterNombre(joueurs.length)}{" "}
-        {joueurs.length === 1 ? textes.effectif.compteUn : textes.effectif.compte}
+        {joueurs.length <= 1 ? textes.effectif.compteUn : textes.effectif.compte}
       </p>
 
       {joueurs.length === 0 ? (
-        <p className="panneau text-sm text-secondaire" data-test="aucun-joueur">
-          {textes.effectif.aucunJoueur}
-        </p>
+        filtreActif ? (
+          <p className="panneau text-sm text-secondaire" data-test="aucun-joueur">
+            {textes.effectif.aucunJoueur}
+          </p>
+        ) : (
+          <section className="panneau" data-test="effectif-vide">
+            <p className="text-texte">{textes.effectif.effectifVide}</p>
+            <p className="mt-1 text-sm text-secondaire">{textes.effectif.effectifVideAide}</p>
+
+            {estResponsable ? (
+              <form action={remplirDemonstration} className="mt-4">
+                <p className="message-attention mb-3 text-xs">
+                  {textes.effectif.remplirDemoAide}
+                </p>
+                <button
+                  type="submit"
+                  className="bouton-secondaire w-full"
+                  data-test="remplir-demo"
+                >
+                  {textes.effectif.remplirDemo}
+                </button>
+              </form>
+            ) : null}
+          </section>
+        )
       ) : (
         <ul className="space-y-3" data-test="liste-joueurs">
-          {joueurs.map(({ joueur, equipeNom, tauxPresence, evalue, matchsJoues }) => (
+          {joueurs.map(({ joueur, equipes: siennes, evalue, numeroEnDoublon }) => (
             <li key={joueur.id}>
-              <Link href={`/joueurs/${joueur.id}`} className="panneau block" data-test="joueur">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-lg font-semibold">
-                    {joueur.prenom} {joueur.nom}
-                  </span>
-                  <span className="shrink-0 text-xl tabular-nums text-accent">
-                    {formaterNombre(joueur.numero)}
-                  </span>
-                </div>
-
-                <p className="mt-1 text-sm text-secondaire">
-                  {libellePostes(joueur.postes)} · {equipeNom}
+              <Link
+                href={`/joueurs/${joueur.id}`}
+                className="panneau block"
+                data-test="joueur"
+              >
+                <p className="font-semibold text-texte">
+                  {joueur.numero === null ? "" : `${formaterNombre(joueur.numero)} · `}
+                  {joueur.prenom} {joueur.nom}
                 </p>
-
-                <dl className="mt-3 flex gap-5 text-sm">
-                  <div>
-                    <dt className="text-xs text-secondaire">{textes.effectif.presence}</dt>
-                    <dd className="tabular-nums">{formaterPourcentage(tauxPresence)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-secondaire">{textes.effectif.matchs}</dt>
-                    <dd className="tabular-nums">{formaterNombre(matchsJoues)}</dd>
-                  </div>
-                </dl>
-
+                <p className="mt-1 text-sm text-secondaire">
+                  {siennes.length === 0
+                    ? textes.effectif.sansEquipe
+                    : siennes.map((equipe) => equipe.nom).join(" · ")}
+                  {" · "}
+                  {libellePostes(joueur.postes)}
+                </p>
+                {numeroEnDoublon ? (
+                  <p className="mt-1 text-xs text-incertain" data-test="numero-doublon">
+                    {textes.effectif.numeroDoublon}
+                  </p>
+                ) : null}
                 {evalue ? null : (
-                  <p className="mt-3 text-xs text-secondaire" data-test="non-evalue">
+                  <p className="mt-1 text-xs text-secondaire" data-test="non-evalue">
                     {textes.mesure.nonEvalue}
                   </p>
                 )}
@@ -155,6 +215,32 @@ export default async function PageEffectif({
           ))}
         </ul>
       )}
+
+      <Link href="/joueurs/nouveau" className="bouton-principal mt-6" data-test="ajouter-joueur">
+        {textes.effectif.ajouterJoueur}
+      </Link>
+
+      <Link href="/demo/effectif" className="panneau mt-4 block" data-test="lien-maquette">
+        <span className="font-semibold text-accent">{textes.effectif.lienMaquette}</span>
+        <span className="mt-1 block text-sm text-secondaire">
+          {textes.effectif.lienMaquetteAide}
+        </span>
+      </Link>
+    </Cadre>
+  );
+}
+
+function Cadre({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="mx-auto w-full max-w-md px-4 py-10">
+      <header className="mb-6">
+        <Link href="/accueil" className="text-sm text-secondaire underline">
+          {textes.accueil.titre}
+        </Link>
+        <h1 className="titre-ecran mt-2 text-accent">{textes.effectif.titre}</h1>
+        <p className="mt-1 text-sm text-secondaire">{textes.effectif.sousTitre}</p>
+      </header>
+      {children}
     </main>
   );
 }
