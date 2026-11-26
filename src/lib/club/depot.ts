@@ -16,6 +16,7 @@
 
 import { clientServeur } from "@/lib/supabase/serveur";
 
+import { adhesionEnCours } from "./contexte";
 import { ErreurBase, lireErreurBase, tableAbsente } from "./erreurs";
 import type {
   Adhesion,
@@ -108,11 +109,18 @@ export async function listerMesAdhesions(): Promise<{
   const moi = utilisateur.user?.id;
   if (moi === undefined) return { adhesions: [], basePasAJour: false };
 
+  // `debut <= aujourd'hui` autant que `fin is null` : une adhésion qui ne
+  // commence que plus tard n'est pas encore la sienne. Les fonctions de la base
+  // appliquent exactement la même borne ; sans elle, l'écran annoncerait un club
+  // actif dont la base refuserait ensuite de lire quoi que ce soit.
+  const aujourdhui = new Date().toISOString().slice(0, 10);
   const { data: lignes, error } = await supabase
     .from("adhesions")
     .select("id, club_id, user_id, role, perimetre, equipe_id, debut, fin")
     .eq("user_id", moi)
     .is("fin", null)
+    .lte("debut", aujourdhui)
+    .order("cree_le", { ascending: true })
     .returns<LigneAdhesion[]>();
 
   if (tableAbsente(error)) return { adhesions: [], basePasAJour: true };
@@ -127,18 +135,22 @@ export async function listerMesAdhesions(): Promise<{
   );
 
   return {
-    adhesions: brutes.map((ligne) => ({
-      id: ligne.id,
-      clubId: ligne.club_id,
-      clubNom: clubs.get(ligne.club_id)?.nom ?? "",
-      userId: ligne.user_id,
-      role: ligne.role,
-      perimetre: ligne.perimetre,
-      equipeId: ligne.equipe_id,
-      equipeNom: ligne.equipe_id === null ? null : (equipes.get(ligne.equipe_id)?.nom ?? null),
-      debut: ligne.debut,
-      fin: ligne.fin,
-    })),
+    adhesions: brutes
+      .map((ligne) => ({
+        id: ligne.id,
+        clubId: ligne.club_id,
+        clubNom: clubs.get(ligne.club_id)?.nom ?? "",
+        userId: ligne.user_id,
+        role: ligne.role,
+        perimetre: ligne.perimetre,
+        equipeId: ligne.equipe_id,
+        equipeNom: ligne.equipe_id === null ? null : (equipes.get(ligne.equipe_id)?.nom ?? null),
+        debut: ligne.debut,
+        fin: ligne.fin,
+      }))
+      // Deuxième barrière, en code cette fois : la même règle que la base, pour
+      // qu'un filtre oublié dans la requête ne passe pas inaperçu.
+      .filter((adhesion) => adhesionEnCours(adhesion, aujourdhui)),
     basePasAJour: false,
   };
 }

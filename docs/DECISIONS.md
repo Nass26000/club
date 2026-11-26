@@ -229,3 +229,40 @@ d'aucun entraîneur. Dans le parcours du palier 2, les joueurs invités arrivent
 périmètre club, donc un entraîneur ne voit personne tant qu'on ne rattache pas les joueurs
 à une équipe. Ce n'est pas une fuite, c'est l'inverse — mais c'est à régler au Palier 3,
 où les joueurs seront rattachés à leurs équipes par la table `joueurs_equipes`.
+
+**D30 · 26 nov. 2026 · Le rôle actif choisi dans E02 décide de ce qu'on voit, pas « un
+rôle quelconque dans ce club ».** Quelqu'un qui est à la fois responsable et joueur du
+même club, et qui choisit explicitement sa ligne « Joueur », voit l'application comme un
+joueur : pas de lien vers les paramètres du club, et l'adresse forcée le renvoie à
+l'accueil. Il redevient responsable en changeant de ligne dans E02.
+
+Pourquoi : c'est ce qu'annoncent le PRD §3 (S-03, « changement explicite de club **et de
+rôle actif** ») et `docs/DESIGN.md` (E02, « Choix du club et du rôle actif »). La première
+version calculait le droit sur le club et rendait le choix du rôle décoratif. Trouvé par
+le `verificateur`.
+
+Ce n'est qu'un confort d'affichage : la RLS, elle, voit toutes les adhésions de la
+personne et l'autoriserait à écrire. Le jour où ça devra être une vraie séparation
+(mode « voir comme un joueur »), il faudra que la base connaisse le rôle actif.
+
+**D31 · 26 nov. 2026 · Une personne ne peut pas être responsable de plus de 20 clubs.**
+Garde-fou contre une boucle de création, dans `creer_club()`. Ce n'est pas une fonction du
+PRD : c'est une limite technique, au même titre que la longueur d'un nom. Notée ici parce
+que la règle de `CLAUDE.md` veut que rien n'apparaisse hors du périmètre sans trace.
+
+**D32 · 26 nov. 2026 · Rejoindre un club demande un clic, même après inscription par le
+lien.** Le PRD §3 (S-01) dit « quand une personne crée son compte **avec** [le lien],
+alors elle rejoint le club ». Dans l'application, l'inscription ramène sur la page
+d'invitation et il faut appuyer sur « Rejoindre ce club ».
+
+Pourquoi : rattacher quelqu'un à un club sans un geste de sa part, c'est un consentement
+qu'on lui prête. Un clic de plus, et c'est le sien. Cohérent avec D26 (on n'entre dans un
+club que par un lien, et par son propre geste).
+
+**D33 · 26 nov. 2026 · Trois écarts assumés avec le modèle de `docs/TRD.md` §3.**
+`clubs.logo_url` n'est pas créé (aucun écran n'affiche de logo, et la charte interdit les
+logos tiers) ; `created_at` / `updated_at` s'appellent `cree_le` / `modifie_le`, comme
+tout le reste du projet ; `audit_log.club_id` accepte `null` alors que le TRD impose
+`not null` — la politique de lecture exige `club_id is not null` et le déclencheur
+n'écrit jamais sans club, donc le trou est fermé en pratique. À reporter dans le TRD à la
+prochaine passe sur ce document.

@@ -28,9 +28,16 @@ export async function lireContexte(): Promise<Contexte> {
 }
 
 /**
- * Le club actif, ou `null`. Deuxième retour : la personne y est-elle
- * responsable ? On s'en sert pour CHOISIR CE QU'ON AFFICHE. Ce n'est jamais ce
- * qui protège l'écriture : la base refuse de toute façon (RLS).
+ * Le club actif, ou `null`. Deuxième retour : travaille-t-on en ce moment avec
+ * le rôle de responsable ?
+ *
+ * C'est le rôle de l'adhésion CHOISIE dans E02, pas « un rôle quelconque dans
+ * ce club ». Quelqu'un qui est à la fois responsable et joueur, et qui choisit
+ * sa ligne « Joueur », voit l'application comme un joueur : c'est tout l'objet
+ * du rôle actif (PRD §3, S-03). Il repasse responsable en changeant de ligne.
+ *
+ * On s'en sert pour CHOISIR CE QU'ON AFFICHE. Ce n'est jamais ce qui protège
+ * l'écriture : la base refuse de toute façon (RLS).
  */
 export async function lireClubActif(): Promise<{
   clubId: string | null;
@@ -39,11 +46,7 @@ export async function lireClubActif(): Promise<{
 }> {
   const contexte = await lireContexte();
   const clubId = contexte.active?.clubId ?? null;
-  const estResponsable =
-    clubId !== null &&
-    contexte.adhesions.some(
-      (adhesion) => adhesion.clubId === clubId && adhesion.role === "responsable"
-    );
+  const estResponsable = contexte.active?.role === "responsable";
 
   return { clubId, estResponsable, contexte };
 }

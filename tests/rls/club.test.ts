@@ -583,6 +583,12 @@ describe.skipIf(!TABLES_PRETES)("permissions du club (RLS)", () => {
           .insert({ club_id: d.club1, libelle: "Visite", debut: "2030-07-01", fin: "2031-06-30" }),
         d.visiteur.from("equipes").insert({ club_id: d.club1, nom: "Visite", categorie: "reserve" }),
         d.visiteur.from("invitations").insert({ club_id: d.club1, role: "responsable" }),
+        d.visiteur.from("adhesions").insert({
+          club_id: d.club1,
+          user_id: d.resp1.identifiant,
+          role: "responsable",
+          perimetre: "club",
+        }),
         d.visiteur.from("audit_log").insert({
           club_id: d.club1,
           action: "creation",
@@ -636,6 +642,17 @@ describe.skipIf(!TABLES_PRETES)("permissions du club (RLS)", () => {
       const ligne = (data ?? [])[0] as { etat: string; club_nom: string | null } | undefined;
       expect(ligne?.etat).toBe("inconnue");
       expect(ligne?.club_nom).toBeNull();
+    });
+
+    it("rejoindre avec un jeton inconnu ne crée rien et ne dit rien", async () => {
+      const curieux = await creerCompte("curieux");
+      const resultat = await rejoindre(curieux, crypto.randomUUID());
+      expect(resultat.etat).toBe("inconnue");
+      expect(resultat.club_id).toBeNull();
+      expect(resultat.club_nom).toBeNull();
+
+      const { data } = await curieux.client.from("adhesions").select("id");
+      expect(data ?? []).toEqual([]);
     });
 
     it("crée l'adhésion une seule fois, puis refuse le lien", async () => {
@@ -913,6 +930,53 @@ describe.skipIf(!TABLES_PRETES)("permissions du club (RLS)", () => {
         expect.arrayContaining([{ action: "creation", table_cible: "clubs" }])
       );
       expect(lignes.map((ligne) => ligne.table_cible)).toContain("adhesions");
+    });
+
+    it("garde une trace sur les cinq tables, en création comme en modification", async () => {
+      // Une modification de chaque sorte, puis on vérifie qu'elle a laissé
+      // une trace. Sans cela, le journal pourrait ne couvrir qu'une table.
+      const { data: saison } = await d.resp1.client
+        .from("saisons")
+        .insert({
+          club_id: d.club1,
+          libelle: `${PREFIXE_ESSAI} saison journal`,
+          debut: "2050-07-01",
+          fin: "2051-06-30",
+        })
+        .select("id");
+      const saisonId = (saison?.[0]?.id as string | undefined) ?? "";
+      await d.resp1.client
+        .from("saisons")
+        .update({ libelle: `${PREFIXE_ESSAI} saison journal bis` })
+        .eq("id", saisonId);
+
+      const { data: equipe } = await d.resp1.client
+        .from("equipes")
+        .insert({ club_id: d.club1, nom: `${PREFIXE_ESSAI} journal`, categorie: "reserve" })
+        .select("id");
+      const equipeId = (equipe?.[0]?.id as string | undefined) ?? "";
+      await d.resp1.client
+        .from("equipes")
+        .update({ nom: `${PREFIXE_ESSAI} journal bis` })
+        .eq("id", equipeId);
+      await d.resp1.client.from("equipes").delete().eq("id", equipeId);
+
+      await inviter(d.resp1, d.club1, "joueur", null);
+
+      const { data } = await d.resp1.client
+        .from("audit_log")
+        .select("action, table_cible")
+        .eq("club_id", d.club1);
+      const lignes = data ?? [];
+
+      for (const table of ["clubs", "saisons", "equipes", "adhesions", "invitations"]) {
+        expect(lignes.map((ligne) => ligne.table_cible), table).toContain(table);
+      }
+      for (const action of ["creation", "modification", "suppression"]) {
+        expect(lignes.map((ligne) => ligne.action), action).toContain(action);
+      }
+
+      await d.resp1.client.from("saisons").delete().eq("id", saisonId);
     });
 
     it("ne peut être ni écrit ni effacé par le responsable", async () => {

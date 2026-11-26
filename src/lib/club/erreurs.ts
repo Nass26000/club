@@ -22,6 +22,8 @@ export const CODES_ERREUR_BASE = [
   "NOM_D_EQUIPE_INVALIDE",
   "DATES_DANS_LE_MAUVAIS_ORDRE",
   "AUCUN_CLUB_ACTIF",
+  /** Le club demandé dans E02 n'est pas l'un des siens. */
+  "CONTEXTE_INCONNU",
   "PAS_DE_RESEAU",
   "INATTENDUE",
 ] as const;

@@ -73,6 +73,8 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.datesDansLeMauvaisOrdre;
     case "AUCUN_CLUB_ACTIF":
       return textes.erreurs.aucunClubActif;
+    case "CONTEXTE_INCONNU":
+      return textes.erreurs.contexteInconnu;
     case "PAS_DE_RESEAU":
       return textes.erreurs.pasDeReseau;
     case "INATTENDUE":

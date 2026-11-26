@@ -83,7 +83,7 @@ export async function choisirContexte(donnees: FormData): Promise<void> {
   // On ne croit pas le formulaire : l'adhésion doit être l'une des siennes.
   const { adhesions } = await listerMesAdhesions();
   if (!adhesions.some((adhesion) => adhesion.id === adhesionId)) {
-    retour("/contexte", "ACCES_REFUSE");
+    retour("/contexte", "CONTEXTE_INCONNU");
   }
   await poserCookieContexte(adhesionId);
   retour("/accueil");
@@ -105,7 +105,7 @@ export async function creerClub(donnees: FormData): Promise<void> {
   }
 
   const supabase = await clientServeur();
-  const { error } = await supabase.rpc("creer_club", {
+  const { data: identifiantDuClub, error } = await supabase.rpc("creer_club", {
     p_nom: nom,
     p_ville: texte(donnees, "ville", 80),
     p_pays: texte(donnees, "pays", 60),
@@ -119,9 +119,15 @@ export async function creerClub(donnees: FormData): Promise<void> {
 
   if (error !== null) retour("/club/nouveau", lireErreurBase(error));
 
-  // Le club actif devient celui qu'on vient de créer.
+  // Le club actif devient celui qu'on vient de créer. On se sert de
+  // l'identifiant que `creer_club` rend : chercher « une adhésion de
+  // responsable » suffisait tant qu'on n'avait qu'un club, et désignait
+  // n'importe lequel des siens au deuxième.
+  const nouveau = typeof identifiantDuClub === "string" ? identifiantDuClub : null;
   const { adhesions } = await listerMesAdhesions();
-  const sienne = adhesions.find((adhesion) => adhesion.role === "responsable");
+  const sienne = adhesions.find(
+    (adhesion) => adhesion.clubId === nouveau && adhesion.role === "responsable"
+  );
   if (sienne !== undefined) await poserCookieContexte(sienne.id);
 
   retour("/club/parametres");
@@ -223,8 +229,15 @@ export async function activerSaison(donnees: FormData): Promise<void> {
 export async function supprimerSaison(donnees: FormData): Promise<void> {
   const saisonId = texte(donnees, "saisonId", 40);
   const supabase = await clientServeur();
-  const { error } = await supabase.from("saisons").delete().eq("id", saisonId);
+  // `.select()` sur une suppression : sans lui, une ligne écartée par la RLS
+  // ne rend AUCUNE erreur, et l'écran se rechargerait comme si c'était fait.
+  const { data, error } = await supabase
+    .from("saisons")
+    .delete()
+    .eq("id", saisonId)
+    .select("id");
   if (error !== null) retour("/club/parametres", lireErreurBase(error));
+  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
   retour("/club/parametres");
 }
 
@@ -285,8 +298,13 @@ export async function enregistrerEquipe(donnees: FormData): Promise<void> {
 export async function supprimerEquipe(donnees: FormData): Promise<void> {
   const equipeId = texte(donnees, "equipeId", 40);
   const supabase = await clientServeur();
-  const { error } = await supabase.from("equipes").delete().eq("id", equipeId);
+  const { data, error } = await supabase
+    .from("equipes")
+    .delete()
+    .eq("id", equipeId)
+    .select("id");
   if (error !== null) retour("/club/parametres", lireErreurBase(error));
+  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
   retour("/club/parametres");
 }
 
@@ -326,8 +344,13 @@ export async function enregistrerMembre(donnees: FormData): Promise<void> {
 export async function terminerAdhesion(donnees: FormData): Promise<void> {
   const adhesionId = texte(donnees, "adhesionId", 40);
   const supabase = await clientServeur();
-  const { error } = await supabase.from("adhesions").delete().eq("id", adhesionId);
+  const { data, error } = await supabase
+    .from("adhesions")
+    .delete()
+    .eq("id", adhesionId)
+    .select("id");
   if (error !== null) retour("/club/parametres", lireErreurBase(error));
+  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
   retour("/club/parametres");
 }
 
@@ -391,8 +414,10 @@ export async function rejoindre(donnees: FormData): Promise<void> {
     const { adhesions } = await listerMesAdhesions();
     const sienne = adhesions.find((adhesion) => adhesion.clubId === resultat.clubId);
     if (sienne !== undefined) await poserCookieContexte(sienne.id);
-    retour("/accueil");
   }
 
+  // On repasse TOUJOURS par l'écran d'invitation, même quand ça a marché : la
+  // personne doit lire ce qui s'est passé (« c'est fait », ou « vous étiez déjà
+  // membre »). Un renvoi muet vers l'accueil laisse un doute.
   retour(`/invitation/${jeton}`, undefined, `etat=${resultat.etat}`);
 }

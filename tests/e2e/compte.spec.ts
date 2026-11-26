@@ -80,6 +80,9 @@ test.describe("compte", () => {
     await page.getByTestId("envoyer").click();
     await expect(page).toHaveURL(/\/accueil$/u);
     await page.getByTestId("deconnexion").click();
+    // Attendre d'être REVENU sur la connexion avant de cliquer : sans cela, le
+    // clic part parfois sur la page d'accueil encore affichée.
+    await expect(page).toHaveURL(/\/connexion$/u);
 
     await page.getByTestId("onglet-inscription").click();
     await page.getByLabel("Nom et prénom").fill(compte.nom);

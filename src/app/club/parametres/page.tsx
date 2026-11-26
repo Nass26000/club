@@ -33,6 +33,7 @@ import {
   formaterDate,
   formaterHorodatage,
   libelleCategorie,
+  libellePerimetre,
   libelleRole,
 } from "@/lib/affichage";
 import { messageErreur, messageErreurBase } from "@/lib/messages";
@@ -56,7 +57,8 @@ function ChoixEquipe({
 }) {
   return (
     <select id={identifiant} name="equipeId" className="champ" defaultValue={valeur ?? ""}>
-      <option value="">{textes.perimetres.club}</option>
+      {/* L'option vide, c'est le périmètre « tout le club ». */}
+      <option value="">{libellePerimetre("club")}</option>
       {equipes.map((equipe) => (
         <option key={equipe.id} value={equipe.id}>
           {equipe.nom}
@@ -115,7 +117,8 @@ export default async function PageParametres({
       </main>
     );
   }
-  if (clubId === null) redirect("/contexte");
+  // Dire POURQUOI on renvoie ailleurs : un renvoi muet laisse croire à un bug.
+  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
   if (!estResponsable) redirect("/accueil");
 
   let contenu;

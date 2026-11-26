@@ -273,6 +273,28 @@ réels, tous corrigés et vérifiés :
 
 Chacun a son test de non-régression dans `tests/rls/club.test.ts`.
 
+## Ce que la vérification contre cette spec a changé
+
+Le sous-agent `verificateur` a ensuite relu le code livré contre ce document et contre le
+PRD. Un défaut bloquant et huit écarts, tous corrigés :
+
+1. **bloquant** : `creer_club()` rend l'identifiant du club créé, et l'action l'ignorait.
+   Au deuxième club, le club actif pouvait être le premier — on cliquait « Créer le
+   club » et on tombait dans l'ancien ;
+2. le rôle actif choisi dans E02 ne servait à rien : le droit se calculait sur le club
+   (D30) ;
+3. rejoindre un club renvoyait à l'accueil sans un mot, alors que cette spec demande que
+   l'écran le dise. Les deux phrases prévues étaient du texte mort ;
+4. un refus sur `/contexte` affichait « réservé au responsable », ce qui était faux ;
+5. trois suppressions (saison, équipe, adhésion) réussissaient en silence quand la RLS
+   écartait la ligne : PostgREST ne rend pas d'erreur, il faut demander `.select()` ;
+6. l'écran de création de club ne disait pas que la migration n'était pas jouée — et
+   c'est l'état dans lequel il s'ouvre aujourd'hui ;
+7. six cas annoncés dans « Tests à écrire » n'avaient pas de test ;
+8. une adhésion commençant à une date future s'affichait comme club actif, alors que la
+   base aurait refusé d'en lire quoi que ce soit ;
+9. `docs/PLAN.md` annonçait un nombre de parcours verts qui n'était pas reproductible.
+
 ## Questions ouvertes
 
 - Nom, ville et effectif réels du club pilote (question n° 2) : à saisir dans E05 dès

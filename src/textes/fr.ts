@@ -114,11 +114,12 @@ export const textes = {
     accesResponsableSeulement:
       "Cet écran est réservé au responsable du club. Si vous pensez que c'est une erreur, demandez-lui de changer votre rôle.",
     aucunClubActif: "Choisissez d'abord un club.",
+    contexteInconnu:
+      "Ce club n'est pas dans votre liste. Il a peut-être changé depuis l'affichage de cette page : choisissez-en un ci-dessous.",
     nomDeClubInvalide: "Donnez un nom au club, de 80 caractères au plus.",
     nomDeSaisonInvalide: "Donnez un nom à la saison, de 60 caractères au plus.",
     nomDEquipeInvalide: "Donnez un nom à l'équipe, de 60 caractères au plus.",
     datesDansLeMauvaisOrdre: "La fin doit venir après le début.",
-    dateInvalide: "Cette date n'est pas valide.",
     dernierResponsable:
       "Impossible : ce serait le dernier responsable du club, et plus personne ne pourrait l'administrer. Nommez un autre responsable d'abord.",
     saisonAvecEquipes:
@@ -127,7 +128,6 @@ export const textes = {
     equipeAvecMembres:
       "Cette équipe porte encore le rôle de quelqu'un. Retirez-la d'abord de la fiche de ce membre : la supprimer lui ferait perdre son rôle sans qu'il le sache.",
     tropDeClubs: "Vous êtes déjà responsable de trop de clubs.",
-    invitationImpossible: "Ce lien d'invitation n'a pas pu être créé. Réessayez.",
 
     // Vidéo et mesure
     cadenceInconnue:
@@ -267,7 +267,6 @@ export const textes = {
     actif: "Club actif",
     choisir: "Travailler dans ce club",
     role: "Rôle",
-    equipe: "Équipe",
     aucuneAdhesion: "Vous n'appartenez à aucun club.",
     aucuneAdhesionAide:
       "Créez le vôtre, ou ouvrez le lien d'invitation que votre club vous a envoyé.",
@@ -293,7 +292,6 @@ export const textes = {
     champEquipeSeniors: "Équipe seniors",
     champEquipeReserve: "Équipe réserve",
     bouton: "Créer le club",
-    enCours: "Création…",
   },
 
   // E05 — paramètres du club
@@ -355,9 +353,6 @@ export const textes = {
     invitationEnAttente: "En attente",
     aucuneInvitation: "Aucune invitation.",
 
-    auditQuand: "Quand",
-    auditQui: "Qui",
-    auditQuoi: "Quoi",
     auditAucun: "Aucune modification enregistrée.",
     auditActions: {
       creation: "Création",
@@ -381,7 +376,6 @@ export const textes = {
     titre: "Invitation",
     inviteA: "Vous êtes invité à rejoindre",
     commeRole: "avec le rôle",
-    pourEquipe: "pour l'équipe",
     boutonRejoindre: "Rejoindre ce club",
     boutonConnexion: "Se connecter pour rejoindre",
     boutonConnexionAide:

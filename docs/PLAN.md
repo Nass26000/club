@@ -150,13 +150,14 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 - [x] RLS sur toutes les tables + journal d'audit des modifications sensibles
 - [x] Relue par `revue-securite`, qui l'a **jouée** sur un PostgreSQL 15 jetable :
       six défauts trouvés, corrigés et vérifiés (D25 à D29)
-- [x] T03 (fondation) et isolement entre deux clubs : 52 tests de permissions écrits
+- [x] T03 (fondation) et isolement entre deux clubs : 54 tests de permissions écrits
+- [x] Relue par `verificateur` contre la spec : un défaut bloquant et huit écarts,
+      tous corrigés
 - [ ] **Migration à jouer par Nassim** dans l'éditeur SQL de Supabase
       (`docs/APPLIQUER-UNE-MIGRATION.md`, 5 minutes). Tant que ce n'est pas fait, les
-      52 tests de permissions et les 7 parcours du palier restent en attente.
+      54 tests de permissions et les 8 parcours du palier restent en attente.
 - [ ] Nom, ville et effectif réels du club pilote saisis dans E05 *(question 12)*
 - [ ] Issue pour un club laissé sans responsable *(question 14, avant le 24 janvier)*
-- [ ] Recette validée
 - [ ] Recette validée
 
 ### Palier 3 · Joueurs · 28 déc. – 3 janv.
@@ -210,8 +211,11 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
   (`/invitation/…`). Protection contre la redirection ouverte sur `/connexion?suite=`.
   Relecture `revue-securite` : elle a **joué la migration** sur un PostgreSQL 15 jetable
   et trouvé six défauts réels, tous corrigés puis revérifiés de la même façon
-  (décisions D24 à D29). 135 tests verts (+20), 52 en attente de la migration ;
-  21 parcours verts, 7 en attente · **Prochaine étape : Nassim joue la migration**
+  (décisions D24 à D29). Puis relue par `verificateur` contre la spec : un défaut
+  bloquant (le club actif pouvait être le mauvais après la création d'un deuxième
+  club) et huit écarts, tous corrigés — décisions D30 à D32.
+  135 tests verts (+20), 54 en attente de la migration ; 21 parcours verts,
+  8 en attente · **Prochaine étape : Nassim joue la migration**
   (`docs/APPLIQUER-UNE-MIGRATION.md`), puis recette du palier.
 - 25 nov. 2026 · Dépôt git créé, dossier `.claude` en place, décisions D13 à D16,
   spec du Palier 0-1 rédigée · Prochaine étape : implémenter la spec.

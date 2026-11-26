@@ -7,6 +7,7 @@ import { estErreurBase } from "@/lib/club/erreurs";
 import type { EtatLienInvitation, ResultatAdhesion } from "@/lib/club/types";
 import { libelleRole } from "@/lib/affichage";
 import { messageErreur } from "@/lib/messages";
+import { supabaseConfigure } from "@/lib/supabase/config";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -61,6 +62,19 @@ export default async function PageInvitation({
 }) {
   const { jeton } = await params;
   const { etat: etatRenvoye } = await searchParams;
+
+  // Seul écran du palier ouvert aux visiteurs : il parle à la base sans session.
+  // Si les clés manquent, il faut le dire comme les autres écrans, et pas
+  // tomber sur « quelque chose n'a pas marché ».
+  if (!supabaseConfigure()) {
+    return (
+      <Cadre>
+        <p className="message-attention" data-test="message-invitation">
+          {textes.erreurs.baseNonConfiguree}
+        </p>
+      </Cadre>
+    );
+  }
 
   const personne = await personneConnectee();
 

@@ -99,10 +99,18 @@ test.describe("club et rôles", () => {
     await page.getByTestId("activer-saison").first().click();
     await expect(page.getByTestId("saison-active")).toHaveCount(1);
 
-    // Une équipe de plus.
+    // Une équipe de plus, puis on change sa catégorie : tous les champs d'une
+    // équipe se modifient depuis l'écran.
     await page.getByTestId("champ-nouvelle-equipe").fill("ESSAI U19");
     await page.getByTestId("ajouter-equipe").click();
     await expect(page.getByTestId("equipe")).toHaveCount(3);
+
+    const ajoutee = page.getByTestId("equipe").filter({ hasText: "ESSAI U19" });
+    await ajoutee.getByLabel("Catégorie").selectOption("seniors_r3");
+    await ajoutee.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(
+      page.getByTestId("equipe").filter({ hasText: "ESSAI U19" }).getByLabel("Catégorie")
+    ).toHaveValue("seniors_r3");
   });
 
   test("une invitation fait entrer quelqu'un avec le bon rôle", async ({ page, browser }) => {
@@ -137,10 +145,18 @@ test.describe("club et rôles", () => {
     await expect(pageInvitee.getByTestId("bouton-rejoindre")).toBeVisible();
     await pageInvitee.getByTestId("bouton-rejoindre").click();
 
+    // L'écran dit ce qui s'est passé avant de renvoyer à l'accueil.
+    await expect(pageInvitee.getByTestId("message-invitation")).toContainText("C'est fait");
+    await pageInvitee.getByRole("link", { name: "Continuer" }).click();
+
     await expect(pageInvitee).toHaveURL(/\/accueil$/u);
     await expect(pageInvitee.getByTestId("nom-club-actif")).toHaveText(
       "ESSAI PARCOURS INVITATION"
     );
+
+    // Le même lien, recliqué : il est épuisé, et l'écran le dit.
+    await pageInvitee.goto(lien ?? "");
+    await expect(pageInvitee.getByTestId("message-invitation")).toContainText("déjà servi");
 
     // Entraîneur : pas de lien vers les paramètres, et l'adresse forcée renvoie
     // à l'accueil. (La base refuserait de toute façon toute écriture.)
@@ -201,9 +217,19 @@ test.describe("club et rôles", () => {
     await expect(page.getByTestId("club-invitation")).toHaveCount(0);
   });
 
+  test("un lien mal formé donne le même message, pas une erreur technique", async ({ page }) => {
+    // « abc » n'est pas un uuid : la base refuse la conversion. L'écran ne doit
+    // ni montrer ce refus, ni laisser deviner qu'un jeton de cette forme existe.
+    await page.goto("/invitation/abc");
+    await expect(page.getByTestId("message-invitation")).toContainText("n'existe pas");
+    await expect(page.getByTestId("club-invitation")).toHaveCount(0);
+  });
+
   test("les paramètres du club sont interdits sans club actif", async ({ page }) => {
     await sInscrire(page, "sansclub");
     await page.goto("/club/parametres");
-    await expect(page).toHaveURL(/\/contexte$/u);
+    await expect(page).toHaveURL(/\/contexte/u);
+    // Et l'écran dit pourquoi, au lieu de renvoyer sans un mot.
+    await expect(page.getByTestId("message-erreur")).toContainText("Choisissez d'abord");
   });
 });
