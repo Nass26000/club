@@ -22,6 +22,14 @@ incompréhensible.
 Dans Chrome : clic droit sur la page de Supabase → **Traduire en français** doit être
 **décoché**. Ou, plus sûr : clic droit → **Jamais traduire ce site**.
 
+## Raccourci : les trois migrations qui restent, en un seul copier-coller
+
+Le fichier `docs/migrations-a-jouer.sql` contient `0005`, `0006` et `0007` bout à bout,
+dans l'ordre. Un seul collage au lieu de trois. Il a été rejoué à l'identique sur une
+base PostgreSQL 15 neuve avant d'être écrit : les neuf tables arrivent sans erreur.
+
+Les trois fichiers d'origine restent la référence ; celui-là n'est qu'une commodité.
+
 ## 2. Copier la migration
 
 Dans le Terminal, depuis le dossier `clubxi` :
