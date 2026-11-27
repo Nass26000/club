@@ -22,14 +22,6 @@ incompréhensible.
 Dans Chrome : clic droit sur la page de Supabase → **Traduire en français** doit être
 **décoché**. Ou, plus sûr : clic droit → **Jamais traduire ce site**.
 
-## Raccourci : les trois migrations qui restent, en un seul copier-coller
-
-Le fichier `docs/migrations-a-jouer.sql` contient `0005`, `0006` et `0007` bout à bout,
-dans l'ordre. Un seul collage au lieu de trois. Il a été rejoué à l'identique sur une
-base PostgreSQL 15 neuve avant d'être écrit : les neuf tables arrivent sans erreur.
-
-Les trois fichiers d'origine restent la référence ; celui-là n'est qu'une commodité.
-
 ## 2. Copier la migration
 
 Dans le Terminal, depuis le dossier `clubxi` :
@@ -78,13 +70,12 @@ Les parcours du palier doivent passer aussi.
 | `0002_club_et_roles.sql` | clubs, saisons, équipes, adhésions, invitations, journal d'audit, RLS partout | **oui**, 26 nov. 2026 |
 | `0003_joueurs.sql` | fiches joueurs, rattachement aux équipes, T03, journal des accès | **oui**, 26 nov. 2026 |
 | `0004_lecture_fiche.sql` | corrige la politique de lecture : `insert … returning` se refusait lui-même | **oui**, 26 nov. 2026 |
-| `0005_presence.sql` | séances et matchs, convocations, pointage, séries, seuil de sélection | **à jouer** |
-| `0006_feuille_match.sql` | feuille de match et temps de jeu cumulé | **à jouer** |
-| `0007_evaluation.sql` | protocoles, journées, ateliers, tentatives, vidéos, classement interne | **à jouer** |
+| `0005_presence.sql` | séances et matchs, convocations, pointage, séries, seuil de sélection | **oui**, 27 nov. 2026 |
+| `0006_feuille_match.sql` | feuille de match et temps de jeu cumulé | **oui**, 27 nov. 2026 |
+| `0007_evaluation.sql` | protocoles, journées, ateliers, tentatives, vidéos, classement interne | **oui**, 27 nov. 2026 |
 
-Les trois dernières se jouent **dans cet ordre** : chacune s'appuie sur la précédente.
-Tant qu'elles ne sont pas jouées, les écrans concernés disent simplement qu'ils
-attendent une migration — rien ne casse, et le reste de l'application fonctionne.
+**Toutes les migrations sont jouées.** Les 188 tests de permissions tournent désormais
+pour de vrai contre la base « dev » — plus rien en attente.
 
 ---
 

@@ -116,15 +116,16 @@ note dans `docs/IDEES-HORS-PERIMETRE.md` au lieu de le coder.
 Club et rôles, fiches joueurs, présence, feuille de match, centre d'évaluation,
 classement interne, carte du joueur, accueils du staff et du joueur.
 
-**Une seule chose t'attend : jouer trois migrations** dans l'éditeur SQL de Supabase,
-dans l'ordre — `0005_presence.sql`, `0006_feuille_match.sql`, `0007_evaluation.sql`.
-Cinq minutes chacune, marche à suivre dans `docs/APPLIQUER-UNE-MIGRATION.md`.
+**Les sept migrations sont jouées** (Nassim, le 27 novembre au soir). Les 188 tests de
+permissions tournent donc pour de vrai contre la base « dev » : plus rien en attente,
+385 tests verts en tout.
 
-Tant qu'elles ne sont pas jouées, les écrans concernés disent simplement qu'ils
-attendent une migration — rien ne casse — et 70 tests de permissions restent en attente.
-Ces 70 tests sont la seule preuve sérieuse que les permissions tiennent sur la vraie
-base : tant qu'ils n'ont pas tourné, le module d'évaluation n'est pas « vérifié », il est
-« vérifié sur un PostgreSQL jetable ».
+Le centre d'évaluation a été parcouru de bout en bout sur la vraie base le même soir :
+club, deux attaquants, test « Sprint 30 m », journée, atelier, nomination de
+l'évaluateur, duel saisi, journée publiée, rapport et export CSV lus, rang vérifié sur
+la fiche. Le responsable voit bien « vous ne tenez pas cet atelier », l'évaluateur voit
+« saisir les mesures », et une fois la journée publiée les boutons d'ajout et de retrait
+disparaissent.
 
 Le Palier 0-1 attend toujours sa recette à la main : l'essai depuis l'iPhone et, surtout,
 une vraie vidéo au ralenti à 240 images/s. C'est le risque n° 1 du projet.

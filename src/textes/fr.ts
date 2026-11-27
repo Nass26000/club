@@ -766,6 +766,8 @@ export const textes = {
     aucunEvaluateur: "Personne pour l'instant",
     evaluateurNonCommunique: "Un éducateur du club",
     nommerEvaluateur: "Nommer l'évaluateur",
+    aucunEntraineur:
+      "Aucun entraîneur dans ce club : personne ne peut encore tenir d'atelier. Invitez-en un depuis les paramètres du club.",
     nommerEvaluateurAide:
       "Seul le responsable nomme l'évaluateur, et seulement un entraîneur du club : ce lien donne le droit de saisir ET de lire les résultats de l'atelier.",
     evaluateurAide: "Évaluateur",

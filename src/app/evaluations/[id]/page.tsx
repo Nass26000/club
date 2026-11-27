@@ -345,7 +345,9 @@ export default async function PageJournee({
                     ))}
                   </select>
                   <p className="mt-1 text-xs text-secondaire">
-                    {textes.journees.nommerEvaluateurAide}
+                    {entraineurs.length === 0
+                      ? textes.journees.aucunEntraineur
+                      : textes.journees.nommerEvaluateurAide}
                   </p>
                   <button
                     type="submit"
@@ -426,6 +428,11 @@ export default async function PageJournee({
                   </option>
                 ))}
               </select>
+              {entraineurs.length === 0 ? (
+                <p className="mt-1 text-xs text-secondaire" data-test="aucun-entraineur">
+                  {textes.journees.aucunEntraineur}
+                </p>
+              ) : null}
             </div>
           ) : null}
 

@@ -155,12 +155,24 @@ describe.skipIf(!TABLES_PRETES)("permissions de la présence (RLS)", () => {
   // ---- le point central ---------------------------------------------------
 
   describe("un joueur ne se pointe pas présent lui-même", () => {
+    /*
+     * Ces trois essais vérifient CE QUI EST ÉCRIT, pas le message d'erreur.
+     *
+     * Quand une politique refuse en `using`, PostgreSQL ne lève rien : la ligne
+     * devient simplement invisible, l'`update` porte sur zéro ligne, et
+     * PostgREST répond « pas d'erreur ». Attendre une erreur ici, c'était
+     * attendre la mauvaise chose — et ces tests n'avaient jamais tourné, la
+     * migration 0005 n'ayant été jouée qu'aujourd'hui.
+     *
+     * Ce qui compte, et qui est vérifié : la valeur n'a pas bougé. Côté
+     * application, le dépôt traite une écriture à zéro ligne comme un refus
+     * (décision D60), pour que l'écran ne dise jamais « Enregistré » à tort.
+     */
     it("il ne touche pas à `present` en direct", async () => {
-      const { error } = await d.compteA.client
+      await d.compteA.client
         .from("convocations")
         .update({ present: true })
         .eq("id", d.convocationA);
-      expect(error).not.toBeNull();
 
       const { data } = await d.resp.client
         .from("convocations")
@@ -171,12 +183,15 @@ describe.skipIf(!TABLES_PRETES)("permissions de la présence (RLS)", () => {
 
     it("il ne se met pas non plus un retard, ni une date de pointage", async () => {
       for (const champs of [{ retard_min: 5 }, { pointe_le: new Date().toISOString() }]) {
-        const { error } = await d.compteA.client
-          .from("convocations")
-          .update(champs)
-          .eq("id", d.convocationA);
-        expect(error, JSON.stringify(champs)).not.toBeNull();
+        await d.compteA.client.from("convocations").update(champs).eq("id", d.convocationA);
       }
+
+      const { data } = await d.resp.client
+        .from("convocations")
+        .select("retard_min, pointe_le")
+        .eq("id", d.convocationA);
+      expect(data?.[0]?.retard_min).toBeNull();
+      expect(data?.[0]?.pointe_le).toBeNull();
     });
 
     it("il ne force pas sa réponse en écriture directe", async () => {
@@ -300,11 +315,17 @@ describe.skipIf(!TABLES_PRETES)("permissions de la présence (RLS)", () => {
         .eq("id", d.convocationA);
       expect(parLeStaff).toBeNull();
 
-      const { error: parLeJoueur } = await d.compteA.client
+      // Même chose : on regarde ce qui est écrit, pas le message.
+      await d.compteA.client
         .from("convocations")
         .update({ motif_constate: "blesse" })
         .eq("id", d.convocationA);
-      expect(parLeJoueur).not.toBeNull();
+
+      const { data: apres } = await d.entrSeniors.client
+        .from("convocations")
+        .select("motif_constate")
+        .eq("id", d.convocationA);
+      expect(apres?.[0]?.motif_constate).toBe("autre");
 
       await d.entrSeniors.client
         .from("convocations")

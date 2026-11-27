@@ -310,11 +310,13 @@ describe.skipIf(!TABLES_PRETES)("permissions du centre d'évaluation (RLS)", () 
     });
 
     it("un joueur ne corrige pas une mesure qui le concerne", async () => {
-      const { error } = await d.joueurA.client
+      // On regarde la VALEUR, pas le message : une politique qui refuse en
+      // `using` ne lève rien, elle rend la ligne invisible et l'`update` porte
+      // sur zéro ligne (décision D60).
+      await d.joueurA.client
         .from("tentatives")
         .update({ valeur_brute: 1.0 })
         .eq("id", d.mesureA);
-      expect(error).not.toBeNull();
 
       const { data } = await d.evaluateur.client
         .from("tentatives")
@@ -395,10 +397,16 @@ describe.skipIf(!TABLES_PRETES)("permissions du centre d'évaluation (RLS)", () 
       });
       expect(avant).toBe(true);
 
-      const hier = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+      /*
+       * On fait passer son rôle d'entraîneur à joueur. Clore l'adhésion aurait
+       * été plus direct, mais une adhésion ne peut pas finir le jour où elle
+       * commence (`adhesion_dates_dans_l_ordre`), et celles des essais sont
+       * créées le jour même. Le résultat est le même, et c'est d'ailleurs le
+       * cas le plus réaliste : un éducateur qui redevient joueur.
+       */
       const { error } = await d.resp.client
         .from("adhesions")
-        .update({ fin: hier })
+        .update({ role: "joueur" })
         .eq("club_id", d.club)
         .eq("user_id", d.evaluateur.identifiant)
         .eq("role", "entraineur");
@@ -418,10 +426,10 @@ describe.skipIf(!TABLES_PRETES)("permissions du centre d'évaluation (RLS)", () 
       // On lui rend son rôle : les essais suivants s'appuient sur lui.
       await d.resp.client
         .from("adhesions")
-        .update({ fin: null })
+        .update({ role: "entraineur" })
         .eq("club_id", d.club)
         .eq("user_id", d.evaluateur.identifiant)
-        .eq("role", "entraineur");
+        .eq("role", "joueur");
 
       const { data: rendu } = await d.evaluateur.client.rpc("tient_l_atelier", {
         p_atelier: d.atelier,
