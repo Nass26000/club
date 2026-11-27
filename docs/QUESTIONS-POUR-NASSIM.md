@@ -268,6 +268,12 @@ mesures. Mais ce n'est pas la même chose pour un vestiaire.
 1er, 2e, 3e), ou seulement sa propre place dedans ? J'ai construit la version la plus
 discrète, parce qu'elle se desserre facilement et que l'inverse ne se rattrape pas.
 
+> **Réponse de Nassim, 27 nov. 2026 : oui, le joueur voit le classement de son équipe.
+> À faire plus tard.** Noté en D63. Ce qui est en service aujourd'hui reste la version
+> discrète — le joueur voit « 3e sur 22 » et rien d'autre. Le desserrage est un travail
+> à part, parce qu'il touche la règle de lecture des mesures dans la base, pas seulement
+> un écran.
+
 ## 22. La carte de résultats : un texte, pas une image
 
 Le PRD demande « une image aux couleurs de la charte avec mesures brutes et rangs »

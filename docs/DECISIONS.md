@@ -631,3 +631,19 @@ L'écran de saisie ouvre maintenant le fichier, lit sa cadence dedans, refuse so
 `(arrivée − départ) / cadence`, calculée, et le champ libre n'existe plus. Le numéro
 d'image suivi est celui que le navigateur **affiche**, pas celui qu'on lui demande — ils
 diffèrent parfois, et l'écran le dit.
+
+**D63 · 27 nov. 2026 · Le joueur verra le classement de son équipe, pas seulement son
+rang.** Réponse de Nassim à la question 21. Le PRD le disait déjà — « Voir classement
+interne · Joueur = son rang **et la liste** » — et l'ambiguïté portait sur « la liste ».
+Elle est levée : le joueur voit qui est 1er, 2e, 3e dans son équipe.
+
+**Pas encore fait, et ce n'est pas un oubli.** Ce qui est en service aujourd'hui reste la
+version discrète : le joueur lit « 3e sur 22 » et rien d'autre. Le desserrage n'est pas
+un changement d'écran, c'est un changement de la règle de lecture dans la base — la
+politique des tentatives ne laisse aujourd'hui passer au joueur que SES lignes, et T03
+s'appuie dessus. Il faudra une fonction qui rende le classement **sans les mesures** :
+des noms et des rangs, pas des chiffres. Un joueur n'a pas à connaître le temps au sprint
+de son coéquipier pour savoir qu'il est devant lui.
+
+C'est le bon sens de l'ordre : on a livré le plus fermé, on ouvre ensuite. L'inverse ne
+se rattrape pas — une mesure vue une fois est vue.
