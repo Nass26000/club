@@ -54,6 +54,37 @@ export const CODES_ERREUR_BASE = [
   "FICHE_DEJA_RATTACHEE",
   /** Ce compte a déjà une fiche dans ce club. */
   "COMPTE_DEJA_UNE_FICHE",
+  /* --- Centre d'évaluation (palier 5) --- */
+  /** Protocole mal renseigné (nom, unité, erreur type…). */
+  "PROTOCOLE_INVALIDE",
+  /** Ce protocole a servi à mesurer : on en crée une version (EVAL-F02). */
+  "PROTOCOLE_VERROUILLE",
+  /** Ce nom et cette version existent déjà dans la bibliothèque. */
+  "PROTOCOLE_EN_DOUBLE",
+  /** Un protocole encore utilisé par un atelier ne se supprime pas. */
+  "PROTOCOLE_UTILISE",
+  /** Journée mal renseignée. */
+  "JOURNEE_INVALIDE",
+  /** La journée est publiée : plus rien n'y bouge. */
+  "JOURNEE_PUBLIEE",
+  /** Seul un entraîneur du club peut tenir un atelier (D48). */
+  "EVALUATEUR_PAS_ENTRAINEUR",
+  /** L'atelier n'existe pas, ou vous n'avez pas le droit d'y toucher. */
+  "ATELIER_INCONNU",
+  /** Deux ateliers du même protocole mesureraient deux fois les mêmes joueurs. */
+  "ATELIERS_QUI_SE_CHEVAUCHENT",
+  /** Cet atelier existe déjà pour ce protocole et ce groupe. */
+  "ATELIER_EN_DOUBLE",
+  /** Ce test se mesure en vidéo : le chronométrage à la main est refusé (XI-03). */
+  "MESURE_VIDEO_OBLIGATOIRE",
+  /** La vidéo qui justifie la mesure manque. */
+  "VIDEO_MANQUANTE",
+  /** Vidéo sous 120 images par seconde : refusée pour le sprint et la détente. */
+  "CADENCE_TROP_LENTE",
+  /** Mesure mal renseignée (valeur, images, motif). */
+  "MESURE_INVALIDE",
+  /** Un joueur ne se mesure pas contre lui-même. */
+  "DUEL_CONTRE_SOI",
   "TROP_DE_CLUBS",
   "NOM_DE_CLUB_INVALIDE",
   "NOM_DE_SAISON_INVALIDE",
@@ -155,6 +186,27 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("joueurs_postes_check") || texte.includes("joueurs_pied_fort_check")) {
     return "FICHE_JOUEUR_INVALIDE";
   }
+  if (texte.includes("PROTOCOLE_VERROUILLE")) return "PROTOCOLE_VERROUILLE";
+  if (texte.includes("protocole_version_unique")) return "PROTOCOLE_EN_DOUBLE";
+  if (texte.includes("atelier_protocole_du_meme_club")) return "PROTOCOLE_UTILISE";
+  if (texte.includes("JOURNEE_PUBLIEE")) return "JOURNEE_PUBLIEE";
+  if (texte.includes("EVALUATEUR_PAS_ENTRAINEUR")) return "EVALUATEUR_PAS_ENTRAINEUR";
+  if (texte.includes("ATELIERS_QUI_SE_CHEVAUCHENT")) return "ATELIERS_QUI_SE_CHEVAUCHENT";
+  if (texte.includes("atelier_unique")) return "ATELIER_EN_DOUBLE";
+  if (texte.includes("ATELIER_INCONNU")) return "ATELIER_INCONNU";
+  if (texte.includes("MESURE_VIDEO_OBLIGATOIRE")) return "MESURE_VIDEO_OBLIGATOIRE";
+  if (texte.includes("VIDEO_MANQUANTE")) return "VIDEO_MANQUANTE";
+  if (texte.includes("video_cadence_suffisante")) return "CADENCE_TROP_LENTE";
+  if (texte.includes("tentative_pas_contre_soi")) return "DUEL_CONTRE_SOI";
+  if (
+    texte.includes("video_images_dans_l_ordre") ||
+    texte.includes("tentative_motif_si_invalide") ||
+    texte.includes("video_chemin_du_club")
+  ) {
+    return "MESURE_INVALIDE";
+  }
+  if (texte.includes("protocoles_") && texte.includes("check")) return "PROTOCOLE_INVALIDE";
+  if (texte.includes("journees_eval_") && texte.includes("check")) return "JOURNEE_INVALIDE";
   if (texte.includes("TROP_DE_CLUBS")) return "TROP_DE_CLUBS";
   if (texte.includes("NOM_DE_CLUB_INVALIDE")) return "NOM_DE_CLUB_INVALIDE";
   if (texte.includes("equipe_saison_du_meme_club")) return "SAISON_AVEC_EQUIPES";

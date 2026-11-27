@@ -84,7 +84,7 @@ describe.skipIf(!TABLES_PRETES)("permissions du club (RLS)", () => {
       equipeSeniors1,
       equipeSeniors2,
     };
-  }, 120_000);
+  });
 
   // ---- creer_club --------------------------------------------------------
 
@@ -682,7 +682,7 @@ describe.skipIf(!TABLES_PRETES)("permissions du club (RLS)", () => {
 
       const tardif = await creerCompte("tardif");
       expect((await rejoindre(tardif, jeton ?? "")).etat).toBe("perimee");
-    }, 60_000);
+    });
 
     it("le jeton n'apparaît jamais dans le journal d'audit", async () => {
       const jeton = await inviter(d.resp1, d.club1, "joueur", null);

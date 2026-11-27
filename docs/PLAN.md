@@ -112,12 +112,19 @@ note dans `docs/IDEES-HORS-PERIMETRE.md` au lieu de le coder.
 | 24 févr. 2027 | essai à blanc | donne l'erreur type de chaque test — sans elle, aucun « progrès » n'est affirmable le 3 mars |
 
 ## Palier en cours
-**Palier 2 — Club et rôles** · Codé le 26 novembre 2026, en avance sur le calendrier.
-Spécification : `docs/specs/palier-2.md`.
-**Une seule chose t'attend : jouer la migration** `0002_club_et_roles.sql` dans
-l'éditeur SQL de Supabase — cinq minutes, marche à suivre dans
-`docs/APPLIQUER-UNE-MIGRATION.md`. Tant qu'elle n'est pas jouée, les écrans du palier
-affichent « la base n'est pas à jour » et 52 tests de permissions restent en attente.
+**Tous les modules sont codés** · 27 novembre 2026, très en avance sur le calendrier.
+Club et rôles, fiches joueurs, présence, feuille de match, centre d'évaluation,
+classement interne, carte du joueur, accueils du staff et du joueur.
+
+**Une seule chose t'attend : jouer trois migrations** dans l'éditeur SQL de Supabase,
+dans l'ordre — `0005_presence.sql`, `0006_feuille_match.sql`, `0007_evaluation.sql`.
+Cinq minutes chacune, marche à suivre dans `docs/APPLIQUER-UNE-MIGRATION.md`.
+
+Tant qu'elles ne sont pas jouées, les écrans concernés disent simplement qu'ils
+attendent une migration — rien ne casse — et 70 tests de permissions restent en attente.
+Ces 70 tests sont la seule preuve sérieuse que les permissions tiennent sur la vraie
+base : tant qu'ils n'ont pas tourné, le module d'évaluation n'est pas « vérifié », il est
+« vérifié sur un PostgreSQL jetable ».
 
 Le Palier 0-1 attend toujours sa recette à la main : l'essai depuis l'iPhone et, surtout,
 une vraie vidéo au ralenti à 240 images/s. C'est le risque n° 1 du projet.
@@ -212,9 +219,15 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 - [ ] Recette validée
 
 ### Palier 5 · Évaluation et vidéo · 1er févr. – 21 févr.
-- [ ] EVAL-F01 à F06 (E08 à E12), XI-03 (E17)
+- [x] EVAL-F01 à F06 (E08 à E12), XI-03 — **codé en avance, le 27 nov. 2026**
+- [x] XI-01 classement interne, XI-02 carte partageable (E19)
+- [x] Accueils définitifs E03 (staff) et E04 (joueur)
+- [ ] Migrations 0005, 0006 et 0007 jouées dans Supabase → **c'est l'étape de Nassim**
+- [ ] Les 28 tests de permissions du module exécutés pour de vrai (ils attendent 0007)
+- [ ] E17 marquage vidéo image par image (le laboratoire existe, l'écran du palier non)
 - [ ] T05 et T06
-- [ ] Saisie complète réseau coupé puis synchronisée
+- [ ] Saisie complète réseau coupé puis synchronisée (file IndexedDB : non écrite)
+- [ ] Téléversement des vidéos vers le stockage (le chemin est enregistré, pas le fichier)
 - [ ] Test de précision du marquage réussi
 - [ ] Recette validée
 
@@ -237,6 +250,23 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 
 ## Journal des sessions
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->
+- 27 nov. 2026 · **Centre d'évaluation de bout en bout**, et les accueils définitifs.
+  Migration `0007_evaluation.sql` complétée : gel des ateliers avec leur journée (D54),
+  refus de deux ateliers qui se chevauchent, journal des accès aux vidéos, et
+  `enregistrer_mesure()` qui écrit la mesure ET sa vidéo en une transaction, de façon
+  idempotente pour le hors réseau (D55). La tentative qui compte est la meilleure des
+  valides, **des deux côtés** — base et écran (D53). Couche métier `src/lib/evaluation/`
+  (types, dépôt, actions, rapport, fiche, carte) et écrans **E08** (bibliothèque),
+  **E09** (journée et ateliers), **E10/E11** (saisie terrain et duel), **E12**
+  (rapport collectif + export CSV, rapport individuel sur la fiche), **E19** (carte
+  partageable, XI-02), **E03** (accueil staff) et **E04** (accueil joueur).
+  Deux vrais défauts trouvés en cours de route et fermés par un test qui les attrapera
+  toujours : des colonnes qui n'existaient pas (D56). Message « base pas à jour » rendu
+  exact : il nommait la migration 0002, jouée depuis un mois. Suite de tests rendue
+  stable : plus qu'une seule inscription, qui patiente quand Supabase limite.
+  310 tests verts (+36), 70 en attente des migrations 0005 et 0007.
+  · **Prochaine étape : Nassim joue les migrations 0005, 0006 et 0007**
+  (`docs/APPLIQUER-UNE-MIGRATION.md`), puis recette.
 - 26 nov. 2026 (après-midi) · **Palier 2 codé en entier** : spec `docs/specs/palier-2.md`,
   migration `0002_club_et_roles.sql` (6 tables, RLS et politiques dans la même migration,
   7 fonctions `security definer`, journal d'audit par déclencheur), écrans E02

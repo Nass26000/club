@@ -150,7 +150,7 @@ describe.skipIf(!TABLES_PRETES)("permissions de la présence (RLS)", () => {
       seance,
       convocationA: (convocation ?? [])[0]?.id as string,
     };
-  }, 180_000);
+  });
 
   // ---- le point central ---------------------------------------------------
 

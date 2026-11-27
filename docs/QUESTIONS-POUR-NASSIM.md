@@ -252,3 +252,45 @@ de joueurs.
 **La question** : on filtre les colonnes sensibles du journal pour les fiches, ou on purge
 le journal au-delà d'une durée que tu fixes ? À régler avant la mise en service du
 24 janvier, dans les deux cas.
+
+## 21. Le classement interne : le joueur voit-il seulement son rang, ou toute la liste ?
+
+Le PRD dit, dans le tableau des rôles : « Voir classement interne · Joueur = **son rang
+et la liste**, une fois publiés ». Mais le critère T03 dit qu'un joueur ne voit pas les
+résultats d'un autre, et c'est ce qui a été construit : il reçoit « 3e sur 22 », sans les
+noms ni les mesures des autres.
+
+Les deux phrases ne se contredisent pas forcément — « la liste » peut vouloir dire la
+liste des **rangs** (les noms, dans l'ordre, sans les chiffres) plutôt que la liste des
+mesures. Mais ce n'est pas la même chose pour un vestiaire.
+
+**La question** : un joueur peut-il voir le classement nominatif de son équipe (qui est
+1er, 2e, 3e), ou seulement sa propre place dedans ? J'ai construit la version la plus
+discrète, parce qu'elle se desserre facilement et que l'inverse ne se rattrape pas.
+
+## 22. La carte de résultats : un texte, pas une image
+
+Le PRD demande « une image aux couleurs de la charte avec mesures brutes et rangs »
+(XI-02). J'ai livré un **texte** à copier, pas une image, et **sans les rangs**. Deux
+choix, deux raisons :
+
+- une image se recadre, et un recadrage fait sauter la marge d'erreur avant la mesure.
+  Le texte, lui, part entier — et la marge est la moitié de l'information ;
+- un rang n'a de sens que dans son club. La carte, elle, sort du club : « 3e sur 22 »
+  envoyé à un recruteur ne dit rien sans savoir qui sont les 22.
+
+**La question** : est-ce que ça te va, ou veux-tu l'image, avec les rangs ? L'image est
+faisable, c'est une demi-journée.
+
+## 23. Le rôle actif ne protège rien côté serveur
+
+Quand un responsable choisit sa ligne « Joueur » dans E02, l'application lui montre
+l'écran d'un joueur — mais la base, elle, le reconnaît toujours comme responsable. S'il
+appelle l'API directement, il a tous ses droits.
+
+C'est voulu pour l'instant (le rôle actif sert à choisir ce qu'on affiche, jamais à
+protéger), et c'est sans danger tant que personne n'est à la fois responsable et joueur
+du même club. Mais c'est exactement le cas d'un entraîneur-joueur.
+
+**La question** : y a-t-il, au club, quelqu'un qui est à la fois éducateur et joueur ? Si
+oui, il faudra que le rôle actif descende jusqu'à la base, et c'est un vrai chantier.

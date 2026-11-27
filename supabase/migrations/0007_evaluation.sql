@@ -209,10 +209,28 @@ create table if not exists public.videos_mesure (
     chemin_fichier like 'club/' || club_id::text || '/%'
   ),
 
+  /*
+   * `restrict`, pas `cascade` : la même discipline que les tentatives avec leur
+   * atelier, et pour la même raison. En cascade, supprimer une mesure emportait
+   * sa vidéo, le déclencheur de gel cherchait la journée via une tentative déjà
+   * partie, trouvait NULL, et refusait — même sur une journée en BROUILLON. Le
+   * bouton « Retirer » ne pouvait donc jamais retirer une mesure vidéo, c'est-à-
+   * dire exactement les tests sprint et détente de XI-03, et le message affiché
+   * était faux par-dessus le marché. Le dépôt retire la vidéo d'abord.
+   */
   constraint video_tentative_du_meme_club
     foreign key (club_id, tentative_id) references public.tentatives (club_id, id)
-    on delete cascade,
-  constraint video_une_par_tentative unique (tentative_id)
+    on delete restrict,
+  constraint video_une_par_tentative unique (tentative_id),
+
+  /*
+   * Un fichier, une mesure. Aujourd'hui sans effet — rien ne monte encore vers
+   * le stockage — mais le chemin est un champ texte du formulaire : deux
+   * mesures pouvaient désigner le même fichier. Le jour où les URL signées
+   * arrivent, le joueur B obtiendrait une URL légitime sur la vidéo du joueur A.
+   * Une ligne maintenant, contre une migration de rattrapage plus tard.
+   */
+  constraint video_un_fichier_par_mesure unique (club_id, chemin_fichier)
 );
 
 create index if not exists video_par_club on public.videos_mesure (club_id);
@@ -279,6 +297,75 @@ $$;
 
 revoke all on function public.verifier_evaluateur() from public, anon, authenticated;
 
+/*
+ * Deux ateliers qui se CHEVAUCHENT sur la même journée et le même protocole.
+ *
+ * La contrainte `atelier_unique` refuse déjà deux fois le même groupe. Mais un
+ * atelier « tous » posé à côté d'un atelier « milieux » mesurerait les milieux
+ * DEUX FOIS sur le même test, et leur rang ne voudrait plus rien dire : XI-01
+ * classe « même journée, même protocole », il trouverait deux valeurs pour le
+ * même joueur sans savoir laquelle compte.
+ */
+-- Quels postes un groupe couvre. La même table de correspondance que
+-- `postesDuGroupe()` dans `src/lib/evaluation/types.ts` — si les deux
+-- divergeaient, l'écran proposerait des joueurs que la base refuserait.
+create or replace function public.postes_du_groupe(p_groupe text)
+returns text[]
+language sql
+immutable
+set search_path = ''
+as $$
+  select case p_groupe
+    when 'gardiens_defenseurs' then array['gardien', 'defenseur']
+    when 'milieux'             then array['milieu']
+    when 'attaquants'          then array['attaquant']
+    else array['gardien', 'defenseur', 'milieu', 'attaquant']
+  end;
+$$;
+
+create or replace function public.verifier_groupe_atelier()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_postes text[] := public.postes_du_groupe(new.groupe);
+begin
+  /*
+   * On compare les POSTES COUVERTS, pas les étiquettes.
+   *
+   * Comparer « tous » à « milieux » fermait la moitié du trou seulement : un
+   * joueur peut porter plusieurs postes (`joueurs.postes` est un tableau), donc
+   * un défenseur-milieu entrait à la fois dans l'atelier « gardiens et
+   * défenseurs » et dans l'atelier « milieux ». Il était mesuré deux fois sur
+   * le même test et la même journée, et XI-01 trouvait deux valeurs pour lui
+   * sans savoir laquelle compte — exactement ce que ce déclencheur existe pour
+   * empêcher.
+   */
+  if exists (
+    select 1
+    from public.ateliers a
+    where a.journee_id = new.journee_id
+      and a.protocole_id = new.protocole_id
+      and a.id <> new.id
+      and public.postes_du_groupe(a.groupe) && v_postes
+  ) then
+    raise exception 'ATELIERS_QUI_SE_CHEVAUCHENT'
+      using hint = 'Deux ateliers du même test couvriraient le même poste : un joueur y serait mesuré deux fois.';
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.verifier_groupe_atelier() from public, anon, authenticated;
+
+drop trigger if exists verifier_groupe_atelier on public.ateliers;
+create trigger verifier_groupe_atelier
+  before insert or update of groupe on public.ateliers
+  for each row execute function public.verifier_groupe_atelier();
+
 drop trigger if exists verifier_evaluateur on public.ateliers;
 create trigger verifier_evaluateur
   before insert or update of evaluateur_id on public.ateliers
@@ -310,6 +397,15 @@ begin
   -- Un protocole verrouillé à la main est figé lui aussi : un éducateur qui
   -- coche « verrouillé » avant la journée croit l'avoir figé. Il doit l'avoir
   -- vraiment fait.
+  /*
+   * Un protocole qui n'a JAMAIS mesuré et qui n'est pas verrouillé se modifie
+   * librement : c'est un brouillon, et c'est très bien.
+   *
+   * On peut donc déverrouiller à la main un protocole jamais utilisé, puis le
+   * modifier. Ce n'est pas un trou : EVAL-F02 parle d'un protocole « qui a
+   * servi », et celui-là n'a rien mesuré. Un protocole qui A mesuré reste figé
+   * même après `verrouille = false`, parce que `v_utilise` suffit à le fermer.
+   */
   if not v_utilise and not old.verrouille then
     return new;
   end if;
@@ -490,11 +586,158 @@ $$;
 
 revoke all on function public.verifier_methode_video() from public, anon, authenticated;
 
+/*
+ * Ce que l'écran filtrait tout seul, et que la base doit tenir aussi.
+ *
+ * Aucun des deux points n'est une fuite ; les deux abîment les chiffres du
+ * protocole de preuve du 3 mars, et c'est pire : une fuite se voit, un chiffre
+ * faux se publie.
+ *
+ *  - le POSTE : l'évaluateur de l'atelier « attaquants » pouvait enregistrer
+ *    une mesure pour un gardien de la réserve. EVAL-F01 découpe par poste ;
+ *  - le NOMBRE DE TENTATIVES : sept mesures pour un protocole qui en annonce
+ *    trois. Le protocole dit combien d'essais comptent, il faut le tenir.
+ */
+create or replace function public.verifier_tentative()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_groupe text;
+  v_protocole uuid;
+  v_max integer;
+  v_postes text[];
+  v_deja integer;
+begin
+  select a.groupe, a.protocole_id into v_groupe, v_protocole
+    from public.ateliers a where a.id = new.atelier_id;
+  if v_groupe is null then
+    raise exception 'ATELIER_INCONNU' using errcode = '42501';
+  end if;
+
+  -- « Tout l'effectif » prend aussi les joueurs sans poste renseigné : on ne
+  -- devine personne milieu parce qu'il n'a rien coché.
+  if v_groupe <> 'tous' then
+    select j.postes into v_postes from public.joueurs j where j.id = new.joueur_id;
+    if not (coalesce(v_postes, array[]::text[]) && public.postes_du_groupe(v_groupe)) then
+      raise exception 'JOUEUR_HORS_DU_GROUPE'
+        using hint = 'Ce joueur ne tient pas un poste de cet atelier.';
+    end if;
+  end if;
+
+  select p.nb_tentatives into v_max
+    from public.protocoles p where p.id = v_protocole;
+
+  select count(*) into v_deja
+    from public.tentatives t
+   where t.atelier_id = new.atelier_id
+     and t.joueur_id = new.joueur_id
+     and t.id <> new.id;
+
+  if v_deja >= coalesce(v_max, 1) then
+    raise exception 'TROP_DE_TENTATIVES'
+      using hint = 'Ce protocole ne prévoit pas davantage d''essais pour ce joueur.';
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.verifier_tentative() from public, anon, authenticated;
+
+drop trigger if exists verifier_tentative on public.tentatives;
+create trigger verifier_tentative
+  before insert on public.tentatives
+  for each row execute function public.verifier_tentative();
+
 drop trigger if exists verifier_methode_video on public.tentatives;
 create constraint trigger verifier_methode_video
   after insert or update on public.tentatives
   deferrable initially deferred
   for each row execute function public.verifier_methode_video();
+
+-- L'atelier gèle AVEC sa journée : ajouter ou retirer un atelier sur une
+-- journée publiée changerait le rapport que les joueurs ont déjà lu.
+--
+-- Comme pour les tentatives, NULL compte comme un refus. Conséquence assumée :
+-- supprimer une journée ne peut pas emporter ses ateliers par cascade, puisque
+-- le parent serait déjà parti quand le déclencheur cherche son statut. Le dépôt
+-- supprime donc les ateliers D'ABORD, puis la journée (`supprimerJournee`).
+drop trigger if exists proteger_journee_publiee on public.ateliers;
+create trigger proteger_journee_publiee
+  before insert or update or delete on public.ateliers
+  for each row execute function public.proteger_journee_publiee();
+
+/*
+ * Journal des accès aux VIDÉOS (CLAUDE.md : « accès aux fiches, aux vidéos et
+ * modifications sensibles : journalisés »).
+ *
+ * `journaliser_acces` ne connaissait que `joueurs` et refusait tout le reste —
+ * son propre commentaire disait « les vidéos arrivent au palier 5 ». Nous y
+ * sommes. Même discipline : on ne journalise que ce qu'on a le droit de voir,
+ * jamais l'accès d'un joueur à sa propre mesure, et pas deux fois en dix
+ * minutes (un écran qui se recharge n'est pas une consultation de plus).
+ */
+create or replace function public.journaliser_acces(p_table text, p_ligne uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := (select auth.uid());
+  v_club uuid;
+  v_titulaire uuid;
+begin
+  if v_user is null or p_ligne is null then
+    return;
+  end if;
+
+  if p_table = 'joueurs' then
+    if not public.voit_le_joueur(p_ligne) then
+      return;
+    end if;
+    select j.club_id, j.user_id into v_club, v_titulaire
+      from public.joueurs j where j.id = p_ligne;
+
+  elsif p_table = 'videos_mesure' then
+    select v.club_id, j.user_id into v_club, v_titulaire
+      from public.videos_mesure v
+      join public.tentatives t on t.id = v.tentative_id
+      join public.joueurs j on j.id = t.joueur_id
+     where v.id = p_ligne
+       and public.voit_la_tentative(t.atelier_id, t.joueur_id);
+
+  else
+    -- On refuse une table inconnue au lieu de l'accepter en silence.
+    return;
+  end if;
+
+  if v_club is null or v_titulaire = v_user then
+    return;
+  end if;
+
+  if exists (
+    select 1
+    from public.audit_log a
+    where a.action = 'acces'
+      and a.table_cible = p_table
+      and a.ligne_id = p_ligne
+      and a.user_id = v_user
+      and a.horodatage > now() - interval '10 minutes'
+  ) then
+    return;
+  end if;
+
+  insert into public.audit_log (club_id, user_id, action, table_cible, ligne_id, details)
+  values (v_club, v_user, 'acces', p_table, p_ligne, jsonb_build_object('consultation', true));
+end;
+$$;
+
+revoke all on function public.journaliser_acces(text, uuid) from public, anon;
+grant execute on function public.journaliser_acces(text, uuid) to authenticated;
 
 -- ===========================================================================
 -- 5. Qui voit quoi, qui saisit quoi
@@ -515,7 +758,18 @@ as $$
     from public.ateliers a
     where a.id = p_atelier
       and a.evaluateur_id = (select auth.uid())
-      and public.est_membre(a.club_id)
+      /*
+       * `a_role(…, 'entraineur')` et NON `est_membre` : le rôle se revérifie à
+       * CHAQUE lecture, pas seulement le jour où on a été nommé.
+       *
+       * Avec `est_membre`, un évaluateur dont l'adhésion d'entraîneur se
+       * terminait — et qui restait membre comme joueur, ce que le PRD permet —
+       * gardait le droit de lire ET d'écrire toutes les mesures de son atelier,
+       * y compris celles d'équipes qu'il n'a jamais encadrées. Deux lignes de
+       * la matrice tombaient d'un coup (« Saisir : Joueur = Non », « Voir :
+       * Joueur = les siens »), et T03 avec elles.
+       */
+      and public.a_role(a.club_id, 'entraineur')
   );
 $$;
 
@@ -609,8 +863,32 @@ declare
   v_sens text;
   v_erreur numeric;
   v_valeur numeric;
+  v_equipe uuid;
 begin
   if not public.voit_la_tentative(p_atelier, p_joueur) then
+    return;
+  end if;
+
+  /*
+   * Le rang est « dans SON ÉQUIPE » (PRD, XI-01 : « 3e sur 22 au sprint 30 m »).
+   *
+   * L'atelier, lui, traverse les équipes : EVAL-F01 le découpe par poste sur
+   * tout le club, et D51 l'assume pour la MESURE. Rien n'autorisait à l'assumer
+   * pour le RANG — un joueur de la réserve se retrouvait classé parmi les
+   * seniors, et l'effectif annoncé mélangeait les deux équipes.
+   *
+   * Sans équipe active, pas de rang : on ne sait pas parmi qui le situer, et un
+   * rang inventé serait pire que pas de rang.
+   */
+  select je.equipe_id into v_equipe
+    from public.joueurs_equipes je
+   where je.joueur_id = p_joueur
+     and je.depuis <= current_date
+     and (je.jusqu is null or je.jusqu >= current_date)
+   order by je.depuis desc
+   limit 1;
+
+  if v_equipe is null then
     return;
   end if;
 
@@ -619,10 +897,20 @@ begin
     join public.protocoles p on p.id = a.protocole_id
    where a.id = p_atelier;
 
+  /*
+   * La tentative qui compte, c'est la MEILLEURE des tentatives valides — pas la
+   * dernière. Un protocole à trois essais se lit sur le meilleur : c'est l'usage
+   * du terrain, et une erreur de frappe se corrige ou s'écarte, elle ne se
+   * répare pas en ajoutant une quatrième mesure (D53).
+   *
+   * `src/lib/evaluation/rapport.ts` applique EXACTEMENT la même règle : si les
+   * deux divergeaient, le joueur et son éducateur ne liraient pas le même rang.
+   */
   select t.valeur_brute into v_valeur
     from public.tentatives t
    where t.atelier_id = p_atelier and t.joueur_id = p_joueur and t.valide
-   order by t.horodatage desc limit 1;
+   order by case when v_sens = 'plus_haut' then -t.valeur_brute else t.valeur_brute end
+   limit 1;
 
   if v_valeur is null then
     return;
@@ -632,8 +920,14 @@ begin
   with mesures as (
     select distinct on (t.joueur_id) t.joueur_id, t.valeur_brute
       from public.tentatives t
+      join public.joueurs_equipes je
+        on je.joueur_id = t.joueur_id
+       and je.equipe_id = v_equipe
+       and je.depuis <= current_date
+       and (je.jusqu is null or je.jusqu >= current_date)
      where t.atelier_id = p_atelier and t.valide
-     order by t.joueur_id, t.horodatage desc
+     order by t.joueur_id,
+              case when v_sens = 'plus_haut' then -t.valeur_brute else t.valeur_brute end
   ),
   ecarts as (
     select
@@ -643,11 +937,16 @@ begin
       m.joueur_id
     from mesures m
   )
+  -- Pas de rang en dessous de deux joueurs mesurés : « 1er sur 1 » n'est pas un
+  -- classement, c'est une illusion de classement. `construireRapport()` applique
+  -- la même règle ; sans ce `having`, la fiche du joueur affichait « Rang 1 sur
+  -- 1 » là où le rapport de son éducateur disait « pas de rang ».
   select
     (1 + count(*) filter (where e.avance > v_erreur and e.joueur_id <> p_joueur))::integer,
     count(*)::integer,
     (count(*) filter (where abs(e.avance) <= v_erreur and e.joueur_id <> p_joueur) > 0)
-  from ecarts e;
+  from ecarts e
+  having count(*) >= 2;
 end;
 $$;
 
@@ -662,6 +961,109 @@ revoke all on function public.voit_la_tentative(uuid, uuid) from public, anon;
 grant execute on function public.tient_l_atelier(uuid) to authenticated;
 grant execute on function public.journee_publiee(uuid) to authenticated;
 grant execute on function public.voit_la_tentative(uuid, uuid) to authenticated;
+
+/*
+ * Enregistrer une mesure, ET sa vidéo, dans la MÊME transaction.
+ *
+ * Deux raisons, et aucune n'est du confort :
+ *
+ * 1. XI-03 exige qu'un test mesuré en vidéo porte sa vidéo. Le déclencheur qui
+ *    le vérifie est `deferrable initially deferred` : il regarde à la fin de la
+ *    transaction. Or deux appels séparés depuis le téléphone, ce sont DEUX
+ *    transactions — la première n'a pas encore sa vidéo et serait refusée. Sans
+ *    cette fonction, aucun test vidéo ne pourrait être saisi.
+ *
+ * 2. Hors réseau (TRD §5), le téléphone génère l'identifiant et peut renvoyer
+ *    la même mesure plusieurs fois. Un identifiant déjà écrit rend la main
+ *    sans rien faire : c'est la même mesure, pas une seconde tentative. Et le
+ *    renvoi tardif d'une mesure déjà enregistrée ne se heurte pas au gel de la
+ *    journée, puisqu'on n'écrit rien.
+ *
+ * `security invoker` (le défaut, écrit ici pour qu'on ne s'y trompe pas) : les
+ * politiques décident, comme pour une écriture ordinaire. Seul l'évaluateur de
+ * l'atelier passe.
+ */
+create or replace function public.enregistrer_mesure(
+  p_id            uuid,
+  p_atelier       uuid,
+  p_joueur        uuid,
+  p_valeur        numeric,
+  p_source        text    default 'saisie',
+  p_adversaire    uuid    default null,
+  p_valide        boolean default true,
+  p_motif         text    default null,
+  p_video_chemin  text    default null,
+  p_fps           numeric default null,
+  p_image_depart  integer default null,
+  p_image_arrivee integer default null
+)
+returns uuid
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  v_club uuid;
+begin
+  select a.club_id into v_club from public.ateliers a where a.id = p_atelier;
+  if v_club is null then
+    raise exception 'ATELIER_INCONNU' using errcode = '42501';
+  end if;
+
+  /*
+   * Déjà écrite ? C'est un renvoi, pas une seconde mesure.
+   *
+   * La question se pose APRÈS avoir résolu le club de l'atelier, et elle se
+   * pose sur CE club. Posée avant, et en `security invoker`, elle était filtrée
+   * par la RLS : un identifiant appartenant à un autre club répondait « non »,
+   * l'insertion partait, et la clé primaire cassait — deux réponses distinctes,
+   * donc un moyen de confirmer qu'un UUID est une mesure d'un autre club.
+   *
+   * Et on vérifie que la ligne trouvée est bien LA MÊME mesure : un identifiant
+   * réutilisé par erreur par le téléphone ferait sinon disparaître une mesure
+   * en silence, avec un « c'est enregistré » en retour.
+   */
+  if exists (
+    select 1 from public.tentatives t
+    where t.id = p_id and t.club_id = v_club
+      and t.atelier_id = p_atelier and t.joueur_id = p_joueur
+  ) then
+    return p_id;
+  end if;
+  /*
+   * Et si l'identifiant est pris AILLEURS — autre club, autre atelier — on ne
+   * le dit pas. On attrape la violation de clé et on refuse avec le même
+   * message que pour un atelier inconnu, pour qu'aucune réponse ne permette de
+   * deviner ce qui existe chez les autres. (Une fonction d'appoint qui répond
+   * « pris / pas pris » rendrait l'oracle à qui l'appellerait en direct : il
+   * faut que le refus vienne d'ici.)
+   */
+  begin
+    insert into public.tentatives
+      (id, club_id, atelier_id, joueur_id, adversaire_id, valeur_brute, valide, motif_invalide, source)
+    values
+      (p_id, v_club, p_atelier, p_joueur, p_adversaire, p_valeur, p_valide, p_motif, p_source);
+  exception when unique_violation then
+    raise exception 'MESURE_INCONNUE' using errcode = '42501';
+  end;
+
+  if p_video_chemin is not null then
+    insert into public.videos_mesure
+      (club_id, tentative_id, chemin_fichier, fps_reel, image_depart, image_arrivee, marque_par)
+    values
+      (v_club, p_id, p_video_chemin, p_fps, p_image_depart, p_image_arrivee, (select auth.uid()));
+  end if;
+
+  return p_id;
+end;
+$$;
+
+revoke all on function public.enregistrer_mesure(
+  uuid, uuid, uuid, numeric, text, uuid, boolean, text, text, numeric, integer, integer
+) from public, anon;
+grant execute on function public.enregistrer_mesure(
+  uuid, uuid, uuid, numeric, text, uuid, boolean, text, text, numeric, integer, integer
+) to authenticated;
 
 -- ===========================================================================
 -- 6. Permissions
@@ -694,7 +1096,12 @@ grant update (libelle, date, lieu, conditions, type, statut)
   on table public.journees_eval to authenticated;
 
 grant select, delete on table public.ateliers to authenticated;
-grant insert (id, club_id, journee_id, protocole_id, evaluateur_id, groupe)
+-- Pas `evaluateur_id`, pas plus à l'insertion qu'à la modification : un
+-- entraîneur créait un atelier en s'y inscrivant évaluateur, et gagnait le
+-- droit de mesurer tous les joueurs du club, hors de ses équipes. D51 n'est
+-- tenable que parce que D48 ferme le robinet — il était ouvert d'un côté.
+-- L'atelier naît sans évaluateur ; le responsable le nomme ensuite.
+grant insert (id, club_id, journee_id, protocole_id, groupe)
   on table public.ateliers to authenticated;
 -- Ni `evaluateur_id` ni `protocole_id` : le premier DONNE le droit de lire et
 -- de saisir (un entraîneur s'y inscrivait pour lire les résultats d'équipes
@@ -703,8 +1110,10 @@ grant insert (id, club_id, journee_id, protocole_id, evaluateur_id, groupe)
 grant update (groupe) on table public.ateliers to authenticated;
 
 grant select, delete on table public.tentatives to authenticated;
+-- Pas `horodatage` : une mesure datée à la main du 1er janvier 2020 fausse
+-- l'historique et le calcul des progrès. La base la date elle-même.
 grant insert (id, club_id, atelier_id, joueur_id, adversaire_id, valeur_brute,
-              horodatage, valide, motif_invalide, source)
+              valide, motif_invalide, source)
   on table public.tentatives to authenticated;
 grant update (valeur_brute, valide, motif_invalide, source)
   on table public.tentatives to authenticated;

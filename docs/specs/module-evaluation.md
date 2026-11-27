@@ -109,3 +109,50 @@ isolement entre clubs ; vidéos qui suivent leur tentative.
 
 **Parcours** : créer un protocole, une journée, trois ateliers, saisir des mesures,
 publier, et vérifier qu'un joueur voit alors sa mesure et son rang — et rien d'autre.
+
+---
+
+## Ce qui a été construit (27 novembre 2026)
+
+| Écran | Adresse | Qui |
+|---|---|---|
+| E08 bibliothèque | `/protocoles` et `/protocoles/nouveau` | staff |
+| E09 journées | `/evaluations`, `/evaluations/nouvelle`, `/evaluations/[id]` | staff |
+| E10 et E11 saisie et duel | `/ateliers/[id]` | **l'évaluateur de l'atelier, lui seul** |
+| E12 rapport collectif | `/evaluations/[id]/rapport` (+ export `…/rapport/csv`) | staff, joueur (le sien) |
+| E12 rapport individuel, E19 carte | bloc « Résultats » de `/joueurs/[id]` | staff, joueur (la sienne) |
+
+Le calcul vit dans `src/lib/evaluation/rapport.ts` (pur, testé) et `carte.ts`. L'accès à
+la base vit dans `depot.ts`, les écritures dans `actions.ts`.
+
+### Trois points à retenir
+
+**La tentative qui compte est la meilleure des valides, et la règle est écrite deux
+fois** — dans `rang_du_joueur()` côté base, et dans `mesureRetenue()` côté écran. Le
+joueur lit un rang calculé par la base (son écran n'a pas les mesures des autres, et ne
+doit pas les avoir) ; son éducateur lit un classement calculé à l'écran. Les deux règles
+sont vérifiées avec les mêmes chiffres, parce qu'un écart entre elles serait invisible
+pendant des mois (D53).
+
+**Une mesure et sa vidéo s'écrivent en un seul appel** (`enregistrer_mesure`), parce que
+le garde-fou XI-03 vérifie à la fin de la transaction : deux appels séparés, ce sont deux
+transactions, et la première serait refusée faute de vidéo. La fonction est idempotente
+sur l'identifiant venu du téléphone, ce qui rend le renvoi hors réseau inoffensif (D55).
+
+**Un rang n'existe pas en dessous de deux joueurs mesurés.** « 1er sur 1 » n'est pas un
+classement. L'écran dit alors « pas de rang », et la base aussi.
+
+**Le rang est dans SON équipe ; l'atelier, lui, traverse les équipes.** EVAL-F01 découpe
+les ateliers par poste sur tout le club, et D51 l'assume pour la mesure. Le rang, non :
+le PRD dit « dans son équipe », et classer un joueur de la réserve parmi les seniors
+n'apprendrait rien à personne. Sans équipe active, pas de rang — on ne saurait pas parmi
+qui le situer (D58).
+
+### Ce qui reste hors de ce module
+
+La file d'attente hors ligne (IndexedDB) : l'écran de saisie est prêt pour elle —
+identifiants générés côté téléphone, écritures idempotentes — mais la file elle-même
+n'est pas écrite. · Le téléversement des vidéos vers le stockage : le chemin du fichier
+est enregistré et borné au dossier du club, le fichier ne monte pas encore. · La table de
+catalogue des tests de référence : la colonne `catalogue_code` existe (D52), la table
+viendra avec la liste signée par les trois éducateurs.

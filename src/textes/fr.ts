@@ -39,8 +39,48 @@ export const textes = {
   accueil: {
     titre: "Accueil",
     bonjour: "Bonjour",
-    accueilProvisoire:
-      "Accueil provisoire : les accueils définitifs du staff et du joueur arrivent plus tard.",
+    lienEvaluations: "Évaluations",
+    lienEvaluationsAide: "Journées, ateliers, saisie terrain et rapports.",
+    lienMesResultats: "Mes résultats",
+    lienMesResultatsAide: "Vos mesures, votre rang et votre temps de jeu.",
+
+    // --- E03, accueil du staff ---
+    titreProchains: "Prochains rendez-vous",
+    aucunProchain: "Aucune séance ni match à venir.",
+    convoques: "convoqués",
+    sansReponse: "sans réponse",
+    tousOntRepondu: "Tout le monde a répondu.",
+    titreAlertes: "À faire",
+    aucuneAlerte: "Rien qui demande votre attention.",
+    journeesNonPubliees: "journée(s) d'évaluation pas encore publiée(s)",
+    journeesNonPublieesAide:
+      "Tant qu'une journée n'est pas publiée, les joueurs ne voient pas leurs résultats.",
+    joueursJamaisEvalues: "joueur(s) jamais évalué(s)",
+    joueursJamaisEvaluesAide:
+      "Un joueur sans aucune mesure ne manque nulle part : il est simplement absent de tous les écrans. Personne ne s'en aperçoit avant le bilan de fin de saison.",
+    ateliersSansEvaluateur: "atelier(s) sans évaluateur",
+    ateliersSansEvaluateurAide:
+      "Un atelier sans évaluateur ne peut pas être saisi : personne n'a le droit d'y mesurer.",
+
+    // --- E04, accueil du joueur ---
+    titreProchainRendezVous: "Votre prochain rendez-vous",
+    aucuneConvocation: "Vous n'êtes convoqué à rien pour l'instant.",
+    sansFiche: "Vous n'avez pas encore de fiche dans ce club.",
+    sansFicheAide:
+      "C'est l'éducateur qui la crée, puis qui la relie à votre compte. Rien à faire de votre côté.",
+    vousAvezRepondu: "Vous avez répondu",
+    vousNAvezPasRepondu: "Vous n'avez pas encore répondu.",
+    repondre: "Répondre à la convocation",
+    titreSuivantes: "Ensuite",
+    titreMaPresence: "Votre présence",
+    maSerie: "Séances d'affilée",
+    monTaux: "Sur les quatre dernières semaines",
+    seuilDeLEquipe: "Barre fixée par l'éducateur",
+    auDessusDuSeuil: "Vous êtes au-dessus de la barre.",
+    enDessousDuSeuil:
+      "Vous êtes en dessous de la barre. Ce n'est pas une sanction : la décision reste celle de l'éducateur.",
+    pasDeSeuil: "Aucune barre n'est fixée : personne n'est « en dessous ».",
+    pasDeTaux: "Pas encore de séance pointée : vous n'avez pas de taux, et ce n'est pas un zéro.",
     boutonDeconnexion: "Se déconnecter",
     lienLaboVideo: "Laboratoire vidéo : mesurer une détente",
     lienLaboVideoAide:
@@ -114,7 +154,7 @@ export const textes = {
 
     // Club et rôles (palier 2)
     basePasAJour:
-      "La base de données n'est pas à jour : la migration 0002 (club, équipes, rôles) n'a pas encore été jouée. Marche à suivre dans docs/APPLIQUER-UNE-MIGRATION.md.",
+      "Cette partie de l'application attend une migration qui n'a pas encore été jouée dans Supabase. La liste des migrations à jouer, dans l'ordre, est dans docs/APPLIQUER-UNE-MIGRATION.md.",
     accesResponsableSeulement:
       "Cet écran est réservé au responsable du club. Si vous pensez que c'est une erreur, demandez-lui de changer votre rôle.",
     aucunClubActif: "Choisissez d'abord un club.",
@@ -176,6 +216,25 @@ export const textes = {
       "L'atterrissage doit venir après le décollage. Refaites les deux marques.",
     cadenceInvalide: "La cadence lue est inutilisable pour un calcul.",
     tempsNegatif: "Le temps de vol ne peut pas être négatif.",
+
+    protocoleInvalide:
+      "Ce test est mal renseigné : il lui faut au moins un nom, une unité et une erreur type.",
+    protocoleEnDouble: "Un test porte déjà ce nom dans cette version.",
+    protocoleUtilise:
+      "Ce test est encore utilisé par un atelier : retirez l'atelier avant de le supprimer.",
+    journeeInvalide: "Cette journée est mal renseignée.",
+    journeePubliee:
+      "Cette journée est publiée : plus rien n'y bouge. Dépubliez-la avant de corriger.",
+    evaluateurPasEntraineur: "Seul un entraîneur du club peut tenir un atelier.",
+    atelierInconnu: "Cet atelier n'existe pas, ou vous n'avez pas le droit d'y toucher.",
+    ateliersQuiSeChevauchent:
+      "Un atelier « tout l'effectif » et un atelier par poste mesureraient deux fois les mêmes joueurs sur le même test.",
+    atelierEnDouble: "Cet atelier existe déjà pour ce test et ce groupe.",
+    mesureVideoObligatoire:
+      "Ce test se mesure en vidéo : le chronométrage à la main est refusé.",
+    videoManquante: "Il manque la vidéo qui justifie cette mesure.",
+    mesureInvalide: "Cette mesure est mal renseignée.",
+    duelContreSoi: "Un joueur ne se mesure pas contre lui-même.",
   },
 
   mesure: {
@@ -260,6 +319,7 @@ export const textes = {
     enregistrer: "Enregistrer",
     enregistre: "Fiche mise à jour.",
     titreResultats: "Résultats des tests",
+    chargementResultats: "Lecture des mesures…",
     sousTitreResultats:
       "Mesure brute, marge d'erreur et rang dans l'équipe. Aucune note globale.",
     aucunResultat: "Aucun test validé pour ce joueur.",
@@ -612,6 +672,196 @@ export const textes = {
     enregistrerSeuil: "Enregistrer le seuil",
   },
 
+  groupes: {
+    gardiens_defenseurs: "Gardiens et défenseurs",
+    milieux: "Milieux",
+    attaquants: "Attaquants",
+    tous: "Tout l'effectif",
+  },
+
+  sens: {
+    plus_haut: "Plus haut est meilleur",
+    plus_bas: "Plus bas est meilleur",
+  },
+
+  methodes: {
+    video: "Mesure par vidéo",
+    saisie: "Saisie à la main",
+  },
+
+  typesJournee: {
+    essai_blanc: "Essai à blanc",
+    reference: "Référence",
+    retest: "Retest",
+  },
+
+  statutsJournee: {
+    brouillon: "Brouillon",
+    en_cours: "En cours",
+    publiee: "Publiée",
+  },
+
+  sources: {
+    video_telephone: "Vidéo (téléphone)",
+    saisie: "Chronomètre",
+    capteur: "Capteur",
+  },
+
+  protocoles: {
+    titre: "Bibliothèque de tests",
+    sousTitre:
+      "Les tests du club, avec leur matériel, leurs consignes et leur erreur type. Un test qui a servi ne se modifie plus : on en crée une version.",
+    aucun: "Aucun test dans la bibliothèque. Le premier vous attend.",
+    nouveau: "Nouveau test",
+    modifier: "Modifier",
+    nouvelleVersion: "Créer la version suivante",
+    version: "version",
+    verrouille: "Verrouillé",
+    verrouilleAide: "Ce test a servi à mesurer. Pour le changer, créez-en une version.",
+    remplacePar: "Remplacé par la version suivante",
+    erreurTypeEstimee: "Erreur type estimée",
+    erreurTypeMesuree: "Erreur type mesurée",
+    erreurTypeEstimeeAide:
+      "Tant que l'erreur type n'est qu'une estimation, aucun « progrès » ne sera annoncé sur ce test : il reposerait sur un chiffre deviné.",
+    champNom: "Nom du test",
+    champDimension: "Ce qu'il mesure",
+    champUnite: "Unité",
+    champSens: "Sens de lecture",
+    champMethode: "Comment on mesure",
+    champNbTentatives: "Nombre de tentatives",
+    champDecimales: "Chiffres après la virgule",
+    champErreurType: "Erreur type",
+    champErreurTypeMesuree: "Cette erreur type a été mesurée",
+    champMateriel: "Matériel",
+    champConsignes: "Consignes",
+    enregistrer: "Enregistrer le test",
+    supprimer: "Supprimer ce test",
+    titreMesurerErreur: "Noter l'erreur type mesurée",
+    mesurerErreurAide:
+      "L'erreur type se mesure entre l'essai à blanc et la semaine 0. C'est la seule chose qu'un test verrouillé accepte encore, et la nouvelle valeur doit être différente.",
+    mesurerErreur: "Noter la valeur mesurée",
+    methodeVideoAide:
+      "Un test mesuré en vidéo refuse le chronométrage à la main, et la vidéo doit faire au moins 120 images par seconde.",
+  },
+
+  journees: {
+    titre: "Journées d'évaluation",
+    sousTitre: "Une journée, trois ateliers, un évaluateur par atelier.",
+    aucune: "Aucune journée d'évaluation. La première vous attend.",
+    nouvelle: "Nouvelle journée",
+    modifier: "Modifier cette journée",
+    champLibelle: "Nom de la journée",
+    champDate: "Date",
+    champType: "Type de journée",
+    champLieu: "Lieu",
+    champConditions: "Conditions (temps, terrain)",
+    enregistrer: "Enregistrer la journée",
+    introuvable: "Cette journée n'existe pas, ou elle n'est pas dans ce club.",
+    titreAteliers: "Les ateliers",
+    aucunAtelier: "Aucun atelier. Ajoutez-en un par groupe de postes.",
+    ajouterAtelier: "Ajouter un atelier",
+    champProtocole: "Test mesuré",
+    champGroupe: "Groupe de postes",
+    champEvaluateur: "Qui tient l'atelier",
+    aucunEvaluateur: "Personne pour l'instant",
+    evaluateurNonCommunique: "Un éducateur du club",
+    nommerEvaluateur: "Nommer l'évaluateur",
+    nommerEvaluateurAide:
+      "Seul le responsable nomme l'évaluateur, et seulement un entraîneur du club : ce lien donne le droit de saisir ET de lire les résultats de l'atelier.",
+    evaluateurAide: "Évaluateur",
+    retirerAtelier: "Retirer cet atelier",
+    supprimer: "Supprimer cette journée",
+    mesures: "mesures",
+    saisir: "Saisir les mesures",
+    voirRapport: "Voir le rapport",
+    publier: "Publier la journée",
+    depublier: "Dépublier pour corriger",
+    publieeLe: "Publiée le",
+    publierAide:
+      "Une fois publiée, chaque joueur voit ses mesures et son rang — et plus rien ne bouge. Pour corriger, il faudra dépublier.",
+    brouillonAide: "Tant que la journée n'est pas publiée, les joueurs ne voient rien.",
+    pasEvaluateur: "Vous ne tenez pas cet atelier : la saisie est réservée à son évaluateur.",
+    aucunProtocole: "Créez d'abord un test dans la bibliothèque.",
+  },
+
+  saisie: {
+    titre: "Saisie terrain",
+    sousTitre: "Une mesure, son unité, sa marge. Rien d'autre.",
+    atelierIntrouvable: "Cet atelier n'existe pas, ou vous n'y avez pas accès.",
+    aucunJoueur: "Aucun joueur de ce groupe dans l'effectif.",
+    champValeur: "Mesure",
+    champSource: "Comment mesurée",
+    champTentativeEcartee: "Écarter cette tentative",
+    champMotif: "Pourquoi écartée",
+    titreVideo: "La vidéo qui justifie la mesure",
+    videoAide:
+      "La cadence est lue dans le fichier, jamais devinée. Sous 120 images par seconde, la base refuse la mesure.",
+    champChemin: "Fichier de la vidéo",
+    champCadence: "Images par seconde lues dans le fichier",
+    champImageDepart: "Image de départ",
+    champImageArrivee: "Image d'arrivée",
+    enregistrer: "Enregistrer la mesure",
+    titreDuel: "Duel",
+    duelAide:
+      "Chacun des deux joueurs reçoit SA mesure. Aucun des deux ne voit celle de l'autre.",
+    champAdversaire: "Face à",
+    champValeurAdversaire: "Mesure de l'adversaire",
+    aucunAdversaire: "Personne (mesure seule)",
+    dejaMesure: "déjà mesuré",
+    tentatives: "tentatives",
+    ecartee: "Écartée",
+    corriger: "Corriger",
+    retirer: "Retirer cette mesure",
+    enregistre: "Mesure enregistrée.",
+    mesureLibre: "Mesure libre",
+    labo: "Mesurer sur une vidéo",
+  },
+
+  rapport: {
+    titre: "Rapport d'évaluation",
+    colonneJoueur: "Joueur",
+    sousTitreCollectif: "Ce qu'on a mesuré, et ce qu'on ne sait pas.",
+    sousTitreIndividuel: "Vos mesures, et ce qu'elles veulent dire.",
+    nonEvalue: "Non évalué",
+    nonEvalueAide: "Aucun test validé : l'état « non évalué » est juste, et c'est tout.",
+    pasEncorePublie:
+      "Cette journée n'est pas encore publiée : vos résultats arriveront quand l'éducateur l'aura publiée.",
+    rang: "Rang",
+    sur: "sur",
+    exAequo: "ex aequo",
+    exAequoAide:
+      "Un autre joueur est trop proche pour être départagé : l'écart tient dans la marge d'erreur.",
+    rangIndisponible: "Pas de rang : il faut au moins deux joueurs mesurés.",
+    colonneEvolution: "Évolution",
+    progres: "Progrès",
+    recul: "Recul",
+    incertain: "Incertain",
+    incertainAide:
+      "L'écart ne dépasse pas deux fois l'erreur type : on ne peut pas le distinguer du bruit de mesure.",
+    premiereMesure: "Première mesure : rien à comparer, et ce n'est pas un manque.",
+    versionDifferente:
+      "Mesure prise avec une autre version du test : on ne compare jamais deux versions.",
+    historique: "Historique",
+    exporter: "Exporter en CSV",
+    joueursMesures: "joueurs mesurés",
+    aucuneMesure: "Aucune mesure sur cette journée.",
+    titreCollectif: "Le groupe",
+    mediane: "Médiane du groupe",
+    medianeAide:
+      "La médiane, pas la moyenne : la moitié du groupe fait mieux que cette valeur. Une moyenne se laisse tirer par un seul chrono raté.",
+    joueursMesuresLigne: "joueurs mesurés",
+    auxDeuxDates: "mesurés aux deux dates",
+    auxDeuxDatesAide:
+      "C'est ce nombre qui dit si la comparaison veut dire quelque chose : une médiane qui s'améliore parce que trois joueurs lents étaient absents n'est pas un progrès du groupe.",
+    medianeAvant: "La fois d'avant",
+    titreEffectif: "Par joueur",
+    voirFiche: "Voir la fiche",
+    carte: "Carte du joueur",
+    carteAide:
+      "La carte ne porte que des mesures brutes avec leur marge. Aucune note, aucun score.",
+    partager: "Copier le texte de la carte",
+  },
+
   meta: {
     titreEffectif: "Effectif · CLUB XI",
     titreFiche: "Fiche joueur · CLUB XI",
@@ -628,6 +878,13 @@ export const textes = {
     titreNouvelEvenement: "Nouvelle séance · CLUB XI",
     titrePresence: "Présence · CLUB XI",
     titreFeuille: "Feuille de match · CLUB XI",
+    titreProtocoles: "Bibliothèque de tests · CLUB XI",
+    titreNouveauProtocole: "Nouveau test · CLUB XI",
+    titreJournees: "Journées d'évaluation · CLUB XI",
+    titreJournee: "Journée d'évaluation · CLUB XI",
+    titreNouvelleJournee: "Nouvelle journée · CLUB XI",
+    titreSaisie: "Saisie terrain · CLUB XI",
+    titreRapport: "Rapport d'évaluation · CLUB XI",
   },
 } as const;
 

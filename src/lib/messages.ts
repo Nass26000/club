@@ -99,6 +99,36 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.ficheDejaRattachee;
     case "COMPTE_DEJA_UNE_FICHE":
       return textes.erreurs.compteDejaUneFiche;
+    case "PROTOCOLE_INVALIDE":
+      return textes.erreurs.protocoleInvalide;
+    case "PROTOCOLE_VERROUILLE":
+      return textes.protocoles.verrouilleAide;
+    case "PROTOCOLE_EN_DOUBLE":
+      return textes.erreurs.protocoleEnDouble;
+    case "PROTOCOLE_UTILISE":
+      return textes.erreurs.protocoleUtilise;
+    case "JOURNEE_INVALIDE":
+      return textes.erreurs.journeeInvalide;
+    case "JOURNEE_PUBLIEE":
+      return textes.erreurs.journeePubliee;
+    case "EVALUATEUR_PAS_ENTRAINEUR":
+      return textes.erreurs.evaluateurPasEntraineur;
+    case "ATELIER_INCONNU":
+      return textes.erreurs.atelierInconnu;
+    case "ATELIERS_QUI_SE_CHEVAUCHENT":
+      return textes.erreurs.ateliersQuiSeChevauchent;
+    case "ATELIER_EN_DOUBLE":
+      return textes.erreurs.atelierEnDouble;
+    case "MESURE_VIDEO_OBLIGATOIRE":
+      return textes.erreurs.mesureVideoObligatoire;
+    case "VIDEO_MANQUANTE":
+      return textes.erreurs.videoManquante;
+    case "CADENCE_TROP_LENTE":
+      return textes.erreurs.cadenceTropLenteSansValeur;
+    case "MESURE_INVALIDE":
+      return textes.erreurs.mesureInvalide;
+    case "DUEL_CONTRE_SOI":
+      return textes.erreurs.duelContreSoi;
     case "TROP_DE_CLUBS":
       return textes.erreurs.tropDeClubs;
     case "NOM_DE_CLUB_INVALIDE":

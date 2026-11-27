@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -31,6 +33,8 @@ import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { formaterNombre } from "@/lib/metier";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
+
+import { ResultatsEvaluation } from "./resultats";
 
 export const metadata: Metadata = { title: textes.meta.titreFiche };
 export const dynamic = "force-dynamic";
@@ -331,17 +335,32 @@ export default async function PageFicheJoueur({
         )}
       </section>
 
-      {/* ---------------- Résultats ---------------- */}
-      <section className="panneau mb-4" data-test="section-resultats">
-        <h2 className="text-base">{textes.fiche.titreResultats}</h2>
-        <p className="mt-1 text-xs text-secondaire">{textes.fiche.sousTitreResultats}</p>
-        {fiche.evalue ? null : (
-          <p className="mt-3 text-lg text-secondaire" data-test="non-evalue">
-            {textes.mesure.nonEvalue}
-          </p>
-        )}
-        <p className="mt-2 text-xs text-secondaire">{textes.fiche.resultatsPlusTard}</p>
-      </section>
+      {/* ---------------- Résultats (E12 individuel, XI-02) ---------------- */}
+      {/*
+        * Les résultats arrivent APRÈS le reste de la fiche.
+        *
+        * Les lire demande plusieurs allers-retours à la base, l'un après
+        * l'autre : les journées, puis les ateliers de chacune, puis les mesures
+        * et le rang. Sans ce `Suspense`, l'identité du joueur — son nom, son
+        * âge, ses équipes — attendait tout cela avant de s'afficher. Au bord
+        * d'un terrain, sur un téléphone en 4G, c'est la différence entre un
+        * écran qui répond et un écran qui semble planté.
+        */}
+      <Suspense
+        fallback={
+          <section className="panneau mb-4" data-test="resultats-en-cours">
+            <h2 className="text-base">{textes.fiche.titreResultats}</h2>
+            <p className="mt-2 text-sm text-secondaire">{textes.fiche.chargementResultats}</p>
+          </section>
+        }
+      >
+        <ResultatsEvaluation
+          clubId={clubId}
+          joueurId={joueur.id}
+          nomJoueur={`${joueur.prenom} ${joueur.nom}`}
+          peutPartager={estLeTitulaire && joueur.consentementPartageLe !== null}
+        />
+      </Suspense>
 
       {estLeTitulaire ? (
         <section className="panneau mb-4" data-test="section-mon-consentement">

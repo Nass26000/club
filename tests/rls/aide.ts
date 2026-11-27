@@ -46,16 +46,29 @@ function estLimiteAtteinte(message: string): boolean {
   return /rate limit|too many requests|429/iu.test(message);
 }
 
-export async function creerCompte(etiquette: string, essai = 0): Promise<Compte> {
-  const hasard = Math.random().toString(36).slice(2, 8);
-  const email = `essai-${etiquette}-${Date.now()}-${hasard}@clubxi-test.fr`;
-  const nom = `${PREFIXE_ESSAI} ${etiquette.toUpperCase()}`;
+/**
+ * S'inscrire, en patientant si la limite est atteinte.
+ *
+ * TOUTE inscription des tests passe par ici, et aucun `beforeAll` ne fixe son
+ * propre délai : un délai local écrase le `hookTimeout` du projet, et la
+ * patience ci-dessous le dépassait — la suite devenait alors rouge non pas au
+ * hasard, mais à chaque fois que Supabase limitait.
+ * Il a existé un second
+ * `creerCompte` dans `profiles.test.ts`, sans cette patience, et deux appels à
+ * `signUp` en direct : il suffisait d'un `429` pour que `npm run verify`
+ * devienne rouge sans qu'aucune règle de sécurité n'ait bougé. Une suite rouge
+ * au hasard, on finit par ne plus la lire — c'est pire que pas de suite.
+ */
+export async function inscrire(
+  email: string,
+  nom: string | null,
+  essai = 0
+): Promise<{ client: SupabaseClient; identifiant: string }> {
   const client = clientNeuf();
-
   const { data, error } = await client.auth.signUp({
     email,
     password: `motdepasse-${Math.random().toString(36).slice(2, 10)}`,
-    options: { data: { nom } },
+    ...(nom === null ? {} : { options: { data: { nom } } }),
   });
 
   if (error !== null && estLimiteAtteinte(error.message) && essai < 5) {
@@ -64,7 +77,7 @@ export async function creerCompte(etiquette: string, essai = 0): Promise<Compte>
       `  Limite d'inscriptions Supabase atteinte : nouvelle tentative dans ${attente / 1000} s.`
     );
     await patienter(attente);
-    return creerCompte(etiquette, essai + 1);
+    return inscrire(email, nom, essai + 1);
   }
 
   if (error !== null) throw new Error(`inscription impossible : ${error.message}`);
@@ -76,6 +89,14 @@ export async function creerCompte(etiquette: string, essai = 0): Promise<Compte>
       "inscription sans session : la confirmation d'adresse doit rester désactivée (D15)"
     );
   }
+  return { client, identifiant };
+}
+
+export async function creerCompte(etiquette: string): Promise<Compte> {
+  const hasard = Math.random().toString(36).slice(2, 8);
+  const email = `essai-${etiquette}-${Date.now()}-${hasard}@clubxi-test.fr`;
+  const nom = `${PREFIXE_ESSAI} ${etiquette.toUpperCase()}`;
+  const { client, identifiant } = await inscrire(email, nom);
   return { client, identifiant, email, nom };
 }
 

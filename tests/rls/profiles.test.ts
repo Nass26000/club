@@ -1,6 +1,8 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { inscrire } from "./aide";
+
 /**
  * Permissions sur `profiles`, en positif ET en négatif, contre le projet
  * Supabase « dev » (D14). Ces tests créent deux comptes jetables A et B.
@@ -33,21 +35,7 @@ function clientNeuf(): SupabaseClient {
 async function creerCompte(etiquette: string): Promise<Compte> {
   const email = `essai-${etiquette}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@clubxi-test.fr`;
   const nom = `Essai ${etiquette.toUpperCase()}`;
-  const client = clientNeuf();
-
-  const { data, error } = await client.auth.signUp({
-    email,
-    password: `motdepasse-${Math.random().toString(36).slice(2, 10)}`,
-    options: { data: { nom } },
-  });
-  if (error !== null) throw new Error(`inscription impossible : ${error.message}`);
-  const identifiant = data.user?.id;
-  if (identifiant === undefined) throw new Error("inscription sans identifiant");
-  if (data.session === null) {
-    throw new Error(
-      "inscription sans session : la confirmation d'adresse doit rester désactivée (D15)"
-    );
-  }
+  const { client, identifiant } = await inscrire(email, nom);
   return { client, identifiant, email, nom };
 }
 
@@ -60,7 +48,7 @@ describe.skipIf(!CONFIGURE)("permissions sur profiles (RLS)", () => {
     a = await creerCompte("a");
     b = await creerCompte("b");
     visiteur = clientNeuf();
-  }, 60_000);
+  });
 
   // ---- positif --------------------------------------------------------
 
@@ -209,30 +197,18 @@ describe.skipIf(!CONFIGURE)("déclencheur de création du profil", () => {
 
   it("sans nom fourni, retombe sur la partie avant l'arobase de l'adresse", async () => {
     const email = `essai-sans-nom-${Date.now()}@clubxi-test.fr`;
-    const client = clientNeuf();
-    const { data, error } = await client.auth.signUp({
-      email,
-      password: `motdepasse-${Math.random().toString(36).slice(2, 10)}`,
-    });
-    expect(error).toBeNull();
+    const { client, identifiant } = await inscrire(email, null);
 
-    const identifiant = data.user?.id ?? "";
     const { data: profil } = await client.from("profiles").select("nom").eq("id", identifiant);
     expect(profil?.[0]?.nom).toBe(email.split("@")[0]);
   });
 
   it("borne un nom trop long au lieu de faire échouer l'inscription", async () => {
     const email = `essai-nom-long-${Date.now()}@clubxi-test.fr`;
-    const client = clientNeuf();
-    const { data, error } = await client.auth.signUp({
-      email,
-      password: `motdepasse-${Math.random().toString(36).slice(2, 10)}`,
-      options: { data: { nom: "n".repeat(300) } },
-    });
+    // L'inscription doit ABOUTIR : la base coupe le nom à 80 caractères plutôt
+    // que de refuser le compte. `inscrire` lève si elle échoue.
+    const { client, identifiant } = await inscrire(email, "n".repeat(300));
 
-    // L'inscription aboutit : la base coupe le nom à 80 caractères.
-    expect(error).toBeNull();
-    const identifiant = data.user?.id ?? "";
     const { data: profil } = await client.from("profiles").select("nom").eq("id", identifiant);
     expect(profil?.[0]?.nom).toHaveLength(80);
   });

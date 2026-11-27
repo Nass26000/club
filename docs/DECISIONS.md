@@ -496,3 +496,122 @@ Mais sans référence partagée, deux clubs auront deux identifiants pour « le 
 saisi à la main, où « Sprint 30 m » et « sprint 30m » ne se rencontrent jamais. La colonne
 `catalogue_code` s'ajoute donc pendant que la base est vide. La table de catalogue, elle,
 viendra avec la liste signée par les trois éducateurs.
+
+**D53 · 27 nov. 2026 · La tentative qui compte est la MEILLEURE des tentatives valides.**
+Un protocole à trois essais se lit sur le meilleur : c'est l'usage du terrain, et c'est
+aussi ce qu'on compare d'une journée à l'autre.
+
+Le piège n'est pas le choix, c'est qu'il soit fait **deux fois**. `rang_du_joueur()` dans
+la base et `mesureRetenue()` dans `src/lib/evaluation/rapport.ts` appliquent la même
+règle, mot pour mot : le joueur lit son rang calculé par la base, son éducateur lit le
+classement calculé à l'écran. S'ils divergeaient, personne ne s'en apercevrait avant des
+mois — et le jour où quelqu'un s'en apercevrait, il n'aurait plus confiance en aucun des
+deux. La règle est vérifiée des deux côtés avec les mêmes chiffres.
+
+Une tentative écartée ne compte pas, même si c'est la meilleure : un chronomètre mal
+déclenché donne souvent le meilleur temps du jour. Si elle comptait, écarter une
+tentative n'aurait aucun effet.
+
+**D54 · 27 nov. 2026 · L'atelier gèle avec sa journée, et une journée se supprime en
+deux temps.** Le gel ne couvrait pas les ateliers : on pouvait en ajouter ou en retirer
+un sur une journée publiée, donc changer le rapport que les joueurs avaient déjà lu.
+
+Le déclencheur refuse aussi quand il ne trouve pas le statut (D49). Conséquence assumée :
+supprimer une journée ne peut plus emporter ses ateliers par cascade, puisque la journée
+serait déjà partie quand le déclencheur cherche son statut. `supprimerJournee()` retire
+donc les ateliers **d'abord**, pendant que la journée est encore là pour se faire lire.
+C'est un geste explicite plutôt qu'une cascade silencieuse, et c'est mieux ainsi.
+
+**D55 · 27 nov. 2026 · Une mesure et sa vidéo s'écrivent en un seul appel, et un renvoi
+n'écrit rien.** `enregistrer_mesure()` existe pour deux raisons, et aucune n'est du
+confort :
+
+- XI-03 exige qu'un test mesuré en vidéo porte sa vidéo, et le garde-fou qui le vérifie
+  regarde **à la fin de la transaction**. Deux appels depuis le téléphone, ce sont deux
+  transactions : la première n'aurait pas encore sa vidéo et serait refusée. Sans cette
+  fonction, aucun test vidéo n'était saisissable ;
+- hors réseau (TRD §5), le téléphone génère l'identifiant et peut renvoyer la même mesure
+  plusieurs fois. Un identifiant déjà écrit rend la main sans rien faire. Le renvoi tardif
+  d'une mesure déjà enregistrée ne se heurte donc pas au gel de la journée — il n'écrit
+  rien, il n'y a rien à refuser.
+
+Elle est `security invoker` : les politiques décident, exactement comme pour une écriture
+ordinaire. Seul l'évaluateur de l'atelier passe.
+
+**D56 · 27 nov. 2026 · Un test relit les colonnes demandées à Supabase.** Deux vrais
+défauts écrits le même jour : `profiles.nom_affiche` (la colonne s'appelle `nom`) et
+`joueurs_equipes.fin` (elle s'appelle `jusqu`).
+
+Ni TypeScript ni ESLint ne peuvent les voir : un nom de colonne est une **chaîne**, et le
+type de retour est celui qu'on déclare soi-même — il mentait sans broncher. À l'exécution,
+PostgREST aurait répondu « column does not exist », et comme plusieurs de ces lectures
+ignorent volontairement l'erreur pour ne pas casser un écran, le résultat aurait été une
+liste vide, un nom manquant, un rang absent. **Un affichage faux, jamais un plantage** —
+le genre de défaut qu'on découvre six mois plus tard, sur le terrain.
+
+`tests/unit/colonnes.test.ts` lit les migrations, lit les requêtes du code, et compare.
+Il a été vérifié en réintroduisant le défaut d'origine : il le rattrape.
+
+**D57 · 27 nov. 2026 · L'évaluateur est entraîneur à chaque lecture, pas seulement le
+jour où on l'a nommé.** `tient_l_atelier()` ne demandait que « membre du club ». Le
+contrôle du rôle était fait par le déclencheur, c'est-à-dire **au moment de l'écriture**
+de `evaluateur_id`, une fois pour toutes.
+
+Reproduit : l'adhésion d'entraîneur se termine, la personne reste membre comme joueur —
+ce que le PRD permet explicitement — et elle garde le droit de lire ET d'écrire toutes
+les mesures de son atelier, y compris celles d'équipes qu'elle n'a jamais encadrées. Deux
+lignes de la matrice tombaient d'un coup (« Saisir : Joueur = Non », « Voir résultats :
+Joueur = les siens »), et T03 avec elles.
+
+Un rôle n'est pas un acquis : il se revérifie à chaque fois qu'on s'en sert.
+
+Dans la même famille, `evaluateur_id` était resté dans le `grant insert` des ateliers
+alors qu'il avait été retiré du `grant update` : un entraîneur créait un atelier en s'y
+inscrivant lui-même. D51 — l'évaluateur mesure hors de ses équipes — **n'est tenable que
+parce que D48 ferme ce robinet**. Il était ouvert d'un côté.
+
+**D58 · 27 nov. 2026 · Le rang est dans SON équipe. L'atelier, lui, traverse les
+équipes.** Le PRD est net : « rang du joueur dans son équipe pour chaque test — 3e sur 22
+au sprint 30 m ». Le calcul classait sur tout l'atelier, et comme EVAL-F01 découpe les
+ateliers par POSTE à travers tout le club (D51), un joueur de la réserve se retrouvait
+classé parmi les seniors, avec un effectif qui mélangeait les deux équipes.
+
+Trois documents et deux implémentations disaient trois choses différentes — le
+commentaire de la migration affirmait même « même équipe » pendant que le code ne filtrait
+rien. La base et l'écran filtrent maintenant tous les deux sur l'équipe active du joueur.
+
+Sans équipe active, **pas de rang** : on ne sait pas parmi qui le situer, et un rang
+inventé serait pire que pas de rang. Même chose en dessous de deux joueurs mesurés —
+« 1er sur 1 » n'est pas un classement, et la base le refuse désormais comme l'écran.
+
+**D59 · 27 nov. 2026 · Le chevauchement de deux ateliers se juge sur les POSTES, pas sur
+l'étiquette du groupe.** Comparer « tout l'effectif » à « milieux » ne fermait que la
+moitié du trou : un joueur porte plusieurs postes, donc un défenseur-milieu entrait à la
+fois dans l'atelier « gardiens et défenseurs » et dans l'atelier « milieux ». Il était
+mesuré deux fois sur le même test et la même journée, et XI-01 trouvait deux valeurs pour
+lui sans savoir laquelle compte.
+
+Au passage, trois règles qui n'étaient tenues que par l'écran le sont maintenant par la
+base : le **poste** du joueur doit entrer dans le groupe de l'atelier, le **nombre de
+tentatives** du protocole est une limite, et l'**horodatage** ne s'écrit plus à la main.
+Aucune des trois n'est une fuite. Toutes les trois abîment les chiffres du 3 mars — et
+c'est pire qu'une fuite : une fuite se voit, un chiffre faux se publie.
+
+**D60 · 27 nov. 2026 · Une écriture qui ne touche aucune ligne est un refus, pas un
+succès.** C'est le piège central de PostgreSQL avec la RLS : quand une politique filtre en
+`using`, la ligne devient invisible, l'`update` porte sur zéro ligne, et **aucune erreur
+n'est levée**. Les écrans enchaînaient sur « Enregistré ».
+
+Un éducateur voyait donc sa correction acceptée alors que rien n'avait bougé — et rien
+n'entrait dans le journal d'audit non plus. Toutes les écritures du dépôt demandent
+maintenant leur ligne en retour et lèvent `ACCES_REFUSE` si elle ne vient pas.
+
+**D61 · 27 nov. 2026 · La vidéo retient sa mesure, comme la mesure retient son atelier.**
+En cascade, supprimer une mesure emportait sa vidéo ; le déclencheur de gel cherchait
+alors la journée via une tentative déjà partie, ne trouvait pas son statut, et refusait
+(D49, fail-closed) — **même sur une journée en brouillon**. Le bouton « Retirer » ne
+pouvait donc jamais retirer une mesure vidéo, c'est-à-dire exactement les tests sprint et
+détente de XI-03, et le message affiché était faux par-dessus le marché.
+
+Le dépôt retire la vidéo d'abord, puis la mesure : un geste explicite plutôt qu'une
+cascade silencieuse, comme pour les ateliers d'une journée (D54).

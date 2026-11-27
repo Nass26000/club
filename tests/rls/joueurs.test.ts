@@ -147,7 +147,7 @@ describe.skipIf(!TABLES_PRETES)("permissions des fiches joueurs (RLS)", () => {
       ficheA,
       ficheB,
     };
-  }, 180_000);
+  });
 
   // ---- T03, le cœur du palier -------------------------------------------
 

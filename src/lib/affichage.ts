@@ -1,5 +1,13 @@
 import type { Categorie, Perimetre, Role } from "@/lib/club/types";
 import type { PiedFort, Poste } from "@/lib/donnees/types";
+import type {
+  Groupe,
+  Methode,
+  Sens,
+  Source,
+  StatutJournee,
+  TypeJournee,
+} from "@/lib/evaluation/types";
 import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 
@@ -85,4 +93,35 @@ export function ageEnAnnees(dateNaissanceIso: string, aujourdhuiIso: string): nu
     age--;
   }
   return age;
+}
+
+// --- Centre d'évaluation ---------------------------------------------------
+
+export function libelleGroupe(groupe: Groupe): string {
+  return textes.groupes[groupe];
+}
+
+export function libelleSens(sens: Sens): string {
+  return textes.sens[sens];
+}
+
+export function libelleMethode(methode: Methode): string {
+  return textes.methodes[methode];
+}
+
+export function libelleTypeJournee(type: TypeJournee): string {
+  return textes.typesJournee[type];
+}
+
+export function libelleStatutJournee(statut: StatutJournee): string {
+  return textes.statutsJournee[statut];
+}
+
+export function libelleSource(source: Source): string {
+  return textes.sources[source];
+}
+
+/** « version 2 », pour qu'on ne confonde jamais deux versions d'un test. */
+export function libelleVersion(version: number): string {
+  return `${textes.protocoles.version} ${formaterNombre(version)}`;
 }
