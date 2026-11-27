@@ -224,7 +224,8 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 - [x] Accueils définitifs E03 (staff) et E04 (joueur)
 - [ ] Migrations 0005, 0006 et 0007 jouées dans Supabase → **c'est l'étape de Nassim**
 - [ ] Les 28 tests de permissions du module exécutés pour de vrai (ils attendent 0007)
-- [ ] E17 marquage vidéo image par image (le laboratoire existe, l'écran du palier non)
+- [x] E17 marquage vidéo image par image, **dans la saisie** : la cadence est lue dans
+      le fichier, la mesure vient des deux marques, le champ libre a disparu
 - [ ] T05 et T06
 - [ ] Saisie complète réseau coupé puis synchronisée (file IndexedDB : non écrite)
 - [ ] Téléversement des vidéos vers le stockage (le chemin est enregistré, pas le fichier)

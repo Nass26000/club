@@ -615,3 +615,19 @@ détente de XI-03, et le message affiché était faux par-dessus le marché.
 
 Le dépôt retire la vidéo d'abord, puis la mesure : un geste explicite plutôt qu'une
 cascade silencieuse, comme pour les ateliers d'une journée (D54).
+
+**D62 · 27 nov. 2026 · Sur un test mesuré en vidéo, rien ne se tape à la main.** Le
+formulaire de saisie avait trois champs libres : images par seconde, image de départ,
+image d'arrivée. Un éducateur pressé y aurait tapé « 240 », parce que c'est ce que son
+téléphone annonce.
+
+Or **un ralenti exporté ne se lit pas à la cadence où il a été filmé**. La mesure aurait
+été fausse — et fausse en silence, ce qui est le pire des deux. C'est précisément ce que
+XI-03 et le TRD §6 interdisent, et le champ libre les contournait pendant que la base,
+elle, faisait son travail.
+
+L'écran de saisie ouvre maintenant le fichier, lit sa cadence dedans, refuse sous
+120 images par seconde, et laisse avancer image par image. La mesure est
+`(arrivée − départ) / cadence`, calculée, et le champ libre n'existe plus. Le numéro
+d'image suivi est celui que le navigateur **affiche**, pas celui qu'on lui demande — ils
+diffèrent parfois, et l'écran le dit.

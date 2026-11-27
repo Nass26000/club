@@ -797,6 +797,15 @@ export const textes = {
     videoAide:
       "La cadence est lue dans le fichier, jamais devinée. Sous 120 images par seconde, la base refuse la mesure.",
     champChemin: "Fichier de la vidéo",
+    cadenceLue: "Cadence lue dans le fichier",
+    imagePrecedente: "◀ Image",
+    imageSuivante: "Image ▶",
+    imageSautee:
+      "Le navigateur n'affiche pas exactement l'image demandée. Les marques suivent ce qui est AFFICHÉ, pas ce qui est demandé.",
+    marquerDepart: "Marquer le départ",
+    marquerArrivee: "Marquer l'arrivée",
+    mesureDepuisVideo:
+      "Mesure calculée à partir des deux marques. Elle remplace ce que vous auriez saisi à la main.",
     champCadence: "Images par seconde lues dans le fichier",
     champImageDepart: "Image de départ",
     champImageArrivee: "Image d'arrivée",

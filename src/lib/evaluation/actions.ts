@@ -381,7 +381,9 @@ export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
 
     // Le duel : la mesure de l'adversaire, s'il y en a une. Deux écritures,
     // et c'est voulu — chacune est la mesure d'un joueur, pas la moitié d'une.
-    const valeurAdversaire = decimal(donnees, "valeurAdversaire", -100000, 100000);
+    const valeurAdversaire =
+      decimal(donnees, "valeurVideoAdversaire", -100000, 100000) ??
+      decimal(donnees, "valeurAdversaire", -100000, 100000);
     if (adversaireId !== null && valeurAdversaire !== null) {
       const brutIdAdversaire = texte(donnees, "mesureIdAdversaire", 40);
       await enregistrerMesure({

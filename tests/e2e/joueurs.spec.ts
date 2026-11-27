@@ -41,8 +41,19 @@ test.describe("effectif et fiches joueurs", () => {
     await page.getByLabel("Milieu").check();
     await page.getByTestId("creer-joueur").click();
 
-    // On arrive sur la fiche, et elle est « non évaluée » (T07).
-    await expect(page.getByTestId("nom-joueur")).toHaveText("Amine Benali");
+    /*
+     * On arrive sur la fiche, et elle est « non évaluée » (T07).
+     *
+     * Délai plus long que les cinq secondes par défaut, et c'est la première
+     * fois qu'on ouvre `/joueurs/[id]` de la suite : le serveur de
+     * développement compile la route à la demande, et cette page-là tire
+     * derrière elle toute la couche d'évaluation. En production la route est
+     * déjà compilée ; ici, attendre est la bonne réponse — raccourcir le délai
+     * rendrait la suite rouge un jour sur trois, pour rien.
+     */
+    await expect(page.getByTestId("nom-joueur")).toHaveText("Amine Benali", {
+      timeout: 30_000,
+    });
     await expect(page.getByTestId("non-evalue")).toBeVisible();
 
     // Elle est dans l'effectif.

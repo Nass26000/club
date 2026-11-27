@@ -118,7 +118,7 @@ publier, et vérifier qu'un joueur voit alors sa mesure et son rang — et rien 
 |---|---|---|
 | E08 bibliothèque | `/protocoles` et `/protocoles/nouveau` | staff |
 | E09 journées | `/evaluations`, `/evaluations/nouvelle`, `/evaluations/[id]` | staff |
-| E10 et E11 saisie et duel | `/ateliers/[id]` | **l'évaluateur de l'atelier, lui seul** |
+| E10, E11 et E17 saisie, duel, marquage vidéo | `/ateliers/[id]` | **l'évaluateur de l'atelier, lui seul** |
 | E12 rapport collectif | `/evaluations/[id]/rapport` (+ export `…/rapport/csv`) | staff, joueur (le sien) |
 | E12 rapport individuel, E19 carte | bloc « Résultats » de `/joueurs/[id]` | staff, joueur (la sienne) |
 
@@ -138,6 +138,17 @@ pendant des mois (D53).
 le garde-fou XI-03 vérifie à la fin de la transaction : deux appels séparés, ce sont deux
 transactions, et la première serait refusée faute de vidéo. La fonction est idempotente
 sur l'identifiant venu du téléphone, ce qui rend le renvoi hors réseau inoffensif (D55).
+
+**Sur un test mesuré en vidéo, RIEN ne se tape à la main.** L'écran de saisie ouvre le
+fichier, lit sa cadence réelle dedans, refuse sous 120 images par seconde, et laisse
+avancer image par image pour marquer le départ et l'arrivée. La mesure est alors
+`(arrivée − départ) / cadence`, et le champ de saisie libre disparaît.
+
+Le formulaire avait d'abord trois champs libres — images par seconde, image de départ,
+image d'arrivée. Un éducateur pressé y aurait tapé « 240 », parce que c'est ce que son
+téléphone annonce. Or **un ralenti exporté ne se lit pas à la cadence où il a été
+filmé** : la mesure aurait été fausse sans que rien ne le signale. C'est exactement ce
+que XI-03 et le TRD §6 interdisent.
 
 **Un rang n'existe pas en dessous de deux joueurs mesurés.** « 1er sur 1 » n'est pas un
 classement. L'écran dit alors « pas de rang », et la base aussi.

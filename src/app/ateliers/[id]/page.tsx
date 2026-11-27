@@ -31,6 +31,7 @@ import {
 import { formaterMesure, formaterNombre } from "@/lib/metier";
 import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
+import { MarquageVideo } from "@/components/MarquageVideo";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreSaisie };
@@ -312,95 +313,56 @@ export default async function PageSaisie({
                     <input type="hidden" name="atelierId" value={atelier.id} />
                     <input type="hidden" name="joueurId" value={joueur.id} />
 
-                    <div>
-                      <label className="etiquette" htmlFor={`valeur-${joueur.id}`}>
-                        {textes.saisie.champValeur} ({atelier.unite})
-                      </label>
-                      <input
-                        id={`valeur-${joueur.id}`}
-                        name="valeur"
-                        type="text"
-                        inputMode="decimal"
-                        required
-                        className="champ"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="etiquette" htmlFor={`source-${joueur.id}`}>
-                        {textes.saisie.champSource}
-                      </label>
-                      <select
-                        id={`source-${joueur.id}`}
-                        name="source"
-                        className="champ"
-                        defaultValue={videoAttendue ? "video_telephone" : "saisie"}
-                      >
-                        {SOURCES_PROPOSEES.map((source) => (
-                          <option key={source} value={source}>
-                            {libelleSource(source)}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                    {videoAttendue ? (
+                      <p className="text-xs text-secondaire">
+                        {textes.saisie.mesureDepuisVideo}
+                      </p>
+                    ) : (
+                      <div>
+                        <label className="etiquette" htmlFor={`valeur-${joueur.id}`}>
+                          {textes.saisie.champValeur} ({atelier.unite})
+                        </label>
+                        <input
+                          id={`valeur-${joueur.id}`}
+                          name="valeur"
+                          type="text"
+                          inputMode="decimal"
+                          required
+                          className="champ"
+                        />
+                      </div>
+                    )}
 
                     {videoAttendue ? (
-                      <fieldset className="space-y-3 rounded-xl border border-secondaire/20 p-3">
-                        <legend className="px-1 text-sm text-secondaire">
-                          {textes.saisie.titreVideo}
-                        </legend>
-                        <div>
-                          <label className="etiquette" htmlFor={`chemin-${joueur.id}`}>
-                            {textes.saisie.champChemin}
-                          </label>
-                          <input
-                            id={`chemin-${joueur.id}`}
-                            name="chemin"
-                            type="text"
-                            maxLength={400}
-                            className="champ"
-                            defaultValue={`club/${clubId}/`}
-                          />
-                        </div>
-                        <div>
-                          <label className="etiquette" htmlFor={`fps-${joueur.id}`}>
-                            {textes.saisie.champCadence}
-                          </label>
-                          <input
-                            id={`fps-${joueur.id}`}
-                            name="fps"
-                            type="text"
-                            inputMode="decimal"
-                            className="champ"
-                          />
-                        </div>
-                        <div className="flex gap-3">
-                          <div className="flex-1">
-                            <label className="etiquette" htmlFor={`depart-${joueur.id}`}>
-                              {textes.saisie.champImageDepart}
-                            </label>
-                            <input
-                              id={`depart-${joueur.id}`}
-                              name="imageDepart"
-                              type="number"
-                              min="0"
-                              className="champ"
-                            />
-                          </div>
-                          <div className="flex-1">
-                            <label className="etiquette" htmlFor={`arrivee-${joueur.id}`}>
-                              {textes.saisie.champImageArrivee}
-                            </label>
-                            <input
-                              id={`arrivee-${joueur.id}`}
-                              name="imageArrivee"
-                              type="number"
-                              min="0"
-                              className="champ"
-                            />
-                          </div>
-                        </div>
-                      </fieldset>
+                      // La source ne se choisit pas : ce test SE MESURE en vidéo,
+                      // et la base refuse le chronométrage à la main (XI-03).
+                      <input type="hidden" name="source" value="video_telephone" />
+                    ) : (
+                      <div>
+                        <label className="etiquette" htmlFor={`source-${joueur.id}`}>
+                          {textes.saisie.champSource}
+                        </label>
+                        <select
+                          id={`source-${joueur.id}`}
+                          name="source"
+                          className="champ"
+                          defaultValue="saisie"
+                        >
+                          {SOURCES_PROPOSEES.map((source) => (
+                            <option key={source} value={source}>
+                              {libelleSource(source)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
+                    {videoAttendue ? (
+                      <MarquageVideo
+                        prefixe=""
+                        unite={atelier.unite}
+                        clubId={clubId}
+                      />
                     ) : null}
 
                     <fieldset className="space-y-3 rounded-xl border border-secondaire/20 p-3">
@@ -428,72 +390,26 @@ export default async function PageSaisie({
                             ))}
                         </select>
                       </div>
-                      <div>
-                        <label className="etiquette" htmlFor={`valeur-adv-${joueur.id}`}>
-                          {textes.saisie.champValeurAdversaire} ({atelier.unite})
-                        </label>
-                        <input
-                          id={`valeur-adv-${joueur.id}`}
-                          name="valeurAdversaire"
-                          type="text"
-                          inputMode="decimal"
-                          className="champ"
-                        />
-                      </div>
+                      {videoAttendue ? null : (
+                        <div>
+                          <label className="etiquette" htmlFor={`valeur-adv-${joueur.id}`}>
+                            {textes.saisie.champValeurAdversaire} ({atelier.unite})
+                          </label>
+                          <input
+                            id={`valeur-adv-${joueur.id}`}
+                            name="valeurAdversaire"
+                            type="text"
+                            inputMode="decimal"
+                            className="champ"
+                          />
+                        </div>
+                      )}
                       {videoAttendue ? (
-                        <>
-                          <div>
-                            <label className="etiquette" htmlFor={`chemin-adv-${joueur.id}`}>
-                              {textes.saisie.champChemin}
-                            </label>
-                            <input
-                              id={`chemin-adv-${joueur.id}`}
-                              name="cheminAdversaire"
-                              type="text"
-                              maxLength={400}
-                              className="champ"
-                              defaultValue={`club/${clubId}/`}
-                            />
-                          </div>
-                          <div>
-                            <label className="etiquette" htmlFor={`fps-adv-${joueur.id}`}>
-                              {textes.saisie.champCadence}
-                            </label>
-                            <input
-                              id={`fps-adv-${joueur.id}`}
-                              name="fpsAdversaire"
-                              type="text"
-                              inputMode="decimal"
-                              className="champ"
-                            />
-                          </div>
-                          <div className="flex gap-3">
-                            <div className="flex-1">
-                              <label className="etiquette" htmlFor={`depart-adv-${joueur.id}`}>
-                                {textes.saisie.champImageDepart}
-                              </label>
-                              <input
-                                id={`depart-adv-${joueur.id}`}
-                                name="imageDepartAdversaire"
-                                type="number"
-                                min="0"
-                                className="champ"
-                              />
-                            </div>
-                            <div className="flex-1">
-                              <label className="etiquette" htmlFor={`arrivee-adv-${joueur.id}`}>
-                                {textes.saisie.champImageArrivee}
-                              </label>
-                              <input
-                                id={`arrivee-adv-${joueur.id}`}
-                                name="imageArriveeAdversaire"
-                                type="number"
-                                min="0"
-                                className="champ"
-                              />
-                            </div>
-                          </div>
-                        </>
+                        <MarquageVideo
+                          prefixe="Adversaire"
+                          unite={atelier.unite}
+                          clubId={clubId}
+                        />
                       ) : null}
                     </fieldset>
 
