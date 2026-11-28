@@ -125,3 +125,14 @@ export function libelleSource(source: Source): string {
 export function libelleVersion(version: number): string {
   return `${textes.protocoles.version} ${formaterNombre(version)}`;
 }
+
+/**
+ * Accorde un mot avec son nombre, à la française : zéro et un restent au
+ * singulier (« 0 match », « 1 match », « 2 matchs »).
+ *
+ * Écrire « 1 matchs » dans un écran qu'un éducateur montre à ses joueurs, c'est
+ * petit et c'est voyant. Autant le faire une fois pour toutes.
+ */
+export function accorder(nombre: number, singulier: string, pluriel: string): string {
+  return `${formaterNombre(nombre)} ${Math.abs(nombre) < 2 ? singulier : pluriel}`;
+}

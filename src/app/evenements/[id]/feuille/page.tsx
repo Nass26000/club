@@ -2,11 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { VueTerrain } from "@/components/VueTerrain";
 import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { enregistrerLaFeuille } from "@/lib/presence/actions";
+import { listerJoueurs } from "@/lib/joueurs/depot";
 import { lireEvenement, listerConvocations } from "@/lib/presence/depot";
-import { lireFeuille, totalFeuille, type LigneFeuille } from "@/lib/presence/feuille";
+import {
+  lireFeuille,
+  minutesJouees,
+  totalFeuille,
+  type LigneFeuille,
+} from "@/lib/presence/feuille";
 import { formaterDate } from "@/lib/affichage";
 import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { formaterNombre } from "@/lib/metier";
@@ -47,6 +54,7 @@ export default async function PageFeuille({
   let evenement: Awaited<ReturnType<typeof lireEvenement>> = null;
   let convocations: Awaited<ReturnType<typeof listerConvocations>> = [];
   let feuille: LigneFeuille[] = [];
+  let postesParJoueur = new Map<string, string[]>();
   let souci: unknown = null;
 
   try {
@@ -54,6 +62,11 @@ export default async function PageFeuille({
     if (evenement !== null) {
       convocations = await listerConvocations(id);
       feuille = await lireFeuille(id);
+      // Les postes, pour placer la composition sur le terrain.
+      const effectif = await listerJoueurs(clubId);
+      postesParJoueur = new Map(
+        effectif.joueurs.map(({ joueur }) => [joueur.id, [...joueur.postes]])
+      );
     }
   } catch (probleme) {
     souci = probleme;
@@ -140,6 +153,35 @@ export default async function PageFeuille({
           {textes.feuille.tropDeTitulaires}
         </p>
       ) : null}
+
+      {lignes.length === 0 ? null : (
+        <section className="mb-6" data-test="composition">
+          <h2 className="mb-3 text-base">{textes.terrain.titulaires}</h2>
+          {lignes.some((ligne) => ligne.titulaire) ? (
+            <VueTerrain
+              joueurs={lignes
+                .filter((ligne) => ligne.titulaire)
+                .map((ligne) => ({
+                  id: ligne.joueurId,
+                  nom: ligne.joueurNom,
+                  numero: ligne.numero,
+                  postes: postesParJoueur.get(ligne.joueurId) ?? [],
+                  detail:
+                    ligne.minuteEntree === null
+                      ? undefined
+                      : `${formaterNombre(
+                          minutesJouees(ligne.minuteEntree, ligne.minuteSortie)
+                        )} ${textes.feuille.minute}`,
+                }))}
+              lien={(joueurId) => `/joueurs/${joueurId}`}
+            />
+          ) : (
+            <p className="panneau text-sm text-secondaire" data-test="aucun-titulaire">
+              {textes.terrain.aucunTitulaire}
+            </p>
+          )}
+        </section>
+      )}
 
       {lignes.length === 0 ? (
         <p className="panneau text-sm text-secondaire" data-test="aucun-convoque">

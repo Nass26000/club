@@ -253,6 +253,22 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 
 ## Journal des sessions
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->
+- 28 nov. 2026 · **La mise en page des captures devient la règle.** Nassim a envoyé 36
+  captures d'EA FC (Carrière Manager) : c'est désormais le modèle de mise en page, et
+  chaque information qu'on y voit doit se retrouver dans le bon module. Règle écrite
+  dans `docs/specs/mise-en-page.md`, avec la correspondance capture → module et les
+  deux endroits où nos règles l'emportent (pas de note globale, pas de radar, pas de
+  logo tiers).
+  Livré : un **en-tête à onglets** commun, une **vue terrain** qui place les joueurs par
+  poste (effectif et composition de la feuille de match), les **postes en cartes** sur
+  la fiche, la **taille** du joueur (migration `0008`), et surtout un **module
+  Statistiques du club** — buteurs, passeurs, temps de jeu, cartons, et le bilan
+  (joués, G, N, P, BP, BC, DB, points, matchs sans encaisser). Tout vient de la feuille
+  de match, remplie depuis le palier 4b et que rien ne relisait.
+  Vérifié en vrai sur la base : match créé, feuille remplie, score saisi, le bilan et le
+  classement des buteurs tombent juste. 394 tests verts.
+  · **Prochaine étape : Nassim joue la migration 0008** (dix lignes, déjà dans son
+  presse-papier), puis on reprend module par module.
 - 27 nov. 2026 · **Centre d'évaluation de bout en bout**, et les accueils définitifs.
   Migration `0007_evaluation.sql` complétée : gel des ateliers avec leur journée (D54),
   refus de deux ateliers qui se chevauchent, journal des accès aux vidéos, et

@@ -28,6 +28,8 @@ export type Joueur = {
   postes: Poste[];
   piedFort: PiedFort;
   numero: number | null;
+  /** Taille en centimètres. `null` = non renseignée, jamais devinée. */
+  tailleCm: number | null;
   /** Consentements RGPD, gardés AVEC leur date (TRD §9). */
   consentementDonneesLe: string | null;
   consentementPartageLe: string | null;
@@ -76,6 +78,7 @@ export type ChampsJoueur = {
   postes: Poste[];
   piedFort: PiedFort;
   numero: number | null;
+  tailleCm: number | null;
   consentementDonnees: boolean;
   representantLegalNom: string | null;
   representantLegalContact: string | null;

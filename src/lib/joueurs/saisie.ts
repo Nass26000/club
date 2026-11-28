@@ -71,6 +71,16 @@ export function lireChamps(donnees: FormData, aujourdhuiIso: string): ChampsJoue
     numero = lu;
   }
 
+  // La taille : facultative, et bornée comme en base. Hors bornes, on refuse la
+  // saisie entière plutôt que d'enregistrer une faute de frappe en silence.
+  const brutTaille = texteDe(donnees, "tailleCm", 3);
+  let tailleCm: number | null = null;
+  if (brutTaille.length > 0) {
+    const lue = Number(brutTaille);
+    if (!Number.isInteger(lue) || lue < 120 || lue > 230) return null;
+    tailleCm = lue;
+  }
+
   const representantNom = texteDe(donnees, "representantLegalNom", 120);
   const representantContact = texteDe(donnees, "representantLegalContact", 180);
 
@@ -81,6 +91,7 @@ export function lireChamps(donnees: FormData, aujourdhuiIso: string): ChampsJoue
     postes,
     piedFort,
     numero,
+    tailleCm,
     consentementDonnees: donnees.get("consentementDonnees") !== null,
     representantLegalNom: representantNom.length > 0 ? representantNom : null,
     representantLegalContact: representantContact.length > 0 ? representantContact : null,

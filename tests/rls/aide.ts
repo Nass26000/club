@@ -116,6 +116,27 @@ export async function tableExiste(nom: string): Promise<boolean> {
   );
 }
 
+/**
+ * Cette COLONNE existe-t-elle ?
+ *
+ * Même logique que `tableExiste`, un cran plus fin. Une migration qui n'ajoute
+ * qu'une colonne ne fait pas disparaître la table : sans ce test, les parcours
+ * qui lisent cette colonne échouent au lieu de se mettre en attente, et on ne
+ * sait pas en lisant la sortie si c'est une régression ou une migration qui
+ * n'a pas encore été jouée.
+ */
+export async function colonneExiste(table: string, colonne: string): Promise<boolean> {
+  if (!CONFIGURE) return false;
+  const client = clientNeuf();
+  const { error } = await client.from(table).select(colonne).limit(1);
+  if (error === null) return true;
+  return !(
+    error.code === "42703" ||
+    error.code === "PGRST204" ||
+    /does not exist|schema cache/iu.test(error.message)
+  );
+}
+
 export function avertirEnAttente(raison: string): void {
   console.warn(`\n  Tests de permissions ignorés : ${raison}\n`);
 }

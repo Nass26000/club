@@ -39,6 +39,8 @@ export const textes = {
   accueil: {
     titre: "Accueil",
     bonjour: "Bonjour",
+    lienStatistiques: "Statistiques du club",
+    lienStatistiquesAide: "Buteurs, passeurs, temps de jeu, cartons et bilan.",
     lienEvaluations: "Évaluations",
     lienEvaluationsAide: "Journées, ateliers, saisie terrain et rapports.",
     lienMesResultats: "Mes résultats",
@@ -318,6 +320,12 @@ export const textes = {
     annuler: "Annuler",
     enregistrer: "Enregistrer",
     enregistre: "Fiche mise à jour.",
+    taille: "Taille",
+    uniteTaille: "cm",
+    tailleNonRenseignee: "Non renseignée",
+    tailleAide: "Facultative. Mesurée une fois, jamais devinée.",
+    postesPrincipaux: "Postes",
+    postePrincipal: "principal",
     titreResultats: "Résultats des tests",
     chargementResultats: "Lecture des mesures…",
     sousTitreResultats:
@@ -873,6 +881,63 @@ export const textes = {
     partager: "Copier le texte de la carte",
   },
 
+  terrain: {
+    titre: "Vue terrain",
+    sansPoste: "Sans poste renseigné",
+    sansPosteAide:
+      "Ces joueurs ne sont pas placés sur le terrain : on ne devine pas un poste. Ouvrez leur fiche pour le renseigner.",
+    vueListe: "Voir en liste",
+    vueTerrain: "Voir sur le terrain",
+    titulaires: "Les titulaires",
+    aucunTitulaire: "Aucun titulaire coché sur la feuille de match.",
+  },
+
+  statistiques: {
+    titre: "Statistiques du club",
+    sousTitre: "Ce que la feuille de match raconte, une fois relue.",
+    ongletButeurs: "Buteurs",
+    ongletPasses: "Passes décisives",
+    ongletMinutes: "Temps de jeu",
+    ongletCartons: "Cartons",
+    colonneJoueur: "Joueur",
+    colonneEquipe: "Équipe",
+    match: "match",
+    matchs: "matchs",
+    buts: "buts",
+    but: "but",
+    passes: "passes décisives",
+    passe: "passe décisive",
+    minutes: "minutes",
+    minute: "minute",
+    jaunes: "jaunes",
+    rouges: "rouges",
+    aucunButeur: "Personne n'a encore marqué. Remplissez une feuille de match et ils apparaîtront ici.",
+    aucunPasseur: "Aucune passe décisive enregistrée pour l'instant.",
+    aucuneMinute: "Aucun match joué pour l'instant.",
+    aucunCarton: "Aucun carton. Profitez-en.",
+    totalVu: "Total de ce que vous voyez",
+    totalVuAide:
+      "Vous voyez les joueurs de vos équipes : ce total est celui de vos équipes, pas forcément celui du club.",
+    exAequoAide: "À égalité, celui qui a joué le moins de matchs passe devant.",
+
+    titreBilan: "Le bilan",
+    bilanAide:
+      "Les matchs terminés dont le score est saisi. Un match sans score n'est pas un 0-0 : il n'est pas encore renseigné.",
+    joues: "Joués",
+    gagnes: "G",
+    nuls: "N",
+    perdus: "P",
+    butsPour: "BP",
+    butsContre: "BC",
+    difference: "DB",
+    points: "Pts",
+    sansEncaisserUn: "match sans encaisser",
+    sansEncaisser: "matchs sans encaisser",
+    sansMarquerUn: "match sans marquer",
+    sansMarquer: "matchs sans marquer",
+    aucunMatch: "Aucun match terminé avec un score saisi.",
+  },
+
   meta: {
     titreEffectif: "Effectif · CLUB XI",
     titreFiche: "Fiche joueur · CLUB XI",
@@ -896,6 +961,7 @@ export const textes = {
     titreNouvelleJournee: "Nouvelle journée · CLUB XI",
     titreSaisie: "Saisie terrain · CLUB XI",
     titreRapport: "Rapport d'évaluation · CLUB XI",
+    titreStatistiques: "Statistiques du club · CLUB XI",
   },
 } as const;
 

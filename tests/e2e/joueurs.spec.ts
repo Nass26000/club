@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { tableExiste } from "../rls/aide";
+import { colonneExiste, tableExiste } from "../rls/aide";
 import { CONFIGURE, compteJetable, creerClub, sInscrire } from "./aide";
 
 /**
@@ -12,6 +12,7 @@ import { CONFIGURE, compteJetable, creerClub, sInscrire } from "./aide";
  */
 
 let tablesPretes: boolean | null = null;
+let tailleDisponible: boolean | null = null;
 
 test.describe("effectif et fiches joueurs", () => {
   test.skip(!CONFIGURE, "projet Supabase « dev » pas encore configuré (.env.local)");
@@ -21,6 +22,16 @@ test.describe("effectif et fiches joueurs", () => {
     test.skip(
       !tablesPretes,
       "migration 0003_joueurs.sql pas encore jouée (docs/APPLIQUER-UNE-MIGRATION.md)"
+    );
+
+    // `taille_cm` manque tant que la 0008 n'est pas jouée. L'écran le dit
+    // proprement (« cette partie attend une migration »), mais le parcours ne
+    // peut évidemment plus lister l'effectif : on le met en attente plutôt que
+    // de le laisser rouge, pour qu'un échec ici veuille dire « régression ».
+    tailleDisponible ??= await colonneExiste("joueurs", "taille_cm");
+    test.skip(
+      !tailleDisponible,
+      "migration 0008_taille_joueur.sql pas encore jouée (docs/APPLIQUER-UNE-MIGRATION.md)"
     );
   });
 

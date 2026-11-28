@@ -27,6 +27,7 @@ import {
   formaterDate,
   formaterHorodatage,
   libellePied,
+  libellePoste,
   libellePostes,
 } from "@/lib/affichage";
 import { messageErreur, messageErreurBase } from "@/lib/messages";
@@ -209,7 +210,38 @@ export default async function PageFicheJoueur({
               <dt className="text-xs text-secondaire">{textes.fiche.neLe}</dt>
               <dd>{formaterDate(joueur.dateNaissance)}</dd>
             </div>
+            <div>
+              <dt className="text-xs text-secondaire">{textes.fiche.taille}</dt>
+              <dd className="tabular-nums" data-test="taille">
+                {joueur.tailleCm === null
+                  ? textes.fiche.tailleNonRenseignee
+                  : `${formaterNombre(joueur.tailleCm)} ${textes.fiche.uniteTaille}`}
+              </dd>
+            </div>
           </dl>
+
+          {/* Les postes en cartes, comme les « rôles familiers » des captures :
+              le premier est celui où on l'attend d'abord, et c'est lui qui le
+              place sur le terrain. */}
+          <div className="mt-4" data-test="cartes-postes">
+            <p className="etiquette">{textes.fiche.postesPrincipaux}</p>
+            <div className="flex flex-wrap gap-2">
+              {joueur.postes.map((poste, rang) => (
+                <span
+                  key={poste}
+                  className={`rounded-xl border px-3 py-2 text-sm ${
+                    rang === 0
+                      ? "border-accent bg-accent/10 text-texte"
+                      : "border-secondaire/30 text-secondaire"
+                  }`}
+                  data-test="carte-poste"
+                >
+                  {libellePoste(poste)}
+                  {rang === 0 ? ` · ${textes.fiche.postePrincipal}` : ""}
+                </span>
+              ))}
+            </div>
+          </div>
 
           {peutModifier ? (
             <Link

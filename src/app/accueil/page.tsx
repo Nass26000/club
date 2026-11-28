@@ -109,6 +109,19 @@ export default async function PageAccueil() {
             </span>
           </Link>
 
+          <Link
+            href="/statistiques"
+            className="panneau mt-4 block"
+            data-test="lien-statistiques"
+          >
+            <span className="font-semibold text-accent">
+              {textes.accueil.lienStatistiques}
+            </span>
+            <span className="mt-1 block text-sm text-secondaire">
+              {textes.accueil.lienStatistiquesAide}
+            </span>
+          </Link>
+
           <Link href="/presence" className="panneau mt-4 block" data-test="lien-presence">
             <span className="font-semibold text-accent">{textes.accueil.lienPresence}</span>
             <span className="mt-1 block text-sm text-secondaire">

@@ -11,13 +11,14 @@ import { estPoste, POSTES, type Poste } from "@/lib/joueurs/types";
 import { libellePostes } from "@/lib/affichage";
 import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { formaterNombre } from "@/lib/metier";
+import { VueTerrain } from "@/components/VueTerrain";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreEffectif };
 export const dynamic = "force-dynamic";
 
-type Parametres = { equipe?: string; poste?: string; q?: string; erreur?: string };
+type Parametres = { equipe?: string; poste?: string; q?: string; erreur?: string; vue?: string };
 
 /**
  * E06 — liste de l'effectif, sur la vraie base.
@@ -87,6 +88,7 @@ export default async function PageEffectif({
   }
 
   const joueurs = effectif.joueurs;
+  const surLeTerrain = parametres.vue === "terrain";
   const filtreActif =
     equipes.some((equipe) => equipe.id === parametres.equipe) ||
     estPoste(parametres.poste) ||
@@ -197,6 +199,19 @@ export default async function PageEffectif({
             ) : null}
           </section>
         )
+      ) : surLeTerrain ? (
+        <VueTerrain
+          joueurs={joueurs.map(({ joueur, equipes: siennes, evalue }) => ({
+            id: joueur.id,
+            nom: `${joueur.prenom} ${joueur.nom}`,
+            numero: joueur.numero,
+            postes: joueur.postes,
+            detail: evalue
+              ? (siennes[0]?.nom ?? textes.effectif.sansEquipe)
+              : textes.mesure.nonEvalue,
+          }))}
+          lien={(joueurId) => `/joueurs/${joueurId}`}
+        />
       ) : (
         <ul className="space-y-3" data-test="liste-joueurs">
           {joueurs.map(({ joueur, equipes: siennes, evalue, numeroEnDoublon }) => (
@@ -235,7 +250,15 @@ export default async function PageEffectif({
         </ul>
       )}
 
-      <Link href="/joueurs/nouveau" className="bouton-principal mt-6" data-test="ajouter-joueur">
+      <Link
+        href={lienAvecVue(parametres, surLeTerrain ? null : "terrain")}
+        className="bouton-secondaire mt-4 w-full"
+        data-test="basculer-vue"
+      >
+        {surLeTerrain ? textes.terrain.vueListe : textes.terrain.vueTerrain}
+      </Link>
+
+      <Link href="/joueurs/nouveau" className="bouton-principal mt-4" data-test="ajouter-joueur">
         {textes.effectif.ajouterJoueur}
       </Link>
 
@@ -247,6 +270,21 @@ export default async function PageEffectif({
       </Link>
     </Cadre>
   );
+}
+
+/** Garde les filtres en place quand on bascule entre la liste et le terrain. */
+function lienAvecVue(parametres: Parametres, vue: string | null): string {
+  const parties = new URLSearchParams();
+  if (parametres.equipe !== undefined && parametres.equipe.length > 0) {
+    parties.set("equipe", parametres.equipe);
+  }
+  if (parametres.poste !== undefined && parametres.poste.length > 0) {
+    parties.set("poste", parametres.poste);
+  }
+  if (parametres.q !== undefined && parametres.q.length > 0) parties.set("q", parametres.q);
+  if (vue !== null) parties.set("vue", vue);
+  const suite = parties.toString();
+  return suite.length === 0 ? "/effectif" : `/effectif?${suite}`;
 }
 
 function Cadre({ children }: { children: React.ReactNode }) {

@@ -33,6 +33,7 @@ type LigneJoueur = {
   date_naissance: string;
   postes: Poste[];
   pied_fort: PiedFort;
+  taille_cm: number | null;
   numero: number | null;
   consentement_donnees_le: string | null;
   consentement_partage_le: string | null;
@@ -50,7 +51,7 @@ type LigneRattachement = {
 };
 
 const COLONNES_JOUEUR =
-  "id, club_id, user_id, prenom, nom, date_naissance, postes, pied_fort, numero, " +
+  "id, club_id, user_id, prenom, nom, date_naissance, postes, pied_fort, numero, taille_cm, " +
   "consentement_donnees_le, consentement_partage_le, representant_legal_nom, " +
   "representant_legal_contact, consentement_representant_le";
 
@@ -65,6 +66,7 @@ function enJoueur(ligne: LigneJoueur): Joueur {
     postes: ligne.postes,
     piedFort: ligne.pied_fort,
     numero: ligne.numero,
+    tailleCm: ligne.taille_cm,
     consentementDonneesLe: ligne.consentement_donnees_le,
     consentementPartageLe: ligne.consentement_partage_le,
     representantLegalNom: ligne.representant_legal_nom,
@@ -343,6 +345,7 @@ function colonnes(champs: ChampsJoueur, existant: Joueur | null): ColonnesJoueur
     postes: champs.postes,
     pied_fort: champs.piedFort,
     numero: champs.numero,
+    taille_cm: champs.tailleCm,
     consentement_donnees_le: dateDeConsentement(
       champs.consentementDonnees,
       existant?.consentementDonneesLe ?? null

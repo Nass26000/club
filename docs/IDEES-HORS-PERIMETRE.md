@@ -72,3 +72,21 @@ C'est la V1 promise au club pilote, et c'est elle qui doit tenir le 3 mars.
 
 > Rappel de la règle du PRD §5 : aucune fonction ajoutée pendant les paliers sans en
 > retirer une de même taille.
+
+## Ce que les 36 captures d'EA FC montrent et que CLUB XI ne fera pas
+
+Notées le 28 novembre 2026, à partir de la règle de mise en page
+(`docs/specs/mise-en-page.md`). Elles sont réalisables, elles ne sont pas au PRD.
+
+- **Gestion tactique** (captures 3 à 13) : dispositif parmi 29, style de construction,
+  approche défensive, présélections, rôle et objectif par joueur. C'est un jeu de
+  manager ; le PRD §5 l'exclut. Seule la **vue terrain** a été reprise, pour la
+  composition — et la position vient du poste, pas d'un dispositif.
+- **Finances** (captures 19 à 24) : budget, billetterie, ventes de maillots, masse
+  salariale, coûts de déplacement, transferts, mercato. Rien de tout cela n'est au PRD,
+  et un club de R3 ne veut pas sa comptabilité dans l'outil qui mesure ses joueurs.
+- **Classement de la poule** (capture 14) : il faudrait saisir à la main les résultats
+  des autres clubs chaque semaine. Le module Statistiques donne **notre** ligne — joués,
+  G, N, P, BP, BC, DB, points — ce qui est l'information utile sans le travail de saisie.
+- **Note globale et radar** (toutes les cartes joueur) : refusés par principe, pas par
+  manque de temps. Voir `docs/specs/mise-en-page.md`.

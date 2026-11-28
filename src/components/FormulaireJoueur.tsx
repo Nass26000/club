@@ -87,6 +87,23 @@ export function FormulaireJoueur({
       </div>
 
       <div>
+        <label className="etiquette" htmlFor="tailleCm">
+          {textes.fiche.taille}
+        </label>
+        <input
+          id="tailleCm"
+          name="tailleCm"
+          type="number"
+          min="120"
+          max="230"
+          className="champ"
+          defaultValue={joueur?.tailleCm ?? ""}
+          data-test="champ-taille"
+        />
+        <p className="mt-1 text-xs text-secondaire">{textes.fiche.tailleAide}</p>
+      </div>
+
+      <div>
         <label className="etiquette" htmlFor="piedFort">
           {textes.fiche.piedFort}
         </label>
