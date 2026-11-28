@@ -253,6 +253,21 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 
 ## Journal des sessions
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->
+- 28 nov. 2026 (soir) · **Le calendrier passe en grille mensuelle** (capture 18).
+  Onglets de mois, flèches, sept colonnes du lundi au dimanche, le score dans la case
+  pour un match joué (vert, orange ou rouge selon le résultat), « D » ou « E » pour un
+  match à venir, une pastille bleue pour une séance, le jour même entouré. En dessous,
+  les rendez-vous du mois, avec les boutons de réponse du joueur.
+  Deux adaptations au téléphone, volontaires : le score plutôt que le résultat en toutes
+  lettres (une case fait moins de cinquante pixels), et les cases des mois voisins
+  laissées vides — une case grisée se touche par erreur une fois sur trois au pouce.
+  Ajouté « domicile ou extérieur » au modèle (migration `0008`, étendue) : `lieu` est du
+  texte libre et « Stade municipal » ne dit pas si c'est le nôtre. La base refuse cette
+  colonne sur une séance.
+  Onze tests unitaires sur le calcul des mois — année bissextile, mois qui commence un
+  dimanche, passage d'année — et trois parcours sur la grille. 406 tests verts,
+  48 parcours verts.
+  · **Prochaine étape : la fiche joueur à la façon de la capture 2.**
 - 28 nov. 2026 · **La mise en page des captures devient la règle.** Nassim a envoyé 36
   captures d'EA FC (Carrière Manager) : c'est désormais le modèle de mise en page, et
   chaque information qu'on y voit doit se retrouver dans le bon module. Règle écrite

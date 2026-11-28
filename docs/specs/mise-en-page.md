@@ -123,5 +123,11 @@ club de R3 n'en veut pas dans l'outil qui mesure ses joueurs. Noté dans
 
 ## Ce que cette règle ajoute au modèle
 
-Une seule colonne : `joueurs.taille_cm`. Tout le reste existe déjà en base — c'est
-l'affichage qui manquait.
+Deux colonnes, dans la migration `0008` :
+
+- `joueurs.taille_cm` — la taille, mesurée une fois, jamais devinée ;
+- `evenements.domicile` — à domicile ou à l'extérieur. `lieu` ne suffisait pas : c'est
+  du texte libre, et « Stade municipal » ne dit pas si c'est le nôtre. La base refuse
+  cette colonne sur une séance : la question ne se pose que pour un match.
+
+Tout le reste existe déjà — c'est l'affichage qui manquait.

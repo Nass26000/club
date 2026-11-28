@@ -73,12 +73,15 @@ Les parcours du palier doivent passer aussi.
 | `0005_presence.sql` | séances et matchs, convocations, pointage, séries, seuil de sélection | **oui**, 27 nov. 2026 |
 | `0006_feuille_match.sql` | feuille de match et temps de jeu cumulé | **oui**, 27 nov. 2026 |
 | `0007_evaluation.sql` | protocoles, journées, ateliers, tentatives, vidéos, classement interne | **oui**, 27 nov. 2026 |
-| `0008_taille_joueur.sql` | la taille du joueur, en centimètres | **à jouer** |
+| `0008_taille_joueur.sql` | la taille du joueur, et domicile ou extérieur | **oui**, 28 nov. 2026 |
 
-La `0008` est courte — dix lignes. Tant qu'elle n'est pas jouée, l'**effectif** et la
-**fiche joueur** disent « cette partie attend une migration » : la colonne `taille_cm`
-est demandée à Supabase, qui ne la connaît pas encore. Le reste de l'application
-fonctionne normalement.
+**Toutes les migrations sont jouées.**
+
+Pour savoir si une migration est passée sans ouvrir Supabase : **ouvre l'écran
+concerné**. S'il affiche « cette partie attend une migration », elle manque ; s'il
+affiche ses données, elle est là. C'est la seule vérification fiable depuis l'extérieur
+— interroger l'API avec la clé publique se heurte d'abord aux droits (RLS) et répond
+« accès refusé », ce qui ne dit rien sur la colonne.
 
 ---
 

@@ -124,6 +124,12 @@ export async function tableExiste(nom: string): Promise<boolean> {
  * qui lisent cette colonne échouent au lieu de se mettre en attente, et on ne
  * sait pas en lisant la sortie si c'est une régression ou une migration qui
  * n'a pas encore été jouée.
+ *
+ * Une limite à connaître : sur une table protégée par la RLS, un client sans
+ * session reçoit un refus d'accès AVANT que PostgREST ne se prononce sur la
+ * colonne. On ne peut alors pas savoir, et on répond « elle existe » — donc on
+ * ne saute rien. C'est le bon côté sur lequel se tromper : un test sauté cache
+ * un vrai problème, un test en échec le montre.
  */
 export async function colonneExiste(table: string, colonne: string): Promise<boolean> {
   if (!CONFIGURE) return false;

@@ -76,6 +76,13 @@ export async function creerEvenementEtConvoquer(donnees: FormData): Promise<void
   const objectif = texte(donnees, "objectif", 500);
   const adversaire = texte(donnees, "adversaire", 80);
 
+  // « domicile » / « exterieur » / rien. Pas de valeur par défaut : un match
+  // dont on n'a pas dit où il se joue n'est pas « à domicile », il est non
+  // précisé, et l'écran le dira.
+  const brutLieuMatch = donnees.get("domicile");
+  const domicile =
+    brutLieuMatch === "domicile" ? true : brutLieuMatch === "exterieur" ? false : null;
+
   let identifiant: string;
   try {
     identifiant = await creerEvenement(clubId, {
@@ -86,6 +93,7 @@ export async function creerEvenementEtConvoquer(donnees: FormData): Promise<void
       lieu: lieu.length > 0 ? lieu : null,
       objectif: objectif.length > 0 ? objectif : null,
       adversaire: adversaire.length > 0 ? adversaire : null,
+      domicile,
     });
 
     // Convoquer tout de suite : c'est le geste normal, et l'oublier serait

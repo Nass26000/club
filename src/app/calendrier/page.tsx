@@ -2,11 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { EnTeteModule, CadreEcran } from "@/components/EnTeteModule";
+import { GrilleCalendrier } from "@/components/GrilleCalendrier";
 import { listerEquipes } from "@/lib/club/depot";
 import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { repondreAMaConvocation } from "@/lib/presence/actions";
 import { listerEvenements, mesConvocations } from "@/lib/presence/depot";
+import {
+  estMois,
+  libelleMois,
+  moisAProposer,
+  moisDe,
+  moisPrecedent,
+  moisSuivant,
+} from "@/lib/presence/grille";
 import { MOTIFS, type Convocation, type Evenement } from "@/lib/presence/types";
 import { formaterDate } from "@/lib/affichage";
 import { messageErreur, messageErreurBase } from "@/lib/messages";
@@ -16,7 +26,7 @@ import { textes } from "@/textes/fr";
 export const metadata: Metadata = { title: textes.meta.titreCalendrier };
 export const dynamic = "force-dynamic";
 
-type Parametres = { equipe?: string; erreur?: string; repondu?: string };
+type Parametres = { equipe?: string; erreur?: string; repondu?: string; mois?: string };
 
 /**
  * E13 — le calendrier de l'équipe.
@@ -84,11 +94,29 @@ export default async function PageCalendrier({
   }
 
   const aujourdhui = new Date().toISOString().slice(0, 10);
-  const aVenir = evenements.filter((evenement) => evenement.date >= aujourdhui);
-  const passes = evenements.filter((evenement) => evenement.date < aujourdhui).reverse();
+  const moisCourant = moisDe(aujourdhui);
+  const mois = estMois(parametres.mois) ? parametres.mois : moisCourant;
+
+  const moisProposes = moisAProposer(
+    evenements.map((evenement) => evenement.date),
+    mois,
+    moisCourant
+  );
+  const duMois = evenements
+    .filter((evenement) => moisDe(evenement.date) === mois)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.heure ?? "").localeCompare(b.heure ?? ""));
+
+  /** Garde le filtre d'équipe quand on change de mois. */
+  const lienDuMois = (cible: string): string => {
+    const parties = new URLSearchParams({ mois: cible });
+    if (parametres.equipe !== undefined && parametres.equipe.length > 0) {
+      parties.set("equipe", parametres.equipe);
+    }
+    return `/calendrier?${parties.toString()}`;
+  };
 
   return (
-    <Cadre>
+    <Cadre mois={mois}>
       {estCodeErreurBase(parametres.erreur) ? (
         <p className="message-erreur mb-4" data-test="message-erreur">
           {messageErreurBase(parametres.erreur)}
@@ -96,6 +124,7 @@ export default async function PageCalendrier({
       ) : null}
 
       <form className="panneau mb-4" method="get" data-test="filtre-equipe">
+        <input type="hidden" name="mois" value={mois} />
         <label className="etiquette" htmlFor="equipe">
           {textes.evenements.champEquipe}
         </label>
@@ -117,35 +146,51 @@ export default async function PageCalendrier({
         </button>
       </form>
 
-      <h2 className="mt-6 text-lg text-texte">{textes.evenements.aVenir}</h2>
-      {aVenir.length === 0 ? (
-        <p className="panneau mt-3 text-sm text-secondaire" data-test="aucun-a-venir">
-          {textes.evenements.aucunAVenir}
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <Link
+          href={lienDuMois(moisPrecedent(mois))}
+          className="bouton-secondaire px-3"
+          data-test="mois-precedent"
+          aria-label={textes.evenements.moisPrecedent}
+        >
+          ‹
+        </Link>
+        <span className="text-sm font-semibold text-texte" data-test="mois-affiche">
+          {libelleMois(mois)}
+        </span>
+        <Link
+          href={lienDuMois(moisSuivant(mois))}
+          className="bouton-secondaire px-3"
+          data-test="mois-suivant"
+          aria-label={textes.evenements.moisSuivant}
+        >
+          ›
+        </Link>
+      </div>
+
+      <GrilleCalendrier
+        mois={mois}
+        moisProposes={moisProposes}
+        evenements={duMois}
+        aujourdhui={aujourdhui}
+        lienDuMois={lienDuMois}
+      />
+
+      <h2 className="mt-8 text-lg text-texte" id="rendez-vous">
+        {textes.evenements.titreRendezVous}
+      </h2>
+      {duMois.length === 0 ? (
+        <p className="panneau mt-3 text-sm text-secondaire" data-test="aucun-ce-mois">
+          {textes.evenements.aucunCeMois}
         </p>
       ) : (
-        <ul className="mt-3 space-y-3" data-test="evenements-a-venir">
-          {aVenir.map((evenement) => (
+        <ul className="mt-3 space-y-3" data-test="rendez-vous-du-mois">
+          {duMois.map((evenement) => (
             <CarteEvenement
               key={evenement.id}
               evenement={evenement}
               mienne={miennes.get(evenement.id) ?? null}
-              passe={false}
-            />
-          ))}
-        </ul>
-      )}
-
-      <h2 className="mt-8 text-lg text-texte">{textes.evenements.passes}</h2>
-      {passes.length === 0 ? (
-        <p className="panneau mt-3 text-sm text-secondaire">{textes.evenements.aucun}</p>
-      ) : (
-        <ul className="mt-3 space-y-3" data-test="evenements-passes">
-          {passes.slice(0, 20).map((evenement) => (
-            <CarteEvenement
-              key={evenement.id}
-              evenement={evenement}
-              mienne={miennes.get(evenement.id) ?? null}
-              passe
+              passe={evenement.date < aujourdhui}
             />
           ))}
         </ul>
@@ -242,19 +287,18 @@ function CarteEvenement({
   );
 }
 
-function Cadre({ children }: { children: React.ReactNode }) {
+function Cadre({ children, mois }: { children: React.ReactNode; mois?: string }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href="/accueil" className="text-sm text-secondaire underline">
-          {textes.accueil.titre}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.evenements.titreCalendrier}</h1>
-        <p className="mt-1 text-sm text-secondaire">
-          {textes.evenements.sousTitreCalendrier}
-        </p>
-      </header>
+    <CadreEcran>
+      <EnTeteModule
+        module={textes.evenements.titreCalendrier}
+        sousTitre={
+          mois === undefined
+            ? textes.evenements.sousTitreCalendrier
+            : `${textes.evenements.sousTitreCalendrier} · ${libelleMois(mois)}`
+        }
+      />
       {children}
-    </main>
+    </CadreEcran>
   );
 }

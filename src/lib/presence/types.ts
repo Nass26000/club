@@ -31,6 +31,8 @@ export type Evenement = {
   objectif: string | null;
   bilan: string | null;
   adversaire: string | null;
+  /** Match à domicile (`true`) ou à l'extérieur (`false`). `null` = non précisé. */
+  domicile: boolean | null;
   scorePour: number | null;
   scoreContre: number | null;
   annuleLe: string | null;

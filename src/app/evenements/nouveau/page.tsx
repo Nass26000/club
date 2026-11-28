@@ -146,6 +146,18 @@ export default async function PageNouvelEvenement({
         </div>
 
         <div>
+          <label className="etiquette" htmlFor="domicile">
+            {textes.evenements.champDomicile}
+          </label>
+          <select id="domicile" name="domicile" className="champ" defaultValue="">
+            <option value="">{textes.evenements.lieuNonPrecise}</option>
+            <option value="domicile">{textes.evenements.aDomicile}</option>
+            <option value="exterieur">{textes.evenements.aLExterieur}</option>
+          </select>
+          <p className="mt-1 text-xs text-secondaire">{textes.evenements.champDomicileAide}</p>
+        </div>
+
+        <div>
           <label className="etiquette" htmlFor="objectif">
             {textes.evenements.champObjectif}
           </label>

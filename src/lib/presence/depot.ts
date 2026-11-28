@@ -32,6 +32,7 @@ type LigneEvenement = {
   objectif: string | null;
   bilan: string | null;
   adversaire: string | null;
+  domicile: boolean | null;
   score_pour: number | null;
   score_contre: number | null;
   annule_le: string | null;
@@ -51,7 +52,7 @@ type LigneConvocation = {
 
 const COLONNES_EVENEMENT =
   "id, club_id, equipe_id, type, date, heure, lieu, objectif, bilan, " +
-  "adversaire, score_pour, score_contre, annule_le";
+  "adversaire, domicile, score_pour, score_contre, annule_le";
 
 const COLONNES_CONVOCATION =
   "id, evenement_id, joueur_id, reponse, motif, repondu_le, present, retard_min, pointe_le";
@@ -85,6 +86,7 @@ function enEvenement(ligne: LigneEvenement, equipeNom: string): Evenement {
     objectif: ligne.objectif,
     bilan: ligne.bilan,
     adversaire: ligne.adversaire,
+    domicile: ligne.domicile,
     scorePour: ligne.score_pour,
     scoreContre: ligne.score_contre,
     annuleLe: ligne.annule_le,
@@ -355,6 +357,8 @@ export type ChampsEvenement = {
   lieu: string | null;
   objectif: string | null;
   adversaire: string | null;
+  /** Match à domicile, à l'extérieur, ou non précisé. Toujours `null` pour une séance. */
+  domicile: boolean | null;
 };
 
 export async function creerEvenement(
@@ -373,6 +377,8 @@ export async function creerEvenement(
       lieu: champs.lieu,
       objectif: champs.objectif,
       adversaire: champs.type === "match" ? champs.adversaire : null,
+      // La base refuse « domicile » sur une séance : on ne lui envoie même pas.
+      domicile: champs.type === "match" ? champs.domicile : null,
     })
     .select("id")
     .returns<{ id: string }[]>();

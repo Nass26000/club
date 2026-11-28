@@ -558,6 +558,22 @@ export const textes = {
 
   // Module Présence (E13 à E16)
   evenements: {
+    moisPrecedent: "Mois précédent",
+    moisSuivant: "Mois suivant",
+    legendeGrille:
+      "Le score pour un match joué, « D » ou « E » pour un match à venir selon qu'il se joue à domicile ou à l'extérieur, une pastille bleue pour une séance.",
+    matchCourt: "M",
+    domicileCourt: "D",
+    exterieurCourt: "E",
+    annuleCourt: "✕",
+    titreRendezVous: "Les rendez-vous du mois",
+    aucunCeMois: "Rien de prévu ce mois-ci.",
+    champDomicile: "Domicile ou extérieur",
+    champDomicileAide:
+      "Pour un match seulement. Laissé vide, l'écran dira « lieu non précisé » plutôt que de deviner.",
+    aDomicile: "À domicile",
+    aLExterieur: "À l'extérieur",
+    lieuNonPrecise: "Non précisé",
     titreCalendrier: "Calendrier",
     sousTitreCalendrier: "Les séances et les matchs de l'équipe.",
     aVenir: "À venir",
