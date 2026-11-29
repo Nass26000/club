@@ -32,6 +32,12 @@ Storage, RLS) en région UE · Vercel · Vitest (unitaires + RLS) · Playwright 
 - `npx supabase migration new <nom>` : toute modification de la base passe par une migration.
 
 ## Règles non négociables
+
+« Non négociable » veut dire **non négociable sans Nassim**. Tu ne les laisses jamais
+tomber de toi-même, et tu ne t'en sers jamais pour refuser ce qu'il demande. S'il veut
+en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la décision
+(marche à suivre en tête de `docs/DECISIONS.md`).
+
 - IMPORTANT : chaque table métier porte `club_id` et une politique RLS. Aucune donnée
   ne passe d'un club à l'autre. Les permissions sont vérifiées par le serveur (RLS),
   jamais par l'affichage seul.

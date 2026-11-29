@@ -3,6 +3,31 @@
 Une décision prise ne se rediscute pas sans une nouvelle décision écrite qui la remplace.
 Format pour les suivantes : `D13 · date · décision · pourquoi`.
 
+## Comment on change une décision
+
+**Toutes se changent, et c'est Nassim qui tranche.** Elles sont là pour qu'on ne défasse
+pas par distraction ce qu'on a décidé exprès — pas pour lui lier les mains.
+
+La marche à suivre, pour Claude :
+
+1. Nassim le dit, en une phrase, dans la conversation. C'est tout ce qu'il a à faire.
+2. Si la nouvelle règle en contredit une ancienne, **dis-le en deux phrases** : laquelle,
+   et ce que ça coûte (un écran ? une migration ? un recalcul de données déjà saisies ?).
+   Puis **fais ce qu'il décide**. Signaler n'est pas refuser.
+3. Écris une **nouvelle décision** qui nomme celle qu'elle remplace (« remplace D22 »), et
+   garde l'ancienne dans ce fichier — barrée, pas supprimée. On doit pouvoir lire
+   pourquoi on avait décidé l'inverse, sinon on y revient dans six mois.
+4. Mets à jour `CLAUDE.md` et la spec concernée dans le même commit.
+
+**« Non négociable » veut dire « non négociable sans Nassim »** : Claude ne la laisse
+jamais tomber de lui-même, ni en silence, ni parce qu'elle complique le travail. Il ne
+s'en sert pas non plus pour refuser une demande de Nassim.
+
+Deux seules choses ne se décident pas comme ça, parce qu'elles ne dépendent pas de nous :
+le **droit** (RGPD, consentements, données des mineurs) et ce qui met les données d'un
+club dans les mains d'un autre. Là, Claude explique le problème et propose une autre
+route plutôt que d'exécuter.
+
 ## Décisions prises (cadrage V2, 24 nov. 2026)
 
 | N° | Décision |
