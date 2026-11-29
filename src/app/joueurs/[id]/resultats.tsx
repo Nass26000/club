@@ -1,7 +1,9 @@
 import { BoutonCopier } from "@/components/BoutonCopier";
-import { formaterDate, libelleGroupe, libelleVersion } from "@/lib/affichage";
+import { accorder, formaterDate, libelleGroupe, libelleVersion } from "@/lib/affichage";
 import { carteEnTexte, lignesDeLaCarte } from "@/lib/evaluation/carte";
+import { listerDimensionsDuClub } from "@/lib/evaluation/depot";
 import { lireResultatsDuJoueur, type ResultatJoueur } from "@/lib/evaluation/fiche";
+import { couverture, profilParDimension, type LigneProfil } from "@/lib/evaluation/profil";
 import { formaterMesure, formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 
@@ -32,10 +34,12 @@ export async function ResultatsEvaluation({
   peutPartager: boolean;
 }) {
   let resultats: ResultatJoueur[] = [];
+  let dimensions: string[] = [];
   let lisible = true;
 
   try {
     resultats = await lireResultatsDuJoueur(clubId, joueurId);
+    dimensions = await listerDimensionsDuClub(clubId);
   } catch {
     // La migration du centre d'évaluation n'est pas jouée, ou la base refuse :
     // la fiche reste lisible, et l'état « non évalué » est juste de toute façon.
@@ -44,11 +48,34 @@ export async function ResultatsEvaluation({
 
   const mesures = resultats.filter((resultat) => Number.isFinite(resultat.valeur));
   const lignesCarte = lignesDeLaCarte(resultats);
+  const profil = profilParDimension(dimensions, resultats);
+  const vues = couverture(profil);
 
   return (
     <section className="panneau mb-4" data-test="section-resultats">
       <h2 className="text-base">{textes.fiche.titreResultats}</h2>
       <p className="mt-1 text-xs text-secondaire">{textes.fiche.sousTitreResultats}</p>
+
+      {profil.length === 0 ? null : (
+        <section className="mt-4" data-test="profil-mesure">
+          <h3 className="text-sm font-semibold text-texte">{textes.fiche.titreProfil}</h3>
+          <p className="mt-1 text-xs text-secondaire">
+            {textes.fiche.profilAide} ·{" "}
+            {accorder(
+              vues.mesurees,
+              textes.fiche.dimensionMesuree,
+              textes.fiche.dimensionsMesurees
+            )}{" "}
+            {textes.fiche.mesureesSur} {formaterNombre(vues.total)}
+          </p>
+
+          <ul className="mt-3 space-y-2">
+            {profil.map((ligne) => (
+              <LigneDimension key={ligne.dimension} ligne={ligne} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       {mesures.length === 0 ? (
         <>
@@ -169,5 +196,52 @@ export async function ResultatsEvaluation({
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * Une dimension du profil : la mesure la plus récente, ou « non évalué ».
+ *
+ * Pas de barre de progression, pas de jauge : il faudrait une échelle, donc
+ * un maximum, donc une note. On écrit la mesure, son unité et sa marge — et
+ * quand il n'y a rien, on l'écrit aussi, en gris.
+ */
+function LigneDimension({ ligne }: { ligne: LigneProfil }) {
+  return (
+    <li
+      className="flex items-baseline justify-between gap-3 rounded-xl border border-secondaire/20 px-3 py-2"
+      data-test="ligne-dimension"
+    >
+      <span className="min-w-0">
+        <span className="block truncate text-sm text-texte" data-test="nom-dimension">
+          {ligne.dimension}
+        </span>
+        {/* La sous-ligne passe à la ligne plutôt que d'être coupée :
+            « 24 févri… » ne renseigne personne. */}
+        {ligne.mesure === null ? null : (
+          <span className="block text-xs text-secondaire">
+            {ligne.mesure.testNom} · {formaterDate(ligne.mesure.date)}
+            {ligne.mesure.erreurTypeMesuree
+              ? ""
+              : ` · ${textes.protocoles.erreurTypeEstimee}`}
+          </span>
+        )}
+      </span>
+
+      {ligne.mesure === null ? (
+        <span className="shrink-0 text-sm text-secondaire" data-test="dimension-non-evaluee">
+          {textes.rapport.nonEvalue}
+        </span>
+      ) : (
+        <span className="mesure shrink-0 text-lg" data-test="dimension-mesuree">
+          {formaterMesure(
+            ligne.mesure.valeur,
+            ligne.mesure.unite,
+            ligne.mesure.erreurType,
+            ligne.mesure.decimales
+          )}
+        </span>
+      )}
+    </li>
   );
 }

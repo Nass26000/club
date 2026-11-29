@@ -75,6 +75,8 @@ export type Atelier = {
   protocoleId: string;
   protocoleNom: string;
   protocoleVersion: number;
+  /** Ce que le test mesure : vitesse, puissance, endurance… */
+  dimension: string;
   unite: string;
   sens: Sens;
   methode: Methode;

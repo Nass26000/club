@@ -253,6 +253,21 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 
 ## Journal des sessions
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->
+- 29 nov. 2026 · **La fiche joueur à la façon de la capture 2.** L'en-tête porte
+  maintenant le nom en gros et, sous lui, « Numéro 9 · Attaquant · Seniors R3 ». Le bloc
+  d'identité est passé en deux colonnes (postes, pied fort, âge, né le, taille), suivi
+  des postes en cartes.
+  Et surtout le bloc **Profil mesuré** : une ligne par dimension que le club mesure
+  (vitesse, puissance…), avec la mesure la plus récente, son unité et sa marge — et
+  « non évalué » en gris pour les autres. C'est la réponse au radar RAP/TIR/PAS des
+  captures : on reprend ses AXES, qui sont les dimensions choisies par le club, mais pas
+  sa façon de les tracer. Un radar dessinerait un creux là où il n'y a pas de mesure, et
+  on lirait une faiblesse là où il n'y a qu'une absence.
+  Huit tests sur le profil, dont celui qui compte : une dimension non mesurée reste une
+  ligne, et une mesure ne disparaît pas parce que son test a quitté la bibliothèque.
+  Trois accords de nombre corrigés au passage (« 1 jaunes »). 414 tests verts.
+  · **Prochaine étape : ce qui reste des captures — les sous-onglets sur les écrans qui
+  n'en ont pas encore, et la vue terrain sur la fiche.**
 - 28 nov. 2026 (soir) · **Le calendrier passe en grille mensuelle** (capture 18).
   Onglets de mois, flèches, sept colonnes du lundi au dimanche, le score dans la case
   pour un match joué (vert, orange ou rouge selon le résultat), « D » ou « E » pour un

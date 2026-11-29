@@ -304,6 +304,7 @@ function atelierFictif(nom: string, version: number, mesuree: boolean): Atelier 
     protocoleId: `p-${nom}-${version}`,
     protocoleNom: nom,
     protocoleVersion: version,
+    dimension: "vitesse",
     unite: "s",
     sens: "plus_bas",
     methode: "video",

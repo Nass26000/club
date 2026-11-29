@@ -603,6 +603,7 @@ export async function listerAteliers(journeeId: string): Promise<Atelier[]> {
         protocoleId: ligne.protocole_id,
         protocoleNom: protocole.nom,
         protocoleVersion: protocole.version,
+        dimension: protocole.dimension,
         unite: protocole.unite,
         sens: protocole.sens,
         methode: protocole.methode,
@@ -1059,4 +1060,27 @@ export async function listerMesuresDuProtocole(
       },
     ];
   });
+}
+
+/**
+ * Les dimensions que le club mesure, dans l'ordre alphabétique.
+ *
+ * Ce sont les axes du profil d'un joueur (`profil.ts`). Elles viennent de la
+ * bibliothèque de tests : le club décide de ce qu'il mesure, l'application ne
+ * lui impose pas une liste.
+ */
+export async function listerDimensionsDuClub(clubId: string): Promise<string[]> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("protocoles")
+    .select("dimension")
+    .eq("club_id", clubId)
+    .returns<{ dimension: string }[]>();
+
+  if (tableAbsente(error)) return [];
+  leverSiErreur(error);
+
+  return [...new Set((data ?? []).map((ligne) => ligne.dimension))].sort((a, b) =>
+    a.localeCompare(b, "fr-FR")
+  );
 }

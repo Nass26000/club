@@ -27,6 +27,7 @@ import {
   formaterDate,
   formaterHorodatage,
   libellePied,
+  accorder,
   libellePoste,
   libellePostes,
 } from "@/lib/affichage";
@@ -139,11 +140,15 @@ export default async function PageFicheJoueur({
   return (
     <Cadre
       titre={`${joueur.prenom} ${joueur.nom}`}
-      sousTitre={
-        joueur.numero === null
-          ? null
-          : `${textes.fiche.numero} ${formaterNombre(joueur.numero)}`
-      }
+      sousTitre={[
+        joueur.numero === null ? null : `${textes.fiche.numero} ${formaterNombre(joueur.numero)}`,
+        libellePostes(joueur.postes),
+        rattachements.length === 0
+          ? textes.effectif.sansEquipe
+          : rattachements.map((lien) => lien.equipeNom).join(" · "),
+      ]
+        .filter((partie): partie is string => partie !== null && partie.length > 0)
+        .join(" · ")}
     >
       {parametres.enregistre === "1" ? (
         <p className="panneau mb-4 text-sm text-accent" data-test="enregistre">
@@ -359,8 +364,8 @@ export default async function PageFicheJoueur({
             <div>
               <dt className="text-xs text-secondaire">{textes.fiche.cartons}</dt>
               <dd className="tabular-nums">
-                {formaterNombre(tempsDeJeu.cartonsJaunes)} {textes.fiche.jaunes} ·{" "}
-                {formaterNombre(tempsDeJeu.cartonsRouges)} {textes.fiche.rouges}
+                {accorder(tempsDeJeu.cartonsJaunes, textes.fiche.jaune, textes.fiche.jaunes)}{" "}
+                · {accorder(tempsDeJeu.cartonsRouges, textes.fiche.rouge, textes.fiche.rouges)}
               </dd>
             </div>
           </dl>

@@ -64,7 +64,7 @@ techniques, Styles de jeu.
 | Pied | `joueurs.pied_fort`, déjà là |
 | Âge | calculé depuis `date_naissance`, déjà là |
 | Énergie, Moral, Tranchant | **rien** : ce sont des jauges de jeu. L'équivalent honnête est la **présence** (série, taux) et le **temps de jeu**, déjà sur la fiche |
-| Rapidité, Tirs, Dribbles… | les **dimensions mesurées** du club (vitesse, puissance…), avec la valeur brute et sa marge ; « non évalué » pour les autres |
+| Rapidité, Tirs, Dribbles… | le bloc **Profil mesuré** : une ligne par dimension que le club mesure, avec la valeur brute et sa marge, et « non évalué » en gris pour les autres. Les AXES du radar sont donc repris — ce sont les dimensions choisies par le club — mais pas la façon de les tracer. Une dimension sans mesure n'est pas un axe court : un radar dessinerait un creux, et on lirait une faiblesse là où il n'y a qu'une absence de mesure |
 | Taille | à ajouter au modèle : utile, mesurée une fois, jamais devinée |
 
 ### Rôles familiers (captures 25 à 35)

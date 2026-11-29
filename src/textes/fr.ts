@@ -326,6 +326,12 @@ export const textes = {
     tailleAide: "Facultative. Mesurée une fois, jamais devinée.",
     postesPrincipaux: "Postes",
     postePrincipal: "principal",
+    titreProfil: "Profil mesuré",
+    profilAide:
+      "Une ligne par dimension que le club mesure, avec la mesure la plus récente. Une dimension sans mesure n'est pas un point faible : elle n'est pas évaluée.",
+    dimensionMesuree: "dimension mesurée",
+    dimensionsMesurees: "dimensions mesurées",
+    mesureesSur: "sur",
     titreResultats: "Résultats des tests",
     chargementResultats: "Lecture des mesures…",
     sousTitreResultats:
@@ -352,7 +358,9 @@ export const textes = {
     buts: "Buts",
     passesD: "Passes décisives",
     cartons: "Cartons",
+    jaune: "jaune",
     jaunes: "jaunes",
+    rouge: "rouge",
     rouges: "rouges",
     introuvable: "Ce joueur n'existe pas.",
 
