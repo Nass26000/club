@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import type { Equipe } from "@/lib/club/types";
-import { accorder, formaterDate, formaterPourcentage } from "@/lib/affichage";
+import { formaterDate } from "@/lib/affichage";
 import {
   enleverPhoto,
   envoyerPhoto,
@@ -818,26 +818,7 @@ function Progression({ joueur }: { joueur: JoueurEffectif | null }) {
   return (
     <section data-test="progression-fiche">
       <p className="mb-3 text-xs text-secondaire">{textes.module.progressionAide}</p>
-      <h3 className="text-sm text-texte">{textes.equipe.titrePresence}</h3>
-      {apercu.presence.seancesConvoque === 0 ? (
-        <p className="mt-1 text-sm text-secondaire">{textes.equipe.jamaisPointe}</p>
-      ) : (
-        <dl className="mt-2 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl border border-secondaire/20 px-1 py-2">
-            <dt className="text-[11px] text-secondaire">{textes.equipe.tauxSaison}</dt>
-            <dd className="font-semibold">{formaterPourcentage(apercu.presence.tauxSaison)}</dd>
-          </div>
-          <div className="rounded-xl border border-secondaire/20 px-1 py-2">
-            <dt className="text-[11px] text-secondaire">{textes.equipe.tauxQuatreSemaines}</dt>
-            <dd className="font-semibold">{formaterPourcentage(apercu.presence.tauxQuatreSemaines)}</dd>
-          </div>
-          <div className="rounded-xl border border-secondaire/20 px-1 py-2">
-            <dt className="text-[11px] text-secondaire">{textes.equipe.serie}</dt>
-            <dd className="font-semibold">{accorder(apercu.presence.serie, textes.equipe.seance, textes.equipe.seances)}</dd>
-          </div>
-        </dl>
-      )}
-      <h3 className="mt-4 text-sm text-texte">{textes.module.mesuresCentre}</h3>
+      <h3 className="text-sm text-texte">{textes.module.mesuresCentre}</h3>
       {apercu.profil.length === 0 ? (
         <p className="mt-1 text-sm text-secondaire">{textes.module.nonEvalue}</p>
       ) : (

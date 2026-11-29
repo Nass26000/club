@@ -34,7 +34,7 @@ src/
   app/            routes Next.js (une route par écran E01–E19)
   components/     composants d'interface
   lib/supabase/   clients serveur et navigateur
-  lib/metier/     calculs purs testables (rangs, détente, progrès, séries)
+  lib/metier/     calculs purs testables (rangs, détente, progrès, temps de jeu)
   lib/horsligne/  file d'attente IndexedDB et synchronisation
   textes/fr.ts    TOUS les textes de l'interface (règle L1)
 supabase/
@@ -51,7 +51,7 @@ depuis le local. **Tranché par D14** : pas de Docker à installer. Les tests RL
 contre ce projet et repartent de `seed.sql` (2 clubs fictifs) ; un projet « test » séparé
 sera créé au moment de la mise en ligne (D13).
 
-## 3. Modèle de données (14 entités)
+## 3. Modèle de données (16 tables, dont 2 conservées sans usage)
 
 Règle : chaque table métier a `id uuid`, `club_id uuid not null`, `created_at`,
 `updated_at`. Toutes les dates en UTC, affichées en heure de Paris.
@@ -69,19 +69,20 @@ Règle : chaque table métier a `id uuid`, `club_id uuid not null`, `created_at`
 | `ateliers` | journee_id, protocole_id, evaluateur_id, groupe (`gardiens_defenseurs`,`milieux`,`attaquants`) | journée, protocole |
 | `tentatives` | atelier_id, joueur_id, adversaire_id?, valeur_brute, unite, horodatage, valide, source | atelier, joueur, vidéo |
 | `videos_mesure` | tentative_id, chemin_fichier, fps_reel, image_depart, image_arrivee, marque_par | tentative |
-| `evenements` | type (`seance`,`match`), date, lieu, objectif, bilan, adversaire?, score_pour?, score_contre? | équipe |
-| `convocations` | evenement_id, joueur_id, reponse (`oui`,`non`,null), motif (liste fermée), present, retard_min | événement, joueur |
+| `evenements` | type (`seance` = « Entraînement » à l'écran, `match`), date, heure, lieu, objectif, bilan, annule_le, adversaire?, domicile?, score_pour?, score_contre? | équipe |
+| `convocations` | **conservée en base, plus lue ni écrite par l'application (D74)** : reponse, motif, present, retard_min | événement, joueur |
 | `feuille_match` | evenement_id, joueur_id, titulaire, minute_entree, minute_sortie, buts, passes_d, cartons_jaunes, carton_rouge | événement, joueur |
-| `regles_selection` | equipe_id, seuil_pct, periode_semaines, active | équipe |
+| `regles_selection` | **conservée en base, plus lue ni écrite par l'application (D74)** | équipe |
 | `audit_log` | user_id, action, table, ligne_id, horodatage | — (lecture responsable seulement) |
 
-Motifs d'absence (enum) : `travail_horaires`, `blesse`, `transport`, `personnel`, `autre`.
+L'enum des motifs d'absence reste en base avec `convocations` (D74), sans usage.
 
 Calculé, jamais stocké (vues ou fonctions SQL) :
 - `v_rangs` : rang par protocole + journée + équipe ; ex aequo si écart < erreur_type.
-- `v_series_presence` : séances suivies d'affilée ; `blesse` ne casse pas la série.
-- `v_taux_presence` : 4 semaines glissantes et saison.
 - `v_temps_jeu` : minutes cumulées par joueur.
+
+Les vues `v_series_presence` et `v_taux_presence` (migration 0005) restent en base, plus
+lues par l'application : la présence est supprimée par D74, sans migration.
 
 ## 4. Sécurité et RLS
 
@@ -130,24 +131,25 @@ image et marque départ et arrivée ; l'app calcule et garde la vidéo liée à 
 - **Prototype dès le Palier 1** (page isolée) testé sur iPhone et Android. S'il échoue,
   le protocole de preuve est menacé : on le sait tôt.
 
-## 7. Notifications (XI-04, XI-05)
+## 7. Notifications (XI-04)
 
 - Web Push (clés VAPID) via service worker ; abonnement stocké dans `profiles`.
 - iPhone : seulement si l'app est ajoutée à l'écran d'accueil (iOS 16.4+).
 - E-mail en doublon (fournisseur : **À VALIDER au Palier 4**, ex. Resend).
-- WhatsApp : lien `https://wa.me/?text=<message encodé>` avec le lien de réponse.
+- Objet des notifications depuis D74 (plus de convocation) : **À VALIDER** avec Nassim.
 
 ## 8. Qualité
 
 - TypeScript strict, ESLint, Prettier.
 - `npm run verify` = typecheck + lint + tests unitaires et RLS. Doit passer avant tout commit.
 - Fonctions de calcul (`lib/metier`) : 100 % testées (formule détente, rangs, ex aequo,
-  progrès/incertain, séries, taux de présence).
+  progrès/incertain, temps de jeu).
 - Accessibilité : contraste ≥ 4,5:1 (déjà garanti par la charte), cibles tactiles ≥ 44 px.
 - Sauvegardes : sauvegardes quotidiennes Supabase activées avant la mise en service.
 
 ## 9. RGPD (pilote France)
 
 - Hébergement UE. Consentements enregistrés avec date.
-- Données minimales (pas de données de santé : le motif « blessé » n'a pas de détail).
+- Données minimales, aucune donnée de santé (les motifs d'absence des anciennes
+  convocations, conservées en base sans usage depuis D74, n'avaient aucun détail).
 - Export des données personnelles par le joueur. Suppression sur demande.

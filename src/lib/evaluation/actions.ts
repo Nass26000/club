@@ -91,7 +91,7 @@ function codeDe(souci: unknown): CodeErreurBase {
 }
 
 // ---------------------------------------------------------------------------
-// E08 — la bibliothèque de tests
+// Évaluations, onglet « Tests » (D74)
 // ---------------------------------------------------------------------------
 
 function lireSaisieProtocole(donnees: FormData): SaisieProtocole | null {
@@ -134,12 +134,12 @@ function lireSaisieProtocole(donnees: FormData): SaisieProtocole | null {
 
 export async function enregistrerProtocole(donnees: FormData): Promise<void> {
   const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+  if (clubId === null) retour("/accueil");
 
   const identifiant = texte(donnees, "protocoleId", 40);
   const saisie = lireSaisieProtocole(donnees);
   const retourVers =
-    identifiant.length === 0 ? "/protocoles/nouveau" : `/protocoles/nouveau?id=${identifiant}`;
+    identifiant.length === 0 ? "/evaluations/tests/nouveau" : `/evaluations/tests/nouveau?id=${identifiant}`;
 
   if (saisie === null) retour(retourVers, "PROTOCOLE_INVALIDE");
 
@@ -152,21 +152,21 @@ export async function enregistrerProtocole(donnees: FormData): Promise<void> {
   } catch (souci) {
     retour(retourVers, codeDe(souci));
   }
-  retour("/protocoles", undefined, "enregistre=1");
+  retour("/evaluations/tests", undefined, "enregistre=1");
 }
 
 export async function creerLaVersionSuivante(donnees: FormData): Promise<void> {
   const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+  if (clubId === null) retour("/accueil");
 
   const identifiant = texte(donnees, "protocoleId", 40);
   let nouvelle: string;
   try {
     nouvelle = await creerVersionSuivante(identifiant, clubId);
   } catch (souci) {
-    retour("/protocoles", codeDe(souci));
+    retour("/evaluations/tests", codeDe(souci));
   }
-  retour(`/protocoles/nouveau?id=${nouvelle}`);
+  retour(`/evaluations/tests/nouveau?id=${nouvelle}`);
 }
 
 /**
@@ -180,14 +180,14 @@ export async function creerLaVersionSuivante(donnees: FormData): Promise<void> {
 export async function noterErreurTypeMesuree(donnees: FormData): Promise<void> {
   const identifiant = texte(donnees, "protocoleId", 40);
   const valeur = decimal(donnees, "erreurType", 0, 100000);
-  if (valeur === null) retour("/protocoles", "PROTOCOLE_INVALIDE");
+  if (valeur === null) retour("/evaluations/tests", "PROTOCOLE_INVALIDE");
 
   try {
     await mesurerErreurType(identifiant, valeur);
   } catch (souci) {
-    retour("/protocoles", codeDe(souci));
+    retour("/evaluations/tests", codeDe(souci));
   }
-  retour("/protocoles", undefined, "enregistre=1");
+  retour("/evaluations/tests", undefined, "enregistre=1");
 }
 
 export async function retirerProtocole(donnees: FormData): Promise<void> {
@@ -195,9 +195,9 @@ export async function retirerProtocole(donnees: FormData): Promise<void> {
   try {
     await supprimerProtocole(identifiant);
   } catch (souci) {
-    retour("/protocoles", codeDe(souci));
+    retour("/evaluations/tests", codeDe(souci));
   }
-  retour("/protocoles");
+  retour("/evaluations/tests");
 }
 
 // ---------------------------------------------------------------------------
@@ -206,7 +206,7 @@ export async function retirerProtocole(donnees: FormData): Promise<void> {
 
 export async function enregistrerJournee(donnees: FormData): Promise<void> {
   const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+  if (clubId === null) retour("/accueil");
 
   const identifiant = texte(donnees, "journeeId", 40);
   const libelle = texte(donnees, "libelle", 80);
@@ -269,7 +269,7 @@ export async function retirerJournee(donnees: FormData): Promise<void> {
 
 export async function ajouterAtelier(donnees: FormData): Promise<void> {
   const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+  if (clubId === null) retour("/accueil");
 
   const journeeId = texte(donnees, "journeeId", 40);
   const protocoleId = texte(donnees, "protocoleId", 40);

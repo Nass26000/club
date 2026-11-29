@@ -8,7 +8,7 @@ import {
 } from "@/lib/joueurs/composition";
 import { CODES_PAYS, drapeau, estCodePays, nomDuPays, paysParNom } from "@/lib/joueurs/pays";
 import { lireChamps } from "@/lib/joueurs/saisie";
-import type { Evenement } from "@/lib/presence/types";
+import type { Evenement } from "@/lib/evenements/types";
 
 const effectif = ["a", "b", "c", "d", "e"].map((id) => ({ id }));
 
@@ -40,35 +40,24 @@ describe("répartition titulaires, remplaçants, réservistes (D66)", () => {
       [
         { joueurId: "a", titulaire: true },
         { joueurId: "b", titulaire: false },
-      ],
-      []
+      ]
     );
     expect(r.titulaires.map((j) => j.id)).toEqual(["a"]);
     expect(r.remplacants.map((j) => j.id)).toEqual(["b"]);
     expect(r.reservistes.map((j) => j.id)).toEqual(["c", "d", "e"]);
   });
 
-  it("un convoqué qui n'a pas dit non est remplaçant, même absent de la feuille", () => {
-    const r = repartir(effectif, [{ joueurId: "a", titulaire: true }], [
-      { joueurId: "a", reponse: "oui" },
-      { joueurId: "c", reponse: null },
-      { joueurId: "d", reponse: "non" },
-    ]);
-    expect(r.titulaires.map((j) => j.id)).toEqual(["a"]);
-    expect(r.remplacants.map((j) => j.id)).toEqual(["c"]);
-    expect(r.reservistes.map((j) => j.id)).toEqual(["b", "d", "e"]);
-  });
-
   it("un joueur n'est jamais rangé deux fois, et personne n'est perdu", () => {
-    const r = repartir(effectif, [{ joueurId: "a", titulaire: true }], [
-      { joueurId: "a", reponse: "oui" },
+    const r = repartir(effectif, [
+      { joueurId: "a", titulaire: true },
+      { joueurId: "b", titulaire: false },
     ]);
     const tous = [...r.titulaires, ...r.remplacants, ...r.reservistes].map((j) => j.id);
     expect(tous.sort()).toEqual(["a", "b", "c", "d", "e"]);
   });
 
   it("sans match, tout l'effectif est réserviste", () => {
-    const r = repartir(effectif, [], []);
+    const r = repartir(effectif, []);
     expect(r.reservistes).toHaveLength(5);
   });
 });

@@ -68,7 +68,7 @@ export default async function PageSaisie({
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
 
   let atelier: Atelier | null = null;
   let joueurs: JoueurMesurable[] = [];

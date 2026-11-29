@@ -4,11 +4,17 @@
 > passer au Palier 2 et d'approuver sans lui, en inventant les informations manquantes
 > (le club pilote est toujours **À COMPLÉTER** dans le PRD). Les valeurs inventées sont
 > listées au bas de ce document et sont toutes modifiables depuis l'interface.
+>
+> **Mise à jour du 29 novembre 2026 (D74)** : l'écran E02 de choix du club et du rôle est
+> supprimé. Le club actif est celui rejoint le plus récemment, le rôle actif le plus élevé
+> dans ce club (responsable > entraîneur > joueur). Les passages qui suivent sont corrigés
+> en conséquence ; le récit des relectures, en bas, garde l'état d'alors.
 
 ## Objectif
 
 Une personne crée un club, lui donne une saison et deux équipes, invite quelqu'un par
-lien, et choisit à tout moment dans quel club et avec quel rôle elle travaille. À partir
+lien, et travaille dans le club rejoint le plus récemment, avec son rôle le plus élevé
+(D74). À partir
 de ce palier, **c'est la base de données qui décide qui voit quoi** : plus aucun écran
 n'est protégé par l'affichage seul.
 
@@ -20,9 +26,10 @@ n'est protégé par l'affichage seul.
   - Un lien déjà utilisé, révoqué ou périmé est refusé avec un message clair.
 - **S-02 Structure** : club, équipes (seniors R3, réserve), saison — **une seule active
   par club**, garantie par la base et pas par l'écran.
-- **S-03 Contexte actif (E02)**
-  - Étant donné une personne entraîneur dans le club A et joueuse dans le club B, quand
-    elle choisit le club B, alors elle ne voit plus aucune donnée du club A.
+- **S-03 Club et rôle actifs, pris automatiquement (D74)**
+  - Étant donné une personne entraîneur dans le club A, puis joueuse dans le club B,
+    quand elle se connecte, alors elle est dans le club B en joueuse et ne voit aucune
+    donnée du club A.
 - **E05 Paramètres du club** (responsable) : équipes, saison, invitations, rôles.
   Tous les champs modifiables depuis l'écran.
 - **Matrice des permissions du PRD §2**, pour les trois lignes que ce palier peut tenir :
@@ -43,9 +50,9 @@ n'est protégé par l'affichage seul.
 
 ## Hors périmètre de ce palier
 
-Fiches joueurs, table `joueurs`, `joueurs_equipes` (Palier 3) · présence, convocations,
-notifications (Palier 4) · feuille de match (Palier 4b) · protocoles, journées
-d'évaluation, vidéos (Palier 5) · accueils définitifs E03 et E04 : l'accueil reste
+Fiches joueurs, table `joueurs`, `joueurs_equipes` (Palier 3) · entraînements et
+notifications (Palier 4 ; la présence prévue alors est supprimée par D74) · feuille de
+match (Palier 4b) · protocoles, journées d'évaluation, vidéos (Palier 5) · accueils définitifs E03 et E04 : l'accueil reste
 provisoire, enrichi du club actif · rôle parent, joueur mineur, consentement d'un
 représentant légal (hors V1 pour le parent ; le mineur arrive avec la fiche joueur) ·
 envoi d'e-mail d'invitation : le lien se copie et se partage à la main, l'e-mail
@@ -127,35 +134,34 @@ jamais le droit de lire la table, seulement d'appeler ces deux fonctions.
 
 - `src/app/club/nouveau/` → création d'un club. Formulaire **prérempli de valeurs
   fictives** (voir plus bas) et case « créer la saison et les deux équipes ».
-- `src/app/contexte/` → **E02** : liste des adhésions (club, rôle, équipe), choix du
-  contexte actif, lien vers la création d'un club.
+- ~~`src/app/contexte/` → E02~~ : supprimé par D74 (plus d'écran de choix).
 - `src/app/club/parametres/` → **E05**, responsable seulement : nom / ville / pays du
   club, saisons (créer, renommer, dates, activer), équipes (créer, renommer, catégorie,
   saison), membres et rôles (changer le rôle, l'équipe, mettre fin), invitations (créer
   un lien, le copier, le révoquer), et les 20 dernières lignes du journal d'audit.
 - `src/app/invitation/[jeton]/` → **S-01** : nom du club et rôle proposé ; bouton
   « rejoindre » si connecté, renvoi vers E01 sinon, puis retour automatique sur le lien.
-- `src/app/accueil/` → affiche le club et le rôle actifs, avec un lien vers E02 et, pour
-  un responsable, vers E05. Reste l'accueil provisoire : E03 et E04 arrivent plus tard.
+- `src/app/accueil/` → affiche le club et le rôle actifs, avec, pour un responsable, un
+  lien vers E05. Reste l'accueil provisoire : E03 et E04 arrivent plus tard.
 
-### Contexte actif
+### Club et rôle actifs (D74)
 
-Gardé dans un **cookie** (`clubxi_contexte`), pas en base : c'est une préférence
-d'affichage, et la base refait de toute façon la vérification d'appartenance à chaque
-requête. Un cookie qui désigne un club dont on n'est plus membre est ignoré, et le
-contexte retombe sur la première adhésion active.
+Calculés à chaque requête depuis les adhésions actives : le club rejoint le plus
+récemment, puis le rôle le plus élevé dans ce club (responsable > entraîneur > joueur).
+Plus de choix à garder : la base refait de toute façon la vérification d'appartenance à
+chaque requête. Une adhésion terminée ou commençant à une date future ne compte pas.
 
 ### Fichiers
 
-- `src/lib/club/` : lecture des adhésions, contexte actif, actions serveur.
-- `src/textes/fr.ts` : textes de E02, E05, invitation, création de club, erreurs.
+- `src/lib/club/` : lecture des adhésions, club et rôle actifs, actions serveur.
+- `src/textes/fr.ts` : textes de E05, invitation, création de club, erreurs.
 - `src/lib/donnees/fictif.ts` : les valeurs fictives proposées par défaut (club, ville,
   saison, noms des deux équipes).
 
 ## Cas limites
 
-- **Compte sans aucune adhésion** → E02 propose de créer un club ou d'ouvrir un lien
-  d'invitation ; jamais d'écran vide sans issue.
+- **Compte sans aucune adhésion** → l'accueil propose de créer un club ou d'ouvrir un
+  lien d'invitation ; jamais d'écran vide sans issue.
 - **Lien d'invitation périmé, révoqué ou déjà utilisé** → message en français qui dit
   lequel des trois, et propose de demander un nouveau lien.
 - **Lien d'invitation ouvert sans être connecté** → E01, puis retour sur le lien après
@@ -172,7 +178,8 @@ contexte retombe sur la première adhésion active.
   composite, pas seulement par la liste déroulante.
 - **Entraîneur qui ouvre E05** → renvoyé vers l'accueil ; et même en forçant l'adresse,
   la base refuse l'écriture.
-- **Changement de contexte vers le club B** → plus une seule donnée du club A à l'écran.
+- **Personne qui rejoint un club B après le club A** → elle passe dans le club B, et plus
+  une seule donnée du club A à l'écran.
 - **Base non configurée** (`.env.local` absent) → message déjà prévu au Palier 0-1,
   aucun écran blanc.
 - **Migration 0002 pas encore jouée** → les écrans du palier disent clairement que la
@@ -182,8 +189,8 @@ contexte retombe sur la première adhésion active.
 ## Tests à écrire
 
 ### Unitaires (`tests/unit/`)
-- Choix du contexte actif : cookie valide, cookie désignant un club quitté, cookie
-  absent, aucune adhésion.
+- Club et rôle actifs (D74) : club le plus récent, rôle le plus élevé, adhésion
+  terminée ou future ignorée, aucune adhésion.
 - Libellés des rôles, des périmètres et des catégories d'équipe (aucun identifiant
   technique à l'écran).
 - Valeurs fictives : club, saison et deux équipes cohérentes, dates dans le bon ordre.
@@ -215,8 +222,8 @@ dans le club 1, responsable B dans le club 2, joueur J dans le club 1.
   changer sa catégorie.
 - Créer une invitation, copier le lien, le rejoindre avec un second compte, vérifier le
   rôle obtenu.
-- Deux clubs pour la même personne : changer de contexte, l'écran ne montre plus le
-  premier club.
+- Deux clubs pour la même personne : après avoir rejoint le second, l'écran ne montre
+  plus le premier club.
 - Un entraîneur qui ouvre `/club/parametres` est renvoyé vers l'accueil.
 
 ## Vérification de bout en bout
@@ -281,11 +288,12 @@ PRD. Un défaut bloquant et huit écarts, tous corrigés :
 1. **bloquant** : `creer_club()` rend l'identifiant du club créé, et l'action l'ignorait.
    Au deuxième club, le club actif pouvait être le premier — on cliquait « Créer le
    club » et on tombait dans l'ancien ;
-2. le rôle actif choisi dans E02 ne servait à rien : le droit se calculait sur le club
-   (D30) ;
+2. le rôle actif choisi dans E02 (écran supprimé depuis par D74) ne servait à rien : le
+   droit se calculait sur le club (D30) ;
 3. rejoindre un club renvoyait à l'accueil sans un mot, alors que cette spec demande que
    l'écran le dise. Les deux phrases prévues étaient du texte mort ;
-4. un refus sur `/contexte` affichait « réservé au responsable », ce qui était faux ;
+4. un refus sur l'écran E02 (supprimé depuis par D74) affichait « réservé au
+   responsable », ce qui était faux ;
 5. trois suppressions (saison, équipe, adhésion) réussissaient en silence quand la RLS
    écartait la ligne : PostgREST ne rend pas d'erreur, il faut demander `.select()` ;
 6. l'écran de création de club ne disait pas que la migration n'était pas jouée — et

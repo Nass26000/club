@@ -13,7 +13,6 @@ import { PIEDS, POSTES } from "@/lib/donnees/types";
 import {
   ageEnAnnees,
   formaterDate,
-  formaterPourcentage,
   libellePied,
   libellePostes,
 } from "@/lib/affichage";
@@ -112,7 +111,7 @@ export default async function PageFicheJoueur({
 
   const equipes = await listerEquipes();
   const aujourdhui = await dateDuJour();
-  const { joueur, equipe, resultats, presence, jeu } = fiche;
+  const { joueur, equipe, resultats, jeu } = fiche;
   const enModification = parametres.modifier === "1";
   const aucunResultat = resultats.every((resultat) => resultat.derniere === null);
 
@@ -300,36 +299,6 @@ export default async function PageFicheJoueur({
             ))}
           </ul>
         )}
-      </section>
-
-      <section className="panneau mb-4">
-        <h2 className="text-base">{textes.fiche.titrePresence}</h2>
-        <dl className="mt-4 grid grid-cols-2 gap-4">
-          <div>
-            <dt className="text-xs text-secondaire">{textes.fiche.tauxQuatreSemaines}</dt>
-            <dd className="mesure" data-test="taux-4-semaines">
-              {formaterPourcentage(presence.tauxQuatreSemaines)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-secondaire">{textes.fiche.tauxSaison}</dt>
-            <dd className="mesure">{formaterPourcentage(presence.tauxSaison)}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-secondaire">{textes.fiche.serie}</dt>
-            <dd className="mesure" data-test="serie">
-              {formaterNombre(presence.serie)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-secondaire">{textes.fiche.seancesSuivies}</dt>
-            <dd className="text-lg tabular-nums">
-              {formaterNombre(presence.seancesSuivies)} /{" "}
-              {formaterNombre(presence.seancesConvoque)}
-            </dd>
-          </div>
-        </dl>
-        <p className="mt-3 text-xs text-secondaire">{textes.fiche.serieAide}</p>
       </section>
 
       <section className="panneau">

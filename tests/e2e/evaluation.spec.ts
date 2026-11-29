@@ -18,8 +18,8 @@ import { CONFIGURE, creerClub, ouvrirMenu, sInscrire } from "./aide";
  */
 
 const ECRANS_PROTEGES = [
-  "/protocoles",
-  "/protocoles/nouveau",
+  "/evaluations/tests",
+  "/evaluations/tests/nouveau",
   "/evaluations",
   "/evaluations/nouvelle",
   "/ateliers/00000000-0000-0000-0000-000000000000",
@@ -44,16 +44,22 @@ test.describe("les écrans d'évaluation sur un téléphone", () => {
     await creerClub(page, "ESSAI CLUB EVAL E2E");
   });
 
-  test("la bibliothèque et les journées s'ouvrent, en français", async ({ page }) => {
-    await page.goto("/protocoles");
-    await expect(page.getByRole("heading", { name: "Bibliothèque de tests" })).toBeVisible();
-
+  test("les journées et les tests s'ouvrent, en français, par leurs onglets (D74)", async ({ page }) => {
     await page.goto("/evaluations");
-    await expect(page.getByRole("heading", { name: "Journées d'évaluation" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Évaluations" })).toBeVisible();
+    await expect(page.getByTestId("onglet-evaluations-journees")).toHaveAttribute("aria-current", "page");
+
+    await page.getByTestId("onglet-evaluations-tests").click();
+    await expect(page).toHaveURL(/\/evaluations\/tests$/u);
+    await expect(page.getByTestId("onglet-evaluations-tests")).toHaveAttribute("aria-current", "page");
+    await expect(page.getByTestId("nouveau-protocole")).toBeVisible();
+
+    // L'ancienne adresse de la bibliothèque n'existe plus.
+    expect((await page.goto("/protocoles"))?.status()).toBe(404);
   });
 
   test("le formulaire d'un test tient dans l'écran, bouton compris", async ({ page }) => {
-    await page.goto("/protocoles/nouveau");
+    await page.goto("/evaluations/tests/nouveau");
     await expect(page.getByTestId("formulaire-protocole")).toBeVisible();
 
     // Atteignable : on doit pouvoir le faire venir sous les yeux et le cliquer.
@@ -79,8 +85,8 @@ test.describe("les écrans d'évaluation sur un téléphone", () => {
 
   test("rien ne dépasse en largeur sur les écrans d'évaluation", async ({ page }) => {
     for (const adresse of [
-      "/protocoles",
-      "/protocoles/nouveau",
+      "/evaluations/tests",
+      "/evaluations/tests/nouveau",
       "/evaluations",
       "/evaluations/nouvelle",
     ]) {

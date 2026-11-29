@@ -62,7 +62,7 @@ export function profilParDimension(
   }
 
   // Les dimensions du club d'abord, dans leur ordre ; puis celles qui n'ont
-  // plus de test dans la bibliothèque mais gardent des mesures — on ne fait
+  // plus de test dans la liste mais gardent des mesures — on ne fait
   // pas disparaître une mesure parce qu'un test a été retiré.
   const connues = [...dimensionsDuClub];
   for (const dimension of meilleureParDimension.keys()) {

@@ -46,31 +46,23 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
         ) : (
           <ul className="mt-3 space-y-3">
             {accueil.prochains.map((prochain) => (
-              <li key={prochain.evenement.id} data-test="prochain">
+              <li key={prochain.id} data-test="prochain">
                 <Link
-                  href={`/evenements/${prochain.evenement.id}`}
+                  href={`/evenements/${prochain.id}`}
                   className="block rounded-xl border border-secondaire/20 p-3"
                 >
                   <p className="text-sm font-semibold text-texte">
-                    {formaterDate(prochain.evenement.date)}
-                    {prochain.evenement.heure === null ? "" : ` · ${prochain.evenement.heure}`}
+                    {prochain.type === "match" ? textes.evenements.match : textes.evenements.seance}
+                    {" · "}
+                    {formaterDate(prochain.date)}
+                    {prochain.heure === null ? "" : ` · ${prochain.heure}`}
                   </p>
                   <p className="mt-1 text-sm text-secondaire">
-                    {prochain.evenement.equipeNom}
-                    {prochain.evenement.adversaire === null
+                    {prochain.equipeNom}
+                    {prochain.adversaire === null
                       ? ""
-                      : ` · ${textes.evenements.contre} ${prochain.evenement.adversaire}`}
-                  </p>
-                  <p
-                    className={`mt-2 text-sm ${
-                      prochain.sansReponse > 0 ? "text-incertain" : "text-secondaire"
-                    }`}
-                    data-test="reponses-manquantes"
-                  >
-                    {formaterNombre(prochain.convoques)} {textes.accueil.convoques}
-                    {prochain.sansReponse > 0
-                      ? ` · ${formaterNombre(prochain.sansReponse)} ${textes.accueil.sansReponse}`
-                      : ` · ${textes.accueil.tousOntRepondu}`}
+                      : ` · ${textes.evenements.contre} ${prochain.adversaire}`}
+                    {prochain.lieu === null ? "" : ` · ${prochain.lieu}`}
                   </p>
                 </Link>
               </li>

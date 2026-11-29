@@ -11,12 +11,10 @@ const DU_STAFF = [
   "accueil",
   "effectif",
   "calendrier",
-  "presence",
+  "entrainement",
   "evaluations",
-  "protocoles",
   "statistiques",
   "labo",
-  "contexte",
 ];
 
 describe("le menu selon le rôle actif", () => {
@@ -28,8 +26,16 @@ describe("le menu selon le rôle actif", () => {
     expect(cles("responsable")).toEqual([...DU_STAFF, "parametres"]);
   });
 
-  it("ne montre au joueur que l'accueil, le calendrier et le changement de rôle", () => {
-    expect(cles("joueur")).toEqual(["accueil", "calendrier", "contexte"]);
+  it("montre au joueur l'accueil, le calendrier et ses entraînements", () => {
+    expect(cles("joueur")).toEqual(["accueil", "calendrier", "entrainement"]);
+  });
+
+  it("n'a plus ni Présence, ni Bibliothèque de tests, ni changement de rôle (D74)", () => {
+    for (const role of ["responsable", "entraineur", "joueur", null, "inconnu"] as const) {
+      expect(cles(role)).not.toContain("presence");
+      expect(cles(role)).not.toContain("protocoles");
+      expect(cles(role)).not.toContain("contexte");
+    }
   });
 
   it("propose à un compte sans club d'en créer un", () => {
@@ -55,7 +61,8 @@ describe("la ligne allumée", () => {
     ["/evenements/abc/feuille", "calendrier"],
     ["/ateliers/abc", "evaluations"],
     ["/evaluations/abc/rapport", "evaluations"],
-    ["/protocoles/nouveau", "protocoles"],
+    ["/evaluations/tests/nouveau", "evaluations"],
+    ["/entrainement", "entrainement"],
     ["/club/parametres", "parametres"],
   ])("%s allume la seule ligne « %s »", (chemin, attendue) => {
     expect(allumees(chemin)).toEqual([attendue]);

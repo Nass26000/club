@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { ageEnAnnees } from "@/lib/affichage";
 import { FIN_DE_PERIODE, fabriquerDonneesDemo } from "@/lib/donnees/demo";
-import { MOTIFS_ABSENCE } from "@/lib/donnees/types";
 import { listerJoueurs, lireJoueur, modifierJoueur } from "@/lib/donnees/depot";
 
 /**
@@ -35,7 +34,7 @@ describe("effectif de démonstration", () => {
     const second = fabriquerDonneesDemo();
     expect(JSON.stringify(second.joueurs)).toBe(JSON.stringify(premier.joueurs));
     expect(JSON.stringify(second.tentatives)).toBe(JSON.stringify(premier.tentatives));
-    expect(JSON.stringify(second.convocations)).toBe(JSON.stringify(premier.convocations));
+    expect(JSON.stringify(second.feuilles)).toBe(JSON.stringify(premier.feuilles));
   });
 
   it("donne un numéro unique dans chaque équipe", () => {
@@ -101,19 +100,9 @@ describe("activité de démonstration", () => {
     }
   });
 
-  it("n'utilise que les motifs d'absence de la liste fermée", () => {
-    for (const convocation of donnees.convocations) {
-      if (convocation.motif === null) continue;
-      expect(MOTIFS_ABSENCE).toContain(convocation.motif);
-    }
-  });
 
-  it("ne note jamais un absent comme ayant un motif, ni l'inverse", () => {
-    for (const convocation of donnees.convocations) {
-      if (convocation.present) expect(convocation.motif).toBeNull();
-      else expect(convocation.motif).not.toBeNull();
-    }
-  });
+
+
 
   it("ne fait jamais sortir un joueur avant son entrée", () => {
     for (const ligne of donnees.feuilles) {
@@ -152,12 +141,7 @@ describe("activité de démonstration", () => {
     }
   });
 
-  it("montre des absences pour blessure : sans elles, la règle des séries ne se voit pas", () => {
-    const blessures = donnees.convocations.filter(
-      (convocation) => convocation.motif === "blesse"
-    );
-    expect(blessures.length).toBeGreaterThan(30);
-  });
+
 });
 
 describe("dépôt", () => {
@@ -188,7 +172,6 @@ describe("dépôt", () => {
     if (fiche === null) return;
 
     expect(fiche.resultats).toHaveLength(4);
-    expect(fiche.presence.seancesConvoque).toBeGreaterThan(0);
     expect(fiche.jeu.minutes).toBeGreaterThanOrEqual(0);
 
     for (const resultat of fiche.resultats) {

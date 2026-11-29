@@ -9,16 +9,13 @@
  */
 
 import {
-  MOTIFS_ABSENCE,
   type Club,
-  type Convocation,
   type DonneesDemo,
   type Equipe,
   type Evenement,
   type Joueur,
   type JourneeEval,
   type LigneFeuilleMatch,
-  type MotifAbsence,
   type PiedFort,
   type Poste,
   type Protocole,
@@ -412,7 +409,7 @@ function construireTentatives(joueurs: Joueur[]): Tentative[] {
 }
 
 // ---------------------------------------------------------------------------
-// Séances, matchs, présence, feuilles de match
+// Entraînements, matchs, feuilles de match
 // ---------------------------------------------------------------------------
 
 const OBJECTIFS_SEANCE = [
@@ -480,11 +477,11 @@ function construireEvenements(): Evenement[] {
   return evenements.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-function construirePresence(
-  joueurs: Joueur[],
-  evenements: Evenement[]
-): { convocations: Convocation[]; feuilles: LigneFeuilleMatch[] } {
-  const convocations: Convocation[] = [];
+/**
+ * Les feuilles de match : qui était disponible (assiduité propre à chacun,
+ * quelques blessures), puis la composition et les changements.
+ */
+function construireFeuilles(joueurs: Joueur[], evenements: Evenement[]): LigneFeuilleMatch[] {
   const feuilles: LigneFeuilleMatch[] = [];
 
   // Chaque joueur a sa propre assiduité, et certains se blessent.
@@ -493,8 +490,7 @@ function construirePresence(
   for (const joueur of joueurs) {
     assiduite.set(joueur.id, entre(0.55, 0.98));
     if (chance(0.25)) {
-      // 22 événements par équipe : la fenêtre doit tomber dedans, sinon la
-      // blessure n'existe que sur le papier et la règle XI-06 ne se voit pas.
+      // 22 événements par équipe : la fenêtre doit tomber dedans.
       const debut = entier(0, 16);
       blessure.set(joueur.id, { debut, fin: debut + entier(3, 7) });
     }
@@ -519,20 +515,6 @@ function construirePresence(
         const estBlesse =
           blesse !== undefined && rangEvenement >= blesse.debut && rangEvenement <= blesse.fin;
         const present = !estBlesse && chance(assiduite.get(joueur.id) ?? 0.8);
-
-        let motif: MotifAbsence | null = null;
-        if (!present) {
-          motif = estBlesse ? "blesse" : parmi(MOTIFS_ABSENCE.filter((m) => m !== "blesse"));
-        }
-
-        convocations.push({
-          evenementId: evenement.id,
-          joueurId: joueur.id,
-          reponse: present ? "oui" : chance(0.75) ? "non" : null,
-          motif,
-          present,
-          retardMin: present && chance(0.08) ? entier(5, 20) : 0,
-        });
 
         if (present) disponibles.push(joueur);
       }
@@ -608,7 +590,7 @@ function construirePresence(
     }
   }
 
-  return { convocations, feuilles };
+  return feuilles;
 }
 
 // ---------------------------------------------------------------------------
@@ -618,7 +600,7 @@ export function fabriquerDonneesDemo(): DonneesDemo {
 
   const joueurs = construireJoueurs();
   const evenements = construireEvenements();
-  const { convocations, feuilles } = construirePresence(joueurs, evenements);
+  const feuilles = construireFeuilles(joueurs, evenements);
 
   return {
     club: CLUB,
@@ -628,7 +610,6 @@ export function fabriquerDonneesDemo(): DonneesDemo {
     journees: JOURNEES,
     tentatives: construireTentatives(joueurs),
     evenements,
-    convocations,
     feuilles,
   };
 }

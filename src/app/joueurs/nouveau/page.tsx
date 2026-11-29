@@ -37,7 +37,7 @@ export default async function PageNouveauJoueur({
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
 
   let equipes;
   try {

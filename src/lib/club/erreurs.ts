@@ -36,20 +36,10 @@ export const CODES_ERREUR_BASE = [
   "EQUIPE_HORS_DE_VOS_EQUIPES",
   /** Date de naissance de plus de cent ans. */
   "DATE_TROP_ANCIENNE",
-  /** Séance ou match mal renseigné. */
+  /** Entraînement ou match mal renseigné. */
   "EVENEMENT_INVALIDE",
-  /** Seuil de sélection hors des bornes. */
-  "SEUIL_INVALIDE",
-  /** Ce joueur est déjà convoqué à cet événement. */
-  "DEJA_CONVOQUE",
-  /** La convocation n'existe pas, ou n'est pas la vôtre. */
-  "CONVOCATION_INCONNUE",
-  /** Le staff a déjà pointé : la réponse ne se change plus. */
-  "SEANCE_DEJA_POINTEE",
   /** Ce joueur n'est pas rattaché à l'équipe de cet événement. */
   "JOUEUR_HORS_DE_L_EQUIPE",
-  /** Une règle de sélection est déjà active pour cette équipe. */
-  "SEUIL_DEJA_REGLE",
   /** Une feuille de match ne se remplit que pour un match. */
   "PAS_UN_MATCH",
   /** Un consentement ne peut pas être daté du futur. */
@@ -71,7 +61,7 @@ export const CODES_ERREUR_BASE = [
   "PROTOCOLE_INVALIDE",
   /** Ce protocole a servi à mesurer : on en crée une version (EVAL-F02). */
   "PROTOCOLE_VERROUILLE",
-  /** Ce nom et cette version existent déjà dans la bibliothèque. */
+  /** Ce nom et cette version existent déjà dans les tests du club. */
   "PROTOCOLE_EN_DOUBLE",
   /** Un protocole encore utilisé par un atelier ne se supprime pas. */
   "PROTOCOLE_UTILISE",
@@ -103,8 +93,6 @@ export const CODES_ERREUR_BASE = [
   "NOM_D_EQUIPE_INVALIDE",
   "DATES_DANS_LE_MAUVAIS_ORDRE",
   "AUCUN_CLUB_ACTIF",
-  /** Le club demandé dans E02 n'est pas l'un des siens. */
-  "CONTEXTE_INCONNU",
   "PAS_DE_RESEAU",
   "INATTENDUE",
 ] as const;
@@ -169,19 +157,8 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("NOTE_DANS_LE_FUTUR") || texte.includes("note_bornes")) return "NOTE_INVALIDE";
   if (texte.includes("DATE_DE_NAISSANCE_DANS_LE_FUTUR")) return "DATE_DANS_LE_FUTUR";
   if (texte.includes("DATE_DE_NAISSANCE_TROP_ANCIENNE")) return "DATE_TROP_ANCIENNE";
-  if (texte.includes("CONVOCATION_INCONNUE")) return "CONVOCATION_INCONNUE";
-  if (texte.includes("SEANCE_DEJA_POINTEE")) return "SEANCE_DEJA_POINTEE";
   if (texte.includes("PAS_UN_MATCH")) return "PAS_UN_MATCH";
-  if (texte.includes("regle_active_unique_par_equipe")) return "SEUIL_DEJA_REGLE";
-  if (texte.includes("convocation_unique")) return "DEJA_CONVOQUE";
-  if (
-    texte.includes("evenement_match_seulement") ||
-    texte.includes("convocation_motif_coherent") ||
-    texte.includes("convocation_retard_coherent")
-  ) {
-    return "EVENEMENT_INVALIDE";
-  }
-  if (texte.includes("regles_selection") && texte.includes("check")) return "SEUIL_INVALIDE";
+  if (texte.includes("evenement_match_seulement")) return "EVENEMENT_INVALIDE";
   if (texte.includes("CONSENTEMENT_DATE_DANS_LE_FUTUR")) return "CONSENTEMENT_DATE_DANS_LE_FUTUR";
   if (texte.includes("RATTACHEMENT_EN_DOUBLE")) return "RATTACHEMENT_EN_DOUBLE";
   if (texte.includes("EQUIPE_HORS_DE_VOS_EQUIPES")) return "EQUIPE_HORS_DE_VOS_EQUIPES";

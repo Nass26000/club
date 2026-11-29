@@ -6,7 +6,7 @@ import {
   TITULAIRES_ATTENDUS,
   totalFeuille,
   type LigneFeuille,
-} from "@/lib/presence/feuille";
+} from "@/lib/evenements/feuille";
 
 function ligne(partiel: Partial<LigneFeuille> & { id: string }): LigneFeuille {
   return {

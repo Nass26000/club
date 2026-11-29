@@ -70,7 +70,7 @@ Les parcours du palier doivent passer aussi.
 | `0002_club_et_roles.sql` | clubs, saisons, équipes, adhésions, invitations, journal d'audit, RLS partout | **oui**, 26 nov. 2026 |
 | `0003_joueurs.sql` | fiches joueurs, rattachement aux équipes, T03, journal des accès | **oui**, 26 nov. 2026 |
 | `0004_lecture_fiche.sql` | corrige la politique de lecture : `insert … returning` se refusait lui-même | **oui**, 26 nov. 2026 |
-| `0005_presence.sql` | séances et matchs, convocations, pointage, séries, seuil de sélection | **oui**, 27 nov. 2026 |
+| `0005_presence.sql` | entraînements et matchs, convocations, pointage, séries, seuil de sélection (présence supprimée de l'application par D74 ; tables conservées en base) | **oui**, 27 nov. 2026 |
 | `0006_feuille_match.sql` | feuille de match et temps de jeu cumulé | **oui**, 27 nov. 2026 |
 | `0007_evaluation.sql` | protocoles, journées, ateliers, tentatives, vidéos, classement interne | **oui**, 27 nov. 2026 |
 | `0008_taille_joueur.sql` | la taille du joueur, et domicile ou extérieur | **oui**, 28 nov. 2026 |

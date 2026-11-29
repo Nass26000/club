@@ -15,8 +15,8 @@ export type { Cadences, PisteVideo, TestMesure } from "./cadence";
 
 export { formaterMesure, formaterNombre } from "./formater";
 
-export { fenetreGlissante, seriePresence, tauxPresence, tempsDeJeu } from "./presence";
-export type { MinutesJouees, PointagePresence } from "./presence";
+export { tempsDeJeu } from "./temps-de-jeu";
+export type { MinutesJouees } from "./temps-de-jeu";
 
 export { classer, lireProgression } from "./classement";
 export type { LectureProgression, LigneClassement, MesureClassable } from "./classement";

@@ -56,7 +56,7 @@ function aujourdhui(): string {
 
 export async function creerFiche(donnees: FormData): Promise<void> {
   const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+  if (clubId === null) retour("/accueil");
 
   const champs = lireChamps(donnees, aujourdhui());
   if (champs === null) retour("/joueurs/nouveau", "FICHE_JOUEUR_INVALIDE");
@@ -76,7 +76,7 @@ export async function creerFiche(donnees: FormData): Promise<void> {
 export async function enregistrerFiche(donnees: FormData): Promise<void> {
   const joueurId = texte(donnees, "joueurId", 40);
   const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+  if (clubId === null) retour("/accueil");
 
   const champs = lireChamps(donnees, aujourdhui());
   if (champs === null) retour(`/joueurs/${joueurId}`, "FICHE_JOUEUR_INVALIDE", "modifier=1");
@@ -105,7 +105,7 @@ export async function supprimerFiche(donnees: FormData): Promise<void> {
 
 export async function rattacher(donnees: FormData): Promise<void> {
   const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+  if (clubId === null) retour("/accueil");
 
   const joueurId = texte(donnees, "joueurId", 40);
   const equipeId = texte(donnees, "equipeId", 40);
@@ -169,7 +169,7 @@ export async function remplirDemonstration(): Promise<void> {
   // l'action refuse aussi un appel direct.
   if (process.env.NODE_ENV === "production") retour("/effectif", "ACCES_REFUSE", "onglet=liste");
   const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+  if (clubId === null) retour("/accueil");
 
   try {
     await remplirEffectifFictif(clubId);
@@ -196,7 +196,7 @@ const IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 export async function changerPhoto(donnees: FormData): Promise<void> {
   const joueurId = texte(donnees, "joueurId", 40);
   const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+  if (clubId === null) retour("/accueil");
 
   const image = donnees.get("photo");
   if (
@@ -221,7 +221,7 @@ export async function changerPhoto(donnees: FormData): Promise<void> {
 export async function retirerPhoto(donnees: FormData): Promise<void> {
   const joueurId = texte(donnees, "joueurId", 40);
   const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+  if (clubId === null) retour("/accueil");
   if (!IDENTIFIANT.test(joueurId)) retour("/effectif", "ACCES_REFUSE");
 
   try {

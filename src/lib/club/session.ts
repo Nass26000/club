@@ -1,14 +1,12 @@
 /**
  * Assemblage du contexte actif côté serveur : les adhésions de la personne
- * connectée + le cookie qui dit laquelle est active (S-03).
+ * connectée, et celle qui est active (S-03 : le rôle le plus élevé, D74).
  *
  * Le calcul du choix lui-même vit dans `contexte.ts`, sans dépendance au
  * navigateur, pour être testable.
  */
 
-import { cookies } from "next/headers";
-
-import { adhesionActive, NOM_COOKIE_CONTEXTE } from "./contexte";
+import { adhesionActive } from "./contexte";
 import { listerMesAdhesions } from "./depot";
 import type { Adhesion } from "./types";
 
@@ -21,20 +19,15 @@ export type Contexte = {
 
 export async function lireContexte(): Promise<Contexte> {
   const { adhesions, basePasAJour } = await listerMesAdhesions();
-  const magasin = await cookies();
-  const demandee = magasin.get(NOM_COOKIE_CONTEXTE)?.value;
-
-  return { adhesions, active: adhesionActive(adhesions, demandee), basePasAJour };
+  return { adhesions, active: adhesionActive(adhesions), basePasAJour };
 }
 
 /**
  * Le club actif, ou `null`. Deuxième retour : travaille-t-on en ce moment avec
  * le rôle de responsable ?
  *
- * C'est le rôle de l'adhésion CHOISIE dans E02, pas « un rôle quelconque dans
- * ce club ». Quelqu'un qui est à la fois responsable et joueur, et qui choisit
- * sa ligne « Joueur », voit l'application comme un joueur : c'est tout l'objet
- * du rôle actif (PRD §3, S-03). Il repasse responsable en changeant de ligne.
+ * C'est le rôle de l'adhésion ACTIVE (le plus élevé, D74), pas « un rôle
+ * quelconque dans ce club ».
  *
  * On s'en sert pour CHOISIR CE QU'ON AFFICHE. Ce n'est jamais ce qui protège
  * l'écriture : la base refuse de toute façon (RLS).

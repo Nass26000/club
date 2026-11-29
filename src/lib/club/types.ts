@@ -47,6 +47,8 @@ export type Adhesion = {
   equipeNom: string | null;
   debut: string;
   fin: string | null;
+  /** Horodatage de création : départage deux adhésions du même jour (D74). */
+  creeLe: string;
 };
 
 export type Membre = {

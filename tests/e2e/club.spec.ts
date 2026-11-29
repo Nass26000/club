@@ -5,7 +5,7 @@ import { CONFIGURE, compteJetable, creerClub, ouvrirMenu, sInscrire } from "./ai
 
 /**
  * Parcours du Palier 2 : créer un club, le régler, inviter quelqu'un, changer
- * de contexte (S-01, S-02, S-03, E02, E05).
+ * de contexte (S-01, S-02, S-03 : rôle le plus élevé automatique, D74 ; E05).
  *
  * Deux conditions, comme pour les tests de permissions : le projet Supabase
  * « dev » configuré, et la migration 0002 jouée. Sans l'une des deux, ces
@@ -163,32 +163,22 @@ test.describe("club et rôles", () => {
     await autre.close();
   });
 
-  test("changer de club ne laisse plus rien voir du premier", async ({ page }) => {
+  test("le club le plus récent devient actif, sans écran de choix (D74)", async ({ page }) => {
     await sInscrire(page, "deuxclubs");
     await creerClub(page, "ESSAI CLUB ALPHA");
     await creerClub(page, "ESSAI CLUB BRAVO");
 
-    // Le dernier créé devient le club actif.
+    // Même rôle (responsable) dans les deux : le dernier rejoint est actif.
     await page.goto("/accueil");
     await expect(page.getByTestId("nom-club-actif")).toHaveText("ESSAI CLUB BRAVO");
-
-    await ouvrirMenu(page);
-    await page.getByTestId("lien-contexte").click();
-    await expect(page.getByTestId("adhesion")).toHaveCount(2);
-
-    // On revient sur Alpha.
-    await page
-      .getByTestId("adhesion")
-      .filter({ hasText: "ESSAI CLUB ALPHA" })
-      .getByRole("button")
-      .click();
-
-    await expect(page).toHaveURL(/\/accueil$/u);
-    await expect(page.getByTestId("nom-club-actif")).toHaveText("ESSAI CLUB ALPHA");
-
-    // Et les paramètres ne parlent plus que d'Alpha.
     await page.goto("/club/parametres");
-    await expect(page.getByTestId("champ-nom-club")).toHaveValue("ESSAI CLUB ALPHA");
+    await expect(page.getByTestId("champ-nom-club")).toHaveValue("ESSAI CLUB BRAVO");
+
+    // L'ancien écran de choix n'existe plus, ni sa ligne de menu.
+    await ouvrirMenu(page);
+    await expect(page.getByTestId("lien-contexte")).toHaveCount(0);
+    const reponse = await page.goto("/contexte");
+    expect(reponse?.status()).toBe(404);
   });
 
   test("un lien d'invitation inventé est refusé sans rien révéler", async ({ page }) => {
@@ -208,8 +198,8 @@ test.describe("club et rôles", () => {
   test("les paramètres du club sont interdits sans club actif", async ({ page }) => {
     await sInscrire(page, "sansclub");
     await page.goto("/club/parametres");
-    await expect(page).toHaveURL(/\/contexte/u);
-    // Et l'écran dit pourquoi, au lieu de renvoyer sans un mot.
-    await expect(page.getByTestId("message-erreur")).toContainText("Choisissez d'abord");
+    // Retour à l'accueil, qui dit pourquoi au lieu de renvoyer sans un mot.
+    await expect(page).toHaveURL(/\/accueil/u);
+    await expect(page.getByTestId("sans-club")).toBeVisible();
   });
 });

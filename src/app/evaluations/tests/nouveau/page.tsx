@@ -39,7 +39,7 @@ export default async function PageNouveauProtocole({
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
 
   // Écran d'organisation : la base refuserait de toute façon, mais un joueur
   // n'a rien à faire devant un formulaire qui finira par un refus.
@@ -266,7 +266,7 @@ function Cadre({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
       <header className="mb-6">
-        <Link href="/protocoles" className="text-sm text-secondaire underline">
+        <Link href="/evaluations/tests" className="text-sm text-secondaire underline">
           {textes.protocoles.titre}
         </Link>
         <h1 className="titre-ecran mt-2 text-accent">{textes.protocoles.nouveau}</h1>

@@ -42,7 +42,7 @@ test.describe("effectif (E06)", () => {
 });
 
 test.describe("fiche joueur (E07)", () => {
-  test("affiche mesures brutes, marge, rang, présence et temps de jeu", async ({ page }) => {
+  test("affiche mesures brutes, marge, rang et temps de jeu, sans présence (D74)", async ({ page }) => {
     await page.goto("/demo/effectif");
     await page.getByTestId("joueur").first().click();
 
@@ -55,8 +55,8 @@ test.describe("fiche joueur (E07)", () => {
       await expect(mesures.first()).toContainText("±");
     }
 
-    await expect(page.getByTestId("taux-4-semaines")).toContainText("%");
-    await expect(page.getByTestId("serie")).toBeVisible();
+    await expect(page.getByTestId("taux-4-semaines")).toHaveCount(0);
+    await expect(page.getByTestId("serie")).toHaveCount(0);
     await expect(page.getByTestId("minutes")).toBeVisible();
 
     // Aucune note sur 100 nulle part.

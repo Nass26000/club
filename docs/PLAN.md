@@ -21,11 +21,11 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 
 | Module | Écrans | Ce qui marche | Ce qui manque |
 |---|---|---|---|
-| Comptes et clubs | E01, E02, E05 | inscription, invitation par lien, équipes, saison, rôles, journal | une issue pour un club sans responsable (question 14) |
-| Effectif et fiches | E06, E07 | onglets **Composition** (formation, terrain, échanges, capitaine, composition enregistrée), **Liste de l'effectif**, **Tactique** (tactiques nommées, présélections, dispositif, style, approche, aperçu) et **Consignes** (consignes d'équipe qui déplacent les joueurs, rôles par case avec zone d'activité) ; pop-up sportive ; fenêtre de fiche à sections (D67 à D72) ; sur ordinateur, mise en page de téléphone dans le cadre, joueur touché en bleu avec sa zone dans Tactique aussi (D73) | **migration 0011 à jouer** ; essai sur un vrai téléphone ; un joueur archivé reste convocable (Présence, Feuille de match) |
-| Présence | E13 à E16 | grille mensuelle, convocations, réponse avec motif, pointage, bilan, taux (4 semaines et saison), séries, seuil de sélection, message WhatsApp | **notifications et e-mails**, taux de l'équipe entière, en-tête à onglets hors calendrier |
+| Comptes et clubs | E01, E05 | inscription, invitation par lien, équipes, saison, rôles, journal ; rôle le plus élevé pris automatiquement (D74) | une issue pour un club sans responsable (question 14) |
+| Effectif et fiches | E06, E07 | onglets **Composition** (formation, terrain, échanges, capitaine, composition enregistrée), **Liste de l'effectif**, **Tactique** (tactiques nommées, présélections, dispositif, style, approche, aperçu) et **Consignes** (consignes d'équipe qui déplacent les joueurs, rôles par case avec zone d'activité) ; pop-up sportive ; fenêtre de fiche à sections (D67 à D72) ; sur ordinateur, mise en page de téléphone dans le cadre, joueur touché en bleu avec sa zone dans Tactique aussi (D73) | **migration 0011 à jouer** ; essai sur un vrai téléphone ; un joueur archivé reste proposé sur la feuille de match |
+| Calendrier et Entraînement | E13, E16 (`/entrainement`) | grille mensuelle ; entraînements à venir et passés, « Programmer un entraînement », lieu, objectif, bilan, annulation (D74) | notifications de rappel (question 25) ; essai avec une vraie séance |
 | Feuille de match | E18 | composition sur le terrain, minutes, buts, passes, cartons, score | bandeau « Remplaçants » et « Réservistes », essai sur un match réel |
-| Centre d'évaluation | E08 à E12, E17, E19 | tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
+| Centre d'évaluation | E09 à E12, E17, E19 | onglets Journées et Tests (D74), tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
 | Statistiques du club | — | buteurs, passeurs, temps de jeu, cartons, bilan | — (voir les éléments écartés, plus bas) |
 | Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
 | Navigation | menu ☰ (D64) | menu selon le rôle ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
@@ -49,6 +49,11 @@ l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
 - **Jamais `md:` (ni `sm:`, `lg:`, `xl:`) dans un composant : écrire `large:`** (D73).
   Sur ordinateur, l'application tient dans un écran de 390 px ; `md:` suivait la fenêtre
   et écrasait les colonnes. Un test le refuse.
+- **Plus de Présence, de Bibliothèque de tests ni de « Changer de club ou de rôle »**
+  (D74), demandé par Nassim : à la place, **Entraînement** dans le menu ; les tests sont
+  l'onglet « Tests » d'Évaluations ; le rôle actif est toujours le plus élevé. Les
+  données de présence restent en base, non lues. Un test (`tests/unit/d74.test.ts`)
+  empêche leur retour dans le code.
 
 1. **La mise en page des 36 captures d'EA FC est le modèle** (`docs/specs/mise-en-page.md`),
    et chaque information qu'on y voit doit se retrouver dans le bon module. Les règles
@@ -79,6 +84,8 @@ proposition ; Nassim décide (D43).
       (Migration 0010 jouée le 29 novembre ; tout cela passe déjà dans les parcours
       automatiques.)
 - [ ] Répondre à la **question 24** (dossier médical : consentement, accès, hébergement).
+- [ ] Ouvrir **Entraînement** sur le téléphone, programmer un entraînement, le retrouver
+      dans « À venir » et dans le calendrier, puis remplir son bilan (D74).
 
 - [ ] Ajouter une **vraie photo prise au téléphone** et une nationalité à un joueur depuis
       sa fiche, puis rouvrir l'onglet Gestion d'équipe (la migration 0009 est jouée ;
@@ -102,13 +109,14 @@ proposition ; Nassim décide (D43).
 
 #### 3. Indispensable avant la mise en service du 24 janvier 2027
 
-- [ ] **Notifications web et e-mails** de convocation (XI-04) : aucun code trouvé.
-      Recette attendue : notification reçue sur iPhone **et** Android.
+- [ ] **Notifications web et e-mails** : sans convocation (D74), leur contenu reste à
+      décider (question 25). Aucun code. Recette attendue : notification reçue sur
+      iPhone **et** Android.
 - [ ] **Mise en ligne** (Vercel, base « prod ») : sans HTTPS, pas de notifications sur
       iPhone (D13).
 - [ ] Réponses sur les comptes et les données (questions 14, 15 et 20), et les
       consentements.
-- [ ] Une séance réelle gérée de bout en bout, et la feuille de match sur un match réel.
+- [ ] Un entraînement réel géré de bout en bout, et la feuille de match sur un match réel.
 - [ ] Le nom, la ville et l'effectif réels du club, saisis par Nassim **dans la version en
       ligne** (question 12). Aucune donnée réelle pendant le développement.
 
@@ -128,8 +136,6 @@ proposition ; Nassim décide (D43).
 #### 5. À finir dans les écrans et les fonctions
 
 - [ ] **Classement nominatif** de l'équipe visible du joueur (D63).
-- [ ] **Taux de présence de l'équipe entière** (PRD, M05 : « par joueur et par équipe ») :
-      seul le taux de chaque joueur a été trouvé.
 - [ ] Bandeau **« Remplaçants » et « Réservistes »** sur la feuille de match (E18). Fait
       dans l'Effectif (onglet Gestion d'équipe) ; pas encore sur la feuille elle-même.
 - [ ] **Nombre de matchs joués à chaque poste** sur la fiche joueur.
@@ -150,10 +156,6 @@ proposition ; Nassim décide (D43).
       nationalité : Nassim les a voulues, D65.) Les finances et la tactique sont hors périmètre du PRD §5.
 - [ ] « Calendrier synchronisé » (PRD, M05) : aucun export vers l'agenda du téléphone
       n'a été trouvé. À préciser : est-ce attendu ?
-- [ ] Les séries de présence : le joueur voit la sienne, le staff voit celles de
-      l'équipe. Le PRD dit « visible par le joueur et l'équipe » : les coéquipiers
-      doivent-ils les voir ?
-- [ ] Le seuil de sélection réel (question 5). L'écran permet déjà de le régler.
 - [ ] Dans `docs/QUESTIONS-POUR-NASSIM.md`, restent aussi à trancher ou à confirmer les
       questions **3, 7, 8, 9, 13, 17, 18, 19 et 23**. La 21 a sa réponse (D63) ; la 16
       est réglée (migration jouée).
@@ -194,7 +196,7 @@ note dans `docs/IDEES-HORS-PERIMETRE.md` au lieu de le coder.
 | Quand | Quoi | Pourquoi ça ne peut pas attendre |
 |---|---|---|
 | dès que possible | mesurer une **vraie vidéo iPhone à 240 images/s** | risque n° 1 du projet, jamais levé |
-| 24 janv. 2027 | mise en service au club | demande la présence et les notifications |
+| 24 janv. 2027 | mise en service au club | demande la mise en ligne, les entraînements programmés et les notifications |
 | 24 févr. 2027 | essai à blanc | donne l'erreur type de chaque test — sans elle, aucun « progrès » n'est affirmable le 3 mars |
 
 ## Paliers
@@ -235,10 +237,11 @@ note dans `docs/IDEES-HORS-PERIMETRE.md` au lieu de le coder.
 
 ### Palier 2 · Club et rôles · 14 déc. – 27 déc.
 *Spécification : `docs/specs/palier-2.md`. Codé en avance, le 26 novembre.*
-- [x] Spécification écrite (S-01, S-02, S-03, E02, E05, T03, journal d'audit)
+- [x] Spécification écrite (S-01, S-02, S-03, E02, E05, T03, journal d'audit) — E02
+      supprimé depuis par D74 : club et rôle pris automatiquement
 - [x] Migration `0002_club_et_roles.sql` : `clubs`, `saisons`, `equipes`, `adhesions`,
       `invitations`, `audit_log`, RLS et politiques dans la même migration
-- [x] Club, équipes, saison, adhésions, invitations, contexte actif (E02, E05)
+- [x] Club, équipes, saison, adhésions, invitations, club et rôle actifs (E05)
 - [x] RLS sur toutes les tables + journal d'audit des modifications sensibles
 - [x] Relue par `revue-securite`, qui l'a **jouée** sur un PostgreSQL 15 jetable :
       six défauts trouvés, corrigés et vérifiés (D25 à D29)
@@ -270,15 +273,20 @@ note dans `docs/IDEES-HORS-PERIMETRE.md` au lieu de le coder.
 - [ ] Effectif seniors R3 et réserve réel saisi *(question 12)*
 - [ ] Recette validée
 
-### Palier 4 · Présence et notifications · 4 janv. – 24 janv.
-- [x] M05-F01 à F03 (E13 à E16) codés — « calendrier synchronisé » à préciser
-- [ ] Taux de présence de l'équipe entière (4 semaines et saison)
-- [ ] XI-04 notifications web (iPhone + Android) et e-mail
-- [x] XI-05 message WhatsApp (lien `wa.me`)
-- [x] XI-06 séries, XI-07 règle de sélection codées — visibilité des séries à préciser
-- [ ] Une séance réelle gérée de bout en bout
+### Palier 4 · Entraînements et notifications · 4 janv. – 24 janv.
+*Spécification : `docs/specs/module-entrainement.md`. La présence prévue ici
+(convocations, pointage, taux, séries, règle de sélection, WhatsApp) est supprimée par
+D74 ; les données déjà en base sont gardées, invisibles.*
+- [x] M05-F01 à F03 : entraînement ou match, bilan, annulation, calendrier (E13 à E15) —
+      « calendrier synchronisé » à préciser
+- [x] XI-09 écran Entraînement (E16, `/entrainement`) et bouton « Programmer un
+      entraînement » ; « Séance » remplacé par « Entraînement » à l'écran (codé le
+      30 nov. 2026, recette à faire)
+- [ ] XI-04 notifications web (iPhone + Android) et e-mail — leur objet est à redéfinir
+      *(question 25)*
+- [ ] Un entraînement réel géré de bout en bout
 - [ ] Recette validée
-- [ ] **Mise en service au club : 24 janvier** (consentements + présence réelle)
+- [ ] **Mise en service au club : 24 janvier** (consentements + premiers entraînements)
 
 ### Palier 4b · Feuille de match · 25 janv. – 31 janv.
 - [x] XI-08 codé ; temps de jeu visible sur la fiche
@@ -287,6 +295,7 @@ note dans `docs/IDEES-HORS-PERIMETRE.md` au lieu de le coder.
 
 ### Palier 5 · Évaluation et vidéo · 1er févr. – 21 févr.
 - [x] EVAL-F01 à F06 (E08 à E12), XI-03 — **codé en avance, le 27 nov. 2026**
+- [x] E08 déplacé dans l'onglet « Tests » de l'écran Évaluations (`/evaluations/tests`, D74)
 - [x] XI-01 classement interne : le joueur voit son rang (D22, à confirmer : question 8)
 - [ ] XI-02 carte partageable (E19) : un texte sans les rangs est livré, le PRD demande
       une image avec les rangs (question 22)
@@ -321,6 +330,9 @@ note dans `docs/IDEES-HORS-PERIMETRE.md` au lieu de le coder.
 
 ## Journal des sessions
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->
+> Journal daté, jamais réécrit : les entrées d'avant le 29 nov. 2026 parlent de la
+> présence, de E02 (`/contexte`) et de E08 (`/protocoles`) tels qu'ils existaient alors.
+> Tous trois sont supprimés par D74.
 - 29 nov. 2026 (suite) · **Menu ☰ et écran de téléphone** (D64), puis **suivi remis à
   jour** : le haut de ce fichier datait du 26 novembre. La liste « Ce qui reste à faire »
   vient d'une confrontation du PRD au code ; elle a fait ressortir les notifications

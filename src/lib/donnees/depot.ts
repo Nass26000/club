@@ -11,10 +11,7 @@
 
 import {
   classer,
-  fenetreGlissante,
   lireProgression,
-  seriePresence,
-  tauxPresence,
   tempsDeJeu,
   type LectureProgression,
 } from "@/lib/metier";
@@ -66,8 +63,6 @@ export async function listerProtocoles(): Promise<Protocole[]> {
 export type ResumeJoueur = {
   joueur: Joueur;
   equipeNom: string;
-  /** Pourcentage sur toute la période, ou `null` si jamais convoqué. */
-  tauxPresence: number | null;
   /** Faux tant qu'aucun test n'est validé : la fiche dira « non évalué » (T07). */
   evalue: boolean;
   matchsJoues: number;
@@ -78,18 +73,6 @@ export type FiltresEffectif = {
   poste?: Poste | undefined;
   recherche?: string | undefined;
 };
-
-function pointagesDuJoueur(base: DonneesDemo, joueurId: string) {
-  const parEvenement = new Map(base.evenements.map((e) => [e.id, e]));
-  return base.convocations
-    .filter((convocation) => convocation.joueurId === joueurId)
-    .map((convocation) => ({
-      present: convocation.present,
-      motif: convocation.motif,
-      date: parEvenement.get(convocation.evenementId)?.date ?? FIN_DE_PERIODE,
-      type: parEvenement.get(convocation.evenementId)?.type ?? "seance",
-    }));
-}
 
 export async function listerJoueurs(filtres: FiltresEffectif = {}): Promise<ResumeJoueur[]> {
   const base = donnees();
@@ -107,13 +90,9 @@ export async function listerJoueurs(filtres: FiltresEffectif = {}): Promise<Resu
       return true;
     })
     .map((joueur) => {
-      const seances = pointagesDuJoueur(base, joueur.id).filter(
-        (pointage) => pointage.type === "seance"
-      );
       return {
         joueur,
         equipeNom: equipes.get(joueur.equipeId)?.nom ?? "",
-        tauxPresence: tauxPresence(seances),
         evalue: base.tentatives.some(
           (tentative) => tentative.joueurId === joueur.id && tentative.valide
         ),
@@ -144,13 +123,6 @@ export type FicheJoueur = {
   joueur: Joueur;
   equipe: Equipe;
   resultats: ResultatProtocole[];
-  presence: {
-    tauxSaison: number | null;
-    tauxQuatreSemaines: number | null;
-    serie: number;
-    seancesSuivies: number;
-    seancesConvoque: number;
-  };
   jeu: {
     minutes: number;
     matchsJoues: number;
@@ -245,23 +217,12 @@ export async function lireJoueur(joueurId: string): Promise<FicheJoueur | null> 
     };
   });
 
-  const pointages = pointagesDuJoueur(base, joueur.id);
-  // Le taux porte sur les séances : être retenu pour un match est une sélection,
-  // pas une présence à l'entraînement. « Séances suivies » compte donc la même chose.
-  const seances = pointages.filter((pointage) => pointage.type === "seance");
   const lignes = base.feuilles.filter((ligne) => ligne.joueurId === joueur.id);
 
   return {
     joueur,
     equipe,
     resultats,
-    presence: {
-      tauxSaison: tauxPresence(seances),
-      tauxQuatreSemaines: tauxPresence(fenetreGlissante(seances, FIN_DE_PERIODE, 4)),
-      serie: seriePresence(seances),
-      seancesSuivies: seances.filter((pointage) => pointage.present).length,
-      seancesConvoque: seances.length,
-    },
     jeu: {
       minutes: tempsDeJeu(lignes),
       matchsJoues: lignes.filter((ligne) => ligne.minuteEntree !== null).length,

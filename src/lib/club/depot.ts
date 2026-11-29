@@ -42,6 +42,7 @@ type LigneAdhesion = {
   equipe_id: string | null;
   debut: string;
   fin: string | null;
+  cree_le: string;
 };
 
 type LigneClub = { id: string; nom: string; ville: string; pays: string };
@@ -110,13 +111,14 @@ export async function listerMesAdhesions(): Promise<{
   if (moi === undefined) return { adhesions: [], basePasAJour: false };
 
   // `debut <= aujourd'hui` autant que `fin is null` : une adhésion qui ne
-  // commence que plus tard n'est pas encore la sienne. Les fonctions de la base
-  // appliquent exactement la même borne ; sans elle, l'écran annoncerait un club
-  // actif dont la base refuserait ensuite de lire quoi que ce soit.
+  // commence que plus tard n'est pas encore la sienne ; sans cette borne,
+  // l'écran annoncerait un club actif dont la base refuserait ensuite de lire
+  // quoi que ce soit. (La base accepte aussi une fin future ; l'écran, plus
+  // strict, l'ignore : rien n'en fuit.)
   const aujourdhui = new Date().toISOString().slice(0, 10);
   const { data: lignes, error } = await supabase
     .from("adhesions")
-    .select("id, club_id, user_id, role, perimetre, equipe_id, debut, fin")
+    .select("id, club_id, user_id, role, perimetre, equipe_id, debut, fin, cree_le")
     .eq("user_id", moi)
     .is("fin", null)
     .lte("debut", aujourdhui)
@@ -147,6 +149,7 @@ export async function listerMesAdhesions(): Promise<{
         equipeNom: ligne.equipe_id === null ? null : (equipes.get(ligne.equipe_id)?.nom ?? null),
         debut: ligne.debut,
         fin: ligne.fin,
+        creeLe: ligne.cree_le,
       }))
       // Deuxième barrière, en code cette fois : la même règle que la base, pour
       // qu'un filtre oublié dans la requête ne passe pas inaperçu.

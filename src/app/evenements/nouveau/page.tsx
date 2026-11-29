@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { listerEquipes } from "@/lib/club/depot";
 import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
-import { creerEvenementEtConvoquer } from "@/lib/presence/actions";
+import { creerUnEvenement } from "@/lib/evenements/actions";
+import { estTypeEvenement } from "@/lib/evenements/types";
 import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
@@ -13,9 +14,9 @@ import { textes } from "@/textes/fr";
 export const metadata: Metadata = { title: textes.meta.titreNouvelEvenement };
 export const dynamic = "force-dynamic";
 
-type Parametres = { erreur?: string; equipe?: string };
+type Parametres = { erreur?: string; equipe?: string; type?: string };
 
-/** E14 — créer une séance ou un match, et convoquer dans la foulée. */
+/** Créer un entraînement ou un match (`?type=seance` le choisit d'avance). */
 export default async function PageNouvelEvenement({
   searchParams,
 }: {
@@ -36,7 +37,10 @@ export default async function PageNouvelEvenement({
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
+  // Programmer est un geste du staff : un joueur qui force l'adresse est renvoyé
+  // (et la base refuserait de toute façon l'enregistrement).
+  if (contexte.active?.role === "joueur") redirect("/entrainement");
 
   let equipes;
   try {
@@ -70,7 +74,7 @@ export default async function PageNouvelEvenement({
       ) : null}
 
       <form
-        action={creerEvenementEtConvoquer}
+        action={creerUnEvenement}
         className="panneau space-y-4"
         data-test="formulaire-evenement"
       >
@@ -78,7 +82,13 @@ export default async function PageNouvelEvenement({
           <label className="etiquette" htmlFor="type">
             {textes.evenements.champType}
           </label>
-          <select id="type" name="type" className="champ" defaultValue="seance" data-test="champ-type">
+          <select
+            id="type"
+            name="type"
+            className="champ"
+            defaultValue={estTypeEvenement(parametres.type) ? parametres.type : "seance"}
+            data-test="champ-type"
+          >
             <option value="seance">{textes.evenements.seance}</option>
             <option value="match">{textes.evenements.match}</option>
           </select>
@@ -171,22 +181,6 @@ export default async function PageNouvelEvenement({
           />
         </div>
 
-        <label className="flex items-start gap-3 text-sm text-texte">
-          <input
-            type="checkbox"
-            name="convoquerToute"
-            defaultChecked
-            className="mt-1 size-5 shrink-0 accent-accent"
-            data-test="convoquer-toute"
-          />
-          <span>
-            <span className="font-semibold">{textes.evenements.convoquer}</span>
-            <span className="mt-1 block text-xs text-secondaire">
-              {textes.evenements.convoquerAide}
-            </span>
-          </span>
-        </label>
-
         <button type="submit" className="bouton-principal" data-test="creer-evenement">
           {textes.evenements.creer}
         </button>
@@ -203,7 +197,6 @@ function Cadre({ children }: { children: React.ReactNode }) {
           {textes.evenements.titreCalendrier}
         </Link>
         <h1 className="titre-ecran mt-2 text-accent">{textes.evenements.nouveau}</h1>
-        <p className="mt-1 text-sm text-secondaire">{textes.evenements.sousTitreNouveau}</p>
       </header>
       {children}
     </main>

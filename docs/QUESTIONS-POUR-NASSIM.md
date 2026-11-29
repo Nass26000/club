@@ -10,8 +10,8 @@ en attendant la réponse. Rien ici n'est bloquant pour voir la maquette tourner.
 ## 1. L'ordre des paliers — la plus importante
 
 Tu m'as demandé cette nuit la liste de l'effectif (E06), la fiche joueur (E07), la
-présence, la feuille de match et les évaluations. Ces fonctions appartiennent aux
-**paliers 2 à 5**, pas au palier en cours.
+présence (supprimée depuis par D74), la feuille de match et les évaluations. Ces
+fonctions appartiennent aux **paliers 2 à 5**, pas au palier en cours.
 
 Je les ai donc faites en **maquette** : écrans réels, données fictives, aucune base de
 données, aucun rôle, aucune permission (décision D19). C'est l'option réversible : on
@@ -62,7 +62,10 @@ conduite de balle chronométrée, passes sur cible, ateliers par poste.
 
 **Question :** peux-tu obtenir la liste signée avant début février ?
 
-## 5. Le seuil de la règle de sélection — bloque XI-07
+## 5. Le seuil de la règle de sélection — sans objet (D74)
+
+> **Sans objet depuis D74 (29 nov. 2026)** : la règle de sélection est supprimée avec le
+> reste du suivi de présence. La question est gardée pour l'historique.
 
 Le PRD donne « ex. 70 % sur 4 semaines » comme exemple, pas comme décision.
 
@@ -108,7 +111,10 @@ toujours ex aequo.
 Ça se tranche dans la spec du Palier 5. C'est la décision la plus importante du
 classement interne (XI-01), celle qui décide de ce qu'un joueur lit sur sa carte.
 
-## 9. Le taux de présence compte-t-il les matchs ?
+## 9. Le taux de présence compte-t-il les matchs ? — sans objet (D74)
+
+> **Sans objet depuis D74 (29 nov. 2026)** : il n'y a plus de taux de présence. La
+> question est gardée pour l'historique.
 
 J'ai décidé que **non** (décision D23) : être retenu pour un match est une sélection de
 l'entraîneur, pas une présence du joueur. Un joueur assidu mais peu sélectionné ne doit
@@ -130,7 +136,7 @@ accès à une fiche est journalisé. Rien de tout cela n'existe dans la maquette
 
 La consigne « tous les champs modifiables » est faite pour les **joueurs** (chaque
 information de la fiche se modifie depuis l'écran). Pas encore pour les équipes, les
-séances ni les feuilles de match : elles s'affichent mais ne se modifient pas encore.
+entraînements ni les feuilles de match : elles s'affichent mais ne se modifient pas encore.
 
 **Question :** c'est à faire en priorité, ou on attend la vraie base de données du
 Palier 2 pour ne pas construire deux fois ?
@@ -288,7 +294,13 @@ choix, deux raisons :
 **La question** : est-ce que ça te va, ou veux-tu l'image, avec les rangs ? L'image est
 faisable, c'est une demi-journée.
 
-## 23. Le rôle actif ne protège rien côté serveur
+## 23. Le rôle actif ne protège rien côté serveur — sans objet (D74)
+
+> **Sans objet depuis D74 (29 nov. 2026)** : l'écran E02 est supprimé. L'application
+> prend d'elle-même le rôle le plus élevé, c'est-à-dire celui que la base reconnaît : ce
+> qu'on voit et ce qu'on a le droit de faire ne peuvent plus diverger. Conséquence à
+> connaître : un éducateur qui est aussi joueur du même club voit l'application en
+> éducateur, jamais sa vue de joueur.
 
 Quand un responsable choisit sa ligne « Joueur » dans E02, l'application lui montre
 l'écran d'un joueur — mais la base, elle, le reconnaît toujours comme responsable. S'il
@@ -316,3 +328,13 @@ Demandé dans la refonte de l'Effectif. **Pas fait** (D70) : ce sont des donnée
 
 En attendant, l'application tient la **disponibilité** (disponible, blessé, malade,
 suspendu, absent, en reprise) et la **date de reprise prévue**, sans aucun diagnostic.
+
+## 25. Les notifications annoncent quoi, maintenant qu'il n'y a plus de convocation ?
+
+D74 a supprimé les convocations, qui étaient la raison d'être des notifications web
+(XI-04) : prévenir un joueur qu'il est convoqué. Les notifications restent dans le PRD,
+mais sans sujet.
+
+**La question** : veux-tu qu'elles annoncent un entraînement programmé ou annulé, la
+publication d'une journée d'évaluation, autre chose — ou les retire-t-on aussi ? Rien
+n'est codé en attendant (elles demandent de toute façon la mise en ligne).

@@ -827,3 +827,29 @@ la fenêtre**, alors que l'application s'affiche dans un écran de 390 px (D64).
   (rôle, objectif, points forts, points d'attention ; réglable en modification) au lieu
   du message « Touchez un joueur ».
 - Liste, sous 380 px : les boutons d'action passent sous le nom ; rien n'est retiré.
+
+**D74 · 29 nov. 2026 · Le menu perd Présence, Bibliothèque de tests et « Changer de club
+ou de rôle » ; il gagne Entraînement.** Demande de Nassim (capture du menu ☰), qui a
+choisi de **supprimer ces fonctions** après qu'on lui en a dit le coût, puis tranché les
+trois points ci-dessous. **Remplace** ce que disaient de la présence, de E02 et de E08
+les décisions antérieures (notamment D23, D24, D66 pour les convocations) ; elles restent
+écrites ici telles quelles, ce journal étant daté.
+
+- **Présence supprimée** de l'application : convocations, réponses et motifs, pointage,
+  taux et séries, seuil de sélection, message WhatsApp, écran E16, blocs « présence » des
+  accueils, de la pop-up et de la maquette. **Les données restent en base**, non lues
+  (aucune migration : règle « migrations non destructives ») ; leurs tests de droits
+  restent. Ce qui n'était pas de la présence est gardé : événements, calendrier, bilan,
+  annulation, feuille de match (proposée désormais à partir des joueurs de l'équipe),
+  temps de jeu. Le code passe de `src/lib/presence/` à `src/lib/evenements/`.
+- **Entraînement** (`/entrainement`, staff et joueur) : les entraînements d'une équipe,
+  à venir puis passés (lieu, objectif, bilan, annulé), et « Programmer un entraînement »
+  pour le staff. Dans l'interface, « Séance » devient « Entraînement » (en base, le type
+  reste `seance`). Aucune table nouvelle.
+- **Bibliothèque de tests** : n'est plus une entrée du menu ni un écran à part ; elle
+  devient l'onglet **« Tests » de l'écran Évaluations** (`/evaluations/tests`), sans quoi
+  le centre d'évaluation ne pourrait plus créer de test.
+- **« Changer de club ou de rôle »** (E02, `/contexte`) supprimé : le rôle actif est
+  **toujours le plus élevé** (responsable, entraîneur, joueur), dans le club rejoint le
+  plus récemment. Une personne joueur et entraîneur voit l'application en entraîneur.
+

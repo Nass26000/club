@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { OngletsEvaluations } from "@/components/OngletsEvaluations";
 import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { formaterDate, libelleStatutJournee, libelleTypeJournee } from "@/lib/affichage";
@@ -37,7 +38,7 @@ export default async function PageJournees({
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
 
   let journees: Journee[] = [];
   let basePasAJour = false;
@@ -83,13 +84,6 @@ export default async function PageJournees({
           {textes.journees.nouvelle}
         </Link>
       </div>
-      <Link
-        href="/protocoles"
-        className="bouton-secondaire mt-3 w-full"
-        data-test="vers-protocoles"
-      >
-        {textes.protocoles.titre}
-      </Link>
 
       {journees.length === 0 ? (
         <p className="panneau mt-4 text-sm text-secondaire" data-test="aucune-journee">
@@ -133,6 +127,7 @@ function Cadre({ children }: { children: React.ReactNode }) {
         <h1 className="titre-ecran mt-2 text-accent">{textes.journees.titre}</h1>
         <p className="mt-1 text-sm text-secondaire">{textes.journees.sousTitre}</p>
       </header>
+      <OngletsEvaluations actif="journees" />
       {children}
     </main>
   );

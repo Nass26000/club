@@ -47,7 +47,8 @@ Palier 2 n'avait que fondé. Chaque consultation d'une fiche laisse une trace.
 
 ## Hors périmètre de ce palier
 
-Présence, convocations, séries, taux (Palier 4) · temps de jeu et feuille de match
+Entraînements (Palier 4 ; la présence prévue alors est supprimée par D74) · temps de
+jeu et feuille de match
 (Palier 4b) · protocoles, journées d'évaluation, tentatives, mesures, rangs, progression,
 vidéos (Palier 5) · carte partageable XI-02 (après la semaine 0 ; ici on enregistre
 seulement le consentement) · rôle parent (hors V1) · import d'un effectif depuis un
@@ -55,8 +56,7 @@ fichier · photo de joueur · accueils définitifs E03 et E04 · barre latérale
 bas de `DESIGN.md`.
 
 **La fiche de ce palier montre donc l'identité, les équipes, les consentements et
-« non évalué ».** Les résultats, la présence et le temps de jeu y entreront aux paliers
-suivants. La maquette reste consultable pour voir à quoi la fiche ressemblera une fois
+« non évalué ».** Les résultats et le temps de jeu y entreront aux paliers suivants. La maquette reste consultable pour voir à quoi la fiche ressemblera une fois
 tout en place.
 
 ## Fichiers et interfaces concernés
@@ -111,8 +111,9 @@ Contraintes tenues par la base :
 - Sur E07, pour le **titulaire seul**, le consentement au partage de sa carte de
   résultats : lui seul peut le donner, et le retirer (D36).
 - `src/app/demo/effectif/` et `src/app/demo/joueurs/[id]/` → **la maquette déménage là**,
-  avec son bandeau orange. Elle garde la présence, le temps de jeu et les résultats, que
-  la vraie fiche n'a pas encore : elle sert de référence pour les paliers 4 et 5.
+  avec son bandeau orange. Elle garde le temps de jeu et les résultats (et, jusqu'à D74,
+  la présence), que la vraie fiche n'a pas encore : elle sert de référence pour les
+  paliers 4 et 5.
 
 ### Effectif de démonstration
 
@@ -148,7 +149,8 @@ assumée et notée en décision, pas une fonction du produit.
   dix minutes, sinon un rafraîchissement d'écran noierait le journal.
 - **Migration 0003 pas encore jouée** : même traitement qu'au Palier 2 — bandeau orange,
   et les tests concernés se mettent en attente au lieu d'échouer.
-- **Aucun club actif** : renvoi vers E02 avec le message qui dit pourquoi.
+- **Aucun club actif** : renvoi vers l'accueil (E02 supprimé par D74), avec le message
+  qui dit pourquoi.
 
 ## Tests à écrire
 

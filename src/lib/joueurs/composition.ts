@@ -6,14 +6,13 @@
  * donc diverger de la feuille de match.
  *
  *   · titulaire  : marqué titulaire sur la feuille ;
- *   · remplaçant : sur la feuille sans être titulaire, ou convoqué sans avoir
- *                  répondu « non » ;
+ *   · remplaçant : sur la feuille sans être titulaire ;
  *   · réserviste : le reste de l'équipe.
  *
  * Fonctions pures : testées sans base.
  */
 
-import type { Evenement } from "@/lib/presence/types";
+import type { Evenement } from "@/lib/evenements/types";
 
 export type RoleDansLEquipe = "titulaire" | "remplacant" | "reserviste";
 
@@ -25,18 +24,14 @@ export type Repartition<T> = {
 
 export function repartir<T extends { id: string }>(
   effectif: readonly T[],
-  feuille: readonly { joueurId: string; titulaire: boolean }[],
-  convocations: readonly { joueurId: string; reponse: "oui" | "non" | null }[]
+  feuille: readonly { joueurId: string; titulaire: boolean }[]
 ): Repartition<T> {
   const titulaires = new Set(
     feuille.filter((ligne) => ligne.titulaire).map((ligne) => ligne.joueurId)
   );
-  const remplacants = new Set<string>([
-    ...feuille.filter((ligne) => !ligne.titulaire).map((ligne) => ligne.joueurId),
-    ...convocations
-      .filter((convocation) => convocation.reponse !== "non")
-      .map((convocation) => convocation.joueurId),
-  ]);
+  const remplacants = new Set(
+    feuille.filter((ligne) => !ligne.titulaire).map((ligne) => ligne.joueurId)
+  );
 
   const repartition: Repartition<T> = { titulaires: [], remplacants: [], reservistes: [] };
   for (const joueur of effectif) {

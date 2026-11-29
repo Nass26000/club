@@ -25,8 +25,12 @@ const CALENDRIER: EntreeMenu = {
   href: "/calendrier",
   aussi: ["/evenements"],
 };
+const ENTRAINEMENT: EntreeMenu = {
+  cle: "entrainement",
+  libelle: textes.menu.entrainement,
+  href: "/entrainement",
+};
 const LABO: EntreeMenu = { cle: "labo", libelle: textes.menu.labo, href: "/labo/video" };
-const CONTEXTE: EntreeMenu = { cle: "contexte", libelle: textes.menu.contexte, href: "/contexte" };
 const PARAMETRES: EntreeMenu = {
   cle: "parametres",
   libelle: textes.menu.parametres,
@@ -41,14 +45,13 @@ const CREER_CLUB: EntreeMenu = {
 const MODULES_DU_STAFF: readonly EntreeMenu[] = [
   { cle: "effectif", libelle: textes.menu.effectif, href: "/effectif", aussi: ["/joueurs"] },
   CALENDRIER,
-  { cle: "presence", libelle: textes.menu.presence, href: "/presence" },
+  ENTRAINEMENT,
   {
     cle: "evaluations",
     libelle: textes.menu.evaluations,
     href: "/evaluations",
     aussi: ["/ateliers"],
   },
-  { cle: "protocoles", libelle: textes.menu.protocoles, href: "/protocoles" },
   { cle: "statistiques", libelle: textes.menu.statistiques, href: "/statistiques" },
 ];
 
@@ -61,9 +64,9 @@ const MODULES_DU_STAFF: readonly EntreeMenu[] = [
 export function entreesDuMenu(role: Role | null | "inconnu"): EntreeMenu[] {
   if (role === "inconnu") return [ACCUEIL];
   if (role === null) return [ACCUEIL, CREER_CLUB, LABO];
-  if (role === "joueur") return [ACCUEIL, CALENDRIER, CONTEXTE];
+  if (role === "joueur") return [ACCUEIL, CALENDRIER, ENTRAINEMENT];
 
-  const entrees = [ACCUEIL, ...MODULES_DU_STAFF, LABO, CONTEXTE];
+  const entrees = [ACCUEIL, ...MODULES_DU_STAFF, LABO];
   return role === "responsable" ? [...entrees, PARAMETRES] : entrees;
 }
 

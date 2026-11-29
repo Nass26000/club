@@ -61,7 +61,7 @@ export default async function PageStatistiques({
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
 
   let lignes: LigneStat[] = [];
   let bilan: Awaited<ReturnType<typeof lireBilanClub>>["bilan"] | null = null;

@@ -2,7 +2,7 @@
 
 /**
  * La fenêtre joueur de l'onglet « Gestion d'équipe » : tout ce qui ne tient
- * pas déjà dans la page (mesures, présence, temps de jeu), demandé à l'appui
+ * pas déjà dans la page (mesures, temps de jeu), demandé à l'appui
  * sur la carte.
  *
  * Trois règles :
@@ -20,8 +20,7 @@ import { lireClubActif } from "@/lib/club/session";
 import { listerDimensionsDuClub } from "@/lib/evaluation/depot";
 import { lireResultatsDuJoueur } from "@/lib/evaluation/fiche";
 import { couverture, profilParDimension } from "@/lib/evaluation/profil";
-import { lireTempsDeJeu, type TempsDeJeu } from "@/lib/presence/feuille";
-import { tauxDepuisComptes } from "@/lib/presence/types";
+import { lireTempsDeJeu, type TempsDeJeu } from "@/lib/evenements/feuille";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 import { journaliserAccesFiche } from "./depot";
@@ -46,12 +45,6 @@ export type ApercuJoueur = {
   total: number;
   /** Faux si le centre d'évaluation n'est pas lisible (migration absente). */
   profilLisible: boolean;
-  presence: {
-    tauxSaison: number | null;
-    tauxQuatreSemaines: number | null;
-    serie: number;
-    seancesConvoque: number;
-  };
   tempsDeJeu: TempsDeJeu | null;
 };
 
@@ -74,13 +67,12 @@ export async function lireApercuJoueur(joueurId: string): Promise<ApercuJoueur |
     .maybeSingle<{ id: string }>();
   if (visible === null) return null;
 
-  const [evaluation, presence, tempsDeJeu] = await Promise.all([
+  const [evaluation, tempsDeJeu] = await Promise.all([
     lireEvaluation(clubId, joueurId),
-    lirePresence(joueurId),
     lireTempsDeJeu(joueurId).catch(() => null),
   ]);
 
-  return { ...evaluation, presence, tempsDeJeu };
+  return { ...evaluation, tempsDeJeu };
 }
 
 /**
@@ -127,38 +119,5 @@ async function lireEvaluation(
   } catch {
     // Centre d'évaluation absent ou refusé : « non évalué » reste l'état juste.
     return { profil: [], mesurees: 0, total: 0, profilLisible: false };
-  }
-}
-
-async function lirePresence(joueurId: string): Promise<ApercuJoueur["presence"]> {
-  const vide = { tauxSaison: null, tauxQuatreSemaines: null, serie: 0, seancesConvoque: 0 };
-  try {
-    const supabase = await clientServeur();
-    const [{ data: comptes }, { data: serie }] = await Promise.all([
-      supabase
-        .from("v_taux_presence")
-        .select("seances_convoque, seances_presentes, seances_4s, presentes_4s")
-        .eq("joueur_id", joueurId)
-        .maybeSingle<{
-          seances_convoque: number;
-          seances_presentes: number;
-          seances_4s: number;
-          presentes_4s: number;
-        }>(),
-      supabase
-        .from("v_series_presence")
-        .select("serie")
-        .eq("joueur_id", joueurId)
-        .maybeSingle<{ serie: number }>(),
-    ]);
-    if (comptes === null) return { ...vide, serie: serie?.serie ?? 0 };
-    return {
-      tauxSaison: tauxDepuisComptes(comptes.seances_presentes, comptes.seances_convoque),
-      tauxQuatreSemaines: tauxDepuisComptes(comptes.presentes_4s, comptes.seances_4s),
-      serie: serie?.serie ?? 0,
-      seancesConvoque: comptes.seances_convoque,
-    };
-  } catch {
-    return vide;
   }
 }

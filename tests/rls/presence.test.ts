@@ -16,7 +16,11 @@ import {
 } from "./aide";
 
 /**
- * Permissions du module Présence.
+ * Permissions des tables de présence et de la feuille de match.
+ *
+ * D74 : l'application ne lit et n'écrit plus la présence, mais ses tables
+ * (`convocations`, `regles_selection`, vues de taux) restent en base avec
+ * leurs données. Leurs droits doivent donc rester justes : ces tests restent.
  *
  * Le point qui compte le plus : **un joueur ne doit pas pouvoir se pointer
  * présent lui-même**. Les droits de colonne de PostgreSQL valent pour un rôle,
@@ -430,6 +434,35 @@ describe.skipIf(!TABLES_PRETES)("permissions de la présence (RLS)", () => {
       expect(data?.[0]?.lieu).toBe("Stade modifié");
     });
 
+    it("un entraîneur programme un entraînement pour SON équipe (XI-09, D74)", async () => {
+      const { data, error } = await d.entrSeniors.client
+        .from("evenements")
+        .insert({ club_id: d.club, equipe_id: d.equipeSeniors, type: "seance", date: "2030-05-05" })
+        .select("id");
+      expect(error).toBeNull();
+      expect(data).toHaveLength(1);
+      await d.resp.client.from("evenements").delete().eq("id", (data ?? [])[0]?.id as string);
+    });
+
+    it("l'entraîneur de la réserve ne crée ni ne modifie un événement des seniors", async () => {
+      const { error: creation } = await d.entrReserve.client.from("evenements").insert({
+        club_id: d.club,
+        equipe_id: d.equipeSeniors,
+        type: "seance",
+        date: "2030-06-06",
+      });
+      expect(creation).not.toBeNull();
+
+      const modification = await d.entrReserve.client
+        .from("evenements")
+        .update({ lieu: "Pirate" })
+        .eq("id", d.seance)
+        .select("id");
+      expect(modification.error ?? (modification.data ?? []).length === 0).toBeTruthy();
+      const { data: relu } = await d.resp.client.from("evenements").select("lieu").eq("id", d.seance);
+      expect(relu?.[0]?.lieu).not.toBe("Pirate");
+    });
+
     it("il pointe, lui", async () => {
       const { data, error } = await d.entrSeniors.client
         .from("convocations")
@@ -625,6 +658,28 @@ describe.skipIf(!TABLES_PRETES)("permissions de la présence (RLS)", () => {
         .select("id")
         .eq("evenement_id", matchId);
       expect(data ?? []).toEqual([]);
+    });
+
+    it("l'entraîneur de la réserve n'écrit pas sur la feuille des seniors", async () => {
+      const insertion = await d.entrReserve.client
+        .from("feuille_match")
+        .insert({ club_id: d.club, evenement_id: matchId, joueur_id: d.ficheC })
+        .select("id");
+      expect(insertion.error ?? (insertion.data ?? []).length === 0).toBeTruthy();
+    });
+
+    it("le responsable d'un autre club n'y écrit rien", async () => {
+      const insertion = await d.resp2.client
+        .from("feuille_match")
+        .insert({ club_id: d.club, evenement_id: matchId, joueur_id: d.ficheC })
+        .select("id");
+      expect(insertion.error ?? (insertion.data ?? []).length === 0).toBeTruthy();
+      const modification = await d.resp2.client
+        .from("feuille_match")
+        .update({ buts: 9 })
+        .eq("evenement_id", matchId)
+        .select("id");
+      expect(modification.error ?? (modification.data ?? []).length === 0).toBeTruthy();
     });
 
     it("le temps de jeu se lit dans la vue, et ne fuit pas", async () => {

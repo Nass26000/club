@@ -51,13 +51,14 @@ tactique : CLUB XI ne gère pas de tactique.
 
 ### Bandeau « Remplaçants » et « Réservistes » (captures 1 et 36)
 
-→ **E18 feuille de match.** Les convoqués qui ne sont pas titulaires, puis le reste de
-l'effectif disponible.
+→ **E18 feuille de match.** Les joueurs de l'équipe portés sur la feuille sans être
+titulaires, puis le reste de l'effectif disponible (D74 : plus de convocations).
 
 → **E06 effectif, onglet « Gestion d'équipe »** (29 nov., D66) : le terrain des
 titulaires, puis les bandeaux Remplaçants et Réservistes, lus sur la feuille du prochain
 match. Un appui sur un joueur ouvre sa **fenêtre** (capture 2) : photo, nom, drapeau,
-postes, pied, âge, taille, profil mesuré, présence et temps de jeu.
+postes, pied, âge, taille, profil mesuré et temps de jeu (la présence en est retirée
+par D74).
 
 ### Carte joueur (capture 2)
 
@@ -73,7 +74,7 @@ techniques, Styles de jeu.
 | Postes (AG · AD · MG) | `joueurs.postes`, déjà là |
 | Pied | `joueurs.pied_fort`, déjà là |
 | Âge | calculé depuis `date_naissance`, déjà là |
-| Énergie, Moral, Tranchant | **rien** : ce sont des jauges de jeu. L'équivalent honnête est la **présence** (série, taux) et le **temps de jeu**, déjà sur la fiche |
+| Énergie, Moral, Tranchant | **rien** : ce sont des jauges de jeu. L'équivalent honnête est le **temps de jeu**, déjà sur la fiche (la série et le taux de présence qui l'accompagnaient sont supprimés par D74) |
 | Rapidité, Tirs, Dribbles… | le bloc **Profil mesuré** : une ligne par dimension que le club mesure, avec la valeur brute et sa marge, et « non évalué » en gris pour les autres. Les AXES du radar sont donc repris — ce sont les dimensions choisies par le club — mais pas la façon de les tracer. Une dimension sans mesure n'est pas un axe court : un radar dessinerait un creux, et on lirait une faiblesse là où il n'y a qu'une absence de mesure |
 | Taille | à ajouter au modèle : utile, mesurée une fois, jamais devinée |
 
@@ -121,7 +122,8 @@ le plus : la feuille de match se remplit, et rien ne la relit.
 Une grille par mois, le résultat dans la case, le prochain match en surbrillance, les
 onglets de mois en haut.
 
-→ **E13 calendrier.** Aujourd'hui c'est une liste. La grille mensuelle est meilleure sur
+→ **E13 calendrier**, pour les matchs et les entraînements. La liste des entraînements,
+elle, a son module : **E16 Entraînement** (D74). Avant la grille, c'était une liste. La grille mensuelle est meilleure sur
 téléphone pour voir venir, et elle montre les résultats passés d'un coup d'œil.
 
 ### Finances (captures 19 à 24)
@@ -141,6 +143,6 @@ Deux colonnes, dans la migration `0008` :
 - `joueurs.taille_cm` — la taille, mesurée une fois, jamais devinée ;
 - `evenements.domicile` — à domicile ou à l'extérieur. `lieu` ne suffisait pas : c'est
   du texte libre, et « Stade municipal » ne dit pas si c'est le nôtre. La base refuse
-  cette colonne sur une séance : la question ne se pose que pour un match.
+  cette colonne sur un entraînement : la question ne se pose que pour un match.
 
 Tout le reste existe déjà — c'est l'affichage qui manquait.

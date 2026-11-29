@@ -1,0 +1,190 @@
+/**
+ * Dépôt des événements (entraînements et matchs) : le seul endroit qui parle à
+ * la table `evenements`. Les tables de présence ne sont plus lues (D74).
+ *
+ * Même discipline que partout : les filtres servent à choisir QUOI afficher,
+ * la RLS décide de ce qu'on a le droit de voir.
+ */
+
+import { ErreurBase, lireErreurBase, tableAbsente } from "@/lib/club/erreurs";
+import { clientServeur } from "@/lib/supabase/serveur";
+
+import type { Evenement, TypeEvenement } from "./types";
+
+type LigneEvenement = {
+  id: string;
+  club_id: string;
+  equipe_id: string;
+  type: TypeEvenement;
+  date: string;
+  heure: string | null;
+  lieu: string | null;
+  objectif: string | null;
+  bilan: string | null;
+  adversaire: string | null;
+  domicile: boolean | null;
+  score_pour: number | null;
+  score_contre: number | null;
+  annule_le: string | null;
+};
+
+const COLONNES_EVENEMENT =
+  "id, club_id, equipe_id, type, date, heure, lieu, objectif, bilan, " +
+  "adversaire, domicile, score_pour, score_contre, annule_le";
+
+function leverSiErreur(erreur: Parameters<typeof lireErreurBase>[0]): void {
+  if (erreur === null) return;
+  if (tableAbsente(erreur)) throw new ErreurBase("BASE_PAS_A_JOUR");
+  throw new ErreurBase(lireErreurBase(erreur));
+}
+
+async function nomsDesEquipes(clubId: string): Promise<Map<string, string>> {
+  const supabase = await clientServeur();
+  const { data } = await supabase
+    .from("equipes")
+    .select("id, nom")
+    .eq("club_id", clubId)
+    .returns<{ id: string; nom: string }[]>();
+  return new Map((data ?? []).map((ligne) => [ligne.id, ligne.nom]));
+}
+
+function enEvenement(ligne: LigneEvenement, equipeNom: string): Evenement {
+  return {
+    id: ligne.id,
+    clubId: ligne.club_id,
+    equipeId: ligne.equipe_id,
+    equipeNom,
+    type: ligne.type,
+    date: ligne.date,
+    heure: ligne.heure === null ? null : ligne.heure.slice(0, 5),
+    lieu: ligne.lieu,
+    objectif: ligne.objectif,
+    bilan: ligne.bilan,
+    adversaire: ligne.adversaire,
+    domicile: ligne.domicile,
+    scorePour: ligne.score_pour,
+    scoreContre: ligne.score_contre,
+    annuleLe: ligne.annule_le,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Lecture (calendrier, Entraînement, accueils)
+// ---------------------------------------------------------------------------
+
+export async function listerEvenements(
+  clubId: string,
+  filtres: { equipeId?: string | undefined; depuis?: string | undefined } = {}
+): Promise<{ evenements: Evenement[]; basePasAJour: boolean }> {
+  const supabase = await clientServeur();
+
+  let requete = supabase.from("evenements").select(COLONNES_EVENEMENT).eq("club_id", clubId);
+  if (filtres.equipeId !== undefined) requete = requete.eq("equipe_id", filtres.equipeId);
+  if (filtres.depuis !== undefined) requete = requete.gte("date", filtres.depuis);
+
+  const { data, error } = await requete
+    .order("date", { ascending: true })
+    .order("heure", { ascending: true, nullsFirst: true })
+    .returns<LigneEvenement[]>();
+
+  if (tableAbsente(error)) return { evenements: [], basePasAJour: true };
+  leverSiErreur(error);
+
+  const noms = await nomsDesEquipes(clubId);
+  return {
+    evenements: (data ?? []).map((ligne) => enEvenement(ligne, noms.get(ligne.equipe_id) ?? "")),
+    basePasAJour: false,
+  };
+}
+
+export async function lireEvenement(
+  evenementId: string,
+  clubId: string
+): Promise<Evenement | null> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("evenements")
+    .select(COLONNES_EVENEMENT)
+    .eq("id", evenementId)
+    .eq("club_id", clubId)
+    .maybeSingle<LigneEvenement>();
+
+  if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
+  if (error !== null || data === null) return null;
+
+  const noms = await nomsDesEquipes(clubId);
+  return enEvenement(data, noms.get(data.equipe_id) ?? "");
+}
+
+// ---------------------------------------------------------------------------
+// Écritures
+// ---------------------------------------------------------------------------
+
+export type ChampsEvenement = {
+  equipeId: string;
+  type: TypeEvenement;
+  date: string;
+  heure: string | null;
+  lieu: string | null;
+  objectif: string | null;
+  adversaire: string | null;
+  /** Match à domicile, à l'extérieur, ou non précisé. Toujours `null` pour une séance. */
+  domicile: boolean | null;
+};
+
+export async function creerEvenement(
+  clubId: string,
+  champs: ChampsEvenement
+): Promise<string> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("evenements")
+    .insert({
+      club_id: clubId,
+      equipe_id: champs.equipeId,
+      type: champs.type,
+      date: champs.date,
+      heure: champs.heure,
+      lieu: champs.lieu,
+      objectif: champs.objectif,
+      adversaire: champs.type === "match" ? champs.adversaire : null,
+      // La base refuse « domicile » sur une séance : on ne lui envoie même pas.
+      domicile: champs.type === "match" ? champs.domicile : null,
+    })
+    .select("id")
+    .returns<{ id: string }[]>();
+
+  leverSiErreur(error);
+  const identifiant = (data ?? [])[0]?.id;
+  if (identifiant === undefined) throw new ErreurBase("ACCES_REFUSE");
+  return identifiant;
+}
+
+export async function enregistrerBilan(
+  evenementId: string,
+  bilan: string | null,
+  scorePour: number | null,
+  scoreContre: number | null
+): Promise<void> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("evenements")
+    .update({ bilan, score_pour: scorePour, score_contre: scoreContre })
+    .eq("id", evenementId)
+    .select("id");
+
+  leverSiErreur(error);
+  if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
+}
+
+export async function annulerEvenement(evenementId: string, annule: boolean): Promise<void> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("evenements")
+    .update({ annule_le: annule ? new Date().toISOString() : null })
+    .eq("id", evenementId)
+    .select("id");
+
+  leverSiErreur(error);
+  if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
+}

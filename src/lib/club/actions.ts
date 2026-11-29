@@ -15,17 +15,14 @@
  */
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { clientServeur } from "@/lib/supabase/serveur";
 
-import { NOM_COOKIE_CONTEXTE } from "./contexte";
-import { listerMesAdhesions, rejoindreClub } from "./depot";
+import { rejoindreClub } from "./depot";
 import { lireErreurBase, type CodeErreurBase } from "./erreurs";
 import { estCategorie, estPerimetre, estRole, type Perimetre, type Role } from "./types";
 
-const UN_AN_EN_SECONDES = 60 * 60 * 24 * 365;
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
 function texte(donnees: FormData, nom: string, longueurMax: number): string {
@@ -64,31 +61,6 @@ function retour(chemin: string, erreur?: CodeErreurBase, extra?: string): never 
   redirect(parties.length === 0 ? chemin : `${chemin}?${parties.join("&")}`);
 }
 
-async function poserCookieContexte(adhesionId: string): Promise<void> {
-  const magasin = await cookies();
-  magasin.set(NOM_COOKIE_CONTEXTE, adhesionId, {
-    path: "/",
-    maxAge: UN_AN_EN_SECONDES,
-    sameSite: "lax",
-    httpOnly: true,
-  });
-}
-
-// ---------------------------------------------------------------------------
-// E02 — contexte actif
-// ---------------------------------------------------------------------------
-
-export async function choisirContexte(donnees: FormData): Promise<void> {
-  const adhesionId = texte(donnees, "adhesionId", 40);
-  // On ne croit pas le formulaire : l'adhésion doit être l'une des siennes.
-  const { adhesions } = await listerMesAdhesions();
-  if (!adhesions.some((adhesion) => adhesion.id === adhesionId)) {
-    retour("/contexte", "CONTEXTE_INCONNU");
-  }
-  await poserCookieContexte(adhesionId);
-  retour("/accueil");
-}
-
 // ---------------------------------------------------------------------------
 // Création d'un club
 // ---------------------------------------------------------------------------
@@ -105,7 +77,7 @@ export async function creerClub(donnees: FormData): Promise<void> {
   }
 
   const supabase = await clientServeur();
-  const { data: identifiantDuClub, error } = await supabase.rpc("creer_club", {
+  const { error } = await supabase.rpc("creer_club", {
     p_nom: nom,
     p_ville: texte(donnees, "ville", 80),
     p_pays: texte(donnees, "pays", 60),
@@ -119,16 +91,8 @@ export async function creerClub(donnees: FormData): Promise<void> {
 
   if (error !== null) retour("/club/nouveau", lireErreurBase(error));
 
-  // Le club actif devient celui qu'on vient de créer. On se sert de
-  // l'identifiant que `creer_club` rend : chercher « une adhésion de
-  // responsable » suffisait tant qu'on n'avait qu'un club, et désignait
-  // n'importe lequel des siens au deuxième.
-  const nouveau = typeof identifiantDuClub === "string" ? identifiantDuClub : null;
-  const { adhesions } = await listerMesAdhesions();
-  const sienne = adhesions.find(
-    (adhesion) => adhesion.clubId === nouveau && adhesion.role === "responsable"
-  );
-  if (sienne !== undefined) await poserCookieContexte(sienne.id);
+  // Le club qu'on vient de créer devient actif de lui-même : c'est le club
+  // rejoint le plus récemment, et on y est responsable (S-03, D74).
 
   retour("/club/parametres");
 }
@@ -409,12 +373,6 @@ export async function revoquerInvitation(donnees: FormData): Promise<void> {
 export async function rejoindre(donnees: FormData): Promise<void> {
   const jeton = texte(donnees, "jeton", 60);
   const resultat = await rejoindreClub(jeton);
-
-  if (resultat.etat === "rejoint" || resultat.etat === "deja_membre") {
-    const { adhesions } = await listerMesAdhesions();
-    const sienne = adhesions.find((adhesion) => adhesion.clubId === resultat.clubId);
-    if (sienne !== undefined) await poserCookieContexte(sienne.id);
-  }
 
   // On repasse TOUJOURS par l'écran d'invitation, même quand ça a marché : la
   // personne doit lire ce qui s'est passé (« c'est fait », ou « vous étiez déjà

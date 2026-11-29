@@ -6,8 +6,8 @@ import {
   libelleMoisCourt,
   resultatDuMatch,
   type Resultat,
-} from "@/lib/presence/grille";
-import type { Evenement } from "@/lib/presence/types";
+} from "@/lib/evenements/grille";
+import type { Evenement } from "@/lib/evenements/types";
 import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 

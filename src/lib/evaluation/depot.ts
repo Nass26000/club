@@ -195,7 +195,7 @@ function enTentative(ligne: LigneTentative): Tentative {
 }
 
 // ---------------------------------------------------------------------------
-// E08 — la bibliothèque de tests
+// Évaluations, onglet « Tests » (D74)
 // ---------------------------------------------------------------------------
 
 export type SaisieProtocole = {
@@ -1066,7 +1066,7 @@ export async function listerMesuresDuProtocole(
  * Les dimensions que le club mesure, dans l'ordre alphabétique.
  *
  * Ce sont les axes du profil d'un joueur (`profil.ts`). Elles viennent de la
- * bibliothèque de tests : le club décide de ce qu'il mesure, l'application ne
+ * liste des tests : le club décide de ce qu'il mesure, l'application ne
  * lui impose pas une liste.
  */
 export async function listerDimensionsDuClub(clubId: string): Promise<string[]> {

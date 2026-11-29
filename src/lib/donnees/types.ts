@@ -17,18 +17,7 @@ export type { PiedFort, Poste } from "@/lib/joueurs/types";
 export const CATEGORIES_EQUIPE = ["seniors_r3", "reserve"] as const;
 export type CategorieEquipe = (typeof CATEGORIES_EQUIPE)[number];
 
-/** Liste fermée imposée par le PRD : pas de texte libre, pas de détail médical. */
-export const MOTIFS_ABSENCE = [
-  "travail_horaires",
-  "blesse",
-  "transport",
-  "personnel",
-  "autre",
-] as const;
-export type MotifAbsence = (typeof MOTIFS_ABSENCE)[number];
-
 export type TypeEvenement = "seance" | "match";
-export type ReponseConvocation = "oui" | "non" | null;
 export type SensProtocole = "plus_haut" | "plus_bas";
 
 export type Club = {
@@ -102,15 +91,6 @@ export type Evenement = {
   scoreContre: number | null;
 };
 
-export type Convocation = {
-  evenementId: string;
-  joueurId: string;
-  reponse: ReponseConvocation;
-  motif: MotifAbsence | null;
-  present: boolean;
-  retardMin: number;
-};
-
 export type LigneFeuilleMatch = {
   evenementId: string;
   joueurId: string;
@@ -131,6 +111,5 @@ export type DonneesDemo = {
   journees: JourneeEval[];
   tentatives: Tentative[];
   evenements: Evenement[];
-  convocations: Convocation[];
   feuilles: LigneFeuilleMatch[];
 };

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { OngletsEvaluations } from "@/components/OngletsEvaluations";
 import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { formaterNombre } from "@/lib/metier";
@@ -26,7 +27,7 @@ export const dynamic = "force-dynamic";
 
 type Parametres = { erreur?: string; enregistre?: string };
 
-/** E08 — la bibliothèque de tests du club (EVAL-F02). */
+/** Évaluations, onglet « Tests » : les tests du club (EVAL-F02, D74). */
 export default async function PageProtocoles({
   searchParams,
 }: {
@@ -47,7 +48,7 @@ export default async function PageProtocoles({
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
 
   // Écran d'organisation : la base refuserait de toute façon, mais un joueur
   // n'a rien à faire devant un formulaire qui finira par un refus.
@@ -100,7 +101,7 @@ export default async function PageProtocoles({
         </p>
       ) : null}
 
-      <Link href="/protocoles/nouveau" className="bouton-principal" data-test="nouveau-protocole">
+      <Link href="/evaluations/tests/nouveau" className="bouton-principal" data-test="nouveau-protocole">
         {textes.protocoles.nouveau}
       </Link>
 
@@ -203,7 +204,7 @@ export default async function PageProtocoles({
               ) : (
                 <div className="mt-3 flex gap-3">
                   <Link
-                    href={`/protocoles/nouveau?id=${protocole.id}`}
+                    href={`/evaluations/tests/nouveau?id=${protocole.id}`}
                     className="bouton-secondaire flex-1"
                     data-test="modifier-protocole"
                   >
@@ -237,9 +238,10 @@ function Cadre({ children }: { children: React.ReactNode }) {
         <Link href="/accueil" className="text-sm text-secondaire underline">
           {textes.accueil.titre}
         </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.protocoles.titre}</h1>
+        <h1 className="titre-ecran mt-2 text-accent">{textes.journees.titre}</h1>
         <p className="mt-1 text-sm text-secondaire">{textes.protocoles.sousTitre}</p>
       </header>
+      <OngletsEvaluations actif="tests" />
       {children}
     </main>
   );

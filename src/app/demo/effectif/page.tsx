@@ -4,7 +4,7 @@ import Link from "next/link";
 import { BandeauDemo } from "@/components/BandeauDemo";
 import { listerEquipes, listerJoueurs } from "@/lib/donnees/depot";
 import { POSTES, type Poste } from "@/lib/donnees/types";
-import { formaterPourcentage, libellePostes } from "@/lib/affichage";
+import { libellePostes } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 
@@ -118,7 +118,7 @@ export default async function PageEffectif({
         </p>
       ) : (
         <ul className="space-y-3" data-test="liste-joueurs">
-          {joueurs.map(({ joueur, equipeNom, tauxPresence, evalue, matchsJoues }) => (
+          {joueurs.map(({ joueur, equipeNom, evalue, matchsJoues }) => (
             <li key={joueur.id}>
               <Link href={`/demo/joueurs/${joueur.id}`} className="panneau block" data-test="joueur">
                 <div className="flex items-baseline justify-between gap-3">
@@ -135,10 +135,6 @@ export default async function PageEffectif({
                 </p>
 
                 <dl className="mt-3 flex gap-5 text-sm">
-                  <div>
-                    <dt className="text-xs text-secondaire">{textes.effectif.presence}</dt>
-                    <dd className="tabular-nums">{formaterPourcentage(tauxPresence)}</dd>
-                  </div>
                   <div>
                     <dt className="text-xs text-secondaire">{textes.effectif.matchs}</dt>
                     <dd className="tabular-nums">{formaterNombre(matchsJoues)}</dd>

@@ -38,7 +38,7 @@ export default async function PageNouvelleJournee({
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
 
   // Écran d'organisation : la base refuserait de toute façon, mais un joueur
   // n'a rien à faire devant un formulaire qui finira par un refus.

@@ -1,7 +1,7 @@
 "use server";
 
 /**
- * Actions serveur du module Présence.
+ * Actions serveur des événements : créer, bilan, annulation, feuille de match.
  *
  * Même discipline que partout : on vérifie la forme de ce qui arrive du
  * formulaire, et on laisse la base décider du droit d'écrire.
@@ -13,18 +13,9 @@ import { redirect } from "next/navigation";
 import { estErreurBase, type CodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 
-import {
-  annulerEvenement,
-  convoquerEquipe,
-  creerEvenement,
-  enregistrerBilan,
-  pointer,
-  reglerSeuil,
-  repondre,
-  saisirReponsePour,
-} from "./depot";
+import { annulerEvenement, creerEvenement, enregistrerBilan } from "./depot";
 import { enregistrerFeuille } from "./feuille";
-import { estMotif, estReponse, estTypeEvenement, type Motif, type Reponse } from "./types";
+import { estTypeEvenement } from "./types";
 
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 const FORME_HEURE = /^\d{2}:\d{2}$/u;
@@ -56,9 +47,9 @@ function codeDe(souci: unknown): CodeErreurBase {
 
 // ---------------------------------------------------------------------------
 
-export async function creerEvenementEtConvoquer(donnees: FormData): Promise<void> {
+export async function creerUnEvenement(donnees: FormData): Promise<void> {
   const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+  if (clubId === null) retour("/accueil");
 
   const brutType = donnees.get("type");
   const equipeId = texte(donnees, "equipeId", 40);
@@ -96,51 +87,11 @@ export async function creerEvenementEtConvoquer(donnees: FormData): Promise<void
       domicile,
     });
 
-    // Convoquer tout de suite : c'est le geste normal, et l'oublier serait
-    // laisser une séance sans personne.
-    if (donnees.get("convoquerToute") !== null) {
-      await convoquerEquipe(clubId, identifiant, equipeId);
-    }
   } catch (souci) {
     retour("/evenements/nouveau", codeDe(souci));
   }
 
   retour(`/evenements/${identifiant}`);
-}
-
-export async function convoquer(donnees: FormData): Promise<void> {
-  const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
-
-  const evenementId = texte(donnees, "evenementId", 40);
-  const equipeId = texte(donnees, "equipeId", 40);
-
-  try {
-    await convoquerEquipe(clubId, evenementId, equipeId);
-  } catch (souci) {
-    retour(`/evenements/${evenementId}`, codeDe(souci));
-  }
-  retour(`/evenements/${evenementId}`);
-}
-
-/** Le pointage de tout l'événement, d'un seul enregistrement. */
-export async function enregistrerPointage(donnees: FormData): Promise<void> {
-  const evenementId = texte(donnees, "evenementId", 40);
-  const identifiants = donnees
-    .getAll("convocationId")
-    .filter((valeur): valeur is string => typeof valeur === "string");
-
-  try {
-    for (const identifiant of identifiants) {
-      const etat = donnees.get(`etat-${identifiant}`);
-      const present = etat === "present" ? true : etat === "absent" ? false : null;
-      const retardMin = present === true ? nombre(donnees, `retard-${identifiant}`, 0, 120) : null;
-      await pointer(identifiant, present, retardMin);
-    }
-  } catch (souci) {
-    retour(`/evenements/${evenementId}`, codeDe(souci));
-  }
-  retour(`/evenements/${evenementId}`, undefined, "pointe=1");
 }
 
 export async function enregistrerLeBilan(donnees: FormData): Promise<void> {
@@ -157,7 +108,7 @@ export async function enregistrerLeBilan(donnees: FormData): Promise<void> {
   } catch (souci) {
     retour(`/evenements/${evenementId}`, codeDe(souci));
   }
-  retour(`/evenements/${evenementId}`, undefined, "pointe=1");
+  retour(`/evenements/${evenementId}`, undefined, "enregistre=1");
 }
 
 export async function basculerAnnulation(donnees: FormData): Promise<void> {
@@ -171,45 +122,10 @@ export async function basculerAnnulation(donnees: FormData): Promise<void> {
   retour(`/evenements/${evenementId}`);
 }
 
-/** Le joueur répond à SA convocation. La base vérifie que c'est bien la sienne. */
-export async function repondreAMaConvocation(donnees: FormData): Promise<void> {
-  const convocationId = texte(donnees, "convocationId", 40);
-  const brutReponse = donnees.get("reponse");
-  const brutMotif = donnees.get("motif");
-
-  const reponse: Reponse | null = estReponse(brutReponse) ? brutReponse : null;
-  const motif: Motif | null = estMotif(brutMotif) ? brutMotif : null;
-
-  try {
-    await repondre(convocationId, reponse, reponse === "non" ? motif : null);
-  } catch (souci) {
-    retour("/calendrier", codeDe(souci));
-  }
-  retour("/calendrier", undefined, "repondu=1");
-}
-
-/** Le staff répond pour un joueur sans compte. */
-export async function saisirReponse(donnees: FormData): Promise<void> {
-  const evenementId = texte(donnees, "evenementId", 40);
-  const convocationId = texte(donnees, "convocationId", 40);
-  const brutReponse = donnees.get("reponse");
-  const brutMotif = donnees.get("motif");
-
-  const reponse: Reponse | null = estReponse(brutReponse) ? brutReponse : null;
-  const motif: Motif | null = estMotif(brutMotif) ? brutMotif : null;
-
-  try {
-    await saisirReponsePour(convocationId, reponse, reponse === "non" ? motif : null);
-  } catch (souci) {
-    retour(`/evenements/${evenementId}`, codeDe(souci));
-  }
-  retour(`/evenements/${evenementId}`, undefined, "pointe=1");
-}
-
 /** La feuille de match entière, d'un seul enregistrement (XI-08). */
 export async function enregistrerLaFeuille(donnees: FormData): Promise<void> {
   const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+  if (clubId === null) retour("/accueil");
 
   const evenementId = texte(donnees, "evenementId", 40);
   const joueurs = donnees
@@ -236,23 +152,4 @@ export async function enregistrerLaFeuille(donnees: FormData): Promise<void> {
     retour(`/evenements/${evenementId}/feuille`, codeDe(souci));
   }
   retour(`/evenements/${evenementId}/feuille`, undefined, "enregistre=1");
-}
-
-export async function enregistrerSeuil(donnees: FormData): Promise<void> {
-  const { clubId } = await lireClubActif();
-  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
-
-  const equipeId = texte(donnees, "equipeId", 40);
-  const seuil = nombre(donnees, "seuilPct", 0, 100);
-  const periode = nombre(donnees, "periodeSemaines", 1, 52);
-  const retourVers = `/presence?equipe=${equipeId}`;
-
-  if (seuil === null || periode === null) retour(retourVers, "SEUIL_INVALIDE");
-
-  try {
-    await reglerSeuil(clubId, equipeId, seuil, periode);
-  } catch (souci) {
-    retour(retourVers, codeDe(souci));
-  }
-  retour(retourVers);
 }

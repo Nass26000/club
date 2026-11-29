@@ -61,7 +61,7 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
 
   let journee: Journee | null = null;
   let blocs: Bloc[] = [];

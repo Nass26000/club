@@ -12,7 +12,7 @@ import { ErreurBase, lireErreurBase, tableAbsente } from "@/lib/club/erreurs";
 import type { Equipe } from "@/lib/club/types";
 import { adressesPhotos, cheminPhoto, COMPARTIMENT_PHOTOS } from "@/lib/joueurs/depot";
 import type { PiedFort, Poste } from "@/lib/joueurs/types";
-import type { TempsDeJeu } from "@/lib/presence/feuille";
+import type { TempsDeJeu } from "@/lib/evenements/feuille";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { clientServeur } from "@/lib/supabase/serveur";
 

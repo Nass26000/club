@@ -27,9 +27,10 @@ mesure une détente verticale sur une vidéo au ralenti en avançant image par i
     120 images/s refusée ; `t = 0,50 s` donne `h ≈ 30,7 cm`.
 
 ## Hors périmètre de ce palier
-Clubs, équipes, saison, invitations, contexte actif (E02, E05 — Palier 2) · fiches
-joueurs (Palier 3) · présence, convocations, notifications web et lien WhatsApp
-(Palier 4 : les notifications exigent une adresse HTTPS, donc la mise en ligne) ·
+Clubs, équipes, saison, invitations, club et rôle actifs (E05 — Palier 2 ; E02
+supprimé par D74) · fiches joueurs (Palier 3) · entraînements et notifications web
+(Palier 4 : les notifications exigent une adresse HTTPS, donc la mise en ligne ; la
+présence prévue alors est supprimée par D74) ·
 feuille de match (Palier 4b) · journée d'évaluation, protocoles, saisie terrain,
 rapports (Palier 5) · saisie hors ligne et file d'attente IndexedDB (Palier 5) ·
 mise en ligne Vercel et bases « test » et « prod » (D13) · sprint 30 m dans le

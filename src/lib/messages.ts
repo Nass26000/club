@@ -83,18 +83,8 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.dateTropAncienne;
     case "EVENEMENT_INVALIDE":
       return textes.erreurs.evenementInvalide;
-    case "SEUIL_INVALIDE":
-      return textes.erreurs.seuilInvalide;
-    case "DEJA_CONVOQUE":
-      return textes.erreurs.dejaConvoque;
-    case "CONVOCATION_INCONNUE":
-      return textes.erreurs.convocationInconnue;
-    case "SEANCE_DEJA_POINTEE":
-      return textes.erreurs.seanceDejaPointee;
     case "JOUEUR_HORS_DE_L_EQUIPE":
       return textes.erreurs.joueurHorsDeLEquipe;
-    case "SEUIL_DEJA_REGLE":
-      return textes.erreurs.seuilDejaRegle;
     case "PAS_UN_MATCH":
       return textes.feuille.pasUnMatch;
     case "CONSENTEMENT_DATE_DANS_LE_FUTUR":
@@ -153,8 +143,6 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.datesDansLeMauvaisOrdre;
     case "AUCUN_CLUB_ACTIF":
       return textes.erreurs.aucunClubActif;
-    case "CONTEXTE_INCONNU":
-      return textes.erreurs.contexteInconnu;
     case "PAS_DE_RESEAU":
       return textes.erreurs.pasDeReseau;
     case "INATTENDUE":

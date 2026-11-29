@@ -128,7 +128,7 @@ export default async function PageParametres({
     );
   }
   // Dire POURQUOI on renvoie ailleurs : un renvoi muet laisse croire à un bug.
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
   if (!estResponsable) redirect("/accueil");
 
   let contenu;
@@ -153,7 +153,7 @@ export default async function PageParametres({
   }
 
   const { club, saisons, equipes, membres, invitations, audit } = contenu;
-  if (club === null) redirect("/contexte");
+  if (club === null) redirect("/accueil");
 
   const entetes = await headers();
   const hote = entetes.get("x-forwarded-host") ?? entetes.get("host") ?? "";

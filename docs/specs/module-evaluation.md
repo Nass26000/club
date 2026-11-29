@@ -6,7 +6,7 @@
 
 ## Objectif
 
-Le club se fait une bibliothèque de tests. Il organise une journée d'évaluation en trois
+Le club crée ses tests (onglet « Tests » de l'écran Évaluations, D74). Il organise une journée d'évaluation en trois
 ateliers. Chaque éducateur mesure son atelier sur son téléphone. Quand tout est saisi, le
 responsable publie la journée : chaque joueur voit alors **ses** mesures, son rang dans
 son équipe, et si l'écart avec la fois d'avant veut dire quelque chose.
@@ -28,7 +28,7 @@ son équipe, et si l'écart avec la fois d'avant veut dire quelque chose.
   jamais devinée ; sous 120 images/s, la base refuse.
 - **Affichage** : mesure brute + unité + marge d'erreur. Jamais de note globale.
   Progrès seulement si l'écart dépasse **2 × l'erreur type**, sinon « incertain ».
-- **E08** bibliothèque · **E09** journée · **E10** saisie terrain · **E11** duel ·
+- **E08** onglet « Tests » · **E09** journée · **E10** saisie terrain · **E11** duel ·
   **E12** rapport.
 
 ## Hors périmètre
@@ -116,7 +116,7 @@ publier, et vérifier qu'un joueur voit alors sa mesure et son rang — et rien 
 
 | Écran | Adresse | Qui |
 |---|---|---|
-| E08 bibliothèque | `/protocoles` et `/protocoles/nouveau` | staff |
+| E08 onglet « Tests » de l'écran Évaluations | `/evaluations/tests` (anciennes adresses supprimées par D74) | staff |
 | E09 journées | `/evaluations`, `/evaluations/nouvelle`, `/evaluations/[id]` | staff |
 | E10, E11 et E17 saisie, duel, marquage vidéo | `/ateliers/[id]` | **l'évaluateur de l'atelier, lui seul** |
 | E12 rapport collectif | `/evaluations/[id]/rapport` (+ export `…/rapport/csv`) | staff, joueur (le sien) |

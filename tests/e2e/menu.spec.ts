@@ -86,7 +86,7 @@ test.describe("sur un ordinateur", () => {
     // Un PETIT défilement : le haut de l'écran suivant reste alors visible dans
     // la fenêtre, et Next croit n'avoir rien à remonter. L'écran d'arrivée est
     // long exprès : sur un écran court, le navigateur remonterait tout seul.
-    await page.goto("/protocoles/nouveau");
+    await page.goto("/evaluations/tests/nouveau");
     await interieur.evaluate((element) => element.scrollTo(0, 60));
     await expect.poll(() => interieur.evaluate((element) => element.scrollTop)).toBe(60);
     await ouvrirMenu(page);

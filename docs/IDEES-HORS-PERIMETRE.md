@@ -19,9 +19,9 @@ PRD §5, qui dit « ne pas coder ».
 |---|---|---|
 | Analyse vidéo IA, caméra embarquée, détection d'actions | §5 « M06 analyse vidéo IA », « caméras et capteurs » | un modèle de vision, du matériel, de l'hébergement vidéo lourd : un projet en soi |
 | ~~Préparation tactique, compositions, plans de jeu, zones d'influence~~ — **entré dans le périmètre par D68 et D72** (29 nov. 2026) | §5 « M03 tactique » | un éditeur de terrain, un modèle de données tactique |
-| Séances d'entraînement : bibliothèque d'exercices, animations, programmes | §5 « M04 performance physique » (pour la charge), et la bibliothèque n'est nulle part | du contenu pédagogique à produire, pas seulement du code |
+| Contenu des entraînements : bibliothèque d'exercices, animations, programmes (la liste des entraînements, elle, est entrée par D74) | §5 « M04 performance physique » (pour la charge), et la bibliothèque n'est nulle part | du contenu pédagogique à produire, pas seulement du code |
 | Santé, blessures, rééducation, nutrition, hydratation | §5 « M08 santé/nutrition » | **données de santé** : un cadre RGPD bien plus lourd que le reste (TRD §9 dit « pas de données de santé ») |
-| XI Évolution : niveaux, XP, missions, quêtes, récompenses | §5 « M09 missions/XP (seules les séries entrent en V1) » | un moteur de progression et du contenu |
+| XI Évolution : niveaux, XP, missions, quêtes, récompenses | §5 « M09 missions/XP » (les séries de présence, seules prévues en V1, sont supprimées par D74) | un moteur de progression et du contenu |
 | Espace supporter, Shorts, actualités du club | §5 « P01 Shorts et espace supporter » | modération, hébergement vidéo, audience publique |
 | Finances, cotisations, licences, documents, logistique | §5 « M07 administration/finances » | comptabilité, conservation de documents |
 | Rôles préparateur physique, staff médical, communication | §5 « autres rôles » | une matrice de permissions à réécrire |
@@ -65,8 +65,8 @@ droits à l'image. Les afficher dans un produit vendu expose le club et toi.
 ## Ce qui est fait à la place
 
 Tout ce que le PRD contient et qui n'existait pas encore, construit module par module :
-présence et convocations, feuille de match, centre d'évaluation, mesure vidéo rattachée
-aux tentatives, classement interne, carte partageable, accueils staff et joueur.
+présence et convocations (supprimées depuis par D74), feuille de match, centre
+d'évaluation, mesure vidéo rattachée aux tentatives, classement interne, carte partageable, accueils staff et joueur.
 
 C'est la V1 promise au club pilote, et c'est elle qui doit tenir le 3 mars.
 
@@ -90,3 +90,12 @@ Notées le 28 novembre 2026, à partir de la règle de mise en page
   G, N, P, BP, BC, DB, points — ce qui est l'information utile sans le travail de saisie.
 - **Note globale et radar** (toutes les cartes joueur) : refusés par principe, pas par
   manque de temps. Voir `docs/specs/mise-en-page.md`.
+
+---
+
+## 29 novembre 2026 — ce que D74 a retiré
+
+Nassim a retiré du menu et de l'application le **suivi de présence** : convocations,
+réponses et motifs, pointage, taux et séries de présence, seuil de sélection, message
+WhatsApp. Les données déjà en base sont gardées, invisibles : si l'idée revient, elle
+repart de là, sans rien perdre. À rouvrir seulement sur demande de Nassim.

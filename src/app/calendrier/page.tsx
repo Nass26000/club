@@ -7,8 +7,7 @@ import { GrilleCalendrier } from "@/components/GrilleCalendrier";
 import { listerEquipes } from "@/lib/club/depot";
 import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
-import { repondreAMaConvocation } from "@/lib/presence/actions";
-import { listerEvenements, mesConvocations } from "@/lib/presence/depot";
+import { listerEvenements } from "@/lib/evenements/depot";
 import {
   estMois,
   libelleMois,
@@ -16,8 +15,8 @@ import {
   moisDe,
   moisPrecedent,
   moisSuivant,
-} from "@/lib/presence/grille";
-import { MOTIFS, type Convocation, type Evenement } from "@/lib/presence/types";
+} from "@/lib/evenements/grille";
+import type { Evenement } from "@/lib/evenements/types";
 import { formaterDate } from "@/lib/affichage";
 import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { personneConnectee } from "@/lib/supabase/serveur";
@@ -26,13 +25,10 @@ import { textes } from "@/textes/fr";
 export const metadata: Metadata = { title: textes.meta.titreCalendrier };
 export const dynamic = "force-dynamic";
 
-type Parametres = { equipe?: string; erreur?: string; repondu?: string; mois?: string };
+type Parametres = { equipe?: string; erreur?: string; mois?: string };
 
 /**
- * E13 — le calendrier de l'équipe.
- *
- * Un joueur y voit SES convocations et répond d'un bouton. C'est l'écran qu'il
- * ouvrira le plus souvent : il doit répondre en deux gestes, pas cinq.
+ * E13 — le calendrier de l'équipe : entraînements et matchs du mois.
  */
 export default async function PageCalendrier({
   searchParams,
@@ -54,13 +50,12 @@ export default async function PageCalendrier({
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
 
   // On lit TOUT avant de composer quoi que ce soit : React ne rend pas le JSX
   // tout de suite, donc un `try` qui entoure du JSX n'attrape rien.
   let equipes: Awaited<ReturnType<typeof listerEquipes>> = [];
   let evenements: Evenement[] = [];
-  let miennes: Map<string, Convocation> = new Map();
   let pasAJour = false;
   let souci: unknown = null;
 
@@ -69,7 +64,6 @@ export default async function PageCalendrier({
     const lus = await listerEvenements(clubId, { equipeId: parametres.equipe });
     pasAJour = lus.basePasAJour;
     evenements = lus.evenements;
-    if (!pasAJour) miennes = await mesConvocations(clubId);
   } catch (probleme) {
     souci = probleme;
   }
@@ -189,8 +183,6 @@ export default async function PageCalendrier({
             <CarteEvenement
               key={evenement.id}
               evenement={evenement}
-              mienne={miennes.get(evenement.id) ?? null}
-              passe={evenement.date < aujourdhui}
             />
           ))}
         </ul>
@@ -203,15 +195,7 @@ export default async function PageCalendrier({
   );
 }
 
-function CarteEvenement({
-  evenement,
-  mienne,
-  passe,
-}: {
-  evenement: Evenement;
-  mienne: Convocation | null;
-  passe: boolean;
-}) {
+function CarteEvenement({ evenement }: { evenement: Evenement }) {
   const annule = evenement.annuleLe !== null;
 
   return (
@@ -232,57 +216,6 @@ function CarteEvenement({
         <p className="mt-1 text-xs text-secondaire">{evenement.equipeNom}</p>
       </Link>
 
-      {mienne === null || annule ? null : (
-        <div className="mt-3 border-t border-secondaire/20 pt-3" data-test="ma-convocation">
-          <p className="text-xs text-secondaire">{textes.evenements.maReponse}</p>
-          <p className="mt-1 text-sm text-texte" data-test="etat-reponse">
-            {mienne.reponse === "oui"
-              ? textes.evenements.reponseOui
-              : mienne.reponse === "non"
-                ? `${textes.evenements.reponseNon}${
-                    mienne.motif === null ? "" : ` · ${textes.motifs[mienne.motif]}`
-                  }`
-                : textes.evenements.sansReponse}
-          </p>
-
-          {passe ? null : (
-            <div className="mt-3 flex flex-wrap gap-2">
-              <form action={repondreAMaConvocation}>
-                <input type="hidden" name="convocationId" value={mienne.id} />
-                <input type="hidden" name="reponse" value="oui" />
-                <button type="submit" className="bouton-principal" data-test="je-viens">
-                  {textes.evenements.jeViens}
-                </button>
-              </form>
-
-              <form action={repondreAMaConvocation} className="flex flex-wrap items-end gap-2">
-                <input type="hidden" name="convocationId" value={mienne.id} />
-                <input type="hidden" name="reponse" value="non" />
-                <div>
-                  <label className="etiquette" htmlFor={`motif-${mienne.id}`}>
-                    {textes.evenements.motifDeLAbsence}
-                  </label>
-                  <select
-                    id={`motif-${mienne.id}`}
-                    name="motif"
-                    className="champ"
-                    defaultValue={mienne.motif ?? "autre"}
-                  >
-                    {MOTIFS.map((motif) => (
-                      <option key={motif} value={motif}>
-                        {textes.motifs[motif]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <button type="submit" className="bouton-secondaire" data-test="je-ne-viens-pas">
-                  {textes.evenements.jeNeViensPas}
-                </button>
-              </form>
-            </div>
-          )}
-        </div>
-      )}
     </li>
   );
 }

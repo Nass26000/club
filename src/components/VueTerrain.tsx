@@ -9,7 +9,7 @@ export type JoueurSurLeTerrain = {
   nom: string;
   numero: number | null;
   postes: readonly string[];
-  /** Une ligne sous le nom : une mesure, un taux de présence, des minutes… */
+  /** Une ligne sous le nom : une mesure, des minutes… */
   detail?: string;
   /** Met la carte en avant : le joueur dont c'est la fiche, par exemple. */
   enAvant?: boolean;

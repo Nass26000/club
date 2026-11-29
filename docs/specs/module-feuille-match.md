@@ -31,13 +31,13 @@ Une table `feuille_match` : une ligne par joueur inscrit sur la feuille.
 
 Ce que la base refuse, pour que l'écran n'ait pas à y penser :
 
-- une feuille sur une **séance** : elle n'existe que pour un match (déclencheur, parce
+- une feuille sur un **entraînement** : elle n'existe que pour un match (déclencheur, parce
   qu'un `check` ne peut pas regarder une autre table) ;
 - sortir avant d'être entré ;
 - un titulaire qui entre après le coup d'envoi ;
 - des buts, des passes ou des cartons pour quelqu'un **qui n'est jamais entré** ;
 - deux lignes pour le même joueur sur le même match ;
-- un joueur qui n'est pas rattaché à l'équipe du match (même règle que les convocations) ;
+- un joueur qui n'est pas rattaché à l'équipe du match ;
 - plus de 2 cartons jaunes, plus de 20 buts, une minute au-delà de 120.
 
 ### `v_temps_jeu`
@@ -51,16 +51,17 @@ au bord du terrain.
 
 **E18 `/evenements/[id]/feuille`**, pour le staff de l'équipe. Sur un match :
 
-- la liste des convoqués, avec pour chacun : titulaire ou non, minute d'entrée, minute
-  de sortie, buts, passes décisives, cartons jaunes, carton rouge ;
-- tout s'enregistre d'un seul bouton, comme le pointage ;
+- les joueurs rattachés à l'équipe du match (D74 : plus de convocations), plus ceux
+  déjà portés sur la feuille, avec pour chacun : titulaire ou non, minute d'entrée,
+  minute de sortie, buts, passes décisives, cartons jaunes, carton rouge ;
+- tout s'enregistre d'un seul bouton ;
 - un rappel du score, saisi avec le bilan.
 
 Le lien vers la feuille n'apparaît que sur un match, et seulement pour le staff.
 
 ## Cas limites
 
-- **Feuille demandée sur une séance** → la base refuse, et l'écran ne propose pas le lien.
+- **Feuille demandée sur un entraînement** → la base refuse, et l'écran ne propose pas le lien.
 - **Joueur sur la feuille sans être entré** → remplaçant non utilisé : zéro minute, et la
   base interdit de lui compter un but.
 - **Match annulé** → ses lignes ne comptent pas dans le temps de jeu.
@@ -78,5 +79,5 @@ feuille, détection de plus de onze titulaires.
 un joueur lit sa ligne et aucune autre, et n'écrit rien ; isolement entre deux clubs ;
 `v_temps_jeu` ne montre à un joueur que ses propres chiffres.
 
-**Parcours** : créer un match, convoquer, remplir la feuille, vérifier le temps de jeu
+**Parcours** : créer un match, remplir la feuille, vérifier le temps de jeu
 sur la fiche du joueur.

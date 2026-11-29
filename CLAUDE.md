@@ -1,7 +1,7 @@
 # CLUB XI — Instructions pour Claude
 
 Application web responsive (téléphone d'abord) qui mesure l'effectif d'un club de foot,
-organise ses évaluations, suit la présence et tient la feuille de match.
+organise ses évaluations, organise les entraînements et tient la feuille de match.
 Pilote : un club de Régional 3 en France (seniors R3 + réserve). Semaine 0 : 3 mars 2027.
 
 Le porteur du projet (Nassim) ne code pas. Explique tes choix en français simple,
@@ -51,7 +51,7 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   seulement, jamais dans la liste ni la fenêtre de modification.
 - Progrès déclaré seulement si l'écart dépasse 2 × l'erreur type du protocole, sinon
   « incertain » (orange). Jamais de comparaison entre deux versions d'un protocole.
-- Rangs et séries de présence : calculés à la volée (vues SQL ou fonctions), jamais stockés.
+- Rangs : calculés à la volée (vues SQL ou fonctions), jamais stockés.
 - Charte figée : fond #050A09, accent #5AF502, bouton vert = texte noir. Violet et
   magenta interdits dans l'app. Aucun logo de ligue, compétition ou club tiers.
 - Mise en page : les 36 captures de `docs/specs/mise-en-page.md` sont le modèle, et

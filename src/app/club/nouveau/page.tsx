@@ -44,8 +44,8 @@ export default async function PageNouveauClub({
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
       <header className="mb-6">
-        <Link href="/contexte" className="text-sm text-secondaire underline">
-          {textes.contexte.titre}
+        <Link href="/accueil" className="text-sm text-secondaire underline">
+          {textes.accueil.titre}
         </Link>
         <h1 className="titre-ecran mt-2 text-accent">{textes.creationClub.titre}</h1>
         <p className="mt-1 text-sm text-secondaire">{textes.creationClub.sousTitre}</p>

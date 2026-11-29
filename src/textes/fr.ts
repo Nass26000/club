@@ -33,7 +33,7 @@ export const textes = {
       "Appuyez sur « Ajouter » : CLUB XI s'ouvre ensuite comme une application.",
     ],
     aideIphoneNote:
-      "Sur iPhone, les rappels de séance n'arrivent que si CLUB XI est sur l'écran d'accueil. Les rappels eux-mêmes arrivent au palier 4.",
+      "Sur iPhone, les rappels d'entraînement n'arrivent que si CLUB XI est sur l'écran d'accueil. Les rappels eux-mêmes arrivent au palier 4.",
   },
 
   // La barre du haut et son menu ☰ (D64).
@@ -44,12 +44,10 @@ export const textes = {
     accueil: "Accueil",
     effectif: "Effectif",
     calendrier: "Calendrier",
-    presence: "Présence",
+    entrainement: "Entraînement",
     evaluations: "Évaluations",
-    protocoles: "Bibliothèque de tests",
     statistiques: "Statistiques du club",
     labo: "Laboratoire vidéo",
-    contexte: "Changer de club ou de rôle",
     creerClub: "Créer un club",
     parametres: "Réglages du club",
   },
@@ -62,10 +60,7 @@ export const textes = {
 
     // --- E03, accueil du staff ---
     titreProchains: "Prochains rendez-vous",
-    aucunProchain: "Aucune séance ni match à venir.",
-    convoques: "convoqués",
-    sansReponse: "sans réponse",
-    tousOntRepondu: "Tout le monde a répondu.",
+    aucunProchain: "Aucun entraînement ni match à venir.",
     titreAlertes: "À faire",
     aucuneAlerte: "Rien qui demande votre attention.",
     journeesNonPubliees: "journée(s) d'évaluation pas encore publiée(s)",
@@ -80,23 +75,12 @@ export const textes = {
 
     // --- E04, accueil du joueur ---
     titreProchainRendezVous: "Votre prochain rendez-vous",
-    aucuneConvocation: "Vous n'êtes convoqué à rien pour l'instant.",
+    aucunRendezVous: "Aucun entraînement ni match à venir pour vos équipes.",
+    voirRendezVous: "Voir le détail",
     sansFiche: "Vous n'avez pas encore de fiche dans ce club.",
     sansFicheAide:
       "C'est l'éducateur qui la crée, puis qui la relie à votre compte. Rien à faire de votre côté.",
-    vousAvezRepondu: "Vous avez répondu",
-    vousNAvezPasRepondu: "Vous n'avez pas encore répondu.",
-    repondre: "Répondre à la convocation",
     titreSuivantes: "Ensuite",
-    titreMaPresence: "Votre présence",
-    maSerie: "Séances d'affilée",
-    monTaux: "Sur les quatre dernières semaines",
-    seuilDeLEquipe: "Barre fixée par l'éducateur",
-    auDessusDuSeuil: "Vous êtes au-dessus de la barre.",
-    enDessousDuSeuil:
-      "Vous êtes en dessous de la barre. Ce n'est pas une sanction : la décision reste celle de l'éducateur.",
-    pasDeSeuil: "Aucune barre n'est fixée : personne n'est « en dessous ».",
-    pasDeTaux: "Pas encore de séance pointée : vous n'avez pas de taux, et ce n'est pas un zéro.",
     boutonDeconnexion: "Se déconnecter",
     sansNom: "Sans nom",
     clubActif: "Club actif",
@@ -167,9 +151,7 @@ export const textes = {
       "Cette partie de l'application attend une migration qui n'a pas encore été jouée dans Supabase. La liste des migrations à jouer, dans l'ordre, est dans docs/APPLIQUER-UNE-MIGRATION.md.",
     accesResponsableSeulement:
       "Cet écran est réservé au responsable du club. Si vous pensez que c'est une erreur, demandez-lui de changer votre rôle.",
-    aucunClubActif: "Choisissez d'abord un club.",
-    contexteInconnu:
-      "Ce club n'est pas dans votre liste. Il a peut-être changé depuis l'affichage de cette page : choisissez-en un ci-dessous.",
+    aucunClubActif: "Vous n'appartenez à aucun club pour l'instant.",
     nomDeClubInvalide: "Donnez un nom au club, de 80 caractères au plus.",
     nomDeSaisonInvalide: "Donnez un nom à la saison, de 60 caractères au plus.",
     nomDEquipeInvalide: "Donnez un nom à l'équipe, de 60 caractères au plus.",
@@ -186,17 +168,9 @@ export const textes = {
     dateDansLeFutur: "Une date de naissance ne peut pas être dans le futur.",
     dateTropAncienne: "Cette date de naissance remonte à plus de cent ans. Vérifiez-la.",
     evenementInvalide:
-      "Cette séance ne peut pas être enregistrée : vérifiez l'équipe, la date et l'heure.",
-    seuilInvalide: "Le seuil doit être entre 0 et 100 %, sur 1 à 52 semaines.",
-    dejaConvoque: "Ce joueur est déjà convoqué à cet événement.",
-    convocationInconnue:
-      "Cette convocation n'existe pas, ou elle ne vous concerne pas.",
-    seanceDejaPointee:
-      "L'entraîneur a déjà pointé cette séance : votre réponse ne la change plus. Parlez-lui si le pointage est faux.",
+      "Cet entraînement ou ce match ne peut pas être enregistré : vérifiez l'équipe, la date et l'heure.",
     joueurHorsDeLEquipe:
       "Ce joueur n'est pas rattaché à l'équipe de cet événement. Rattachez-le depuis sa fiche d'abord.",
-    seuilDejaRegle:
-      "Un seuil est déjà réglé pour cette équipe. Modifiez-le au lieu d'en créer un second.",
     consentementDateDansLeFutur: "Un consentement ne peut pas être daté du futur.",
     rattachementEnDouble:
       "Ce joueur est déjà dans cette équipe sur cette période. Retirez-le d'abord si vous voulez changer les dates.",
@@ -281,14 +255,6 @@ export const textes = {
     les_deux: "Les deux",
   },
 
-  motifs: {
-    travail_horaires: "Travail ou horaires",
-    blesse: "Blessé",
-    transport: "Transport",
-    personnel: "Raison personnelle",
-    autre: "Autre",
-  },
-
   effectif: {
     titre: "Effectif",
     sousTitre: "Liste des joueurs du club",
@@ -313,10 +279,9 @@ export const textes = {
       "Crée 40 joueurs inventés, répartis entre les deux équipes, pour voir l'application vivre. À remplacer par votre vrai effectif : vous pourrez les modifier ou les supprimer un par un.",
     sansEquipe: "Sans équipe",
     numeroDoublon: "Numéro en double dans l'équipe",
-    lienMaquette: "Voir la maquette (présence, résultats, temps de jeu)",
+    lienMaquette: "Voir la maquette (résultats, temps de jeu)",
     lienMaquetteAide:
-      "La présence, les résultats et le temps de jeu ne sont pas encore en service. La maquette, sur des joueurs inventés, montre à quoi ils ressembleront.",
-    presence: "Présence",
+      "Les résultats et le temps de jeu ne sont pas encore en service. La maquette, sur des joueurs inventés, montre à quoi ils ressembleront.",
     matchs: "Matchs",
   },
 
@@ -613,7 +578,7 @@ export const textes = {
     suivante: "Page suivante",
     confirmerSuppressionTitre: "Supprimer définitivement ce joueur ?",
     confirmerSuppressionTexte:
-      "Sa fiche, ses mesures, ses notes, sa présence et ses lignes de feuille de match seront effacées, sans retour possible. Pour garder l'historique, archivez-le plutôt.",
+      "Sa fiche, ses mesures, ses notes et ses lignes de feuille de match seront effacées, sans retour possible. Pour garder l'historique, archivez-le plutôt.",
     confirmerSuppressionSaisie: "Tapez SUPPRIMER pour confirmer",
     confirmerSuppressionBouton: "Supprimer définitivement",
     confirmerArchivage: "Archiver ce joueur ? Il sort des compositions mais garde tout son historique.",
@@ -686,7 +651,7 @@ export const textes = {
     par: "par",
     mesuresCentre: "Mesures du centre d'évaluation",
     progressionAide:
-      "Ce que CLUB XI suit vraiment : la présence aux séances et les mesures du centre d'évaluation.",
+      "Ce que CLUB XI suit vraiment : les mesures du centre d'évaluation et le temps de jeu.",
     photoApresCreation: "La photo s'ajoute une fois la fiche créée.",
     consentements: "Consentements",
     consentementDonnees: "Le joueur a donné son accord pour le traitement de ses données.",
@@ -838,13 +803,6 @@ export const textes = {
     chargement: "Chargement…",
     indisponible: "Ces informations ne sont pas disponibles pour le moment.",
     aucuneDimension: "Le club n'a encore choisi aucune dimension à mesurer.",
-    titrePresence: "Présence aux séances",
-    tauxSaison: "Saison",
-    tauxQuatreSemaines: "4 dernières semaines",
-    serie: "Série en cours",
-    seances: "séances",
-    seance: "séance",
-    jamaisPointe: "Jamais pointé",
     titreTempsDeJeu: "Temps de jeu",
     matchsJoues: "Matchs",
     minutes: "Minutes",
@@ -910,12 +868,6 @@ export const textes = {
     incertainAide:
       "L'écart est plus petit que deux fois l'erreur type du test : on ne peut pas conclure.",
     avant: "avant",
-    titrePresence: "Présence",
-    tauxSaison: "Sur la période",
-    tauxQuatreSemaines: "4 dernières semaines",
-    serie: "Séances d'affilée",
-    serieAide: "Une absence pour blessure ne casse pas la série.",
-    seancesSuivies: "Séances suivies",
     titreJeu: "Temps de jeu",
     minutes: "Minutes jouées",
     matchsJoues: "Matchs joués",
@@ -992,21 +944,6 @@ export const textes = {
   categories: {
     seniors_r3: "Seniors R3",
     reserve: "Réserve",
-  },
-
-  // E02 — choix du club et du rôle actif
-  contexte: {
-    titre: "Mes clubs",
-    sousTitre:
-      "Vous pouvez appartenir à plusieurs clubs et y tenir plusieurs rôles. Choisissez celui dans lequel vous travaillez.",
-    actif: "Club actif",
-    choisir: "Travailler dans ce club",
-    role: "Rôle",
-    aucuneAdhesion: "Vous n'appartenez à aucun club.",
-    aucuneAdhesionAide:
-      "Créez le vôtre, ou ouvrez le lien d'invitation que votre club vous a envoyé.",
-    creerUnClub: "Créer un club",
-    retourAccueil: "Accueil",
   },
 
   // Création d'un club
@@ -1128,12 +1065,12 @@ export const textes = {
   },
 
 
-  // Module Présence (E13 à E16)
+  // Événements : entraînements et matchs (calendrier, Entraînement, feuille de match)
   evenements: {
     moisPrecedent: "Mois précédent",
     moisSuivant: "Mois suivant",
     legendeGrille:
-      "Le score pour un match joué, « D » ou « E » pour un match à venir selon qu'il se joue à domicile ou à l'extérieur, une pastille bleue pour une séance.",
+      "Le score pour un match joué, « D » ou « E » pour un match à venir selon qu'il se joue à domicile ou à l'extérieur, une pastille bleue pour un entraînement.",
     matchCourt: "M",
     domicileCourt: "D",
     exterieurCourt: "E",
@@ -1147,69 +1084,54 @@ export const textes = {
     aLExterieur: "À l'extérieur",
     lieuNonPrecise: "Non précisé",
     titreCalendrier: "Calendrier",
-    sousTitreCalendrier: "Les séances et les matchs de l'équipe.",
+    sousTitreCalendrier: "Les entraînements et les matchs de l'équipe.",
     aVenir: "À venir",
     passes: "Passés",
-    aucun: "Aucune séance ni match pour l'instant.",
+    aucun: "Aucun entraînement ni match pour l'instant.",
     aucunAVenir: "Rien de prévu pour le moment.",
-    seance: "Séance",
+    seance: "Entraînement",
     match: "Match",
     contre: "contre",
     a: "à",
     annule: "Annulé",
     annuler: "Annuler l'événement",
     retablir: "Rétablir l'événement",
-    annuleAide:
-      "Un événement annulé ne compte ni en présence ni en absence, pour personne.",
+    annuleAide: "Un événement annulé reste visible, barré, pour garder l'historique.",
 
-    nouveau: "Nouvelle séance ou match",
-    sousTitreNouveau: "Vous pourrez convoquer juste après.",
+    nouveau: "Nouvel entraînement ou match",
     champType: "Type",
     champEquipe: "Équipe",
     champDate: "Date",
     champHeure: "Heure",
     champLieu: "Lieu",
-    champObjectif: "Objectif de la séance",
+    champObjectif: "Objectif",
     champAdversaire: "Adversaire",
     creer: "Créer",
 
-    convoquer: "Convoquer toute l'équipe",
-    convoquerAide:
-      "Convoque tous les joueurs rattachés à l'équipe. Ceux qui le sont déjà ne le sont pas deux fois.",
-    convoques: "Convoqués",
-    aucunConvoque: "Personne n'est encore convoqué.",
-    partagerWhatsApp: "Partager sur WhatsApp",
-    partagerAide:
-      "Ouvre WhatsApp avec le message déjà écrit. Vous choisissez le groupe et vous envoyez.",
-
-    maReponse: "Ma réponse",
-    saisirPour: "Saisir sa réponse",
-    saisirPourAide:
-      "Pour un joueur qui n'a pas de compte : vous répondez à sa place, et le journal garde qui l'a fait.",
-    dejaPointe: "Déjà pointé",
-    jeViens: "Je viens",
-    jeNeViensPas: "Je ne viens pas",
-    changerMaReponse: "Changer ma réponse",
-    reponseOui: "Présent annoncé",
-    reponseNon: "Absence annoncée",
-    sansReponse: "Sans réponse",
-    reponseTardive: "Répondu après l'événement : la réponse n'a plus servi à préparer.",
-    motifDeLAbsence: "Motif",
-
-    pointage: "Pointage",
-    sousTitrePointage: "Qui était là. C'est ce pointage qui compte dans les taux.",
-    pointagePourPlusTard: "Cet événement n'a pas encore eu lieu.",
-    present: "Présent",
-    absent: "Absent",
-    retard: "Retard",
-    minutes: "min",
-    enregistrerPointage: "Enregistrer le pointage",
     bilan: "Bilan",
     bilanAide: "Ce qui s'est passé, pour s'en souvenir. Visible du staff seulement.",
     score: "Score",
     scorePour: "Nous",
     scoreContre: "Eux",
     enregistrerBilan: "Enregistrer le bilan",
+  },
+
+  // Entraînement (D74) : les entraînements d'une équipe
+  entrainement: {
+    titre: "Entraînement",
+    sousTitre: "Les entraînements de l'équipe, à venir et passés.",
+    programmer: "Programmer un entraînement",
+    aVenir: "À venir",
+    passes: "Passés",
+    aucunAVenir: "Aucun entraînement programmé pour le moment.",
+    aucunPasse: "Aucun entraînement passé pour l'instant.",
+    annule: "Annulé",
+    pasDeBilan: "Pas de bilan",
+    aucunAVenirStaff: "Programmez-en un avec le bouton ci-dessus.",
+    passesLimites: "Seuls les 20 entraînements passés les plus récents sont affichés.",
+    toutesEquipes: "Toutes les équipes",
+    aucuneEquipe:
+      "Vous n'êtes rattaché à aucune équipe pour l'instant : il n'y a pas d'entraînement à afficher. L'éducateur vous ajoutera à la vôtre.",
   },
 
   feuille: {
@@ -1227,9 +1149,9 @@ export const textes = {
     jaunes: "Jaunes",
     rouge: "Rouge",
     enregistrer: "Enregistrer la feuille",
-    aucunConvoque:
-      "Personne n'est convoqué à ce match. Convoquez d'abord, puis revenez ici.",
-    pasUnMatch: "Cet événement est une séance : il n'y a pas de feuille de match.",
+    aucunJoueurEquipe:
+      "Aucun joueur n'est rattaché à l'équipe de ce match. Rattachez-les depuis l'Effectif, puis revenez ici.",
+    pasUnMatch: "Cet événement est un entraînement : il n'y a pas de feuille de match.",
     total: "Total",
     titulaires: "titulaires",
     entres: "entrés en jeu",
@@ -1241,31 +1163,6 @@ export const textes = {
     matchsJoues: "Matchs joués",
     commeTitulaire: "dont titulaire",
     aucunMatch: "Aucun match joué pour l'instant.",
-  },
-
-  presence: {
-    titre: "Présence",
-    sousTitre: "Taux, séries et seuil de sélection de l'équipe.",
-    joueur: "Joueur",
-    tauxSaison: "Sur la saison",
-    tauxQuatreSemaines: "4 semaines",
-    serie: "Série",
-    serieAide: "Séances suivies d'affilée. Une absence pour blessure ne la casse pas.",
-    jamaisConvoque: "Jamais convoqué",
-    surNSeances: "sur",
-    seances: "séances",
-    auDessus: "Au-dessus du seuil",
-    enDessous: "En dessous du seuil",
-    aucunJoueur: "Aucun joueur dans cette équipe.",
-
-    titreSeuil: "Seuil de sélection",
-    sousTitreSeuil:
-      "La barre que vous vous fixez. L'application ne refusera jamais une convocation : la décision reste la vôtre.",
-    seuilNonRegle: "Aucun seuil réglé : personne n'est « en dessous ».",
-    champSeuil: "Seuil de présence (%)",
-    champPeriode: "Sur combien de semaines",
-    semaines: "semaines",
-    enregistrerSeuil: "Enregistrer le seuil",
   },
 
   groupes: {
@@ -1304,10 +1201,10 @@ export const textes = {
   },
 
   protocoles: {
-    titre: "Bibliothèque de tests",
+    titre: "Tests",
     sousTitre:
       "Les tests du club, avec leur matériel, leurs consignes et leur erreur type. Un test qui a servi ne se modifie plus : on en crée une version.",
-    aucun: "Aucun test dans la bibliothèque. Le premier vous attend.",
+    aucun: "Aucun test pour l'instant. Le premier vous attend.",
     nouveau: "Nouveau test",
     modifier: "Modifier",
     nouvelleVersion: "Créer la version suivante",
@@ -1341,8 +1238,10 @@ export const textes = {
   },
 
   journees: {
-    titre: "Journées d'évaluation",
+    titre: "Évaluations",
     sousTitre: "Une journée, trois ateliers, un évaluateur par atelier.",
+    ongletJournees: "Journées",
+    ongletTests: "Tests",
     aucune: "Aucune journée d'évaluation. La première vous attend.",
     nouvelle: "Nouvelle journée",
     modifier: "Modifier cette journée",
@@ -1379,7 +1278,7 @@ export const textes = {
       "Une fois publiée, chaque joueur voit ses mesures et son rang — et plus rien ne bouge. Pour corriger, il faudra dépublier.",
     brouillonAide: "Tant que la journée n'est pas publiée, les joueurs ne voient rien.",
     pasEvaluateur: "Vous ne tenez pas cet atelier : la saisie est réservée à son évaluateur.",
-    aucunProtocole: "Créez d'abord un test dans la bibliothèque.",
+    aucunProtocole: "Créez d'abord un test dans l'onglet « Tests ».",
   },
 
   saisie: {
@@ -1532,17 +1431,16 @@ export const textes = {
     titreConnexion: "Connexion · CLUB XI",
     titreAccueil: "Accueil · CLUB XI",
     titreLabo: "Mesure d'une détente · CLUB XI",
-    titreContexte: "Mes clubs · CLUB XI",
     titreCreationClub: "Créer un club · CLUB XI",
     titreParametres: "Paramètres du club · CLUB XI",
     titreInvitation: "Invitation · CLUB XI",
     titreNouveauJoueur: "Nouveau joueur · CLUB XI",
     titreCalendrier: "Calendrier · CLUB XI",
-    titreEvenement: "Séance · CLUB XI",
-    titreNouvelEvenement: "Nouvelle séance · CLUB XI",
-    titrePresence: "Présence · CLUB XI",
+    titreEvenement: "Entraînement ou match · CLUB XI",
+    titreNouvelEvenement: "Nouvel entraînement ou match · CLUB XI",
+    titreEntrainement: "Entraînement · CLUB XI",
     titreFeuille: "Feuille de match · CLUB XI",
-    titreProtocoles: "Bibliothèque de tests · CLUB XI",
+    titreProtocoles: "Tests · Évaluations · CLUB XI",
     titreNouveauProtocole: "Nouveau test · CLUB XI",
     titreJournees: "Journées d'évaluation · CLUB XI",
     titreJournee: "Journée d'évaluation · CLUB XI",

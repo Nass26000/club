@@ -11,7 +11,7 @@ import {
   moisSuivant,
   nombreDeJours,
   resultatDuMatch,
-} from "@/lib/presence/grille";
+} from "@/lib/evenements/grille";
 
 /**
  * La grille mensuelle du calendrier. Un calcul de dates se trompe toujours aux

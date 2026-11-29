@@ -2,85 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   classer,
-  fenetreGlissante,
   lireProgression,
-  seriePresence,
-  tauxPresence,
   tempsDeJeu,
 } from "@/lib/metier";
-
-describe("taux de présence", () => {
-  it("compte les présents sur les convoqués", () => {
-    expect(
-      tauxPresence([
-        { present: true, motif: null, date: "2026-11-03" },
-        { present: true, motif: null, date: "2026-11-05" },
-        { present: false, motif: "transport", date: "2026-11-10" },
-        { present: true, motif: null, date: "2026-11-12" },
-      ])
-    ).toBeCloseTo(75, 6);
-  });
-
-  it("rend null plutôt que 0 % pour quelqu'un jamais convoqué", () => {
-    expect(tauxPresence([])).toBeNull();
-  });
-});
-
-describe("fenêtre glissante", () => {
-  it("ne garde que les 4 dernières semaines", () => {
-    const pointages = [
-      { present: true, motif: null, date: "2026-09-01" },
-      { present: true, motif: null, date: "2026-11-10" },
-      { present: false, motif: "autre" as const, date: "2026-11-20" },
-    ];
-    const recents = fenetreGlissante(pointages, "2026-11-23", 4);
-    expect(recents.map((pointage) => pointage.date)).toEqual(["2026-11-10", "2026-11-20"]);
-  });
-});
-
-describe("bornes exactes de la fenêtre de 4 semaines", () => {
-  it("inclut le 28e jour et exclut le 29e", () => {
-    const pointages = [
-      { present: true, motif: null, date: "2026-10-26" }, // 28 jours avant : dehors
-      { present: true, motif: null, date: "2026-10-27" }, // 27 jours avant : dedans
-      { present: true, motif: null, date: "2026-11-23" }, // le jour même : dedans
-    ];
-    const recents = fenetreGlissante(pointages, "2026-11-23", 4);
-    expect(recents.map((pointage) => pointage.date)).toEqual(["2026-10-27", "2026-11-23"]);
-  });
-});
-
-describe("série de présence (XI-06)", () => {
-  it("compte les séances suivies d'affilée en remontant", () => {
-    expect(
-      seriePresence([
-        { present: false, motif: "autre", date: "2026-11-01" },
-        { present: true, motif: null, date: "2026-11-05" },
-        { present: true, motif: null, date: "2026-11-10" },
-      ])
-    ).toBe(2);
-  });
-
-  it("une absence pour blessure ne casse pas la série", () => {
-    expect(
-      seriePresence([
-        { present: true, motif: null, date: "2026-11-01" },
-        { present: false, motif: "blesse", date: "2026-11-05" },
-        { present: true, motif: null, date: "2026-11-10" },
-      ])
-    ).toBe(2);
-  });
-
-  it("une absence pour un autre motif casse la série", () => {
-    expect(
-      seriePresence([
-        { present: true, motif: null, date: "2026-11-01" },
-        { present: false, motif: "travail_horaires", date: "2026-11-05" },
-        { present: true, motif: null, date: "2026-11-10" },
-      ])
-    ).toBe(1);
-  });
-});
 
 describe("temps de jeu", () => {
   it("additionne les minutes et ignore les joueurs non entrés", () => {

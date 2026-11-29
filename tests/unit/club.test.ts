@@ -29,6 +29,7 @@ function adhesion(partielle: Partial<Adhesion> & { id: string }): Adhesion {
     equipeNom: null,
     debut: "2026-07-01",
     fin: null,
+    creeLe: "2026-07-01T10:00:00+00:00",
     ...partielle,
   };
 }
@@ -44,30 +45,35 @@ describe("contexte actif (S-03)", () => {
   });
   const toutes = [joueurClubB, entraineurClubA];
 
-  it("suit le cookie quand il désigne une adhésion existante", () => {
-    expect(adhesionActive(toutes, "b")?.id).toBe("b");
-    expect(adhesionActive(toutes, "a")?.id).toBe("a");
+  it("prend le club rejoint le plus récemment, même avec un rôle plus bas (PRD S-03)", () => {
+    // Entraîneur dans le club A, puis devenu joueur dans le club B : il est dans B, en joueur.
+    const entraineurA = adhesion({ id: "a", role: "entraineur", clubId: "A", debut: "2026-07-01" });
+    const joueurB = adhesion({ id: "b", role: "joueur", clubId: "B", debut: "2026-10-01" });
+    expect(adhesionActive([entraineurA, joueurB])?.id).toBe("b");
+    expect(adhesionActive([joueurB, entraineurA])?.id).toBe("b");
   });
 
-  it("ignore un cookie qui désigne un club qu'on a quitté", () => {
-    // Le cas qui compte : si on gardait ce club, on resterait sur les données
-    // d'un club dont on n'est plus membre.
-    expect(adhesionActive(toutes, "club-oublie")?.id).toBe("a");
+  it("dans ce club, prend le rôle le plus élevé (responsable et joueur → responsable)", () => {
+    const joueur = adhesion({ id: "j", role: "joueur", debut: "2026-10-01" });
+    const responsable = adhesion({ id: "r", role: "responsable", debut: "2026-07-01" });
+    expect(adhesionActive([joueur, responsable])?.id).toBe("r");
   });
 
-  it("sans cookie, prend le rôle le plus large", () => {
-    expect(adhesionActive(toutes, undefined)?.id).toBe("a");
-    expect(adhesionActive(toutes, "")?.id).toBe("a");
+  it("le même jour, prend le club rejoint en dernier", () => {
+    const alpha = adhesion({ id: "alpha", role: "responsable", clubId: "alpha", creeLe: "2026-11-29T10:00:00+00:00" });
+    const bravo = adhesion({ id: "bravo", role: "responsable", clubId: "bravo", creeLe: "2026-11-29T10:05:00+00:00" });
+    expect(adhesionActive([alpha, bravo])?.id).toBe("bravo");
+    expect(adhesionActive([bravo, alpha])?.id).toBe("bravo");
   });
 
   it("rend null quand la personne n'appartient à aucun club", () => {
-    expect(adhesionActive([], "peu-importe")).toBeNull();
-    expect(adhesionActive([], undefined)).toBeNull();
+    expect(adhesionActive([])).toBeNull();
   });
 
-  it("trie responsable, puis entraîneur, puis joueur", () => {
+  it("dans un même club, trie responsable, puis entraîneur, puis joueur", () => {
     const responsable = adhesion({ id: "r", role: "responsable" });
-    const ordonnees = trierAdhesions([joueurClubB, entraineurClubA, responsable]);
+    const joueur = adhesion({ id: "j", role: "joueur" });
+    const ordonnees = trierAdhesions([joueur, entraineurClubA, responsable]);
     expect(ordonnees.map((element) => element.role)).toEqual([
       "responsable",
       "entraineur",

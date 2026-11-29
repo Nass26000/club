@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
  *
  *  - E03, le staff : ce qu'il y a à faire — prochains rendez-vous, réponses qui
  *    manquent, journées pas encore publiées ;
- *  - E04, le joueur : son prochain rendez-vous, sa réponse, sa présence.
+ *  - E04, le joueur : ses prochains rendez-vous et ses résultats.
  *
  * Le rôle actif est celui choisi dans E02, pas « un rôle quelconque dans ce
  * club » : quelqu'un qui est responsable ET joueur, et qui choisit sa ligne

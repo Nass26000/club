@@ -10,8 +10,8 @@ import { lireCompositionEnregistree, lireEffectif, type JoueurEffectif } from "@
 import type { Composition, LigneComposition } from "@/lib/effectif/types";
 import { aujourdhuiAParis, matchDeReference, repartir } from "@/lib/joueurs/composition";
 import { messageErreur } from "@/lib/messages";
-import { listerConvocations, listerEvenements } from "@/lib/presence/depot";
-import { lireFeuille } from "@/lib/presence/feuille";
+import { listerEvenements } from "@/lib/evenements/depot";
+import { lireFeuille } from "@/lib/evenements/feuille";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -46,7 +46,7 @@ export default async function PageEffectif({
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
 
   let donnees;
   try {
@@ -143,14 +143,10 @@ async function compositionInitiale(
   const { evenements } = await listerEvenements(clubId, { equipeId }).catch(() => ({ evenements: [] }));
   const match = matchDeReference(evenements, aujourdhuiAParis());
   if (match !== null) {
-    const [feuille, convocations] = await Promise.all([
-      lireFeuille(match.id).catch(() => []),
-      listerConvocations(match.id).catch(() => []),
-    ]);
+    const feuille = await lireFeuille(match.id).catch(() => []);
     const { titulaires, remplacants } = repartir(
       joueurs.map((joueur) => ({ id: joueur.id })),
-      feuille,
-      convocations
+      feuille
     );
     if (titulaires.length > 0) {
       const lignes: LigneComposition[] = [

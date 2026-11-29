@@ -5,15 +5,15 @@ import { redirect } from "next/navigation";
 import { VueTerrain } from "@/components/VueTerrain";
 import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
-import { enregistrerLaFeuille } from "@/lib/presence/actions";
+import { enregistrerLaFeuille } from "@/lib/evenements/actions";
 import { listerJoueurs } from "@/lib/joueurs/depot";
-import { lireEvenement, listerConvocations } from "@/lib/presence/depot";
+import { lireEvenement } from "@/lib/evenements/depot";
 import {
   lireFeuille,
   minutesJouees,
   totalFeuille,
   type LigneFeuille,
-} from "@/lib/presence/feuille";
+} from "@/lib/evenements/feuille";
 import { formaterDate } from "@/lib/affichage";
 import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { formaterNombre } from "@/lib/metier";
@@ -49,10 +49,10 @@ export default async function PageFeuille({
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
 
   let evenement: Awaited<ReturnType<typeof lireEvenement>> = null;
-  let convocations: Awaited<ReturnType<typeof listerConvocations>> = [];
+  let effectif: Awaited<ReturnType<typeof listerJoueurs>>["joueurs"] = [];
   let feuille: LigneFeuille[] = [];
   let postesParJoueur = new Map<string, string[]>();
   let souci: unknown = null;
@@ -60,12 +60,11 @@ export default async function PageFeuille({
   try {
     evenement = await lireEvenement(id, clubId);
     if (evenement !== null) {
-      convocations = await listerConvocations(id);
       feuille = await lireFeuille(id);
-      // Les postes, pour placer la composition sur le terrain.
-      const effectif = await listerJoueurs(clubId);
+      // Les joueurs, pour proposer ceux de l'équipe et placer la composition.
+      effectif = (await listerJoueurs(clubId)).joueurs;
       postesParJoueur = new Map(
-        effectif.joueurs.map(({ joueur }) => [joueur.id, [...joueur.postes]])
+        effectif.map(({ joueur }) => [joueur.id, [...joueur.postes]])
       );
     }
   } catch (probleme) {
@@ -106,14 +105,20 @@ export default async function PageFeuille({
   });
   if (droit !== true) redirect(`/evenements/${id}`);
 
-  // Une ligne par convoqué, déjà remplie quand elle existe.
+  // Une ligne par joueur de l'équipe, plus ceux déjà portés sur la feuille et
+  // qui n'y sont plus rattachés ; déjà remplie quand elle existe. La base ne
+  // laisse de toute façon écrire que des joueurs de l'équipe du match.
   const parJoueur = new Map(feuille.map((ligne) => [ligne.joueurId, ligne]));
-  const lignes = convocations.map((convocation) => {
-    const existante = parJoueur.get(convocation.joueurId);
+  const deLEquipe = effectif
+    .filter(({ equipes }) => equipes.some((equipe) => equipe.id === evenement.equipeId))
+    .map(({ joueur }) => ({ joueurId: joueur.id, joueurNom: `${joueur.prenom} ${joueur.nom}`, numero: joueur.numero }));
+  const dejaPortes = feuille
+    .filter((ligne) => !deLEquipe.some((joueur) => joueur.joueurId === ligne.joueurId))
+    .map((ligne) => ({ joueurId: ligne.joueurId, joueurNom: ligne.joueurNom, numero: ligne.numero }));
+  const lignes = [...deLEquipe, ...dejaPortes].map((joueur) => {
+    const existante = parJoueur.get(joueur.joueurId);
     return {
-      joueurId: convocation.joueurId,
-      joueurNom: convocation.joueurNom,
-      numero: convocation.numero,
+      ...joueur,
       titulaire: existante?.titulaire ?? false,
       minuteEntree: existante?.minuteEntree ?? null,
       minuteSortie: existante?.minuteSortie ?? null,
@@ -184,8 +189,8 @@ export default async function PageFeuille({
       )}
 
       {lignes.length === 0 ? (
-        <p className="panneau text-sm text-secondaire" data-test="aucun-convoque">
-          {textes.feuille.aucunConvoque}
+        <p className="panneau text-sm text-secondaire" data-test="aucun-joueur-equipe">
+          {textes.feuille.aucunJoueurEquipe}
         </p>
       ) : (
         <form action={enregistrerLaFeuille} className="space-y-4" data-test="formulaire-feuille">

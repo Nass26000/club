@@ -70,7 +70,7 @@ export default async function PageJournee({
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
 
   let journee: Journee | null = null;
   let ateliers: Atelier[] = [];

@@ -25,7 +25,7 @@ import {
 import { nomDuPays } from "@/lib/joueurs/pays";
 import { ChoixPhoto } from "@/components/ChoixPhoto";
 import { Portrait } from "@/components/PortraitJoueur";
-import { lireTempsDeJeu } from "@/lib/presence/feuille";
+import { lireTempsDeJeu } from "@/lib/evenements/feuille";
 import {
   ageALaDate,
   consentementParentalManquant,
@@ -58,7 +58,7 @@ type Parametres = { modifier?: string; enregistre?: string; erreur?: string; pho
  * joueur n'existe pas ». On ne dit JAMAIS « vous n'avez pas le droit » : ce
  * serait confirmer que la fiche existe.
  *
- * Les résultats, la présence et le temps de jeu arrivent aux paliers 4, 4b
+ * Les résultats et le temps de jeu arrivent aux paliers 4, 4b
  * et 5. La maquette (`/demo/joueurs/…`) montre à quoi ils ressembleront.
  */
 export default async function PageFicheJoueur({
@@ -84,7 +84,7 @@ export default async function PageFicheJoueur({
       </Cadre>
     );
   }
-  if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+  if (clubId === null) redirect("/accueil");
 
   let fiche;
   try {
