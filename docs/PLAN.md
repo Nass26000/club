@@ -22,7 +22,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Module | Écrans | Ce qui marche | Ce qui manque |
 |---|---|---|---|
 | Comptes et clubs | E01, E02, E05 | inscription, invitation par lien, équipes, saison, rôles, journal | une issue pour un club sans responsable (question 14) |
-| Effectif et fiches | E06, E07 | fiches, profil mesuré, « non évalué » ; onglets **Gestion d'équipe** (terrain des titulaires, bandeaux Remplaçants et Réservistes, D66) et **Liste** ; **fenêtre joueur** (photo, drapeau, mesures, présence, temps de jeu) ; photo et nationalité sur la fiche (D65) | essai d'une vraie photo prise au téléphone ; matchs joués à chaque poste |
+| Effectif et fiches | E06, E07 | **refonte du 29 nov. (D67 à D71)** : onglets Gestion d'équipe (formation, terrain, échanges au toucher et par glisser-déposer, capitaine, composition enregistrée sans calendrier) et Liste (recherche, filtres combinés, pagination, archiver, restaurer, supprimer) ; pop-up sportive ; fenêtre de création et modification à sections ; notes sur 99 saisies, état du joueur, disponibilité | **migration 0010 à jouer** ; matchs joués à chaque poste ; essai sur un vrai téléphone |
 | Présence | E13 à E16 | grille mensuelle, convocations, réponse avec motif, pointage, bilan, taux (4 semaines et saison), séries, seuil de sélection, message WhatsApp | **notifications et e-mails**, taux de l'équipe entière, en-tête à onglets hors calendrier |
 | Feuille de match | E18 | composition sur le terrain, minutes, buts, passes, cartons, score | bandeau « Remplaçants » et « Réservistes », essai sur un match réel |
 | Centre d'évaluation | E08 à E12, E17, E19 | tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
@@ -36,9 +36,11 @@ de permissions tournent pour de vrai contre Supabase « dev ».
 
 ### L'état de la base
 
-Les **neuf migrations sont jouées** (`0001` à `0009`), la dernière le 29 novembre (photo
-et nationalité, D65). Ses tests de droits (`tests/rls/photos.test.ts`, 10 cas) passent
-contre la base « dev ». Pour
+Neuf migrations sont jouées (`0001` à `0009`). **La `0010` (refonte de l'Effectif,
+D67 à D71) est écrite, relue et rejouée sur un PostgreSQL jetable par `revue-securite`
+(corrections appliquées), mais pas encore jouée sur Supabase** : à Nassim de la jouer.
+Ses tests (`tests/rls/effectif.test.ts`, parcours 2 de `tests/e2e/effectif.spec.ts`)
+attendent d'ici là. Pour
 le vérifier sans ouvrir Supabase : ouvre l'écran concerné. S'il dit « cette partie
 attend une migration », elle manque ; s'il affiche ses données, elle est là. Interroger
 l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
@@ -51,6 +53,9 @@ l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
 2. **Le joueur verra le classement nominatif de son équipe** (D63). Décidé, pas encore
    fait.
 3. **Un menu ☰ et un écran de téléphone** (D64). Fait.
+5. **Refonte de l'Effectif** (D67 à D71) : notes sur 99 saisies par le staff (exception
+   à « aucune note », module Effectif seulement), formation et composition enregistrée,
+   état du joueur, santé limitée à la disponibilité (question 24), archivage.
 4. **Photo et nationalité du joueur** (D65) et **titulaires / remplaçants / réservistes
    lus sur la feuille du prochain match** (D66). Faits le 29 novembre, migration 0009
    jouée.
@@ -62,6 +67,10 @@ recherche des fonctions : ce n'est pas une recette. L'ordre ci-dessous est une
 proposition ; Nassim décide (D43).
 
 #### 1. À essayer à la main (Nassim, avec un téléphone)
+
+- [ ] **Jouer la migration 0010**, puis : composer une équipe et l'enregistrer, noter un
+      joueur, archiver puis restaurer, créer un joueur par la nouvelle fenêtre.
+- [ ] Répondre à la **question 24** (dossier médical : consentement, accès, hébergement).
 
 - [ ] Ajouter une **vraie photo prise au téléphone** et une nationalité à un joueur depuis
       sa fiche, puis rouvrir l'onglet Gestion d'équipe (la migration 0009 est jouée ;

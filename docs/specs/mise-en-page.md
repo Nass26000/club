@@ -17,7 +17,7 @@ les captures affichent :
 
 | Ce que la capture affiche | Ce que CLUB XI affiche à la place | Pourquoi |
 |---|---|---|
-| Note globale (90, 92, 89…) | la mesure brute + unité + marge : `4,21 s ± 0,05 s` | « Aucune note globale, aucun score sur 100 » (`CLAUDE.md`). C'est la colonne vertébrale du produit : une note moyenne cache ce qu'on a mesuré et ce qu'on ignore. |
+| Note globale (90, 92, 89…) | la mesure brute + unité + marge : `4,21 s ± 0,05 s` — **sauf dans le module Effectif (D67)** : note sur 99 saisie par le staff, jamais calculée | « Aucune note globale, aucun score sur 100 » (`CLAUDE.md`). C'est la colonne vertébrale du produit : une note moyenne cache ce qu'on a mesuré et ce qu'on ignore. |
 | Radar RAP · TIR · PAS · DRI · DÉF · PHY | la liste des dimensions mesurées, chacune avec sa valeur et sa marge ; « non évalué » en gris pour les autres | Un radar oblige à ramener chaque axe sur une échelle commune — donc à fabriquer un score. |
 | Logos de clubs et de ligues | rien | « Aucun logo de ligue, compétition ou club tiers » (`CLAUDE.md`). |
 

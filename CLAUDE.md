@@ -45,6 +45,10 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   l'interface sont dans `src/textes/fr.ts`, jamais écrits en dur dans un composant.
 - Aucune note globale, aucun score sur 100. On affiche la mesure brute + unité + marge
   d'erreur. Pas de test validé → état « non évalué » (gris).
+  **Exception décidée par Nassim (D67), module Effectif seulement** : une note sur 99 par
+  qualité et une note générale, **saisies** par le staff (datées, signées, historisées),
+  jamais calculées depuis les mesures. Note générale : gestion d'équipe et pop-up sportive
+  seulement, jamais dans la liste ni la fenêtre de modification.
 - Progrès déclaré seulement si l'écart dépasse 2 × l'erreur type du protocole, sinon
   « incertain » (orange). Jamais de comparaison entre deux versions d'un protocole.
 - Rangs et séries de présence : calculés à la volée (vues SQL ou fonctions), jamais stockés.

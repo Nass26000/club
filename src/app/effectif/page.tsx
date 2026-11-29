@@ -1,40 +1,30 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { listerEquipes } from "@/lib/club/depot";
-import { estCodeErreurBase } from "@/lib/club/erreurs";
+import { ModuleEffectif } from "@/components/effectif/ModuleEffectif";
 import { lireClubActif } from "@/lib/club/session";
-import { remplirDemonstration } from "@/lib/joueurs/actions";
-import { listerJoueurs } from "@/lib/joueurs/depot";
-import { estPoste, POSTES, type Poste } from "@/lib/joueurs/types";
-import { libellePostes } from "@/lib/affichage";
-import { messageErreur, messageErreurBase } from "@/lib/messages";
-import { formaterNombre } from "@/lib/metier";
-import { EnTeteModule } from "@/components/EnTeteModule";
+import { changerFormation, proposer, reconcilier } from "@/lib/effectif/composition";
+import { lireCompositionEnregistree, lireEffectif, type JoueurEffectif } from "@/lib/effectif/depot";
+import type { Composition, LigneComposition } from "@/lib/effectif/types";
+import { aujourdhuiAParis, matchDeReference, repartir } from "@/lib/joueurs/composition";
+import { messageErreur } from "@/lib/messages";
+import { listerConvocations, listerEvenements } from "@/lib/presence/depot";
+import { lireFeuille } from "@/lib/presence/feuille";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
-
-import { OngletGestionEquipe } from "./equipe";
 
 export const metadata: Metadata = { title: textes.meta.titreEffectif };
 export const dynamic = "force-dynamic";
 
-type Parametres = {
-  equipe?: string;
-  poste?: string;
-  q?: string;
-  erreur?: string;
-  vue?: string;
-  onglet?: string;
-};
+type Parametres = { equipe?: string; onglet?: string };
 
 /**
- * E06 — liste de l'effectif, sur la vraie base.
+ * E06 — le module Effectif (refonte du 29 novembre, D67 à D71).
  *
- * Ce que chacun voit est décidé par la RLS : un responsable voit tout son club,
- * un entraîneur ses équipes, un joueur lui-même. Cet écran demande tout et
- * affiche ce que la base lui rend.
+ * Une seule lecture sert les deux onglets. La composition affichée vient, dans
+ * l'ordre : de la composition enregistrée (D68), de la feuille du prochain
+ * match (D66), ou d'une proposition d'après les postes — marquée « non
+ * enregistrée ». Le calendrier n'est donc plus nécessaire pour composer.
  */
 export default async function PageEffectif({
   searchParams,
@@ -50,274 +40,129 @@ export default async function PageEffectif({
   if (contexte.basePasAJour) {
     return (
       <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
+        <p className="message-attention" data-test="base-pas-a-jour">{textes.erreurs.basePasAJour}</p>
       </Cadre>
     );
   }
   if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
 
-  // Deux onglets : « Gestion d'équipe » (par défaut) et « Liste ». L'ancienne
-  // « vue terrain » est devenue la gestion d'équipe.
-  const surLaListe = parametres.onglet === "liste";
-
-  if (!surLaListe) {
-    let equipesDuClub;
-    try {
-      equipesDuClub = await listerEquipes(clubId);
-    } catch (souci) {
-      return (
-        <Cadre>
-          <p className="message-erreur" data-test="message-erreur">
-            {messageErreur(souci)}
-          </p>
-        </Cadre>
-      );
-    }
-    return (
-      <Cadre onglet="gestion">
-        {estCodeErreurBase(parametres.erreur) ? (
-          <p className="message-erreur mb-4" data-test="message-erreur">
-            {messageErreurBase(parametres.erreur)}
-          </p>
-        ) : null}
-        <OngletGestionEquipe
-          clubId={clubId}
-          equipes={equipesDuClub}
-          equipeDemandee={parametres.equipe}
-        />
-      </Cadre>
-    );
-  }
-
-  let equipes;
-  let effectif;
+  let donnees;
   try {
-    equipes = await listerEquipes(clubId);
-    // Un formulaire GET envoie TOUS ses champs, même vides : `equipe=&poste=…`.
-    // Pris tel quel, le champ vide filtrait sur une équipe sans identifiant et
-    // la liste se vidait dès qu'on filtrait par poste seul. On ne retient donc
-    // qu'une équipe qui existe vraiment dans ce club.
-    const equipeChoisie = equipes.some((equipe) => equipe.id === parametres.equipe)
-      ? parametres.equipe
-      : undefined;
-    const recherche = (parametres.q ?? "").trim();
-
-    effectif = await listerJoueurs(clubId, {
-      equipeId: equipeChoisie,
-      poste: estPoste(parametres.poste) ? parametres.poste : undefined,
-      recherche: recherche.length > 0 ? recherche : undefined,
-    });
+    donnees = await lireEffectif(clubId, estResponsable);
   } catch (souci) {
     return (
       <Cadre>
-        <p className="message-erreur" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
+        <p className="message-erreur" data-test="message-erreur">{messageErreur(souci)}</p>
       </Cadre>
     );
   }
 
-  if (effectif.basePasAJour) {
-    return (
-      <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
-      </Cadre>
-    );
-  }
+  const equipe =
+    donnees.equipes.find((element) => element.id === parametres.equipe) ??
+    donnees.equipes.find((element) => donnees.equipesEncadrees.includes(element.id)) ??
+    donnees.equipes[0] ??
+    null;
 
-  const joueurs = effectif.joueurs;
-  const filtreActif =
-    equipes.some((equipe) => equipe.id === parametres.equipe) ||
-    estPoste(parametres.poste) ||
-    (parametres.q ?? "").trim().length > 0;
+  const joueursEquipe =
+    equipe === null
+      ? []
+      : donnees.joueurs.filter(
+          (joueur) => joueur.archiveLe === null && joueur.equipes.some((element) => element.id === equipe.id)
+        );
+
+  const composition =
+    equipe === null ? null : await compositionInitiale(clubId, equipe.id, joueursEquipe, donnees.refonteDisponible);
 
   return (
-    <Cadre onglet="liste">
-      {estCodeErreurBase(parametres.erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(parametres.erreur)}
-        </p>
-      ) : null}
-
-      <form className="panneau mb-4 space-y-3" method="get" data-test="filtres">
-        <input type="hidden" name="onglet" value="liste" />
-        <div>
-          <label className="etiquette" htmlFor="equipe">
-            {textes.effectif.filtreEquipe}
-          </label>
-          <select
-            id="equipe"
-            name="equipe"
-            className="champ"
-            defaultValue={parametres.equipe ?? ""}
-          >
-            <option value="">{textes.effectif.toutes}</option>
-            {equipes.map((equipe) => (
-              <option key={equipe.id} value={equipe.id}>
-                {equipe.nom}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="etiquette" htmlFor="poste">
-            {textes.effectif.filtrePoste}
-          </label>
-          <select
-            id="poste"
-            name="poste"
-            className="champ"
-            defaultValue={parametres.poste ?? ""}
-          >
-            <option value="">{textes.effectif.tous}</option>
-            {POSTES.map((poste) => (
-              <option key={poste} value={poste}>
-                {textes.postes[poste as Poste]}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="etiquette" htmlFor="q">
-            {textes.effectif.recherche}
-          </label>
-          <input id="q" name="q" className="champ" defaultValue={parametres.q ?? ""} />
-        </div>
-
-        <div className="flex gap-3">
-          <button type="submit" className="bouton-principal" data-test="filtrer">
-            {textes.effectif.filtrer}
-          </button>
-          {filtreActif ? (
-            <Link href="/effectif?onglet=liste" className="bouton-secondaire">
-              {textes.effectif.effacerFiltres}
-            </Link>
-          ) : null}
-        </div>
-      </form>
-
-      <p className="mb-4 text-sm text-secondaire" data-test="compte">
-        {formaterNombre(joueurs.length)}{" "}
-        {joueurs.length <= 1 ? textes.effectif.compteUn : textes.effectif.compte}
-      </p>
-
-      {joueurs.length === 0 ? (
-        filtreActif ? (
-          <p className="panneau text-sm text-secondaire" data-test="aucun-joueur">
-            {textes.effectif.aucunJoueur}
-          </p>
-        ) : (
-          <section className="panneau" data-test="effectif-vide">
-            <p className="text-texte">
-              {estResponsable
-                ? textes.effectif.effectifVide
-                : textes.effectif.effectifVidePourVous}
-            </p>
-            <p className="mt-1 text-sm text-secondaire">
-              {estResponsable
-                ? textes.effectif.effectifVideAide
-                : textes.effectif.effectifVidePourVousAide}
-            </p>
-
-            {estResponsable ? (
-              <form action={remplirDemonstration} className="mt-4">
-                <p className="message-attention mb-3 text-xs">
-                  {textes.effectif.remplirDemoAide}
-                </p>
-                <button
-                  type="submit"
-                  className="bouton-secondaire w-full"
-                  data-test="remplir-demo"
-                >
-                  {textes.effectif.remplirDemo}
-                </button>
-              </form>
-            ) : null}
-          </section>
-        )
-      ) : (
-        <ul className="space-y-3" data-test="liste-joueurs">
-          {joueurs.map(({ joueur, equipes: siennes, evalue, numeroEnDoublon }) => (
-            <li key={joueur.id}>
-              <Link
-                href={`/joueurs/${joueur.id}`}
-                className="panneau block"
-                data-test="joueur"
-              >
-                <p className="font-semibold text-texte">
-                  {joueur.numero === null ? "" : `${formaterNombre(joueur.numero)} · `}
-                  <span data-test="nom-du-joueur">
-                    {joueur.prenom} {joueur.nom}
-                  </span>
-                </p>
-                <p className="mt-1 text-sm text-secondaire">
-                  {siennes.length === 0
-                    ? textes.effectif.sansEquipe
-                    : siennes.map((equipe) => equipe.nom).join(" · ")}
-                  {" · "}
-                  {libellePostes(joueur.postes)}
-                </p>
-                {numeroEnDoublon ? (
-                  <p className="mt-1 text-xs text-incertain" data-test="numero-doublon">
-                    {textes.effectif.numeroDoublon}
-                  </p>
-                ) : null}
-                {evalue ? null : (
-                  <p className="mt-1 text-xs text-secondaire" data-test="non-evalue">
-                    {textes.mesure.nonEvalue}
-                  </p>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <Link href="/joueurs/nouveau" className="bouton-principal mt-4" data-test="ajouter-joueur">
-        {textes.effectif.ajouterJoueur}
-      </Link>
-
-      <Link href="/demo/effectif" className="panneau mt-4 block" data-test="lien-maquette">
-        <span className="font-semibold text-accent">{textes.effectif.lienMaquette}</span>
-        <span className="mt-1 block text-sm text-secondaire">
-          {textes.effectif.lienMaquetteAide}
-        </span>
-      </Link>
+    <Cadre>
+      <ModuleEffectif
+        donnees={donnees}
+        equipe={equipe}
+        composition={composition}
+        ongletInitial={parametres.onglet === "liste" ? "liste" : "gestion"}
+        estResponsable={estResponsable}
+        demoPermise={estResponsable && process.env.NODE_ENV !== "production"}
+      />
     </Cadre>
   );
 }
 
-function Cadre({
-  children,
-  onglet,
-}: {
-  children: React.ReactNode;
-  onglet?: "gestion" | "liste";
-}) {
+async function compositionInitiale(
+  clubId: string,
+  equipeId: string,
+  joueurs: readonly JoueurEffectif[],
+  refonteDisponible: boolean
+): Promise<Composition> {
+  const ids = joueurs.map((joueur) => joueur.id);
+  const postesDe = (id: string) => joueurs.find((joueur) => joueur.id === id)?.postes ?? [];
+
+  // 1. La composition enregistrée, complétée des arrivées, purgée des départs.
+  // Une lecture en échec n'est PAS « aucune composition » : on le marque, pour
+  // qu'une proposition ne soit pas enregistrée par-dessus la vraie.
+  let illisible = false;
+  if (refonteDisponible) {
+    try {
+      const enregistree = await lireCompositionEnregistree(equipeId);
+      if (enregistree !== null) {
+        return { ...enregistree, lignes: reconcilier(enregistree.lignes, ids), origine: "enregistree" };
+      }
+    } catch {
+      illisible = true;
+    }
+  }
+
+  // 2. La feuille du prochain match (sinon du dernier), si des titulaires y sont cochés.
+  const { evenements } = await listerEvenements(clubId, { equipeId }).catch(() => ({ evenements: [] }));
+  const match = matchDeReference(evenements, aujourdhuiAParis());
+  if (match !== null) {
+    const [feuille, convocations] = await Promise.all([
+      lireFeuille(match.id).catch(() => []),
+      listerConvocations(match.id).catch(() => []),
+    ]);
+    const { titulaires, remplacants } = repartir(
+      joueurs.map((joueur) => ({ id: joueur.id })),
+      feuille,
+      convocations
+    );
+    if (titulaires.length > 0) {
+      const lignes: LigneComposition[] = [
+        ...titulaires.slice(0, 11).map((joueur, index) => ({ joueur: joueur.id, statut: "titulaire" as const, emplacement: index })),
+        ...titulaires.slice(11).map((joueur) => ({ joueur: joueur.id, statut: "remplacant" as const, emplacement: null })),
+        ...remplacants.map((joueur) => ({ joueur: joueur.id, statut: "remplacant" as const, emplacement: null })),
+      ];
+      return {
+        formation: "4-3-3",
+        capitaine: null,
+        lignes: reconcilier(changerFormation(lignes, "4-3-3", postesDe), ids),
+        origine: "feuille",
+        modifieLe: null,
+        illisible,
+      };
+    }
+  }
+
+  // 3. Une proposition d'après les postes, à valider.
+  return {
+    formation: "4-3-3",
+    capitaine: null,
+    lignes: proposer(
+      "4-3-3",
+      joueurs.map((joueur) => ({
+        id: joueur.id,
+        postes: joueur.postes,
+        disponible: joueur.disponibilite === null || joueur.disponibilite === "disponible",
+      }))
+    ),
+    origine: "proposition",
+    modifieLe: null,
+    illisible,
+  };
+}
+
+function Cadre({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <EnTeteModule
-        module={textes.effectif.titre}
-        sousTitre={onglet === "liste" ? textes.effectif.sousTitre : textes.equipe.sousTitre}
-        onglets={[
-          {
-            libelle: textes.equipe.ongletGestion,
-            href: "/effectif",
-            actif: onglet !== "liste",
-          },
-          {
-            libelle: textes.equipe.ongletListe,
-            href: "/effectif?onglet=liste",
-            actif: onglet === "liste",
-          },
-        ]}
-      />
+    <main className="mx-auto w-full max-w-md px-4 pt-6 pb-28 md:max-w-3xl">
+      <h1 className="titre-ecran mb-4 text-accent">{textes.module.titre}</h1>
       {children}
     </main>
   );

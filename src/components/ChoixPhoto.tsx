@@ -91,7 +91,7 @@ export function ChoixPhoto({ joueurId, aUnePhoto }: { joueurId: string; aUnePhot
 }
 
 /** Recadre au centre, réduit à 512 px, encode en WebP (JPEG si le navigateur ne sait pas). */
-async function reduire(fichier: File): Promise<Blob | null> {
+export async function reduire(fichier: File): Promise<Blob | null> {
   try {
     const source = await createImageBitmap(fichier, { imageOrientation: "from-image" });
     const cote = Math.min(source.width, source.height);

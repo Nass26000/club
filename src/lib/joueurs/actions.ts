@@ -165,6 +165,9 @@ export async function consentirAuPartage(donnees: FormData): Promise<void> {
 
 /** Aide au développement : remplir un club vide avec des joueurs inventés. */
 export async function remplirDemonstration(): Promise<void> {
+  // Jamais de joueurs inventés en production : le bouton n'y est pas, et
+  // l'action refuse aussi un appel direct.
+  if (process.env.NODE_ENV === "production") retour("/effectif", "ACCES_REFUSE", "onglet=liste");
   const { clubId } = await lireClubActif();
   if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
 

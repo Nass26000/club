@@ -300,3 +300,19 @@ du même club. Mais c'est exactement le cas d'un entraîneur-joueur.
 
 **La question** : y a-t-il, au club, quelqu'un qui est à la fois éducateur et joueur ? Si
 oui, il faudra que le rôle actif descende jusqu'à la base, et c'est un vrai chantier.
+
+## 24. Le dossier médical du joueur (blessures, antécédents)
+
+Demandé dans la refonte de l'Effectif. **Pas fait** (D70) : ce sont des données de santé
+(RGPD, article 9). Avant de les stocker, il faut trancher :
+
+1. **Le consentement** : écrit, explicite, retirable, et celui du représentant légal pour
+   un mineur. Qui le recueille, sur quel document ?
+2. **Qui y a accès** : le médecin ou le kiné du club seulement, ou aussi l'entraîneur ?
+3. **Combien de temps** on les garde après le départ du joueur.
+4. **L'hébergement** : Supabase n'est pas certifié « hébergeur de données de santé »
+   (HDS). Il faut l'avis de quelqu'un de compétent (la ligue, un juriste, la CNIL) pour
+   savoir si un club amateur y est tenu.
+
+En attendant, l'application tient la **disponibilité** (disponible, blessé, malade,
+suspendu, absent, en reprise) et la **date de reprise prévue**, sans aucun diagnostic.

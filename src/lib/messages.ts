@@ -49,6 +49,14 @@ export function messageErreur(erreur: unknown): string {
 /** Traduit un code d'erreur de la base (palier 2) en phrase française. */
 export function messageErreurBase(code: CodeErreurBase): string {
   switch (code) {
+    case "COMPOSITION_INVALIDE":
+      return textes.erreurs.compositionInvalide;
+    case "JOUEUR_NON_ELIGIBLE":
+      return textes.erreurs.joueurNonEligible;
+    case "LICENCE_EN_DOUBLE":
+      return textes.erreurs.licenceEnDouble;
+    case "NOTE_INVALIDE":
+      return textes.erreurs.noteInvalide;
     case "BASE_PAS_A_JOUR":
       return textes.erreurs.basePasAJour;
     case "ACCES_REFUSE":

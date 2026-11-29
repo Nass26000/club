@@ -725,3 +725,55 @@ Ce que ça coûte : tant que la feuille du prochain match n'a aucun titulaire co
 terrain reste vide et l'écran le dit, avec un lien vers la feuille. La fenêtre joueur
 affiche les **mesures réelles** (valeur, unité, marge ; « non évalué » en gris), pas de
 note : la règle non négociable de `CLAUDE.md` tient.
+
+**D67 · 29 nov. 2026 · Une note sur 99 par qualité, et une note générale, saisies par
+l'éducateur.** Demande de Nassim (refonte du module Effectif, sur le modèle d'EA FC).
+**Remplace, pour le module Effectif seulement, la règle « aucune note globale, aucun score
+sur 100 »** de `CLAUDE.md`. Les mesures du centre d'évaluation, elles, gardent leur règle :
+valeur brute, unité, marge, et jamais de comparaison entre deux versions d'un protocole.
+
+Ce que ça coûte : une note mélange ce qu'on a mesuré et ce qu'on ignore, et deux
+éducateurs ne noteront pas pareil. D'où trois garde-fous :
+
+- **Aucune note n'est calculée.** Pas de conversion d'un sprint de 4,21 s en « 86 » : il
+  faudrait inventer une échelle. Chaque note (générale comprise) est **saisie** par un
+  membre du staff, avec sa date et son auteur, et l'historique est gardé (on ajoute une
+  ligne, on n'écrase pas). Une qualité jamais notée s'affiche « non évaluée », en gris.
+- **Les mesures brutes restent affichées à côté**, dans la pop-up et sur la fiche.
+- **Pas de note générale dans la liste administrative ni dans la fenêtre de
+  modification** (demande de Nassim) : elle se lit sur les cartes de la gestion d'équipe
+  et dans la pop-up sportive, et se saisit dans la pop-up (« Rôle et note »). Les notes
+  des qualités (rapidité, tirs…) se saisissent dans la section Évaluations de la fenêtre
+  de modification, avec leur historique, comme Nassim l'a demandé pour cette section.
+
+**D68 · 29 nov. 2026 · Formation tactique et composition enregistrée par équipe,
+indépendante du calendrier.** Demande de Nassim. **Remplace en partie D66** (titulaires lus
+sur la feuille du prochain match) et lève, pour ce seul point, « tactique hors périmètre »
+(PRD §5) : une formation et une composition par équipe, rien de plus. Pas de consignes,
+pas de style de jeu collectif.
+
+Une composition enregistrée prime. Sans elle, l'écran propose celle de la feuille du
+prochain match, puis une proposition par poste, **marquée « non enregistrée »**. Elle
+s'enregistre d'un seul tenant par une fonction de la base, qui refuse les doublons, plus de
+onze titulaires, un capitaine absent du onze, un joueur archivé ou d'une autre équipe.
+
+**D69 · 29 nov. 2026 · État du joueur saisi par le staff : disponibilité, forme, moral,
+condition, rôle, objectif, accélération, styles de jeu.** Demande de Nassim. Les jauges
+d'EA FC (énergie, tranchant…) n'ont pas de capteur au club : elles deviennent des
+**observations du staff**, datées, « non renseignées » tant que personne ne les a
+remplies. Rien n'est déduit ni inventé.
+
+**D70 · 29 nov. 2026 · Santé : seulement la disponibilité sportive, pas le dossier
+médical.** Demandé par Nassim : blessures, antécédents médicaux, historique. **Pas fait,
+et c'est la règle « le droit ne se décide pas comme ça »** (en tête de ce fichier). Des
+données de santé relèvent de l'article 9 du RGPD : il faut un consentement explicite et
+écrit du joueur (et du représentant légal d'un mineur), une durée de conservation, et la
+question de l'hébergement certifié (HDS) doit être tranchée par quelqu'un qui en a la
+compétence. Ce qui est fait : **disponibilité** (disponible, blessé, malade, suspendu,
+absent, en reprise) **et date de reprise prévue**, sans diagnostic, visible du joueur
+lui-même et de son staff seulement. Question 24 posée à Nassim.
+
+**D71 · 29 nov. 2026 · Archiver plutôt que supprimer.** Un joueur archivé sort des
+compositions et de la gestion d'équipe, reste dans l'historique (feuilles de match,
+mesures) et se restaure. La suppression définitive reste au seul responsable, après
+confirmation.

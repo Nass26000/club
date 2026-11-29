@@ -1,0 +1,300 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { colonneExiste } from "../rls/aide";
+import { CONFIGURE, creerClub, sInscrire } from "./aide";
+
+/**
+ * Le module Effectif refondu (D67 à D71), dans un vrai navigateur.
+ *
+ * Deux parcours :
+ *   1. ce qui marche dès la migration 0009 : onglets, terrain, bandeaux,
+ *      pop-up sportive, changement de formation, liste, recherche, filtres,
+ *      pagination, contrôles de la fenêtre de fiche, et l'affichage à toutes
+ *      les largeurs ;
+ *   2. ce qui écrit dans les tables de la 0010 : création complète, notes,
+ *      composition enregistrée et relue après rechargement, capitaine,
+ *      archivage, restauration, suppression confirmée.
+ *
+ * `CAPTURES_EFFECTIF=<dossier>` enregistre les captures d'écran.
+ */
+
+const CAPTURES = process.env.CAPTURES_EFFECTIF;
+const LARGEURS = [320, 360, 375, 390, 393, 414, 430, 768, 1024, 1280, 1440, 1920] as const;
+
+let pret0009: boolean | null = null;
+let pret0010: boolean | null = null;
+
+async function capturer(page: Page, nom: string, pleinePage = false): Promise<void> {
+  if (CAPTURES === undefined) return;
+  await page.screenshot({ path: `${CAPTURES}/${nom}.png`, fullPage: pleinePage });
+}
+
+async function debordement(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const ecran = document.querySelector(".appareil-ecran") ?? document.documentElement;
+    return (
+      document.documentElement.scrollWidth > window.innerWidth + 1 ||
+      ecran.scrollWidth > ecran.clientWidth + 1
+    );
+  });
+}
+
+async function clubAvecEffectif(page: Page, etiquette: string): Promise<void> {
+  await sInscrire(page, etiquette);
+  await creerClub(page, `ESSAI CLUB ${etiquette.toUpperCase()}`);
+  await page.goto("/effectif?onglet=liste");
+  await page.getByTestId("remplir-demo").click();
+  await expect(page.getByTestId("compte")).toContainText("40", { timeout: 30_000 });
+}
+
+test.describe("module Effectif", () => {
+  test.skip(!CONFIGURE, "projet Supabase « dev » pas encore configuré (.env.local)");
+
+  test.beforeEach(async () => {
+    pret0009 ??= await colonneExiste("joueurs", "photo_le");
+    test.skip(!pret0009, "migration 0009 pas encore jouée");
+  });
+
+  test("gestion d'équipe, pop-up, liste et filtres, à toutes les largeurs", async ({ page, browser }) => {
+    test.setTimeout(240_000);
+    await clubAvecEffectif(page, "eff-a");
+
+    // ---- Gestion d'équipe : l'onglet par défaut, même sans aucun match ----
+    await page.goto("/effectif");
+    await expect(page.getByTestId("onglet-actif")).toHaveText("Gestion d'équipe");
+    const terrain = page.getByTestId("terrain-titulaires");
+    await expect(terrain.getByTestId("carte-joueur")).toHaveCount(11);
+    // Aucun match au calendrier : on ne range plus tout le monde en réservistes.
+    const remplacants = page.getByTestId("bandeau-remplacants").getByTestId("carte-joueur");
+    expect(await remplacants.count()).toBeGreaterThan(0);
+    await expect(page.getByTestId("bandeau-remplacants").getByTestId("compteur")).toHaveText(
+      `(${await remplacants.count()})`
+    );
+    // Pas de note inventée : un joueur jamais noté affiche « – ».
+    await expect(terrain.getByTestId("note-generale-carte").first()).toHaveText("–");
+    await capturer(page, "gestion-390", true);
+
+    // ---- La pop-up sportive ----
+    const premier = terrain.getByTestId("carte-joueur").first();
+    const nom = ((await premier.getByTestId("nom-sur-terrain").textContent()) ?? "").trim();
+    const debut = Date.now();
+    await premier.click();
+    const fenetre = page.getByTestId("fenetre-joueur");
+    await expect(fenetre.getByTestId("nom-fenetre")).toContainText(nom);
+    console.log(`pop-up ouverte en ${Date.now() - debut} ms`);
+    await expect(fenetre.getByTestId("note-generale")).toHaveText("–");
+    await expect(fenetre.getByTestId("infos-joueur")).toContainText("Non évalué");
+    await expect(fenetre.getByTestId("disponibilite-fenetre")).toBeVisible();
+    await expect(fenetre.getByTestId("styles-jeu")).toBeVisible();
+    await page.waitForTimeout(300);
+    await capturer(page, "popup-390");
+    await page.keyboard.press("Escape");
+    await expect(fenetre).toHaveCount(0);
+
+    // Une proposition non enregistrée peut s'enregistrer telle quelle.
+    await expect(page.getByTestId("enregistrer-composition")).toBeVisible();
+
+    // ---- Changer de formation garde onze titulaires distincts ----
+    await page.getByTestId("choix-formation").selectOption("3-5-2");
+    await expect(terrain.getByTestId("carte-joueur")).toHaveCount(11);
+    await expect(page.getByTestId("barre-enregistrement")).toBeVisible();
+    await page.getByTestId("annuler-changements").click();
+    await expect(page.getByTestId("choix-formation")).toHaveValue("4-3-3");
+
+    // ---- Remplacer : un titulaire et un remplaçant échangent leur place ----
+    await premier.click();
+    await fenetre.getByTestId("action-remplacer").click();
+    await expect(page.getByTestId("mode-remplacement")).toBeVisible();
+    const remplacant = page.getByTestId("bandeau-remplacants").getByTestId("carte-joueur").first();
+    const idRemplacant = await remplacant.getAttribute("data-joueur");
+    await remplacant.click();
+    await expect(terrain.locator(`[data-joueur="${idRemplacant}"]`)).toHaveCount(1);
+    await expect(terrain.getByTestId("carte-joueur")).toHaveCount(11);
+    await page.getByTestId("annuler-changements").click();
+
+    // ---- La liste de l'effectif ----
+    await page.getByTestId("onglet-liste").click();
+    await expect(page).toHaveURL(/onglet=liste/u);
+    await expect(page.getByTestId("compte")).toContainText("40");
+    await expect(page.getByTestId("joueur")).toHaveCount(10); // 10 par page
+    await page.getByTestId("page-suivante").click();
+    await expect(page.getByTestId("page-courante")).toHaveText("Page 2 sur 4");
+    await capturer(page, "liste-390", true);
+
+    // Recherche par nom, insensible aux accents et aux majuscules.
+    const nomCherche = ((await page.getByTestId("nom-du-joueur").first().textContent()) ?? "").trim();
+    await page.getByTestId("recherche").fill(nomCherche.toLowerCase());
+    await expect(page.getByTestId("nom-du-joueur").first()).toContainText(nomCherche);
+    await page.getByTestId("recherche").fill("zzzzzz");
+    await expect(page.getByTestId("aucun-joueur")).toBeVisible();
+    await page.getByTestId("recherche").fill("");
+
+    // Filtres combinés : poste + équipe.
+    await page.getByTestId("bouton-filtres").click();
+    await page.getByTestId("filtre-poste").selectOption("gardien");
+    const gardiens = Number(((await page.getByTestId("compte").textContent()) ?? "").match(/\d+/u)?.[0]);
+    expect(gardiens).toBeGreaterThan(0);
+    expect(gardiens).toBeLessThan(40);
+    const equipes = await page.getByTestId("filtre-equipe").locator("option").evaluateAll((options) =>
+      options.map((option) => (option as HTMLOptionElement).value).filter((valeur) => valeur.length > 0)
+    );
+    await page.getByTestId("filtre-equipe").selectOption(equipes[0] ?? "");
+    const combines = Number(((await page.getByTestId("compte").textContent()) ?? "").match(/\d+/u)?.[0]);
+    expect(combines).toBeLessThanOrEqual(gardiens);
+
+    // Sous-onglets : titulaires de la composition affichée.
+    await page.getByTestId("filtre-poste").selectOption("");
+    await page.getByTestId("filtre-equipe").selectOption("");
+    await page.getByTestId("sous-onglet-titulaire").click();
+    await expect(page.getByTestId("compte")).toContainText("11");
+    await page.getByTestId("sous-onglet-tous").click();
+
+    // ---- La fenêtre de fiche : contrôles champ par champ, sans rien perdre ----
+    await page.getByTestId("ajouter-joueur").click();
+    const fiche = page.getByTestId("fenetre-fiche");
+    await expect(fiche).toBeVisible();
+    await fiche.getByTestId("champ-prenom").fill("Essai");
+    await fiche.getByTestId("champ-taille").fill("300");
+    await fiche.getByTestId("enregistrer-fiche").click();
+    await expect(fiche.getByTestId("erreur-nom")).toBeVisible();
+    await expect(fiche.getByTestId("erreur-dateNaissance")).toBeVisible();
+    await expect(fiche.getByTestId("erreur-tailleCm")).toBeVisible();
+    // La saisie est conservée après l'erreur.
+    await expect(fiche.getByTestId("champ-prenom")).toHaveValue("Essai");
+    await fiche.getByTestId("section-sport").click();
+    await fiche.getByTestId("section-identite").click();
+    await expect(fiche.getByTestId("champ-prenom")).toHaveValue("Essai");
+    await capturer(page, "fiche-390");
+    page.once("dialog", (dialogue) => void dialogue.accept());
+    await fiche.getByTestId("annuler-fiche").click();
+    await expect(fiche).toHaveCount(0);
+
+    // ---- Toutes les largeurs : rien ne déborde, onze joueurs sur le terrain ----
+    const etat = await page.context().storageState();
+    for (const largeur of LARGEURS) {
+      const ordinateur = largeur >= 1024;
+      const contexte = await browser.newContext({
+        storageState: etat,
+        viewport: { width: largeur, height: ordinateur ? 900 : 844 },
+        hasTouch: !ordinateur,
+        isMobile: !ordinateur,
+        deviceScaleFactor: 1,
+      });
+      const autre = await contexte.newPage();
+      await autre.goto("/effectif");
+      await expect(autre.getByTestId("terrain-titulaires").getByTestId("carte-joueur")).toHaveCount(11);
+      expect(await debordement(autre), `débordement à ${largeur} px`).toBe(false);
+      // Les cartes du terrain ne se chevauchent pas.
+      const chevauchement = await autre.evaluate(() => {
+        const boites = [...document.querySelectorAll('[data-test="terrain-titulaires"] [data-test="carte-joueur"]')].map((element) => element.getBoundingClientRect());
+        let pire = 0;
+        for (let a = 0; a < boites.length; a += 1) {
+          for (let b = a + 1; b < boites.length; b += 1) {
+            const x = Math.max(0, Math.min(boites[a]!.right, boites[b]!.right) - Math.max(boites[a]!.left, boites[b]!.left));
+            const y = Math.max(0, Math.min(boites[a]!.bottom, boites[b]!.bottom) - Math.max(boites[a]!.top, boites[b]!.top));
+            pire = Math.max(pire, (x * y) / Math.min(boites[a]!.width * boites[a]!.height, boites[b]!.width * boites[b]!.height));
+          }
+        }
+        return pire;
+      });
+      expect(chevauchement, `cartes qui se chevauchent à ${largeur} px`).toBeLessThan(0.12);
+      if ([320, 390, 768, 1280].includes(largeur)) await capturer(autre, `gestion-${largeur}`, largeur < 1024);
+      await autre.goto("/effectif?onglet=liste");
+      await expect(autre.getByTestId("compte")).toContainText("40");
+      expect(await debordement(autre), `débordement de la liste à ${largeur} px`).toBe(false);
+      if ([320, 768, 1280].includes(largeur)) await capturer(autre, `liste-${largeur}`);
+      await contexte.close();
+    }
+  });
+
+  test("créer, noter, composer, enregistrer, archiver, supprimer (0010)", async ({ page }) => {
+    test.setTimeout(240_000);
+    pret0010 ??= await colonneExiste("joueurs", "archive_le");
+    test.skip(!pret0010, "migration 0010 pas encore jouée");
+    await clubAvecEffectif(page, "eff-b");
+
+    // ---- Création complète par la fenêtre de fiche ----
+    await page.getByTestId("ajouter-joueur").click();
+    const fiche = page.getByTestId("fenetre-fiche");
+    await fiche.getByTestId("champ-nom").fill("Zéphyr");
+    await fiche.getByTestId("champ-prenom").fill("Élias");
+    await fiche.getByTestId("champ-naissance").fill("2001-02-12");
+    await fiche.getByTestId("champ-nationalite").selectOption("DZ");
+    await fiche.getByTestId("champ-taille").fill("183");
+    await fiche.getByTestId("champ-poids").fill("74");
+    await fiche.getByTestId("champ-licence").fill(`LIC-${Date.now() % 1_000_000}`);
+    await fiche.getByTestId("champ-numero").fill("77");
+    await fiche.getByTestId("section-sport").click();
+    await fiche.getByLabel("Attaquant").check();
+    await fiche.getByLabel("Vitesse", { exact: true }).check();
+    await fiche.getByTestId("section-sante").click();
+    await fiche.getByTestId("champ-disponibilite").selectOption("disponible");
+    await fiche.getByTestId("section-evaluations").click();
+    await fiche.getByTestId("note-rapidite").fill("86");
+    await fiche.getByTestId("note-gestes_techniques").fill("4");
+    await fiche.getByTestId("enregistrer-fiche").click();
+    await expect(fiche).toHaveCount(0, { timeout: 20_000 });
+
+    // Répercutée tout de suite dans la liste, sans rechargement.
+    await expect(page.getByTestId("compte")).toContainText("41");
+    await page.getByTestId("recherche").fill("zephyr");
+    await expect(page.getByTestId("nom-du-joueur")).toHaveText("Zéphyr");
+
+    // ---- Composition : échanger, nommer capitaine, enregistrer, recharger ----
+    await page.getByTestId("onglet-gestion").click();
+    const terrain = page.getByTestId("terrain-titulaires");
+    const titulaire = terrain.getByTestId("carte-joueur").nth(3);
+    await titulaire.click();
+    await page.getByTestId("fenetre-joueur").getByTestId("action-capitaine").click();
+    await page.keyboard.press("Escape");
+    await expect(terrain.getByTestId("brassard")).toHaveCount(1);
+    await page.getByTestId("enregistrer-composition").click();
+    await expect(page.getByTestId("composition-enregistree")).toBeVisible({ timeout: 20_000 });
+    await page.reload();
+    await expect(page.getByTestId("origine-composition")).toContainText("Composition enregistrée");
+    await expect(terrain.getByTestId("brassard")).toHaveCount(1);
+
+    // ---- Le joueur créé, ses notes dans la pop-up (seulement là) ----
+    await page.getByTestId("onglet-liste").click();
+    await page.getByTestId("recherche").fill("zephyr");
+    const idZephyr = await page.getByTestId("ouvrir-joueur").first().getAttribute("data-joueur");
+    await page.getByTestId("onglet-gestion").click();
+    const carteZephyr = page.locator(`[data-joueur="${idZephyr}"]`).first();
+    await carteZephyr.click();
+    const popup = page.getByTestId("fenetre-joueur");
+    await expect(popup.getByTestId("note-generale")).toHaveText("–");
+    await expect(popup.getByTestId("infos-joueur")).toContainText("86");
+    await expect(popup.getByTestId("pays-fenetre")).toHaveText("Algérie");
+    await popup.getByTestId("action-role").click();
+    await popup.getByLabel("Rôle", { exact: true }).fill("Ailier");
+    await popup.getByTestId("saisie-note-generale").fill("78");
+    await popup.getByTestId("enregistrer-role").click();
+    await expect(popup.getByTestId("role-fenetre")).toHaveText("Ailier", { timeout: 20_000 });
+    await expect(popup.getByTestId("note-generale")).toHaveText("78");
+    await capturer(page, "popup-notee");
+    await page.keyboard.press("Escape");
+
+    // ---- Archiver, restaurer, supprimer ----
+    await page.getByTestId("onglet-liste").click();
+    await page.getByTestId("recherche").fill("zephyr");
+    page.once("dialog", (dialogue) => void dialogue.accept());
+    await page.getByTestId("archiver-joueur").click();
+    await expect(page.getByTestId("aucun-joueur")).toBeVisible({ timeout: 20_000 });
+    await page.getByTestId("bouton-filtres").click();
+    await page.getByTestId("filtre-archives").check();
+    await expect(page.getByTestId("nom-du-joueur")).toHaveText("Zéphyr");
+    await page.getByTestId("restaurer-joueur").click();
+    await expect(page.getByTestId("aucun-joueur")).toBeVisible({ timeout: 20_000 });
+    await page.getByTestId("filtre-archives").uncheck();
+    await expect(page.getByTestId("nom-du-joueur")).toHaveText("Zéphyr");
+
+    await page.getByTestId("supprimer-joueur").click();
+    const confirmation = page.getByTestId("confirmation-suppression");
+    await expect(confirmation.getByTestId("confirmer-suppression")).toBeDisabled();
+    await confirmation.getByTestId("saisie-confirmation").fill("SUPPRIMER");
+    await confirmation.getByTestId("confirmer-suppression").click();
+    await expect(page.getByTestId("aucun-joueur")).toBeVisible({ timeout: 20_000 });
+    await page.reload();
+    await expect(page.getByTestId("compte")).toContainText("40");
+  });
+});

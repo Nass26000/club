@@ -2,7 +2,6 @@ import { initiales } from "@/lib/joueurs/composition";
 import { drapeau, nomDuPays } from "@/lib/joueurs/pays";
 import { formaterNombre } from "@/lib/metier";
 
-import type { CarteJoueur } from "./GestionEquipe";
 
 /**
  * La photo du joueur, ou ses initiales s'il n'en a pas. Le numéro et le
@@ -12,7 +11,13 @@ export function Portrait({
   joueur,
   taille,
 }: {
-  joueur: Pick<CarteJoueur, "prenom" | "nom" | "numero" | "nationalite" | "photo">;
+  joueur: {
+    prenom: string;
+    nom: string;
+    numero: number | null;
+    nationalite: string | null;
+    photo: string | null;
+  };
   taille: "moyen" | "grand";
 }) {
   const dimension = taille === "grand" ? "size-28" : "size-14";

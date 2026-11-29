@@ -4,6 +4,14 @@
  */
 
 export const CODES_ERREUR_BASE = [
+  /** Composition refusée : doublon, case, capitaine hors du onze (D68). */
+  "COMPOSITION_INVALIDE",
+  /** Joueur archivé, ou pas rattaché à l'équipe de la composition. */
+  "JOUEUR_NON_ELIGIBLE",
+  /** Ce numéro de licence est déjà porté par un joueur du club. */
+  "LICENCE_EN_DOUBLE",
+  /** Note hors bornes, ou datée du futur (D67). */
+  "NOTE_INVALIDE",
   /** La migration 0002 n'a pas encore été jouée : les tables n'existent pas. */
   "BASE_PAS_A_JOUR",
   /** La RLS a refusé l'écriture : la personne n'a pas le rôle qu'il faut. */
@@ -146,6 +154,10 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   const texte = `${erreur.message ?? ""} ${erreur.details ?? ""} ${erreur.hint ?? ""}`;
 
   if (texte.includes("DERNIER_RESPONSABLE")) return "DERNIER_RESPONSABLE";
+  if (texte.includes("COMPOSITION_INVALIDE")) return "COMPOSITION_INVALIDE";
+  if (texte.includes("JOUEUR_NON_ELIGIBLE")) return "JOUEUR_NON_ELIGIBLE";
+  if (texte.includes("joueur_licence_unique_dans_le_club")) return "LICENCE_EN_DOUBLE";
+  if (texte.includes("NOTE_DANS_LE_FUTUR") || texte.includes("note_bornes")) return "NOTE_INVALIDE";
   if (texte.includes("DATE_DE_NAISSANCE_DANS_LE_FUTUR")) return "DATE_DANS_LE_FUTUR";
   if (texte.includes("DATE_DE_NAISSANCE_TROP_ANCIENNE")) return "DATE_TROP_ANCIENNE";
   if (texte.includes("CONVOCATION_INCONNUE")) return "CONVOCATION_INCONNUE";

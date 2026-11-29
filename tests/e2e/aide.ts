@@ -20,7 +20,13 @@ export type CompteJetable = ReturnType<typeof compteJetable>;
 export async function sInscrire(page: Page, etiquette: string): Promise<CompteJetable> {
   const compte = compteJetable(etiquette);
   await page.goto("/connexion");
-  await page.getByTestId("onglet-inscription").click();
+  // Le clic peut partir avant que la page soit interactive (première
+  // compilation du serveur de développement) : on recommence jusqu'à voir
+  // le formulaire d'inscription.
+  await expect(async () => {
+    await page.getByTestId("onglet-inscription").click();
+    await expect(page.getByLabel("Nom et prénom")).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 60_000 });
   await page.getByLabel("Nom et prénom").fill(compte.nom);
   await page.getByLabel("Adresse e-mail").fill(compte.email);
   await page.getByLabel("Mot de passe").fill(compte.motDePasse);
