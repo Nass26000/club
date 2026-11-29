@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { ModuleEffectif } from "@/components/effectif/ModuleEffectif";
+import { ModuleEffectif, type Onglet } from "@/components/effectif/ModuleEffectif";
+import { lireTactiques } from "@/lib/effectif/depotTactiques";
+import type { Tactique } from "@/lib/effectif/tactique";
 import { lireClubActif } from "@/lib/club/session";
 import { changerFormation, proposer, reconcilier } from "@/lib/effectif/composition";
 import { lireCompositionEnregistree, lireEffectif, type JoueurEffectif } from "@/lib/effectif/depot";
@@ -70,8 +72,31 @@ export default async function PageEffectif({
           (joueur) => joueur.archiveLe === null && joueur.equipes.some((element) => element.id === equipe.id)
         );
 
-  const composition =
+  // Les tactiques de l'équipe (D72) ; `null` si la migration 0011 manque.
+  let tactiques: Tactique[] | null = null;
+  if (equipe !== null) {
+    try {
+      tactiques = await lireTactiques(equipe.id);
+    } catch {
+      tactiques = [];
+    }
+  }
+
+  let composition =
     equipe === null ? null : await compositionInitiale(clubId, equipe.id, joueursEquipe, donnees.refonteDisponible);
+
+  // Le dispositif de la tactique active est la formation de la composition.
+  const active = tactiques?.find((tactique) => tactique.active);
+  if (composition !== null && active !== undefined && composition.formation !== active.dispositif) {
+    const postesDe = (id: string) => joueursEquipe.find((joueur) => joueur.id === id)?.postes ?? [];
+    composition = {
+      ...composition,
+      formation: active.dispositif,
+      lignes: changerFormation(composition.lignes, active.dispositif, postesDe),
+    };
+  }
+  const ongletDemande = (["liste", "tactique", "consignes"] as const).find((o) => o === parametres.onglet);
+  const ongletInitial: Onglet = ongletDemande ?? "gestion";
 
   return (
     <Cadre>
@@ -79,7 +104,8 @@ export default async function PageEffectif({
         donnees={donnees}
         equipe={equipe}
         composition={composition}
-        ongletInitial={parametres.onglet === "liste" ? "liste" : "gestion"}
+        ongletInitial={ongletInitial}
+        tactiques={tactiques}
         estResponsable={estResponsable}
         demoPermise={estResponsable && process.env.NODE_ENV !== "production"}
       />

@@ -1,0 +1,114 @@
+import type { JoueurEffectif } from "@/lib/effectif/depot";
+import {
+  COLONNES,
+  LIGNES,
+  type RolesTactique,
+} from "@/lib/effectif/tactique";
+import type { Case } from "@/lib/effectif/types";
+import { textes } from "@/textes/fr";
+
+/**
+ * Le terrain des onglets Tactique et Consignes (captures « OM DÉFAUT » et
+ * « Rôles ») : une carte par case, posée à sa position TACTIQUE (approche
+ * défensive et consignes appliquées), avec le nom, le rôle, l'objectif et le
+ * poste. En mode « zones », la grille du terrain s'affiche et la zone
+ * d'activité du joueur choisi s'allume en vert ; le joueur choisi est en cyan.
+ */
+export function TerrainTactique({
+  positions,
+  joueurParCase,
+  roles,
+  zones,
+  selection,
+  onChoisir,
+  compact = false,
+  test,
+}: {
+  positions: readonly Case[];
+  joueurParCase: ReadonlyMap<number, JoueurEffectif>;
+  roles: RolesTactique;
+  /** La zone d'activité à allumer (clés « colonne:ligne ») ; `null` = pas de grille. */
+  zones: ReadonlySet<string> | null;
+  selection: number | null;
+  onChoisir?: (emplacement: number) => void;
+  compact?: boolean;
+  test: string;
+}) {
+  return (
+    <div className="terrain-tactique relative overflow-hidden rounded-2xl border border-secondaire/25" data-test={test}>
+      {zones === null ? null : (
+        <div
+          aria-hidden
+          className="absolute inset-0 grid"
+          style={{ gridTemplateColumns: `repeat(${COLONNES}, 1fr)`, gridTemplateRows: `repeat(${LIGNES}, 1fr)` }}
+        >
+          {Array.from({ length: COLONNES * LIGNES }, (_, index) => {
+            const cle = `${index % COLONNES}:${Math.floor(index / COLONNES)}`;
+            return (
+              <span
+                key={cle}
+                className={`border border-texte/10 transition-colors duration-200 ${zones.has(cle) ? "bg-accent/45" : ""}`}
+                data-test={zones.has(cle) ? "zone-active" : undefined}
+              />
+            );
+          })}
+        </div>
+      )}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-texte/15" />
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-[20%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-texte/15" />
+
+      {positions.map((laCase, emplacement) => {
+        const joueur = joueurParCase.get(emplacement);
+        const role = roles[String(emplacement)];
+        const choisi = selection === emplacement;
+        const contenu = (
+          <>
+            <span className="block truncate text-[11px] font-bold text-texte">
+              {joueur?.nom ?? textes.tactique.caseLibre}
+            </span>
+            {compact ? null : (
+              <>
+                <span className="block truncate text-[10px] leading-tight text-texte/85">
+                  {role === undefined ? "" : textes.rolesTactiques[role.role as keyof typeof textes.rolesTactiques].nom}
+                </span>
+                <span className="block truncate text-[10px] leading-tight text-secondaire">
+                  {role === undefined ? "" : textes.objectifsRole[role.objectif].nom}
+                </span>
+              </>
+            )}
+            <span className={`mt-0.5 block rounded-sm text-[10px] font-bold ${choisi ? "bg-cyan text-fond" : "bg-fond/70 text-accent"}`}>
+              {laCase.poste}
+            </span>
+          </>
+        );
+        const classes = `carte-tactique absolute flex -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border px-1 py-1 text-center ${
+          choisi ? "border-cyan bg-cyan/25 ring-2 ring-cyan" : "border-texte/25 bg-carte/90"
+        }`;
+        // La carte reste entière dans le terrain : son centre ne s'approche pas
+        // du bord de plus d'une demi-largeur de carte.
+        const style = {
+          left: `clamp(calc(var(--demi-carte) + 2px), ${laCase.x}%, calc(100% - var(--demi-carte) - 2px))`,
+          top: `clamp(2.2rem, ${laCase.y}%, calc(100% - 2.2rem))`,
+        };
+        return onChoisir === undefined ? (
+          <span key={emplacement} className={classes} style={style} data-test="carte-tactique">
+            {contenu}
+          </span>
+        ) : (
+          <button
+            key={emplacement}
+            type="button"
+            className={classes}
+            style={style}
+            onClick={() => onChoisir(emplacement)}
+            aria-pressed={choisi}
+            aria-label={`${joueur === undefined ? textes.tactique.caseLibre : `${joueur.prenom} ${joueur.nom}`} · ${laCase.poste}`}
+            data-test="carte-tactique"
+          >
+            {contenu}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

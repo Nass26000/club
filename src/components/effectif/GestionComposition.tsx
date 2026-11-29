@@ -51,6 +51,7 @@ export function GestionComposition({
   refonteDisponible,
   onOuvrirFiche,
   onChangement,
+  formationImposee,
 }: {
   equipeId: string;
   /** Les joueurs de l'équipe, archivés exclus. */
@@ -61,6 +62,8 @@ export function GestionComposition({
   onOuvrirFiche: (joueurId: string) => void;
   /** Prévient le module qu'il y a des changements non enregistrés (changement d'équipe). */
   onChangement: (modifie: boolean) => void;
+  /** Le dispositif de la tactique active (D72) : la formation se règle dans l'onglet Tactique. */
+  formationImposee: Formation | null;
 }) {
   const router = useRouter();
   const [reference, setReference] = useState<Etat>(initiale);
@@ -233,7 +236,8 @@ export function GestionComposition({
           <select
             className="champ w-auto py-2 font-semibold text-texte"
             value={etat.formation}
-            disabled={!modifiable}
+            disabled={!modifiable || formationImposee !== null}
+            title={formationImposee === null ? undefined : textes.tactique.lienComposition}
             onChange={(evenement) => {
               const formation = evenement.target.value as Formation;
               appliquer(

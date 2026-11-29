@@ -474,3 +474,78 @@
   padding: 1rem;
   background: color-mix(in srgb, theme("colors.fond") 80%, transparent);
 }
+
+/* Onglets Tactique et Consignes (D72). */
+.terrain-tactique {
+  container-type: inline-size;
+  aspect-ratio: 4 / 5;
+  max-height: 40rem;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, theme("colors.cyan") 10%, theme("colors.fond")), theme("colors.fond")),
+    theme("colors.fond");
+}
+
+.carte-tactique {
+  --demi-carte: clamp(1.8rem, 9.5cqw, 2.8rem);
+  z-index: 1;
+  width: calc(var(--demi-carte) * 2);
+  transition: background-color 150ms ease-out, transform 120ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button.carte-tactique:active {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+
+/* Interrupteur des consignes : une case à cocher habillée, 44 px de cible. */
+.interrupteur {
+  appearance: none;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.6rem;
+  min-height: 1.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, theme("colors.secondaire") 35%, transparent);
+  position: relative;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.interrupteur::after {
+  content: "";
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 999px;
+  background: theme("colors.texte");
+  transition: transform 150ms ease-out;
+}
+
+.interrupteur:checked {
+  background: theme("colors.accent");
+}
+
+.interrupteur:checked::after {
+  transform: translateX(1.15rem);
+  background: theme("colors.fond");
+}
+
+.interrupteur:focus-visible {
+  outline: 2px solid theme("colors.accent");
+  outline-offset: 2px;
+}
+
+.interrupteur:disabled {
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interrupteur,
+  .interrupteur::after,
+  .carte-tactique {
+    transition: none;
+  }
+}

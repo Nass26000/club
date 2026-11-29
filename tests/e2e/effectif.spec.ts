@@ -61,7 +61,7 @@ test.describe("module Effectif", () => {
 
     // ---- Gestion d'équipe : l'onglet par défaut, même sans aucun match ----
     await page.goto("/effectif");
-    await expect(page.getByTestId("onglet-actif")).toHaveText("Gestion d'équipe");
+    await expect(page.getByTestId("onglet-actif")).toHaveText("Composition");
     const terrain = page.getByTestId("terrain-titulaires");
     await expect(terrain.getByTestId("carte-joueur")).toHaveCount(11);
     // Aucun match au calendrier : on ne range plus tout le monde en réservistes.
@@ -296,5 +296,97 @@ test.describe("module Effectif", () => {
     await expect(page.getByTestId("aucun-joueur")).toBeVisible({ timeout: 20_000 });
     await page.reload();
     await expect(page.getByTestId("compte")).toContainText("40");
+  });
+
+  test("tactique et consignes : réglages, aperçu, zones d'activité (D72)", async ({ page }) => {
+    test.setTimeout(240_000);
+    await clubAvecEffectif(page, "eff-c");
+
+    // ---- Tactique : la vue « OM DÉFAUT », puis la modification ----
+    await page.goto("/effectif?onglet=tactique");
+    await expect(page.getByTestId("onglet-actif")).toHaveText("Tactique");
+    await expect(page.getByTestId("nom-tactique")).toHaveText("Tactique principale");
+    await expect(page.getByTestId("terrain-tactique").getByTestId("carte-tactique")).toHaveCount(11);
+    await expect(page.getByTestId("valeur-dispositif")).toHaveText("4-3-3");
+    await capturer(page, "tactique-390", true);
+    // Chaque carte tient entière dans le terrain.
+    const horsTerrain = await page.getByTestId("terrain-tactique").evaluate((terrain) => {
+      const cadre = terrain.getBoundingClientRect();
+      return [...terrain.querySelectorAll('[data-test="carte-tactique"]')].filter((carte) => {
+        const boite = carte.getBoundingClientRect();
+        return boite.left < cadre.left - 1 || boite.right > cadre.right + 1 || boite.top < cadre.top - 1 || boite.bottom > cadre.bottom + 1;
+      }).length;
+    });
+    expect(horsTerrain).toBe(0);
+
+    await page.getByTestId("modifier-tactique").click();
+    const apercu = page.getByTestId("apercu-dispositif");
+    const hauteur = async () =>
+      apercu.getByTestId("carte-tactique").nth(2).evaluate((element) => element.getBoundingClientRect().top);
+
+    // Présélection ◀ ▶ : elle règle les trois menus.
+    await page.getByTestId("preselection-suivante").click();
+    await expect(page.getByTestId("nom-preselection")).toHaveText("Pressing haut");
+    await expect(page.getByTestId("choix-approche")).toHaveValue("haute");
+    await page.getByTestId("preselection-suivante").click();
+    await expect(page.getByTestId("nom-preselection")).toHaveText("Possession");
+    await expect(page.getByTestId("choix-dispositif")).toHaveValue("4-2-3-1");
+    await expect(page.getByTestId("choix-style")).toHaveValue("passes_courtes");
+
+    // Chaque menu déroulant change l'aperçu ; un réglage à la main rend la présélection « personnalisée ».
+    await page.getByTestId("choix-dispositif").selectOption("3-5-2");
+    await expect(page.getByTestId("nom-preselection")).toHaveText("Personnalisée");
+    await expect(apercu.getByTestId("carte-tactique")).toHaveCount(11);
+    await page.getByTestId("choix-approche").selectOption("basse");
+    const basse = await hauteur();
+    await page.getByTestId("choix-approche").selectOption("haute");
+    expect(await hauteur()).toBeLessThan(basse);
+    await capturer(page, "tactique-edition-390", true);
+
+    // ---- Consignes d'équipe : proposées selon le style, elles déplacent les joueurs ----
+    await page.getByTestId("onglet-consignes").click();
+    await expect(page.getByTestId("consignes-equipe")).toBeVisible();
+    const lateraux = page.getByTestId("consigne-lateraux_offensifs");
+    const carteLateral = page.getByTestId("terrain-consignes").getByTestId("carte-tactique").nth(1);
+    const avant = await carteLateral.evaluate((element) => element.getBoundingClientRect().top);
+    await lateraux.check();
+    await expect(lateraux).toBeChecked();
+    expect(await carteLateral.evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(avant);
+    // Une consigne contraire décoche l'autre.
+    await page.getByTestId("consigne-rester_en_position").check();
+    await expect(lateraux).not.toBeChecked();
+    // Une consigne non proposée par le style est grisée.
+    await expect(page.getByTestId("consigne-chercher_pivot")).toBeDisabled();
+    await capturer(page, "consignes-390", true);
+
+    // ---- Rôles : sélection en cyan, zone d'activité en vert, panneau à côté ----
+    await page.getByTestId("sous-consignes-roles").click();
+    await expect(page.getByTestId("panneau-role-vide")).toBeVisible();
+    const terrain = page.getByTestId("terrain-roles");
+    await terrain.getByTestId("carte-tactique").nth(5).click();
+    await expect(terrain.getByTestId("carte-tactique").nth(5)).toHaveAttribute("aria-pressed", "true");
+    const zonesAvant = await terrain.getByTestId("zone-active").count();
+    expect(zonesAvant).toBeGreaterThan(0);
+    const roleAvant = await page.getByTestId("nom-role").textContent();
+    await page.getByTestId("role-suivant").click();
+    await expect(page.getByTestId("nom-role")).not.toHaveText(roleAvant ?? "");
+    await page.getByTestId("objectif-suivant").click();
+    await expect(page.getByTestId("nom-objectif")).toHaveText("Attaquer");
+    await expect(page.getByTestId("panneau-role")).toContainText("✓");
+    await capturer(page, "roles-390", true);
+    await expect(page.getByTestId("barre-consignes")).toBeVisible();
+
+    // ---- Enregistrement (migration 0011) ----
+    const tablePrete = await colonneExiste("tactiques", "roles");
+    if (!tablePrete) return;
+    await page.getByTestId("sauvegarder-consignes").click();
+    await expect(page.getByTestId("message-tactique")).toHaveText("Tactique enregistrée.", { timeout: 20_000 });
+    await page.reload();
+    await page.getByTestId("sous-consignes-equipe").click();
+    await expect(page.getByTestId("consigne-rester_en_position")).toBeChecked();
+    // Le dispositif de la tactique active est devenu la formation de la composition.
+    await page.getByTestId("onglet-gestion").click();
+    await expect(page.getByTestId("choix-formation")).toHaveValue("3-5-2");
+    await expect(page.getByTestId("choix-formation")).toBeDisabled();
   });
 });

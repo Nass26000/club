@@ -137,6 +137,8 @@ export const textes = {
   },
 
   erreurs: {
+    tactiqueInvalide: "Cette tactique ne peut pas être enregistrée : un réglage est manquant ou inconnu.",
+    tactiqueNomEnDouble: "Une autre tactique de cette équipe porte déjà ce nom.",
     compositionInvalide:
       "Cette composition ne peut pas être enregistrée : un joueur en double, deux joueurs sur la même case, plus de onze titulaires, ou un capitaine hors du onze.",
     joueurNonEligible:
@@ -316,6 +318,183 @@ export const textes = {
       "La présence, les résultats et le temps de jeu ne sont pas encore en service. La maquette, sur des joueurs inventés, montre à quoi ils ressembleront.",
     presence: "Présence",
     matchs: "Matchs",
+  },
+
+  /** Onglets Tactique et Consignes (D72). */
+  tactique: {
+    ongletComposition: "Composition",
+    ongletTactique: "Tactique",
+    ongletConsignes: "Consignes",
+    active: "Active",
+    inactive: "Non active",
+    nouvelle: "Nouvelle tactique",
+    nomParDefaut: "Tactique principale",
+    nomNouvelle: "Nouvelle tactique",
+    parcourir: "Parcourir les tactiques",
+    nom: "Nom de la tactique",
+    preselection: "Présélection tactique",
+    preselectionPersonnalisee: "Personnalisée",
+    preselectionAide: "Choisir une présélection règle d'un coup le dispositif, la construction, l'approche défensive et des consignes. Tout reste modifiable.",
+    dispositif: "Dispositif",
+    styleConstruction: "Style de construction",
+    approcheDefensive: "Approche défensive",
+    modifier: "Modifier la tactique",
+    sauvegarder: "Sauvegarder vos changements",
+    sauvegarde: "Enregistrement…",
+    activer: "Rendre active",
+    supprimer: "Supprimer cette tactique",
+    confirmerSuppression: "Supprimer cette tactique ? La composition et les autres tactiques ne changent pas.",
+    retour: "Retour",
+    annuler: "Annuler les changements",
+    enregistree: "Tactique enregistrée.",
+    nonEnregistree: "Changements non enregistrés",
+    nouvelleNonEnregistree: "Tactique proposée par défaut — pas encore enregistrée.",
+    apercu: "Aperçu du dispositif",
+    lectureSeule: "Vous pouvez consulter cette tactique, pas la modifier.",
+    migrationAJouer:
+      "La migration 0011 n'est pas encore jouée : les tactiques et les consignes ne s'enregistrent pas encore (docs/APPLIQUER-UNE-MIGRATION.md).",
+    lienComposition: "Le dispositif de la tactique active devient la formation de la composition.",
+    caseLibre: "Libre",
+    // Consignes
+    sousEquipe: "Consignes d'équipe",
+    sousRoles: "Rôles",
+    consignesAide: "Proposées selon le style de construction. Cochées, elles déplacent les joueurs sur le terrain.",
+    consigneIndisponible: "Non proposée avec ce style de construction",
+    rolesAide: "Touchez un joueur : sa zone d'activité s'allume en vert sur le terrain.",
+    choisirJoueur: "Touchez un joueur sur le terrain pour régler son rôle.",
+    role: "Rôle",
+    objectif: "Objectif",
+    rolePrecedent: "Rôle précédent",
+    roleSuivant: "Rôle suivant",
+    objectifPrecedent: "Objectif précédent",
+    objectifSuivant: "Objectif suivant",
+    forces: "Points forts",
+    attention: "Points d'attention",
+    zoneActivite: "Zone d'activité",
+    sansJoueur: "Case sans joueur dans la composition",
+    noteGenerale: "Note générale",
+  },
+
+  styles: {
+    passes_courtes: "Passes courtes",
+    equilibre: "Équilibré",
+    jeu_direct: "Jeu direct",
+  },
+
+  approches: {
+    haute: "Haute",
+    moyenne: "Moyenne",
+    basse: "Basse",
+  },
+
+  preselections: {
+    pressing_haut: {
+      nom: "Pressing haut",
+      description:
+        "Empêcher l'adversaire de ressortir le ballon : l'équipe presse haut et cherche à récupérer vite, près du but adverse.",
+    },
+    possession: {
+      nom: "Possession",
+      description:
+        "Garder le ballon par des passes courtes, faire circuler jusqu'à trouver l'ouverture, occuper toute la largeur.",
+    },
+    contre_attaque: {
+      nom: "Contre-attaque",
+      description:
+        "Bloc bas et compact, puis projection rapide vers l'avant dès la récupération, dans le dos de la défense adverse.",
+    },
+    bloc_equilibre: {
+      nom: "Bloc équilibré",
+      description:
+        "Une équipe en place, à mi-hauteur, qui se replie vite et garde ses distances : la base d'un plan de jeu prudent.",
+    },
+  },
+
+  consignes: {
+    pressing_apres_perte: {
+      nom: "Presser à la perte du ballon",
+      description: "Les milieux et les attaquants montent tout de suite sur le porteur adverse.",
+    },
+    bloc_compact: {
+      nom: "Bloc compact",
+      description: "Les lignes se resserrent, au centre et en hauteur : peu d'espace entre les joueurs.",
+    },
+    largeur_max: {
+      nom: "Occuper toute la largeur",
+      description: "Les joueurs excentrés restent près de la ligne de touche pour étirer l'adversaire.",
+    },
+    lateraux_offensifs: {
+      nom: "Latéraux qui montent",
+      description: "Les latéraux se projettent haut, à hauteur des milieux.",
+    },
+    repli_rapide: {
+      nom: "Repli défensif rapide",
+      description: "À la perte, les attaquants redescendent aider derrière le ballon.",
+    },
+    rester_en_position: {
+      nom: "Rester en position",
+      description: "Chacun garde sa zone : moins de courses, plus de discipline.",
+    },
+    jouer_court_gardien: {
+      nom: "Relance courte du gardien",
+      description: "Le gardien donne court aux défenseurs plutôt que de dégager.",
+    },
+    patience_construction: {
+      nom: "Construction patiente",
+      description: "Faire tourner le ballon et attendre l'ouverture plutôt que de forcer.",
+    },
+    jeu_dans_le_dos: {
+      nom: "Jouer dans le dos de la défense",
+      description: "Chercher la profondeur : les attaquants attaquent l'espace derrière la ligne adverse.",
+    },
+    chercher_pivot: {
+      nom: "Chercher le pivot",
+      description: "Jouer long sur l'avant-centre, qui conserve et remise pour les milieux.",
+    },
+  },
+
+  objectifsRole: {
+    defendre: {
+      nom: "Défendre",
+      description: "Priorité au replacement : il reste derrière le ballon et couvre sa zone.",
+    },
+    equilibre: {
+      nom: "Équilibré",
+      description: "Il alterne entre attaque et défense selon la situation.",
+    },
+    attaquer: {
+      nom: "Attaquer",
+      description: "Priorité à la projection : il se rend disponible plus haut sur le terrain.",
+    },
+  },
+
+  rolesTactiques: {
+    gardien: { nom: "Gardien", description: "Reste dans sa surface et se concentre sur les arrêts.", forces: ["Arrêts", "Placement"], attention: ["Jeu au pied peu sollicité"] },
+    gardien_libero: { nom: "Gardien libéro", description: "Sort loin de sa ligne pour couper les ballons dans la profondeur et participe à la relance.", forces: ["Couverture de la profondeur", "Relance"], attention: ["Exposé aux frappes lointaines"] },
+    lateral: { nom: "Latéral", description: "Défend son couloir et soutient l'attaque sans se projeter trop loin.", forces: ["Couverture du couloir", "Équilibre"], attention: ["Apport offensif limité"] },
+    lateral_offensif: { nom: "Latéral offensif", description: "Monte régulièrement dans son couloir pour centrer.", forces: ["Soutien large", "Centres"], attention: ["Espace laissé dans son dos", "Utilisation de l'endurance"] },
+    faux_lateral: { nom: "Faux latéral", description: "Rentre dans l'axe pour aider à la construction, comme un milieu de plus.", forces: ["Supériorité au milieu", "Polyvalence"], attention: ["Couloir découvert"] },
+    piston: { nom: "Piston", description: "Couvre tout son couloir, de sa surface à celle de l'adversaire.", forces: ["Largeur", "Volume de course"], attention: ["Utilisation de l'endurance"] },
+    defenseur_central: { nom: "Défenseur central", description: "Tient sa position dans l'axe et protège la surface.", forces: ["Solidité", "Jeu aérien"], attention: ["Relance simple"] },
+    stoppeur: { nom: "Stoppeur", description: "Sort au duel sur l'attaquant pour l'empêcher de se retourner.", forces: ["Agressivité", "Anticipation"], attention: ["Espace laissé derrière lui"] },
+    relanceur: { nom: "Relanceur", description: "Défenseur qui oriente le jeu par des passes vers l'avant.", forces: ["Première relance", "Vision"], attention: ["Prise de risque à la relance"] },
+    sentinelle: { nom: "Sentinelle", description: "Reste devant la défense pour couper les lignes de passe.", forces: ["Protection de la défense", "Discipline"], attention: ["Peu de projection"] },
+    recuperateur: { nom: "Récupérateur", description: "Harcèle le porteur et couvre la largeur devant la défense.", forces: ["Récupération", "Couverture"], attention: ["Utilisation de l'endurance", "Fautes"] },
+    meneur_recule: { nom: "Meneur reculé", description: "Organise le jeu depuis devant la défense.", forces: ["Distribution", "Vision"], attention: ["Exposé au pressing"] },
+    box_to_box: { nom: "Milieu box-to-box", description: "Fait les efforts d'une surface à l'autre.", forces: ["Volume de course", "Polyvalence"], attention: ["Utilisation de l'endurance"] },
+    relayeur: { nom: "Relayeur", description: "Fait le lien entre défense et attaque, en soutien du porteur.", forces: ["Liaison", "Équilibre"], attention: ["Peu de prise de risque"] },
+    meneur_de_jeu: { nom: "Meneur de jeu", description: "Décroche pour toucher beaucoup de ballons et orienter le jeu.", forces: ["Distribution", "Vision"], attention: ["Peu présent dans la surface"] },
+    mezzala: { nom: "Mezzala", description: "Milieu qui offre de l'espace sur les côtés quand son équipe a le ballon, en se déplaçant vers les ailes.", forces: ["Soutien large", "Polyvalence"], attention: ["Mouvements à coordonner", "Utilisation de l'endurance"] },
+    meneur_offensif: { nom: "Meneur offensif", description: "Joue entre les lignes et cherche la dernière passe.", forces: ["Créativité", "Dernière passe"], attention: ["Peu de travail défensif"] },
+    faux_10: { nom: "Faux 10", description: "Décroche et se déplace beaucoup pour créer des décalages.", forces: ["Mobilité", "Combinaisons"], attention: ["Présence dans la surface réduite"] },
+    ombre_attaquant: { nom: "Ombre de l'attaquant", description: "Suit l'avant-centre et attaque la surface en deuxième rideau.", forces: ["Appels dans la surface", "Finition"], attention: ["Peu présent à la construction"] },
+    ailier: { nom: "Ailier", description: "Reste large, provoque son vis-à-vis et centre.", forces: ["Largeur", "Centres"], attention: ["Peu présent dans l'axe"] },
+    ailier_interieur: { nom: "Ailier intérieur", description: "Part du côté pour rentrer dans l'axe et frapper ou combiner.", forces: ["Frappe", "Combinaisons dans l'axe"], attention: ["Couloir à occuper par le latéral"] },
+    attaquant_de_cote: { nom: "Attaquant de côté", description: "Plonge vers le but depuis le côté, comme un deuxième attaquant.", forces: ["Appels en profondeur", "Finition"], attention: ["Repli défensif"] },
+    avant_centre: { nom: "Avant-centre", description: "Fixe la défense, attaque la surface et finit les actions.", forces: ["Finition", "Présence dans la surface"], attention: ["Participation au jeu limitée"] },
+    pivot: { nom: "Pivot", description: "Dos au but, il garde le ballon et remise pour les milieux.", forces: ["Conservation", "Jeu aérien"], attention: ["Peu d'appels en profondeur"] },
+    renard: { nom: "Renard des surfaces", description: "Reste dans la surface à l'affût du ballon.", forces: ["Placement", "Finition"], attention: ["Hors de la surface, peu présent"] },
+    faux_9: { nom: "Faux 9", description: "Décroche au milieu pour attirer les défenseurs et libérer l'espace.", forces: ["Création d'espace", "Combinaisons"], attention: ["Surface parfois vide"] },
   },
 
   /** Le module Effectif refondu (D67 à D71). */

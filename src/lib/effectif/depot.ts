@@ -587,3 +587,15 @@ export async function lireHistoriqueNotes(joueurId: string): Promise<NoteHistori
       auteur: ligne.auteur_id === null ? null : (noms.get(ligne.auteur_id) ?? null),
     }));
 }
+
+/** Les postes de quelques joueurs : pour replacer les titulaires quand le dispositif change. */
+export async function lirePostes(joueurIds: readonly string[]): Promise<Map<string, Poste[]>> {
+  if (joueurIds.length === 0) return new Map();
+  const supabase = await clientServeur();
+  const { data } = await supabase
+    .from("joueurs")
+    .select("id, postes")
+    .in("id", [...joueurIds])
+    .returns<{ id: string; postes: Poste[] }[]>();
+  return new Map((data ?? []).map((ligne) => [ligne.id, ligne.postes]));
+}

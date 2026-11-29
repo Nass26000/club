@@ -21,10 +21,12 @@ import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 
 import { deposerPhotoJoueur, retirerPhotoJoueur } from "@/lib/joueurs/depot";
 
-import { verifierComposition } from "./composition";
+import { changerFormation, verifierComposition } from "./composition";
 import {
   ajouterNotes,
   changerArchivage,
+  lireCompositionEnregistree,
+  lirePostes,
   creerFicheComplete,
   enregistrerComposition,
   lireHistoriqueNotes,
@@ -34,7 +36,25 @@ import {
   supprimerDefinitivement,
   type NoteHistorique,
 } from "./depot";
+import { effacerTactique, ecrireTactique } from "./depotTactiques";
 import { validerFiche, type ChampFiche, type ErreurChamp } from "./fiche";
+import {
+  APPROCHES,
+  CONSIGNES,
+  IDS_ROLES,
+  nettoyerConsignes,
+  OBJECTIFS_ROLE,
+  PRESELECTIONS,
+  rolesComplets,
+  STYLES_CONSTRUCTION,
+  type Approche,
+  type Consigne,
+  type ObjectifRole,
+  type Preselection,
+  type RolesTactique,
+  type StyleConstruction,
+  type Tactique,
+} from "./tactique";
 import {
   bornesNote,
   estAttribut,
@@ -304,4 +324,105 @@ export async function enleverPhoto(joueurId: unknown): Promise<Resultat> {
   }
   rafraichir();
   return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Tactiques (D72)
+// ---------------------------------------------------------------------------
+
+export async function sauverTactique(entree: {
+  equipeId: unknown;
+  tactique: unknown;
+  activer: unknown;
+}): Promise<Resultat<string>> {
+  if (!estIdentifiant(entree.equipeId) || typeof entree.activer !== "boolean") {
+    return { ok: false, code: "SAISIE_INVALIDE" };
+  }
+  const tactique = lireTactique(entree.tactique);
+  if (tactique === null) return { ok: false, code: "TACTIQUE_INVALIDE" };
+
+  let id: string;
+  try {
+    id = await ecrireTactique(entree.equipeId, tactique, entree.activer || tactique.active);
+  } catch (souci) {
+    return echec(souci);
+  }
+
+  // La composition suit le dispositif de la tactique active : on replace les
+  // titulaires par poste (la base a déjà changé la formation).
+  if (entree.activer || tactique.active) {
+    try {
+      const composition = await lireCompositionEnregistree(entree.equipeId);
+      if (composition !== null) {
+        const postes = await lirePostes(composition.lignes.map((ligne) => ligne.joueur));
+        await enregistrerComposition(entree.equipeId, {
+          formation: tactique.dispositif,
+          capitaine: composition.capitaine,
+          lignes: changerFormation(composition.lignes, tactique.dispositif, (joueur) => postes.get(joueur) ?? []),
+        });
+      }
+    } catch {
+      // La formation est déjà à jour en base ; seul le replacement a échoué.
+    }
+  }
+  rafraichir();
+  return { ok: true, valeur: id };
+}
+
+export async function supprimerTactique(tactiqueId: unknown): Promise<Resultat> {
+  if (!estIdentifiant(tactiqueId)) return { ok: false, code: "SAISIE_INVALIDE" };
+  try {
+    await effacerTactique(tactiqueId);
+  } catch (souci) {
+    return echec(souci);
+  }
+  rafraichir();
+  return { ok: true };
+}
+
+/** Revérifie, valeur par valeur, une tactique venue du navigateur. */
+function lireTactique(brute: unknown): Tactique | null {
+  if (typeof brute !== "object" || brute === null) return null;
+  const t = brute as Record<string, unknown>;
+  const nom = typeof t.nom === "string" ? t.nom.trim() : "";
+  if (nom.length < 1 || nom.length > 40) return null;
+  if (t.id !== null && !estIdentifiant(t.id)) return null;
+  if (!estFormation(t.dispositif)) return null;
+  if (typeof t.style !== "string" || !(STYLES_CONSTRUCTION as readonly string[]).includes(t.style)) return null;
+  if (typeof t.approche !== "string" || !(APPROCHES as readonly string[]).includes(t.approche)) return null;
+  const preselection =
+    t.preselection === null
+      ? null
+      : typeof t.preselection === "string" && (PRESELECTIONS as readonly string[]).includes(t.preselection)
+        ? (t.preselection as Preselection)
+        : undefined;
+  if (preselection === undefined) return null;
+  if (!Array.isArray(t.consignes) || t.consignes.some((c) => !(CONSIGNES as readonly string[]).includes(String(c)))) {
+    return null;
+  }
+  const style = t.style as StyleConstruction;
+  const consignes = nettoyerConsignes(t.consignes as Consigne[], style);
+
+  if (typeof t.roles !== "object" || t.roles === null) return null;
+  const roles: RolesTactique = {};
+  for (const [cle, valeur] of Object.entries(t.roles as Record<string, unknown>)) {
+    if (!/^(10|[0-9])$/u.test(cle) || typeof valeur !== "object" || valeur === null) return null;
+    const { role, objectif } = valeur as Record<string, unknown>;
+    if (typeof role !== "string" || !IDS_ROLES.includes(role)) return null;
+    if (typeof objectif !== "string" || !(OBJECTIFS_ROLE as readonly string[]).includes(objectif)) return null;
+    roles[cle] = { role, objectif: objectif as ObjectifRole };
+  }
+
+  return {
+    id: (t.id as string | null) ?? null,
+    nom,
+    active: t.active === true,
+    preselection,
+    dispositif: t.dispositif,
+    style,
+    approche: t.approche as Approche,
+    consignes,
+    // Un rôle qui ne convient pas au poste de sa case est remplacé par le rôle par défaut.
+    roles: rolesComplets(t.dispositif, roles),
+  };
 }

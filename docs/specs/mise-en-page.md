@@ -91,8 +91,11 @@ match donne déjà et que personne ne regarde aujourd'hui.
 Dispositif, style de construction, approche défensive, présélections, rôles et objectifs
 par joueur, 29 dispositifs.
 
-→ **Hors périmètre.** Le PRD §5 ne prévoit aucune gestion tactique. Noté dans
-`docs/IDEES-HORS-PERIMETRE.md`. Seule la **vue terrain** est reprise, pour la composition.
+→ **Module Effectif, onglets Tactique et Consignes (D72, 29 nov. 2026).** Tactiques
+nommées par équipe (une active), présélection ◀ ▶, dispositif, style de construction et
+approche défensive en menus déroulants, aperçu du terrain ; consignes d'équipe qui
+déplacent les joueurs ; rôles par case avec zone d'activité en vert. Le radar, le rose et
+les logos des captures ne sont pas repris.
 
 ### Classement de la ligue (capture 14)
 

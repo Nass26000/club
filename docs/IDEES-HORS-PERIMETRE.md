@@ -18,7 +18,7 @@ PRD §5, qui dit « ne pas coder ».
 | Module du visuel | Où le PRD l'exclut | Ce qu'il faudrait pour le faire |
 |---|---|---|
 | Analyse vidéo IA, caméra embarquée, détection d'actions | §5 « M06 analyse vidéo IA », « caméras et capteurs » | un modèle de vision, du matériel, de l'hébergement vidéo lourd : un projet en soi |
-| Préparation tactique, compositions, plans de jeu, zones d'influence | §5 « M03 tactique » | un éditeur de terrain, un modèle de données tactique |
+| ~~Préparation tactique, compositions, plans de jeu, zones d'influence~~ — **entré dans le périmètre par D68 et D72** (29 nov. 2026) | §5 « M03 tactique » | un éditeur de terrain, un modèle de données tactique |
 | Séances d'entraînement : bibliothèque d'exercices, animations, programmes | §5 « M04 performance physique » (pour la charge), et la bibliothèque n'est nulle part | du contenu pédagogique à produire, pas seulement du code |
 | Santé, blessures, rééducation, nutrition, hydratation | §5 « M08 santé/nutrition » | **données de santé** : un cadre RGPD bien plus lourd que le reste (TRD §9 dit « pas de données de santé ») |
 | XI Évolution : niveaux, XP, missions, quêtes, récompenses | §5 « M09 missions/XP (seules les séries entrent en V1) » | un moteur de progression et du contenu |

@@ -777,3 +777,27 @@ lui-même et de son staff seulement. Question 24 posée à Nassim.
 compositions et de la gestion d'équipe, reste dans l'historique (feuilles de match,
 mesures) et se restaure. La suppression définitive reste au seul responsable, après
 confirmation.
+
+**D72 · 29 nov. 2026 · Onglets Tactique et Consignes dans l'Effectif ; « Gestion
+d'équipe » devient « Composition ».** Demande de Nassim, d'après les captures d'EA FC
+(« OM DÉFAUT », « Modifier la tactique », « Rôles »). **Remplace la limite de D68**
+(« une formation et une composition, rien de plus ») et retire du hors-périmètre la
+« préparation tactique, plans de jeu, zones d'influence » (`docs/IDEES-HORS-PERIMETRE.md`).
+
+- **Tactique** : des tactiques nommées par équipe, une seule « active ». Chacune a une
+  présélection (Pressing haut, Possession, Contre-attaque, Bloc équilibré), un dispositif
+  (les 9 de la composition), un style de construction (passes courtes, équilibré, jeu
+  direct) et une approche défensive (haute, moyenne, basse), choisis dans des menus
+  déroulants obligatoires. L'aperçu du terrain suit chaque réglage. Le dispositif de la
+  tactique active **devient la formation de la composition**.
+- **Consignes** : des consignes d'équipe à cocher, proposées selon le style choisi, qui
+  **déplacent réellement** les joueurs sur le terrain ; et, par case, un rôle et un
+  objectif. Toucher un joueur le sélectionne (cyan de la charte) et peint en vert sa
+  zone d'activité, calculée à partir de sa case, de son rôle, de son objectif, de
+  l'approche défensive et des consignes. Aucune pop-up : un panneau à côté du terrain.
+- **Écarté des captures** : le radar (règle de `CLAUDE.md`), le rose des boutons
+  (charte : violet et magenta interdits, boutons verts), les logos de club.
+
+Rien n'est calculé sur la valeur des joueurs : ce sont des intentions de jeu, posées par
+l'entraîneur. Écriture par une fonction de la base qui contrôle chaque valeur ; lecture
+par qui encadre l'équipe (comme les compositions, D68).

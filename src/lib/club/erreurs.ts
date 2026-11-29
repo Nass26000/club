@@ -4,6 +4,10 @@
  */
 
 export const CODES_ERREUR_BASE = [
+  /** Tactique refusée : valeur hors des listes, champ manquant (D72). */
+  "TACTIQUE_INVALIDE",
+  /** Une autre tactique de l'équipe porte déjà ce nom. */
+  "TACTIQUE_NOM_EN_DOUBLE",
   /** Composition refusée : doublon, case, capitaine hors du onze (D68). */
   "COMPOSITION_INVALIDE",
   /** Joueur archivé, ou pas rattaché à l'équipe de la composition. */
@@ -155,6 +159,11 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
 
   if (texte.includes("DERNIER_RESPONSABLE")) return "DERNIER_RESPONSABLE";
   if (texte.includes("COMPOSITION_INVALIDE")) return "COMPOSITION_INVALIDE";
+  if (texte.includes("TACTIQUE_INVALIDE")) return "TACTIQUE_INVALIDE";
+  if (texte.includes("tactique_nom_unique_par_equipe")) return "TACTIQUE_NOM_EN_DOUBLE";
+  if (texte.includes("tactique_une_active_par_equipe")) return "TACTIQUE_INVALIDE";
+  if (texte.includes("tactiques_") && texte.includes("check")) return "TACTIQUE_INVALIDE";
+  if (texte.includes("tactique_consignes_plates_sans_doublon")) return "TACTIQUE_INVALIDE";
   if (texte.includes("JOUEUR_NON_ELIGIBLE")) return "JOUEUR_NON_ELIGIBLE";
   if (texte.includes("joueur_licence_unique_dans_le_club")) return "LICENCE_EN_DOUBLE";
   if (texte.includes("NOTE_DANS_LE_FUTUR") || texte.includes("note_bornes")) return "NOTE_INVALIDE";

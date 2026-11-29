@@ -1,19 +1,26 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, useTransition } from "react";
 
 import { useRouter } from "next/navigation";
 
 import type { Equipe } from "@/lib/club/types";
-import type { DonneesEffectif } from "@/lib/effectif/depot";
+import { sauverTactique, supprimerTactique } from "@/lib/effectif/actions";
+import { changerFormation } from "@/lib/effectif/composition";
+import type { DonneesEffectif, JoueurEffectif } from "@/lib/effectif/depot";
+import { tactiqueParDefaut, type Tactique } from "@/lib/effectif/tactique";
 import type { Composition, StatutComposition } from "@/lib/effectif/types";
+import { messageErreurBase } from "@/lib/messages";
 import { textes } from "@/textes/fr";
 
 import { FenetreFiche } from "./FenetreFiche";
 import { GestionComposition } from "./GestionComposition";
 import { ListeEffectif } from "./ListeEffectif";
+import { OngletConsignes } from "./OngletConsignes";
+import { OngletTactique } from "./OngletTactique";
 
-type Onglet = "gestion" | "liste";
+export type Onglet = "gestion" | "liste" | "tactique" | "consignes";
+const ONGLETS: readonly Onglet[] = ["gestion", "liste", "tactique", "consignes"];
 
 /**
  * Le module Effectif : deux onglets sur UNE source de données. Les deux
@@ -32,10 +39,13 @@ export function ModuleEffectif({
   ongletInitial,
   estResponsable,
   demoPermise,
+  tactiques,
 }: {
   donnees: DonneesEffectif;
   equipe: Equipe | null;
   composition: Composition | null;
+  /** Les tactiques enregistrées de l'équipe ; `null` tant que la migration 0011 manque. */
+  tactiques: Tactique[] | null;
   ongletInitial: Onglet;
   estResponsable: boolean;
   demoPermise: boolean;
@@ -48,13 +58,84 @@ export function ModuleEffectif({
     compositionModifiee.current = modifie;
   }, []);
   const peutCreer = estResponsable || donnees.equipesEncadrees.length > 0;
+  const encadre = equipe !== null && donnees.equipesEncadrees.includes(equipe.id);
+
+  // ---- La tactique : partagée par les onglets Tactique et Consignes ----
+  const tactiqueInitiale = useMemo(
+    () =>
+      tactiques?.find((t) => t.active) ??
+      tactiques?.[0] ??
+      tactiqueParDefaut(composition?.formation ?? "4-3-3", textes.tactique.nomParDefaut),
+    [tactiques, composition]
+  );
+  const [reference, setReference] = useState<Tactique>(tactiqueInitiale);
+  const [tactique, setTactique] = useState<Tactique>(tactiqueInitiale);
+  const [messageTactique, setMessageTactique] = useState<{ type: "ok" | "erreur"; texte: string } | null>(null);
+  const [enCoursTactique, demarrerTactique] = useTransition();
+  const tactiqueModifiee = JSON.stringify(tactique) !== JSON.stringify(reference);
+
+  const changerTactique = useCallback((suite: Tactique) => {
+    setTactique(suite);
+    setMessageTactique(null);
+  }, []);
+
+  function enregistrerTactique(activer: boolean) {
+    if (equipe === null) return;
+    demarrerTactique(async () => {
+      try {
+        const resultat = await sauverTactique({ equipeId: equipe.id, tactique, activer });
+        if (resultat.ok) {
+          const enregistree = { ...tactique, id: resultat.valeur, active: tactique.active || activer };
+          setTactique(enregistree);
+          setReference(enregistree);
+          setMessageTactique({ type: "ok", texte: textes.tactique.enregistree });
+          router.refresh();
+        } else {
+          setMessageTactique({
+            type: "erreur",
+            texte: messageErreurBase(resultat.code === "SAISIE_INVALIDE" ? "TACTIQUE_INVALIDE" : resultat.code),
+          });
+        }
+      } catch {
+        setMessageTactique({ type: "erreur", texte: textes.module.erreurReseau });
+      }
+    });
+  }
+
+  function effacerTactique() {
+    if (tactique.id === null || !window.confirm(textes.tactique.confirmerSuppression)) return;
+    const id = tactique.id;
+    demarrerTactique(async () => {
+      const resultat = await supprimerTactique(id).catch(() => null);
+      if (resultat?.ok === true) {
+        const suivante = (tactiques ?? []).find((t) => t.id !== id) ?? tactiqueParDefaut(tactique.dispositif, textes.tactique.nomParDefaut);
+        setTactique(suivante);
+        setReference(suivante);
+        router.refresh();
+      } else {
+        setMessageTactique({ type: "erreur", texte: resultat === null ? textes.module.erreurReseau : messageErreurBase(resultat.code === "SAISIE_INVALIDE" ? "INATTENDUE" : resultat.code) });
+      }
+    });
+  }
+
+  // Qui joue sur chaque case du dispositif de la tactique (titulaires de la composition).
+  const joueurParCase = useMemo(() => {
+    const parId = new Map(donnees.joueurs.map((joueur) => [joueur.id, joueur]));
+    const lignes = changerFormation(composition?.lignes ?? [], tactique.dispositif, (id) => parId.get(id)?.postes ?? []);
+    const carte = new Map<number, JoueurEffectif>();
+    for (const ligne of lignes) {
+      const joueur = parId.get(ligne.joueur);
+      if (ligne.statut === "titulaire" && ligne.emplacement !== null && joueur !== undefined) carte.set(ligne.emplacement, joueur);
+    }
+    return carte;
+  }, [donnees.joueurs, composition, tactique.dispositif]);
 
   const changerOnglet = useCallback(
     (suivant: Onglet) => {
       setOnglet(suivant);
       const adresse = new URL(window.location.href);
-      if (suivant === "liste") adresse.searchParams.set("onglet", "liste");
-      else adresse.searchParams.delete("onglet");
+      if (suivant === "gestion") adresse.searchParams.delete("onglet");
+      else adresse.searchParams.set("onglet", suivant);
       window.history.replaceState(null, "", adresse);
     },
     []
@@ -98,7 +179,7 @@ export function ModuleEffectif({
                 }
                 const adresse = new URLSearchParams();
                 adresse.set("equipe", evenement.target.value);
-                if (onglet === "liste") adresse.set("onglet", "liste");
+                if (onglet !== "gestion") adresse.set("onglet", onglet);
                 router.push(`/effectif?${adresse.toString()}`, { scroll: false });
               }}
               data-test="choix-equipe"
@@ -111,8 +192,8 @@ export function ModuleEffectif({
             </select>
           </label>
         ) : null}
-        <div className="flex w-full rounded-xl border border-secondaire/30 p-1 min-[480px]:w-auto" role="tablist">
-          {(["gestion", "liste"] as const).map((valeur) => (
+        <div className="grid w-full grid-cols-2 gap-1 rounded-xl border border-secondaire/30 p-1 min-[520px]:flex min-[520px]:w-auto" role="tablist">
+          {ONGLETS.map((valeur) => (
             <button
               key={valeur}
               type="button"
@@ -126,7 +207,13 @@ export function ModuleEffectif({
               onClick={() => changerOnglet(valeur)}
               data-test={onglet === valeur ? "onglet-actif" : `onglet-${valeur}`}
             >
-              {valeur === "gestion" ? textes.module.ongletGestion : textes.module.ongletListe}
+              {valeur === "gestion"
+                ? textes.tactique.ongletComposition
+                : valeur === "liste"
+                  ? textes.module.ongletListe
+                  : valeur === "tactique"
+                    ? textes.tactique.ongletTactique
+                    : textes.tactique.ongletConsignes}
             </button>
           ))}
         </div>
@@ -148,7 +235,73 @@ export function ModuleEffectif({
             refonteDisponible={donnees.refonteDisponible}
             onOuvrirFiche={setFiche}
             onChangement={signalerChangement}
+            formationImposee={tactiques?.some((t) => t.active) === true ? tactiques.find((t) => t.active)!.dispositif : null}
           />
+        )
+      ) : onglet === "tactique" || onglet === "consignes" ? (
+        equipe === null ? (
+          <p className="panneau text-sm text-secondaire">{textes.module.aucuneEquipe}</p>
+        ) : onglet === "tactique" ? (
+          <OngletTactique
+            tactiques={tactiques ?? []}
+            courante={tactique}
+            setCourante={changerTactique}
+            modifiee={tactiqueModifiee}
+            joueurParCase={joueurParCase}
+            modifiable={encadre}
+            migrationJouee={tactiques !== null}
+            enCours={enCoursTactique}
+            message={messageTactique}
+            onSauver={enregistrerTactique}
+            onAnnuler={() => {
+              setTactique(reference);
+              setMessageTactique(null);
+            }}
+            onChoisir={(id) => {
+              const choisie = (tactiques ?? []).find((t) => t.id === id);
+              if (choisie === undefined) return;
+              if (tactiqueModifiee && !window.confirm(textes.module.quitterSansEnregistrer)) return;
+              setTactique(choisie);
+              setReference(choisie);
+              setMessageTactique(null);
+            }}
+            onNouvelle={() => {
+              const nouvelle = { ...tactiqueParDefaut(tactique.dispositif, textes.tactique.nomNouvelle), active: false };
+              setTactique(nouvelle);
+              setReference(nouvelle);
+              setMessageTactique(null);
+            }}
+            onSupprimer={effacerTactique}
+          />
+        ) : (
+          <>
+            <OngletConsignes
+              courante={tactique}
+              setCourante={changerTactique}
+              joueurParCase={joueurParCase}
+              modifiable={encadre}
+              migrationJouee={tactiques !== null}
+            />
+            {encadre && (tactiqueModifiee || messageTactique !== null) ? (
+              <div className="barre-enregistrement mt-4" data-test="barre-consignes">
+                {messageTactique === null ? null : (
+                  <p className={`mb-2 text-sm ${messageTactique.type === "ok" ? "text-accent" : "text-erreur"}`} role="alert" data-test="message-tactique">
+                    {messageTactique.texte}
+                  </p>
+                )}
+                {tactiqueModifiee ? (
+                  <div className="flex gap-2">
+                    <button type="button" className="bouton-secondaire flex-1" disabled={enCoursTactique} onClick={() => { setTactique(reference); setMessageTactique(null); }} data-test="annuler-consignes">
+                      {textes.tactique.annuler}
+                    </button>
+                    <button type="button" className="bouton-principal flex-1" disabled={enCoursTactique || tactiques === null} onClick={() => enregistrerTactique(false)} data-test="sauvegarder-consignes">
+                      {enCoursTactique ? textes.tactique.sauvegarde : textes.tactique.sauvegarder}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </>
         )
       ) : (
         <ListeEffectif
