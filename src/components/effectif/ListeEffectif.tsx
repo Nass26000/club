@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 
 import { useRouter } from "next/navigation";
 
@@ -61,7 +61,6 @@ export function ListeEffectif({
   const router = useRouter();
   const aujourdhui = aujourdhuiAParis();
   const [recherche, setRecherche] = useState("");
-  const rechercheDifferee = useDeferredValue(recherche);
   const [sousOnglet, setSousOnglet] = useState<SousOnglet>("tous");
   const [filtresOuverts, setFiltresOuverts] = useState(false);
   const [equipe, setEquipe] = useState("");
@@ -78,7 +77,7 @@ export function ListeEffectif({
   const [enCours, demarrer] = useTransition();
 
   const filtres = useMemo(() => {
-    const terme = normaliser(rechercheDifferee.trim());
+    const terme = normaliser(recherche.trim());
     const min = ageMin === "" ? null : Number(ageMin);
     const max = ageMax === "" ? null : Number(ageMax);
     const categorieDe = new Map(equipes.map((element) => [element.id, element.categorie]));
@@ -112,7 +111,7 @@ export function ListeEffectif({
       }
       return true;
     });
-  }, [joueurs, equipes, rechercheDifferee, equipe, categorie, poste, dispo, ageMin, ageMax, archives, sousOnglet, statuts, aujourdhui]);
+  }, [joueurs, equipes, recherche, equipe, categorie, poste, dispo, ageMin, ageMax, archives, sousOnglet, statuts, aujourdhui]);
 
   const pages = Math.max(1, Math.ceil(filtres.length / parPage));
   const pageCourante = Math.min(page, pages);

@@ -156,7 +156,9 @@ describe.skipIf(!PRET)("module Effectif refondu (RLS, 0010)", () => {
       .insert([
         { club_id: club, joueur_id: ficheJoueur, attribut: "rapidite", note: 70, evalue_le: "2026-10-01" },
         { club_id: club, joueur_id: ficheJoueur, attribut: "rapidite", note: 74, evalue_le: "2026-11-01" },
-        { club_id: club, joueur_id: ficheJoueur, attribut: "gestes_techniques", note: 4 },
+        // Un envoi groupé remplit une colonne absente par NULL, pas par sa valeur
+        // par défaut : on donne la date à chaque ligne, comme l'application.
+        { club_id: club, joueur_id: ficheJoueur, attribut: "gestes_techniques", note: 4, evalue_le: "2026-11-01" },
       ])
       .select("id, auteur_id");
     expect(ok.error).toBeNull();
