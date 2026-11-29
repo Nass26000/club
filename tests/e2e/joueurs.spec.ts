@@ -41,7 +41,7 @@ test.describe("effectif et fiches joueurs", () => {
     await sInscrire(page, "p3-staff");
     await creerClub(page, "ESSAI CLUB FICHES");
 
-    await page.goto("/effectif");
+    await page.goto("/effectif?onglet=liste");
     await expect(page.getByTestId("effectif-vide")).toBeVisible();
 
     await page.getByTestId("ajouter-joueur").click();
@@ -68,7 +68,7 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(page.getByTestId("non-evalue")).toBeVisible();
 
     // Elle est dans l'effectif.
-    await page.goto("/effectif");
+    await page.goto("/effectif?onglet=liste");
     await expect(page.getByTestId("joueur")).toHaveCount(1);
     await page.getByTestId("joueur").click();
 
@@ -89,7 +89,7 @@ test.describe("effectif et fiches joueurs", () => {
     await sInscrire(page, "p3-demo");
     await creerClub(page, "ESSAI CLUB EFFECTIF");
 
-    await page.goto("/effectif");
+    await page.goto("/effectif?onglet=liste");
     await page.getByTestId("remplir-demo").click();
 
     // Les 40 joueurs de la démonstration sont là.
@@ -107,7 +107,7 @@ test.describe("effectif et fiches joueurs", () => {
     expect(gardiens).toBeLessThan(40);
 
     // Filtre par équipe.
-    await page.goto("/effectif");
+    await page.goto("/effectif?onglet=liste");
     const equipes = page.getByLabel("Équipe");
     const valeurs = await equipes.locator("option").evaluateAll((options) =>
       options.map((option) => (option as HTMLOptionElement).value).filter((v) => v.length > 0)
@@ -122,7 +122,7 @@ test.describe("effectif et fiches joueurs", () => {
 
     // Recherche par nom : on prend le nom du premier joueur affiché, lu sur son
     // repère propre — le texte de la carte mêle numéro, équipes et postes.
-    await page.goto("/effectif");
+    await page.goto("/effectif?onglet=liste");
     const nomComplet = (await page.getByTestId("nom-du-joueur").first().textContent()) ?? "";
     const nom = nomComplet.trim().split(/\s+/u).pop() ?? "";
     expect(nom.length).toBeGreaterThan(1);
@@ -135,7 +135,7 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(page.getByTestId("nom-du-joueur").first()).toContainText(nom);
 
     // Un filtre qui ne donne rien le dit.
-    await page.goto("/effectif?q=zzzzzzzz");
+    await page.goto("/effectif?onglet=liste&q=zzzzzzzz");
     await expect(page.getByTestId("aucun-joueur")).toBeVisible();
   });
 
@@ -144,7 +144,7 @@ test.describe("effectif et fiches joueurs", () => {
     await creerClub(page, "ESSAI CLUB T03");
 
     // Deux fiches.
-    await page.goto("/effectif");
+    await page.goto("/effectif?onglet=liste");
     await page.getByTestId("remplir-demo").click();
     await expect(page.getByTestId("joueur")).not.toHaveCount(0);
 
@@ -195,7 +195,7 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(pageJoueur.getByTestId("email-personne")).toHaveText(compte.email);
 
     // L'effectif, pour lui, se réduit à lui-même.
-    await pageJoueur.goto("/effectif");
+    await pageJoueur.goto("/effectif?onglet=liste");
     await expect(pageJoueur.getByTestId("joueur")).toHaveCount(1);
 
     // Et il ne peut pas modifier sa propre fiche (la matrice dit « Non »).

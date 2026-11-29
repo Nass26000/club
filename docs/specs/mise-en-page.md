@@ -54,6 +54,11 @@ tactique : CLUB XI ne gère pas de tactique.
 → **E18 feuille de match.** Les convoqués qui ne sont pas titulaires, puis le reste de
 l'effectif disponible.
 
+→ **E06 effectif, onglet « Gestion d'équipe »** (29 nov., D66) : le terrain des
+titulaires, puis les bandeaux Remplaçants et Réservistes, lus sur la feuille du prochain
+match. Un appui sur un joueur ouvre sa **fenêtre** (capture 2) : photo, nom, drapeau,
+postes, pied, âge, taille, profil mesuré, présence et temps de jeu.
+
 ### Carte joueur (capture 2)
 
 Photo, postes, drapeau, puis : Énergie, Moral, Pied, Type d'accélération, Rôle,
@@ -64,7 +69,7 @@ techniques, Styles de jeu.
 
 | Capture | CLUB XI |
 |---|---|
-| Photo, nom, drapeau | nom, numéro — pas de photo ni de nationalité dans le modèle |
+| Photo, nom, drapeau | photo (stockage privé du club), nom, numéro, drapeau et pays de nationalité — ajoutés le 29 nov. (D65) ; sans photo, les initiales |
 | Postes (AG · AD · MG) | `joueurs.postes`, déjà là |
 | Pied | `joueurs.pied_fort`, déjà là |
 | Âge | calculé depuis `date_naissance`, déjà là |

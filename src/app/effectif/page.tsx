@@ -11,14 +11,23 @@ import { estPoste, POSTES, type Poste } from "@/lib/joueurs/types";
 import { libellePostes } from "@/lib/affichage";
 import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { formaterNombre } from "@/lib/metier";
-import { VueTerrain } from "@/components/VueTerrain";
+import { EnTeteModule } from "@/components/EnTeteModule";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
+
+import { OngletGestionEquipe } from "./equipe";
 
 export const metadata: Metadata = { title: textes.meta.titreEffectif };
 export const dynamic = "force-dynamic";
 
-type Parametres = { equipe?: string; poste?: string; q?: string; erreur?: string; vue?: string };
+type Parametres = {
+  equipe?: string;
+  poste?: string;
+  q?: string;
+  erreur?: string;
+  vue?: string;
+  onglet?: string;
+};
 
 /**
  * E06 — liste de l'effectif, sur la vraie base.
@@ -48,6 +57,39 @@ export default async function PageEffectif({
     );
   }
   if (clubId === null) redirect("/contexte?erreur=AUCUN_CLUB_ACTIF");
+
+  // Deux onglets : « Gestion d'équipe » (par défaut) et « Liste ». L'ancienne
+  // « vue terrain » est devenue la gestion d'équipe.
+  const surLaListe = parametres.onglet === "liste";
+
+  if (!surLaListe) {
+    let equipesDuClub;
+    try {
+      equipesDuClub = await listerEquipes(clubId);
+    } catch (souci) {
+      return (
+        <Cadre>
+          <p className="message-erreur" data-test="message-erreur">
+            {messageErreur(souci)}
+          </p>
+        </Cadre>
+      );
+    }
+    return (
+      <Cadre onglet="gestion">
+        {estCodeErreurBase(parametres.erreur) ? (
+          <p className="message-erreur mb-4" data-test="message-erreur">
+            {messageErreurBase(parametres.erreur)}
+          </p>
+        ) : null}
+        <OngletGestionEquipe
+          clubId={clubId}
+          equipes={equipesDuClub}
+          equipeDemandee={parametres.equipe}
+        />
+      </Cadre>
+    );
+  }
 
   let equipes;
   let effectif;
@@ -88,14 +130,13 @@ export default async function PageEffectif({
   }
 
   const joueurs = effectif.joueurs;
-  const surLeTerrain = parametres.vue === "terrain";
   const filtreActif =
     equipes.some((equipe) => equipe.id === parametres.equipe) ||
     estPoste(parametres.poste) ||
     (parametres.q ?? "").trim().length > 0;
 
   return (
-    <Cadre>
+    <Cadre onglet="liste">
       {estCodeErreurBase(parametres.erreur) ? (
         <p className="message-erreur mb-4" data-test="message-erreur">
           {messageErreurBase(parametres.erreur)}
@@ -103,6 +144,7 @@ export default async function PageEffectif({
       ) : null}
 
       <form className="panneau mb-4 space-y-3" method="get" data-test="filtres">
+        <input type="hidden" name="onglet" value="liste" />
         <div>
           <label className="etiquette" htmlFor="equipe">
             {textes.effectif.filtreEquipe}
@@ -153,7 +195,7 @@ export default async function PageEffectif({
             {textes.effectif.filtrer}
           </button>
           {filtreActif ? (
-            <Link href="/effectif" className="bouton-secondaire">
+            <Link href="/effectif?onglet=liste" className="bouton-secondaire">
               {textes.effectif.effacerFiltres}
             </Link>
           ) : null}
@@ -199,19 +241,6 @@ export default async function PageEffectif({
             ) : null}
           </section>
         )
-      ) : surLeTerrain ? (
-        <VueTerrain
-          joueurs={joueurs.map(({ joueur, equipes: siennes, evalue }) => ({
-            id: joueur.id,
-            nom: `${joueur.prenom} ${joueur.nom}`,
-            numero: joueur.numero,
-            postes: joueur.postes,
-            detail: evalue
-              ? (siennes[0]?.nom ?? textes.effectif.sansEquipe)
-              : textes.mesure.nonEvalue,
-          }))}
-          lien={(joueurId) => `/joueurs/${joueurId}`}
-        />
       ) : (
         <ul className="space-y-3" data-test="liste-joueurs">
           {joueurs.map(({ joueur, equipes: siennes, evalue, numeroEnDoublon }) => (
@@ -250,14 +279,6 @@ export default async function PageEffectif({
         </ul>
       )}
 
-      <Link
-        href={lienAvecVue(parametres, surLeTerrain ? null : "terrain")}
-        className="bouton-secondaire mt-4 w-full"
-        data-test="basculer-vue"
-      >
-        {surLeTerrain ? textes.terrain.vueListe : textes.terrain.vueTerrain}
-      </Link>
-
       <Link href="/joueurs/nouveau" className="bouton-principal mt-4" data-test="ajouter-joueur">
         {textes.effectif.ajouterJoueur}
       </Link>
@@ -272,31 +293,31 @@ export default async function PageEffectif({
   );
 }
 
-/** Garde les filtres en place quand on bascule entre la liste et le terrain. */
-function lienAvecVue(parametres: Parametres, vue: string | null): string {
-  const parties = new URLSearchParams();
-  if (parametres.equipe !== undefined && parametres.equipe.length > 0) {
-    parties.set("equipe", parametres.equipe);
-  }
-  if (parametres.poste !== undefined && parametres.poste.length > 0) {
-    parties.set("poste", parametres.poste);
-  }
-  if (parametres.q !== undefined && parametres.q.length > 0) parties.set("q", parametres.q);
-  if (vue !== null) parties.set("vue", vue);
-  const suite = parties.toString();
-  return suite.length === 0 ? "/effectif" : `/effectif?${suite}`;
-}
-
-function Cadre({ children }: { children: React.ReactNode }) {
+function Cadre({
+  children,
+  onglet,
+}: {
+  children: React.ReactNode;
+  onglet?: "gestion" | "liste";
+}) {
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href="/accueil" className="text-sm text-secondaire underline">
-          {textes.accueil.titre}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.effectif.titre}</h1>
-        <p className="mt-1 text-sm text-secondaire">{textes.effectif.sousTitre}</p>
-      </header>
+      <EnTeteModule
+        module={textes.effectif.titre}
+        sousTitre={onglet === "liste" ? textes.effectif.sousTitre : textes.equipe.sousTitre}
+        onglets={[
+          {
+            libelle: textes.equipe.ongletGestion,
+            href: "/effectif",
+            actif: onglet !== "liste",
+          },
+          {
+            libelle: textes.equipe.ongletListe,
+            href: "/effectif?onglet=liste",
+            actif: onglet === "liste",
+          },
+        ]}
+      />
       {children}
     </main>
   );

@@ -16,7 +16,15 @@ import {
   rattacher,
   supprimerFiche,
 } from "@/lib/joueurs/actions";
-import { journaliserAccesFiche, lireAccesFiche, lireJoueur } from "@/lib/joueurs/depot";
+import {
+  adressesPhotos,
+  journaliserAccesFiche,
+  lireAccesFiche,
+  lireJoueur,
+} from "@/lib/joueurs/depot";
+import { nomDuPays } from "@/lib/joueurs/pays";
+import { ChoixPhoto } from "@/components/ChoixPhoto";
+import { Portrait } from "@/components/PortraitJoueur";
 import { lireTempsDeJeu } from "@/lib/presence/feuille";
 import {
   ageALaDate,
@@ -41,7 +49,7 @@ import { ResultatsEvaluation } from "./resultats";
 export const metadata: Metadata = { title: textes.meta.titreFiche };
 export const dynamic = "force-dynamic";
 
-type Parametres = { modifier?: string; enregistre?: string; erreur?: string };
+type Parametres = { modifier?: string; enregistre?: string; erreur?: string; photo?: string };
 
 /**
  * E07 — fiche joueur, sur la vraie base.
@@ -122,6 +130,7 @@ export default async function PageFicheJoueur({
   const equipesDisponibles = equipes.filter((equipe) => !dejaRattache.has(equipe.id));
   const acces = estResponsable ? await lireAccesFiche(joueur.id) : [];
   const tempsDeJeu = await lireTempsDeJeu(joueur.id);
+  const photo = (await adressesPhotos([joueur])).get(joueur.id) ?? null;
 
   // Les membres du club à qui proposer de lier la fiche. On n'en propose que
   // des membres : la base refuse tout le reste (D34). Le staff est exclu —
@@ -155,6 +164,36 @@ export default async function PageFicheJoueur({
           {textes.fiche.enregistre}
         </p>
       ) : null}
+
+      {parametres.photo === "1" || parametres.photo === "0" ? (
+        <p className="panneau mb-4 text-sm text-accent" data-test="photo-enregistree">
+          {parametres.photo === "1" ? textes.fiche.photoEnregistree : textes.fiche.photoRetiree}
+        </p>
+      ) : null}
+
+      <section className="panneau mb-4 flex items-center gap-4" data-test="section-photo">
+        <Portrait
+          joueur={{
+            prenom: joueur.prenom,
+            nom: joueur.nom,
+            numero: joueur.numero,
+            nationalite: joueur.nationalite,
+            photo,
+          }}
+          taille="grand"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="text-xs text-secondaire">{textes.fiche.nationalite}</p>
+          <p className="text-sm text-texte" data-test="nationalite">
+            {joueur.nationalite === null
+              ? textes.fiche.nationaliteAucune
+              : nomDuPays(joueur.nationalite)}
+          </p>
+          {peutModifier ? (
+            <ChoixPhoto joueurId={joueur.id} aUnePhoto={joueur.photoLe !== null} />
+          ) : null}
+        </div>
+      </section>
 
       {estCodeErreurBase(parametres.erreur) ? (
         <p className="message-erreur mb-4" data-test="message-erreur">

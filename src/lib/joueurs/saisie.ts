@@ -10,6 +10,7 @@
  */
 
 import { estPiedFort, estPoste, type ChampsJoueur, type PiedFort, type Poste } from "./types";
+import { estCodePays } from "./pays";
 
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
@@ -81,6 +82,16 @@ export function lireChamps(donnees: FormData, aujourdhuiIso: string): ChampsJoue
     tailleCm = lue;
   }
 
+  // La nationalité : seulement si le formulaire porte le champ. Vide = non
+  // renseignée ; un code inconnu fait refuser la saisie, comme la taille.
+  let nationalite: string | null | undefined;
+  if (donnees.has("nationalite")) {
+    const brutPays = texteDe(donnees, "nationalite", 2).toUpperCase();
+    if (brutPays.length === 0) nationalite = null;
+    else if (estCodePays(brutPays)) nationalite = brutPays;
+    else return null;
+  }
+
   const representantNom = texteDe(donnees, "representantLegalNom", 120);
   const representantContact = texteDe(donnees, "representantLegalContact", 180);
 
@@ -92,6 +103,7 @@ export function lireChamps(donnees: FormData, aujourdhuiIso: string): ChampsJoue
     piedFort,
     numero,
     tailleCm,
+    ...(nationalite === undefined ? {} : { nationalite }),
     consentementDonnees: donnees.get("consentementDonnees") !== null,
     representantLegalNom: representantNom.length > 0 ? representantNom : null,
     representantLegalContact: representantContact.length > 0 ? representantContact : null,

@@ -165,4 +165,159 @@
   .menu-deroulant {
     max-height: calc(var(--hauteur) - 6rem);
   }
+
+  /* Les voiles et la fenêtre joueur restent DANS le faux téléphone : un
+     élément `fixed` se place par rapport à l'ancêtre qui porte un transform. */
+  .appareil {
+    transform: translateZ(0);
+  }
+}
+
+/*
+ * Onglet « Gestion d'équipe » et fenêtre joueur (D65, D66).
+ *
+ * Seuls `transform` et `opacity` s'animent : le téléphone les confie à la carte
+ * graphique, sans recalculer la page. C'est ce qui rend l'ouverture fluide.
+ */
+.terrain-equipe {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      theme("colors.carte") 0 2.5rem,
+      color-mix(in srgb, theme("colors.carte") 82%, theme("colors.accent") 4%) 2.5rem 5rem
+    );
+}
+
+.carte-joueur {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease-out;
+  touch-action: manipulation; /* pas d'attente du double-tap sur iPhone */
+}
+
+.carte-joueur:active {
+  transform: scale(0.94);
+}
+
+.carte-joueur:focus-visible {
+  outline: 2px solid theme("colors.accent");
+  outline-offset: 2px;
+}
+
+.bandeau-joueurs {
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1rem; /* l'aimantation respecte la marge du bord */
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.bandeau-joueurs > li {
+  scroll-snap-align: start;
+}
+
+.fenetre-joueur {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.fenetre-joueur-voile {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, theme("colors.fond") 75%, transparent);
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+.fenetre-joueur-panneau {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 28rem;
+  max-height: 90%;
+  border: 1px solid color-mix(in srgb, theme("colors.secondaire") 25%, transparent);
+  border-bottom: 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: theme("colors.carte");
+  padding-bottom: env(safe-area-inset-bottom);
+  transform: translateY(100%);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+.fenetre-joueur-contenu {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fenetre-joueur[data-etat="ouvert"] .fenetre-joueur-voile {
+  opacity: 1;
+}
+
+.fenetre-joueur[data-etat="ouvert"] .fenetre-joueur-panneau {
+  transform: translateY(0);
+}
+
+.fenetre-joueur[data-etat="sortie"] .fenetre-joueur-panneau {
+  transition-timing-function: ease-in;
+}
+
+/* Tablette (écran tactile assez grand) : la fenêtre s'ouvre au centre. */
+@media (min-width: 640px) and (pointer: coarse) {
+  .fenetre-joueur {
+    align-items: center;
+    padding: 1.5rem;
+  }
+
+  .fenetre-joueur-panneau {
+    border-bottom: 1px solid color-mix(in srgb, theme("colors.secondaire") 25%, transparent);
+    border-radius: 1.5rem;
+    transform: translateY(1.5rem) scale(0.97);
+    opacity: 0;
+    transition-property: transform, opacity;
+  }
+
+  .fenetre-joueur[data-etat="ouvert"] .fenetre-joueur-panneau {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Le contenu reçu apparaît en fondu, sans saut. */
+.fenetre-joueur-apparition {
+  animation: apparition 180ms ease-out;
+}
+
+@keyframes apparition {
+  from {
+    opacity: 0;
+  }
+}
+
+.squelette {
+  background: color-mix(in srgb, theme("colors.secondaire") 18%, transparent);
+  animation: pulsation 1.2s ease-in-out infinite;
+}
+
+@keyframes pulsation {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fenetre-joueur-voile,
+  .fenetre-joueur-panneau,
+  .carte-joueur {
+    transition: none;
+  }
+
+  .fenetre-joueur-apparition,
+  .squelette {
+    animation: none;
+  }
 }

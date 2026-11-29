@@ -692,3 +692,36 @@ reste ouverte depuis son accueil) ; et il n'y a pas de disposition large pour or
 tablette — la tablette affiche la colonne du téléphone.
 
 Le menu ne protège rien : il choisit ce qu'on montre. Les droits restent à la base (RLS).
+
+**D65 · 29 nov. 2026 · La photo et la nationalité du joueur entrent dans l'application.**
+Demande de Nassim, pour la fenêtre joueur de l'onglet « Gestion d'équipe » (capture 2 :
+photo, nom, drapeau). **Remplace l'exclusion « photos, nationalité »** que Claude avait
+posée dans `docs/specs/mise-en-page.md` et listée dans `docs/PLAN.md` §6.
+
+- **Nationalité** : un code pays à deux lettres (`FR`, `DZ`, `MA`…). Le nom français et
+  le drapeau se calculent à l'affichage : aucune liste de noms écrite à la main.
+- **Photo** : compartiment de stockage **privé** `photos-joueurs`, toujours au même
+  endroit `{club}/{joueur}.webp`. Lue seulement par qui voit déjà la fiche (titulaire,
+  responsable, entraîneur de ses équipes), déposée ou retirée seulement par qui peut la
+  modifier. Aucune photo ne passe d'un club à l'autre. Réduite à 512 px sur le
+  téléphone avant l'envoi. Retirée du stockage avant la suppression d'une fiche (RGPD).
+- Les adresses des photos sont signées pour **une heure** : une photo retirée, ou un droit
+  retiré, peut rester visible jusqu'à une heure sur un téléphone qui l'avait déjà.
+
+Ce que ça coûte : une migration (`0009`, à jouer par Nassim), et une donnée personnelle de
+plus à protéger. La photo d'un mineur relève du consentement du représentant légal, déjà
+demandé sur la fiche.
+
+**D66 · 29 nov. 2026 · Titulaires, remplaçants et réservistes se lisent sur la feuille du
+prochain match.** Choix de Nassim pour l'onglet « Gestion d'équipe » de l'Effectif.
+
+Le match retenu est le prochain match non annulé de l'équipe, sinon le dernier joué.
+Titulaire = coché titulaire sur sa feuille ; remplaçant = sur la feuille sans être
+titulaire, ou convoqué sans avoir répondu « non » ; réserviste = le reste de l'équipe.
+Rien n'est stocké à part : on ne peut pas avoir une composition dans l'Effectif et une
+autre sur la feuille de match.
+
+Ce que ça coûte : tant que la feuille du prochain match n'a aucun titulaire coché, le
+terrain reste vide et l'écran le dit, avec un lien vers la feuille. La fenêtre joueur
+affiche les **mesures réelles** (valeur, unité, marge ; « non évalué » en gris), pas de
+note : la règle non négociable de `CLAUDE.md` tient.

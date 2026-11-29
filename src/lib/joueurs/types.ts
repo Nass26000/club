@@ -30,6 +30,10 @@ export type Joueur = {
   numero: number | null;
   /** Taille en centimètres. `null` = non renseignée, jamais devinée. */
   tailleCm: number | null;
+  /** Code pays ISO à deux lettres (« FR »). `null` = non renseignée. */
+  nationalite: string | null;
+  /** Date du dépôt de la photo ; `null` = pas de photo (D65). */
+  photoLe: string | null;
   /** Consentements RGPD, gardés AVEC leur date (TRD §9). */
   consentementDonneesLe: string | null;
   consentementPartageLe: string | null;
@@ -79,6 +83,8 @@ export type ChampsJoueur = {
   piedFort: PiedFort;
   numero: number | null;
   tailleCm: number | null;
+  /** `undefined` : le formulaire n'a pas ce champ, on n'y touche pas. */
+  nationalite?: string | null;
   consentementDonnees: boolean;
   representantLegalNom: string | null;
   representantLegalContact: string | null;

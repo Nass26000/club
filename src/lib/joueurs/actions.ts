@@ -16,12 +16,14 @@ import { estErreurBase, type CodeErreurBase } from "@/lib/club/erreurs";
 
 import {
   creerJoueur,
+  deposerPhotoJoueur,
   detacherEquipe,
   enregistrerConsentementPartage,
   lireJoueur,
   modifierJoueur,
   rattacherCompte,
   rattacherEquipe,
+  retirerPhotoJoueur,
   supprimerJoueur,
 } from "./depot";
 import { remplirEffectifFictif } from "./demonstration";
@@ -169,7 +171,61 @@ export async function remplirDemonstration(): Promise<void> {
   try {
     await remplirEffectifFictif(clubId);
   } catch (souci) {
-    retour("/effectif", codeDe(souci));
+    retour("/effectif", codeDe(souci), "onglet=liste");
   }
-  retour("/effectif");
+  retour("/effectif", undefined, "onglet=liste");
+}
+
+// ---------------------------------------------------------------------------
+// Photo (D65)
+// ---------------------------------------------------------------------------
+
+/** 1 Mo : la limite du compartiment. L'écran réduit l'image bien en dessous. */
+const TAILLE_MAX_PHOTO = 1024 * 1024;
+
+const IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+
+/**
+ * Dépose la photo réduite par le navigateur. On n'accepte que du WebP (ou du JPEG) de taille
+ * raisonnable : la photo du téléphone (plusieurs Mo) n'arrive jamais telle quelle.
+ * Le droit d'écrire est vérifié par la base (politiques du stockage et de la fiche).
+ */
+export async function changerPhoto(donnees: FormData): Promise<void> {
+  const joueurId = texte(donnees, "joueurId", 40);
+  const { clubId } = await lireClubActif();
+  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+
+  const image = donnees.get("photo");
+  if (
+    !IDENTIFIANT.test(joueurId) ||
+    !(image instanceof Blob) ||
+    image.size === 0 ||
+    image.size > TAILLE_MAX_PHOTO ||
+    (image.type !== "image/webp" && image.type !== "image/jpeg")
+  ) {
+    retour(`/joueurs/${joueurId}`, "FICHE_JOUEUR_INVALIDE");
+  }
+
+  try {
+    await deposerPhotoJoueur(clubId, joueurId, image);
+  } catch (souci) {
+    retour(`/joueurs/${joueurId}`, codeDe(souci));
+  }
+  revalidatePath("/effectif");
+  retour(`/joueurs/${joueurId}`, undefined, "photo=1");
+}
+
+export async function retirerPhoto(donnees: FormData): Promise<void> {
+  const joueurId = texte(donnees, "joueurId", 40);
+  const { clubId } = await lireClubActif();
+  if (clubId === null) retour("/contexte", "AUCUN_CLUB_ACTIF");
+  if (!IDENTIFIANT.test(joueurId)) retour("/effectif", "ACCES_REFUSE");
+
+  try {
+    await retirerPhotoJoueur(clubId, joueurId);
+  } catch (souci) {
+    retour(`/joueurs/${joueurId}`, codeDe(souci));
+  }
+  revalidatePath("/effectif");
+  retour(`/joueurs/${joueurId}`, undefined, "photo=0");
 }

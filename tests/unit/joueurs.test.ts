@@ -24,6 +24,8 @@ function joueur(partiel: Partial<Joueur> = {}): Joueur {
     dateNaissance: "1998-03-12",
     postes: ["milieu"],
     tailleCm: null,
+    nationalite: null,
+    photoLe: null,
     piedFort: "droit",
     numero: 8,
     consentementDonneesLe: null,

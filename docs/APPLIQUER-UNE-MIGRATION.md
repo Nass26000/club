@@ -74,8 +74,9 @@ Les parcours du palier doivent passer aussi.
 | `0006_feuille_match.sql` | feuille de match et temps de jeu cumulé | **oui**, 27 nov. 2026 |
 | `0007_evaluation.sql` | protocoles, journées, ateliers, tentatives, vidéos, classement interne | **oui**, 27 nov. 2026 |
 | `0008_taille_joueur.sql` | la taille du joueur, et domicile ou extérieur | **oui**, 28 nov. 2026 |
+| `0009_photo_nationalite.sql` | la photo et la nationalité du joueur (D65) | **non — à jouer** |
 
-**Toutes les migrations sont jouées.**
+**Une migration reste à jouer : la `0009`.** Tant qu'elle ne l'est pas, l'onglet « Gestion d'équipe » marche, mais affiche les initiales à la place des photos, et la photo comme la nationalité ne s'enregistrent pas.
 
 Pour savoir si une migration est passée sans ouvrir Supabase : **ouvre l'écran
 concerné**. S'il affiche « cette partie attend une migration », elle manque ; s'il

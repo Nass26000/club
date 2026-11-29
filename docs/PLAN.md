@@ -22,7 +22,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Module | Écrans | Ce qui marche | Ce qui manque |
 |---|---|---|---|
 | Comptes et clubs | E01, E02, E05 | inscription, invitation par lien, équipes, saison, rôles, journal | une issue pour un club sans responsable (question 14) |
-| Effectif et fiches | E06, E07 | fiches, vue terrain, profil mesuré, « non évalué » | matchs joués à chaque poste, en-tête à onglets |
+| Effectif et fiches | E06, E07 | fiches, profil mesuré, « non évalué » ; onglets **Gestion d'équipe** (terrain des titulaires, bandeaux Remplaçants et Réservistes, D66) et **Liste** ; **fenêtre joueur** (photo, drapeau, mesures, présence, temps de jeu) ; photo et nationalité sur la fiche (D65) | **migration 0009 à jouer** pour la photo et la nationalité ; matchs joués à chaque poste |
 | Présence | E13 à E16 | grille mensuelle, convocations, réponse avec motif, pointage, bilan, taux (4 semaines et saison), séries, seuil de sélection, message WhatsApp | **notifications et e-mails**, taux de l'équipe entière, en-tête à onglets hors calendrier |
 | Feuille de match | E18 | composition sur le terrain, minutes, buts, passes, cartons, score | bandeau « Remplaçants » et « Réservistes », essai sur un match réel |
 | Centre d'évaluation | E08 à E12, E17, E19 | tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
@@ -36,7 +36,11 @@ de permissions tournent pour de vrai contre Supabase « dev ».
 
 ### L'état de la base
 
-Les **huit migrations sont jouées** (`0001` à `0008`), la dernière le 28 novembre. Pour
+Huit migrations sont jouées (`0001` à `0008`), la dernière le 28 novembre. **La `0009`
+(photo et nationalité, D65) est écrite et relue, pas encore jouée** : à Nassim de la
+jouer (`docs/APPLIQUER-UNE-MIGRATION.md`). Sans elle, l'onglet Gestion d'équipe marche
+mais montre les initiales, et ses tests de droits (`tests/rls/photos.test.ts`) restent en
+attente. Pour
 le vérifier sans ouvrir Supabase : ouvre l'écran concerné. S'il dit « cette partie
 attend une migration », elle manque ; s'il affiche ses données, elle est là. Interroger
 l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
@@ -49,6 +53,9 @@ l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
 2. **Le joueur verra le classement nominatif de son équipe** (D63). Décidé, pas encore
    fait.
 3. **Un menu ☰ et un écran de téléphone** (D64). Fait.
+4. **Photo et nationalité du joueur** (D65) et **titulaires / remplaçants / réservistes
+   lus sur la feuille du prochain match** (D66). Faits le 29 novembre ; la photo attend
+   la migration 0009.
 
 ### Ce qui reste à faire
 
@@ -57,6 +64,9 @@ recherche des fonctions : ce n'est pas une recette. L'ordre ci-dessous est une
 proposition ; Nassim décide (D43).
 
 #### 1. À essayer à la main (Nassim, avec un téléphone)
+
+- [ ] **Jouer la migration 0009**, puis ajouter une photo et une nationalité à un joueur
+      depuis sa fiche, et rouvrir l'onglet Gestion d'équipe.
 
 - [ ] **Une vraie vidéo iPhone au ralenti à 240 images/s.** C'est le **risque n° 1 du
       projet** : tout le centre d'évaluation en dépend. À faire dès que possible.
@@ -104,7 +114,8 @@ proposition ; Nassim décide (D43).
 - [ ] **Classement nominatif** de l'équipe visible du joueur (D63).
 - [ ] **Taux de présence de l'équipe entière** (PRD, M05 : « par joueur et par équipe ») :
       seul le taux de chaque joueur a été trouvé.
-- [ ] Bandeau **« Remplaçants » et « Réservistes »** sur la feuille de match (E18).
+- [ ] Bandeau **« Remplaçants » et « Réservistes »** sur la feuille de match (E18). Fait
+      dans l'Effectif (onglet Gestion d'équipe) ; pas encore sur la feuille elle-même.
 - [ ] **Nombre de matchs joués à chaque poste** sur la fiche joueur.
 - [ ] **En-tête à onglets** : il n'est que sur les statistiques et le calendrier
       (composant `src/components/EnTeteModule.tsx`).
@@ -119,8 +130,8 @@ proposition ; Nassim décide (D43).
       29 novembre.** À éclaircir : quelles informations, et comment les concilier avec
       l'interdiction des données réelles pendant le développement.
 - [ ] Confirmer les éléments **écartés par Claude** : finances, tactiques, classement de
-      la ligue (seul le bilan du club est affiché), notes, radar, logos, photos,
-      nationalité. Les finances et la tactique sont hors périmètre du PRD §5.
+      la ligue (seul le bilan du club est affiché), notes, radar, logos. (Photos et
+      nationalité : Nassim les a voulues, D65.) Les finances et la tactique sont hors périmètre du PRD §5.
 - [ ] « Calendrier synchronisé » (PRD, M05) : aucun export vers l'agenda du téléphone
       n'a été trouvé. À préciser : est-ce attendu ?
 - [ ] Les séries de présence : le joueur voit la sienne, le staff voit celles de

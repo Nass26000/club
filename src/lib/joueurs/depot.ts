@@ -34,6 +34,9 @@ type LigneJoueur = {
   postes: Poste[];
   pied_fort: PiedFort;
   taille_cm: number | null;
+  /** Absentes tant que la migration 0009 n'est pas jouée. */
+  nationalite?: string | null;
+  photo_le?: string | null;
   numero: number | null;
   consentement_donnees_le: string | null;
   consentement_partage_le: string | null;
@@ -50,10 +53,31 @@ type LigneRattachement = {
   jusqu: string | null;
 };
 
-const COLONNES_JOUEUR =
+const COLONNES_JOUEUR_0008 =
   "id, club_id, user_id, prenom, nom, date_naissance, postes, pied_fort, numero, taille_cm, " +
   "consentement_donnees_le, consentement_partage_le, representant_legal_nom, " +
   "representant_legal_contact, consentement_representant_le";
+
+/** Avec la photo et la nationalité (migration 0009, D65). */
+const COLONNES_JOUEUR = `${COLONNES_JOUEUR_0008}, nationalite, photo_le`;
+
+/**
+ * Une colonne inconnue (code 42703) : la migration 0009 n'est pas encore jouée.
+ * On relit alors sans la photo ni la nationalité, plutôt que d'afficher « base
+ * pas à jour » sur tout l'effectif pour deux champs facultatifs.
+ */
+function colonneAbsente(erreur: { code?: string; message?: string } | null): boolean {
+  if (erreur === null) return false;
+  return erreur.code === "42703" || /column .* does not exist/iu.test(erreur.message ?? "");
+}
+
+/** Le compartiment privé des photos (migration 0009). */
+export const COMPARTIMENT_PHOTOS = "photos-joueurs";
+
+/** Le seul emplacement possible d'une photo : la base refuse tout autre nom. */
+export function cheminPhoto(clubId: string, joueurId: string): string {
+  return `${clubId}/${joueurId}.webp`;
+}
 
 function enJoueur(ligne: LigneJoueur): Joueur {
   return {
@@ -67,6 +91,8 @@ function enJoueur(ligne: LigneJoueur): Joueur {
     piedFort: ligne.pied_fort,
     numero: ligne.numero,
     tailleCm: ligne.taille_cm,
+    nationalite: ligne.nationalite ?? null,
+    photoLe: ligne.photo_le ?? null,
     consentementDonneesLe: ligne.consentement_donnees_le,
     consentementPartageLe: ligne.consentement_partage_le,
     representantLegalNom: ligne.representant_legal_nom,
@@ -102,13 +128,17 @@ export async function listerJoueurs(
 ): Promise<{ joueurs: ResumeJoueur[]; basePasAJour: boolean }> {
   const supabase = await clientServeur();
 
-  let requete = supabase.from("joueurs").select(COLONNES_JOUEUR).eq("club_id", clubId);
-  if (filtres.poste !== undefined) requete = requete.contains("postes", [filtres.poste]);
+  const lire = (colonnes: string) => {
+    let requete = supabase.from("joueurs").select(colonnes).eq("club_id", clubId);
+    if (filtres.poste !== undefined) requete = requete.contains("postes", [filtres.poste]);
+    return requete
+      .order("numero", { ascending: true, nullsFirst: false })
+      .order("nom", { ascending: true })
+      .returns<LigneJoueur[]>();
+  };
 
-  const { data, error } = await requete
-    .order("numero", { ascending: true, nullsFirst: false })
-    .order("nom", { ascending: true })
-    .returns<LigneJoueur[]>();
+  let { data, error } = await lire(COLONNES_JOUEUR);
+  if (colonneAbsente(error)) ({ data, error } = await lire(COLONNES_JOUEUR_0008));
 
   if (tableAbsente(error)) return { joueurs: [], basePasAJour: true };
   leverSiErreur(error);
@@ -224,12 +254,16 @@ export async function lireJoueur(
   // Bornée au club ACTIF (D30) : un responsable de deux clubs qui ouvre
   // l'adresse d'une fiche de l'autre club verrait sinon une fiche hors de son
   // contexte, et l'écran lui proposerait les équipes du mauvais club.
-  const { data, error } = await supabase
-    .from("joueurs")
-    .select(COLONNES_JOUEUR)
-    .eq("id", joueurId)
-    .eq("club_id", clubId)
-    .maybeSingle<LigneJoueur>();
+  const lire = (colonnes: string) =>
+    supabase
+      .from("joueurs")
+      .select(colonnes)
+      .eq("id", joueurId)
+      .eq("club_id", clubId)
+      .maybeSingle<LigneJoueur>();
+
+  let { data, error } = await lire(COLONNES_JOUEUR);
+  if (colonneAbsente(error)) ({ data, error } = await lire(COLONNES_JOUEUR_0008));
 
   if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
   if (error !== null) return null;
@@ -396,6 +430,7 @@ export async function creerJoueur(
     .update(colonnes(champs, null))
     .eq("id", data);
   leverSiErreur(erreurReste);
+  await enregistrerNationalite(data, champs.nationalite);
 
   return data;
 }
@@ -431,10 +466,136 @@ export async function modifierJoueur(
 
   leverSiErreur(error);
   if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
+  await enregistrerNationalite(joueurId, champs.nationalite);
+}
+
+/**
+ * La nationalité s'écrit à part : tant que la migration 0009 n'est pas jouée,
+ * la colonne n'existe pas, et elle ne doit pas faire échouer le reste de la
+ * fiche, déjà enregistré. On le dit alors en orange (« base pas à jour »).
+ */
+async function enregistrerNationalite(
+  joueurId: string,
+  nationalite: string | null | undefined
+): Promise<void> {
+  if (nationalite === undefined) return;
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("joueurs")
+    .update({ nationalite })
+    .eq("id", joueurId)
+    .select("id");
+  if (colonneAbsente(error)) {
+    // Rien à écrire de toute façon : on ne bloque pas la fiche pour un champ vide.
+    if (nationalite === null) return;
+    throw new ErreurBase("BASE_PAS_A_JOUR");
+  }
+  leverSiErreur(error);
+  if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
+}
+
+/**
+ * Dépose (ou remplace) la photo du joueur, puis date le dépôt sur la fiche.
+ * Le droit est vérifié par la base, deux fois : par la politique du stockage
+ * (qui peut modifier la fiche) et par celle de la table.
+ */
+export async function deposerPhotoJoueur(
+  clubId: string,
+  joueurId: string,
+  image: Blob
+): Promise<void> {
+  const supabase = await clientServeur();
+  const { error: erreurDepot } = await supabase.storage
+    .from(COMPARTIMENT_PHOTOS)
+    .upload(cheminPhoto(clubId, joueurId), image, {
+      // WebP en général ; JPEG depuis un Safari qui ne sait pas écrire le WebP.
+      contentType: image.type === "image/jpeg" ? "image/jpeg" : "image/webp",
+      upsert: true,
+      cacheControl: "3600",
+    });
+  if (erreurDepot !== null) {
+    throw new ErreurBase(
+      /bucket not found/iu.test(erreurDepot.message) ? "BASE_PAS_A_JOUR" : "ACCES_REFUSE"
+    );
+  }
+  await daterPhoto(joueurId, new Date().toISOString());
+}
+
+/** Retire la photo : le fichier d'abord, puis la date sur la fiche. */
+export async function retirerPhotoJoueur(clubId: string, joueurId: string): Promise<void> {
+  const supabase = await clientServeur();
+  const { error } = await supabase.storage
+    .from(COMPARTIMENT_PHOTOS)
+    .remove([cheminPhoto(clubId, joueurId)]);
+  if (error !== null) throw new ErreurBase("ACCES_REFUSE");
+  await daterPhoto(joueurId, null);
+}
+
+async function daterPhoto(joueurId: string, quand: string | null): Promise<void> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("joueurs")
+    .update({ photo_le: quand })
+    .eq("id", joueurId)
+    .select("id");
+  if (colonneAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
+  leverSiErreur(error);
+  if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
+}
+
+/**
+ * Les adresses des photos d'une liste de joueurs, en UN seul appel : une
+ * adresse signée, valable une heure. La base ne rend une adresse que pour les
+ * photos que la personne a le droit de voir ; les autres restent absentes et
+ * l'écran affiche les initiales.
+ */
+export async function adressesPhotos(
+  joueurs: readonly Pick<Joueur, "id" | "clubId" | "photoLe">[]
+): Promise<Map<string, string>> {
+  const avecPhoto = joueurs.filter((joueur) => joueur.photoLe !== null);
+  if (avecPhoto.length === 0) return new Map();
+  try {
+    const supabase = await clientServeur();
+    const { data } = await supabase.storage
+      .from(COMPARTIMENT_PHOTOS)
+      .createSignedUrls(
+        avecPhoto.map((joueur) => cheminPhoto(joueur.clubId, joueur.id)),
+        3600
+      );
+    const adresses = new Map<string, string>();
+    for (const [index, ligne] of (data ?? []).entries()) {
+      const joueur = avecPhoto[index];
+      if (joueur !== undefined && ligne.signedUrl !== null && ligne.error === null) {
+        // La date du dépôt dans l'adresse : une photo remplacée ne reste pas
+        // affichée depuis le cache du téléphone.
+        const version = encodeURIComponent(joueur.photoLe ?? "");
+        adresses.set(joueur.id, `${ligne.signedUrl}&v=${version}`);
+      }
+    }
+    return adresses;
+  } catch {
+    return new Map();
+  }
 }
 
 export async function supprimerJoueur(joueurId: string): Promise<void> {
   const supabase = await clientServeur();
+
+  // La photo d'abord (RGPD, D65) : une fois la fiche supprimée, plus aucune
+  // politique ne permet de retirer le fichier, qui resterait stocké pour
+  // toujours. Tant que la fiche existe, le responsable a encore ce droit.
+  const { data: fiche } = await supabase
+    .from("joueurs")
+    .select("club_id")
+    .eq("id", joueurId)
+    .maybeSingle<{ club_id: string }>();
+  if (fiche !== null) {
+    await supabase.storage
+      .from(COMPARTIMENT_PHOTOS)
+      .remove([cheminPhoto(fiche.club_id, joueurId)])
+      .catch(() => undefined);
+  }
+
   const { data, error } = await supabase
     .from("joueurs")
     .delete()

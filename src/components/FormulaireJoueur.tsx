@@ -1,4 +1,5 @@
 import type { Equipe } from "@/lib/club/types";
+import { paysParNom } from "@/lib/joueurs/pays";
 import { estMineur, PIEDS, POSTES, type Joueur } from "@/lib/joueurs/types";
 import { textes } from "@/textes/fr";
 
@@ -101,6 +102,26 @@ export function FormulaireJoueur({
           data-test="champ-taille"
         />
         <p className="mt-1 text-xs text-secondaire">{textes.fiche.tailleAide}</p>
+      </div>
+
+      <div>
+        <label className="etiquette" htmlFor="nationalite">
+          {textes.fiche.nationalite}
+        </label>
+        <select
+          id="nationalite"
+          name="nationalite"
+          className="champ"
+          defaultValue={joueur?.nationalite ?? ""}
+          data-test="champ-nationalite"
+        >
+          <option value="">{textes.fiche.nationaliteAucune}</option>
+          {paysParNom().map((pays) => (
+            <option key={pays.code} value={pays.code}>
+              {pays.nom}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div>
