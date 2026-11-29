@@ -199,11 +199,11 @@ export function OngletTactique({
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm text-texte">{textes.tactique.preselection}</h3>
                 <div className="flex items-center gap-1">
-                  <button type="button" className="flex size-11 items-center justify-center text-accent" onClick={() => choisirPreselection(-1)} aria-label={textes.tactique.preselection} data-test="preselection-precedente">◀</button>
+                  <button type="button" className="flex size-11 items-center justify-center text-accent" onClick={() => choisirPreselection(-1)} aria-label={textes.tactique.preselectionPrecedente} data-test="preselection-precedente">◀</button>
                   <span className="min-w-28 text-center text-sm font-bold uppercase text-texte" data-test="nom-preselection">
                     {courante.preselection === null ? textes.tactique.preselectionPersonnalisee : textes.preselections[courante.preselection].nom}
                   </span>
-                  <button type="button" className="flex size-11 items-center justify-center text-accent" onClick={() => choisirPreselection(1)} aria-label={textes.tactique.preselection} data-test="preselection-suivante">▶</button>
+                  <button type="button" className="flex size-11 items-center justify-center text-accent" onClick={() => choisirPreselection(1)} aria-label={textes.tactique.preselectionSuivante} data-test="preselection-suivante">▶</button>
                 </div>
               </div>
               <p className="mt-2 text-sm text-texte/90">

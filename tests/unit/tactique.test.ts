@@ -116,6 +116,19 @@ describe("chaque réglage déplace réellement les joueurs", () => {
     expect(positionsTactiques(tactique({ consignes: ["bloc_compact"] }))[1]!.x).toBeGreaterThan(base[1]!.x);
   });
 
+  it("chaque consigne et chaque style déplace au moins un joueur", () => {
+    const reference = JSON.stringify(positionsTactiques(tactique({ style: "equilibre" })));
+    for (const consigne of CONSIGNES) {
+      const style = CONSIGNES_PAR_STYLE.equilibre.includes(consigne) ? "equilibre" : "jeu_direct";
+      const sans = JSON.stringify(positionsTactiques(tactique({ style })));
+      const avec = JSON.stringify(positionsTactiques(tactique({ style, consignes: [consigne] })));
+      expect(avec, consigne).not.toBe(sans);
+    }
+    for (const style of ["passes_courtes", "jeu_direct"] as const) {
+      expect(JSON.stringify(positionsTactiques(tactique({ style }))), style).not.toBe(reference);
+    }
+  });
+
   it("toutes les positions restent dans le terrain", () => {
     for (const formation of FORMATIONS) {
       for (const approche of APPROCHES) {
@@ -148,7 +161,7 @@ describe("zones d'activité", () => {
   it("le pressing à la perte étend la zone des attaquants vers le haut, quand c'est possible", () => {
     const sans = zonesActivite(6, tactique());
     const avec = zonesActivite(6, tactique({ consignes: ["pressing_apres_perte"] }));
-    expect(avec.size).toBeGreaterThanOrEqual(sans.size);
+    expect(avec.size).toBeGreaterThan(sans.size);
   });
 
   it("les cellules restent dans la grille", () => {

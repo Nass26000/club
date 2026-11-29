@@ -101,6 +101,8 @@ export default async function PageEffectif({
   return (
     <Cadre>
       <ModuleEffectif
+        // Une équipe = un état neuf : jamais la tactique de l'équipe d'avant à l'écran.
+        key={equipe?.id ?? "aucune"}
         donnees={donnees}
         equipe={equipe}
         composition={composition}

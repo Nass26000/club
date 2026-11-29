@@ -334,6 +334,8 @@ export const textes = {
     nom: "Nom de la tactique",
     preselection: "Présélection tactique",
     preselectionPersonnalisee: "Personnalisée",
+    preselectionPrecedente: "Présélection précédente",
+    preselectionSuivante: "Présélection suivante",
     preselectionAide: "Choisir une présélection règle d'un coup le dispositif, la construction, l'approche défensive et des consignes. Tout reste modifiable.",
     dispositif: "Dispositif",
     styleConstruction: "Style de construction",

@@ -277,6 +277,9 @@ export function GestionComposition({
         ) : null}
       </div>
 
+      {formationImposee !== null ? (
+        <p className="mb-3 text-xs text-secondaire" data-test="formation-imposee">{textes.tactique.lienComposition}</p>
+      ) : null}
       {!refonteDisponible ? (
         <p className="message-attention mb-3" data-test="migration-a-jouer">
           {textes.module.migrationAJouer}

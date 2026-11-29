@@ -173,7 +173,7 @@ export function ModuleEffectif({
               value={equipe?.id ?? ""}
               onChange={(evenement) => {
                 // Changer d'équipe recharge l'écran : on ne perd pas une composition en silence.
-                if (compositionModifiee.current && !window.confirm(textes.module.quitterComposition)) {
+                if ((compositionModifiee.current || tactiqueModifiee) && !window.confirm(textes.module.quitterComposition)) {
                   evenement.target.value = equipe?.id ?? "";
                   return;
                 }
@@ -192,7 +192,7 @@ export function ModuleEffectif({
             </select>
           </label>
         ) : null}
-        <div className="grid w-full grid-cols-2 gap-1 rounded-xl border border-secondaire/30 p-1 min-[520px]:flex min-[520px]:w-auto" role="tablist">
+        <div className="grid w-full grid-cols-2 gap-1 rounded-xl border border-secondaire/30 p-1" role="tablist">
           {ONGLETS.map((valeur) => (
             <button
               key={valeur}
@@ -201,7 +201,7 @@ export function ModuleEffectif({
               id={`onglet-${valeur}`}
               aria-controls="panneau-effectif"
               aria-selected={onglet === valeur}
-              className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors min-[480px]:flex-none ${
+              className={`rounded-lg px-2 py-2 text-sm font-semibold transition-colors ${
                 onglet === valeur ? "bg-accent text-fond" : "text-secondaire"
               }`}
               onClick={() => changerOnglet(valeur)}
@@ -266,6 +266,7 @@ export function ModuleEffectif({
               setMessageTactique(null);
             }}
             onNouvelle={() => {
+              if (tactiqueModifiee && !window.confirm(textes.module.quitterSansEnregistrer)) return;
               const nouvelle = { ...tactiqueParDefaut(tactique.dispositif, textes.tactique.nomNouvelle), active: false };
               setTactique(nouvelle);
               setReference(nouvelle);

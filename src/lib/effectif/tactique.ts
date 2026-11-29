@@ -260,7 +260,22 @@ export function positionsTactiques(
 
     if (approche === "haute") y -= defense ? 9 : milieu ? 7 : 3;
     if (approche === "basse") y += defense ? 4 : milieu ? 9 : 12;
+    // Le style de construction : passes courtes = milieux rapprochés et plus bas
+    // pour offrir des solutions ; jeu direct = attaquants plus hauts.
+    if (style === "passes_courtes" && milieu) {
+      y += 3;
+      x = 50 + (x - 50) * 0.92;
+    }
     if (style === "jeu_direct" && attaque) y -= 3;
+    if (consignes.includes("jouer_court_gardien") && est(laCase, "central")) {
+      // Les centraux s'écartent et descendent pour recevoir du gardien.
+      x = 50 + (x - 50) * 1.25;
+      y += 4;
+    }
+    if (consignes.includes("patience_construction") && milieu) y += 4;
+    if (consignes.includes("pressing_apres_perte") && (milieu || attaque)) y -= 4;
+    if (consignes.includes("repli_rapide") && attaque) y += 5;
+    if (consignes.includes("rester_en_position") && est(laCase, "lateral")) y += 4;
     if (consignes.includes("lateraux_offensifs") && est(laCase, "lateral")) y -= 14;
     if (consignes.includes("chercher_pivot") && est(laCase, "pointe")) y -= 4;
     if (consignes.includes("jeu_dans_le_dos") && attaque) y -= 3;
