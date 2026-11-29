@@ -196,7 +196,7 @@ export function ListeEffectif({
       </div>
 
       {filtresOuverts ? (
-        <div className="panneau mb-3 grid grid-cols-2 gap-3 p-3 md:grid-cols-3" data-test="panneau-filtres">
+        <div className="panneau mb-3 grid grid-cols-2 gap-3 p-3 large:grid-cols-3" data-test="panneau-filtres">
           <Filtre id="f-equipe" libelle={textes.module.filtreEquipe}>
             <select id="f-equipe" className="champ" value={equipe} onChange={(e) => { setEquipe(e.target.value); setPage(1); }} data-test="filtre-equipe">
               <option value="">{textes.module.toutes}</option>
@@ -229,12 +229,12 @@ export function ListeEffectif({
           <Filtre id="f-age-max" libelle={textes.module.filtreAgeMax}>
             <input id="f-age-max" type="number" inputMode="numeric" min={0} max={99} className="champ" value={ageMax} onChange={(e) => { setAgeMax(e.target.value); setPage(1); }} />
           </Filtre>
-          <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm md:col-span-3">
+          <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm large:col-span-3">
             <input type="checkbox" className="size-5 accent-accent" checked={archives} onChange={(e) => { setArchives(e.target.checked); setPage(1); }} data-test="filtre-archives" />
             {textes.module.afficherArchives}
           </label>
           {filtreActif ? (
-            <button type="button" className="bouton-secondaire col-span-2 md:col-span-3" onClick={remettreAZero}>
+            <button type="button" className="bouton-secondaire col-span-2 large:col-span-3" onClick={remettreAZero}>
               {textes.module.effacerFiltres}
             </button>
           ) : null}
@@ -269,7 +269,7 @@ export function ListeEffectif({
         </div>
       ) : (
         <ul className="divide-y divide-secondaire/15 overflow-hidden rounded-2xl border border-secondaire/20 bg-carte" data-test="liste-joueurs">
-          <li className="hidden grid-cols-[3rem_minmax(0,2fr)_3rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] items-center gap-2 px-3 py-2 text-xs text-secondaire md:grid" aria-hidden>
+          <li className="hidden grid-cols-[3rem_minmax(0,2fr)_3rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] items-center gap-2 px-3 py-2 text-xs text-secondaire large:grid" aria-hidden>
             <span />
             <span>{textes.module.colJoueur}</span>
             <span>{textes.module.colAge}</span>
@@ -281,19 +281,22 @@ export function ListeEffectif({
           {visibles.map((joueur) => {
             const age = ageCalcule(joueur.dateNaissance, aujourdhui);
             return (
-              <li key={joueur.id} className={`grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 md:grid-cols-[3rem_minmax(0,2fr)_3rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] ${joueur.archiveLe === null ? "" : "opacity-60"}`} data-test="joueur">
+              <li key={joueur.id} className={`grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 large:grid-cols-[3rem_minmax(0,2fr)_3rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] ${joueur.archiveLe === null ? "" : "opacity-60"}`} data-test="joueur">
                 <span className="flex size-9 items-center justify-center rounded-lg border border-accent/60 text-sm font-semibold tabular-nums text-accent">
                   {joueur.numero === null ? "–" : formaterNombre(joueur.numero)}
                 </span>
                 <button type="button" className="flex min-h-11 min-w-0 items-center gap-2 text-left" onClick={() => onOuvrir(joueur.id)} data-test="ouvrir-joueur" data-joueur={joueur.id}>
-                  <span className="shrink-0 scale-75">
+                  {/* La boîte fait la taille AFFICHÉE du portrait (réduit) : le nom garde sa place. */}
+                  <span className="flex size-11 shrink-0 items-center justify-center">
+                    <span className="scale-75">
                     <Portrait joueur={{ prenom: joueur.prenom, nom: joueur.nom, numero: null, nationalite: joueur.nationalite, photo: joueur.photo }} taille="moyen" />
+                    </span>
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-bold uppercase text-texte" data-test="nom-du-joueur">{joueur.nom}</span>
                     <span className="block truncate text-xs text-secondaire">
                       {joueur.prenom}
-                      <span className="md:hidden">
+                      <span className="large:hidden">
                         {age === null ? "" : ` · ${formaterNombre(age)} ${textes.fiche.ans}`}
                         {` · ${joueur.postes.map((element) => textes.postesCourts[element]).join(" ")}`}
                       </span>
@@ -301,23 +304,23 @@ export function ListeEffectif({
                     </span>
                   </span>
                 </button>
-                <span className="hidden text-sm tabular-nums md:block">{age === null ? "–" : formaterNombre(age)}</span>
-                <span className="hidden flex-wrap gap-1 md:flex">
+                <span className="hidden text-sm tabular-nums large:block">{age === null ? "–" : formaterNombre(age)}</span>
+                <span className="hidden flex-wrap gap-1 large:flex">
                   {joueur.postes.map((element, rang) => (
                     <span key={element} className={`rounded-md border px-1.5 text-xs ${rang === 0 ? "border-accent text-accent" : "border-secondaire/40 text-secondaire"}`}>{textes.postesCourts[element]}</span>
                   ))}
                 </span>
-                <span className="hidden truncate text-sm text-secondaire md:block">
+                <span className="hidden truncate text-sm text-secondaire large:block">
                   {joueur.equipes.length === 0 ? textes.module.sansEquipe : joueur.equipes.map((element) => element.nom).join(" · ")}
                 </span>
-                <span className="hidden items-center gap-1.5 text-sm md:flex">
+                <span className="hidden items-center gap-1.5 text-sm large:flex">
                   <IconeDisponibilite disponibilite={joueur.disponibilite} />
                   <span className={joueur.disponibilite === null ? "text-secondaire" : "text-texte"}>
                     {joueur.disponibilite === null ? textes.module.nonRenseigne : textes.disponibilites[joueur.disponibilite]}
                   </span>
                 </span>
-                <span className="flex items-center gap-1">
-                  <span className="md:hidden"><IconeDisponibilite disponibilite={joueur.disponibilite} /></span>
+                <span className="flex items-center gap-1 max-[379px]:col-span-3 max-[379px]:justify-end" data-test="actions-joueur">
+                  <span className="large:hidden"><IconeDisponibilite disponibilite={joueur.disponibilite} /></span>
                   {joueur.peutModifier ? (
                     <>
                       <button type="button" className="bouton-action" onClick={() => onOuvrir(joueur.id)} aria-label={`${textes.module.modifier} ${joueur.prenom} ${joueur.nom}`} data-test="modifier-joueur">

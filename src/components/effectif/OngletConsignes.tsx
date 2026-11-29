@@ -18,7 +18,7 @@ import { textes } from "@/textes/fr";
 
 import { Portrait } from "../PortraitJoueur";
 
-import { TerrainTactique } from "./TerrainTactique";
+import { joueurCentral, TerrainTactique } from "./TerrainTactique";
 
 type CleRole = keyof typeof textes.rolesTactiques;
 
@@ -42,20 +42,22 @@ export function OngletConsignes({
   migrationJouee: boolean;
 }) {
   const [sous, setSous] = useState<"equipe" | "roles">("equipe");
-  const [selection, setSelection] = useState<number | null>(null);
   const positions = positionsTactiques(courante);
-  const zones = selection === null ? new Set<string>() : zonesActivite(selection, courante);
+  // Toujours un joueur sélectionné (capture « Rôles ») : son rôle est expliqué
+  // sous le terrain. Toucher un autre joueur change la sélection.
+  const [selection, setSelection] = useState<number>(() => joueurCentral(positions));
+  const zones = zonesActivite(selection, courante);
   const proposees = CONSIGNES_PAR_STYLE[courante.style];
 
   return (
     <div data-test="onglet-consignes">
       {!migrationJouee ? <p className="message-attention mb-3">{textes.tactique.migrationAJouer}</p> : null}
-      <div className="mb-3 flex rounded-xl border border-secondaire/30 p-1">
+      <div className="mb-3 grid grid-cols-2 gap-2">
         {(["equipe", "roles"] as const).map((valeur) => (
           <button
             key={valeur}
             type="button"
-            className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold ${sous === valeur ? "bg-accent text-fond" : "text-secondaire"}`}
+            className={`onglet-module ${sous === valeur ? "onglet-module-actif" : ""}`}
             onClick={() => setSous(valeur)}
             aria-pressed={sous === valeur}
             data-test={`sous-consignes-${valeur}`}
@@ -66,7 +68,7 @@ export function OngletConsignes({
       </div>
 
       {sous === "equipe" ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 large:grid-cols-2">
           <section className="rounded-2xl border border-accent/50 bg-fond/60 p-3" data-test="consignes-equipe">
             <h2 className="text-base text-texte">{textes.tactique.sousEquipe}</h2>
             <p className="mt-1 text-xs text-secondaire">
@@ -112,7 +114,7 @@ export function OngletConsignes({
           </div>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <div className="grid gap-4 large:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div>
             <p className="mb-2 text-xs text-secondaire">{textes.tactique.rolesAide}</p>
             <TerrainTactique
@@ -121,7 +123,7 @@ export function OngletConsignes({
               roles={courante.roles}
               zones={zones}
               selection={selection}
-              onChoisir={(emplacement) => setSelection((avant) => (avant === emplacement ? null : emplacement))}
+              onChoisir={setSelection}
               test="terrain-roles"
             />
           </div>
@@ -129,8 +131,8 @@ export function OngletConsignes({
             courante={courante}
             setCourante={setCourante}
             selection={selection}
-            joueur={selection === null ? undefined : joueurParCase.get(selection)}
-            poste={selection === null ? null : (positions[selection]?.poste ?? null)}
+            joueur={joueurParCase.get(selection)}
+            poste={positions[selection]?.poste ?? null}
             modifiable={modifiable}
           />
         </div>
@@ -139,7 +141,8 @@ export function OngletConsignes({
   );
 }
 
-function PanneauRole({
+/** Le panneau du joueur choisi (capture « Rôles ») : partagé avec l'onglet Tactique. */
+export function PanneauRole({
   courante,
   setCourante,
   selection,
@@ -199,9 +202,9 @@ function PanneauRole({
       <div className="rounded-2xl border border-texte/30 bg-fond/70 p-3 text-center">
         <p className="text-xs text-secondaire">{textes.tactique.role}</p>
         <div className="flex items-center justify-between">
-          <button type="button" className="flex size-11 items-center justify-center text-accent disabled:opacity-30" disabled={!modifiable || possibles.length < 2} onClick={() => changer({ role: defiler(possibles, actuel.role, -1) })} aria-label={textes.tactique.rolePrecedent} data-test="role-precedent">◀</button>
+          <button type="button" className="bouton-fleche" disabled={!modifiable || possibles.length < 2} onClick={() => changer({ role: defiler(possibles, actuel.role, -1) })} aria-label={textes.tactique.rolePrecedent} data-test="role-precedent">◀</button>
           <p className="font-titre text-lg font-black uppercase italic text-texte" data-test="nom-role">{texteRole.nom}</p>
-          <button type="button" className="flex size-11 items-center justify-center text-accent disabled:opacity-30" disabled={!modifiable || possibles.length < 2} onClick={() => changer({ role: defiler(possibles, actuel.role, 1) })} aria-label={textes.tactique.roleSuivant} data-test="role-suivant">▶</button>
+          <button type="button" className="bouton-fleche" disabled={!modifiable || possibles.length < 2} onClick={() => changer({ role: defiler(possibles, actuel.role, 1) })} aria-label={textes.tactique.roleSuivant} data-test="role-suivant">▶</button>
         </div>
         <p className="text-sm text-texte/90">{texteRole.description}</p>
       </div>
@@ -209,9 +212,9 @@ function PanneauRole({
       <div className="text-center">
         <p className="text-xs text-secondaire">{textes.tactique.objectif}</p>
         <div className="flex items-center justify-between">
-          <button type="button" className="flex size-11 items-center justify-center text-accent disabled:opacity-30" disabled={!modifiable} onClick={() => changer({ objectif: defiler(OBJECTIFS_ROLE, actuel.objectif, -1) })} aria-label={textes.tactique.objectifPrecedent} data-test="objectif-precedent">◀</button>
+          <button type="button" className="bouton-fleche" disabled={!modifiable} onClick={() => changer({ objectif: defiler(OBJECTIFS_ROLE, actuel.objectif, -1) })} aria-label={textes.tactique.objectifPrecedent} data-test="objectif-precedent">◀</button>
           <p className="font-titre text-lg font-black uppercase italic text-texte" data-test="nom-objectif">{textes.objectifsRole[actuel.objectif].nom}</p>
-          <button type="button" className="flex size-11 items-center justify-center text-accent disabled:opacity-30" disabled={!modifiable} onClick={() => changer({ objectif: defiler(OBJECTIFS_ROLE, actuel.objectif, 1) })} aria-label={textes.tactique.objectifSuivant} data-test="objectif-suivant">▶</button>
+          <button type="button" className="bouton-fleche" disabled={!modifiable} onClick={() => changer({ objectif: defiler(OBJECTIFS_ROLE, actuel.objectif, 1) })} aria-label={textes.tactique.objectifSuivant} data-test="objectif-suivant">▶</button>
         </div>
         <p className="text-sm text-texte/90">{textes.objectifsRole[actuel.objectif].description}</p>
       </div>

@@ -801,3 +801,29 @@ d'équipe » devient « Composition ».** Demande de Nassim, d'après les captur
 Rien n'est calculé sur la valeur des joueurs : ce sont des intentions de jeu, posées par
 l'entraîneur. Écriture par une fonction de la base qui contrôle chaque valeur ; lecture
 par qui encadre l'équipe (comme les compositions, D68).
+
+**D73 · 29 nov. 2026 · Dans le faux téléphone, toujours la mise en page de téléphone.**
+Constat de Nassim sur ordinateur : dans la liste de l'effectif, le texte passait sur les
+icônes et les noms disparaissaient ; dans l'onglet Tactique, terrain et réglages étaient
+serrés côte à côte. Cause : les classes « grand écran » (`md:`) suivaient la **largeur de
+la fenêtre**, alors que l'application s'affiche dans un écran de 390 px (D64).
+
+- Les composants écrivent **`large:`** au lieu de `md:` : une mise en page large ne
+  s'applique qu'à un grand écran **sans** cadre (une tablette, ou une fenêtre trop basse
+  pour le cadre). `sm:`, `md:`, `lg:`, `xl:` sont refusés par un test
+  (`tests/unit/mise-en-page.test.ts`).
+- Les onglets du module sont de vrais boutons, bordés et lisibles même non choisis ; les
+  flèches ◀ ▶ sont des boutons ronds.
+- **Tactique** : une seule colonne (nom, présélection, réglages, puis le terrain en
+  pleine largeur, en descendant). Sur une tablette seulement, réglages et terrain se
+  mettent côte à côte : la place y suffit.
+- **La fiche** (ouverte par-dessus toute la page) se pose exactement sur l'écran du
+  faux téléphone, en mise en page de téléphone ; sur tablette, grande fenêtre centrée.
+- Les titres d'écran ne grossissent plus sur ordinateur (`large:` au lieu de `sm:`).
+- **Tactique et Consignes (Rôles) : toujours un joueur sélectionné**, comme sur la
+  capture d'EA FC. À l'ouverture, le plus proche du rond central ; toucher un autre
+  joueur change la sélection. Le joueur choisi est **en bleu, carte pleine** (cyan de la
+  charte), sa zone d'activité est en vert, et **son rôle est expliqué sous le terrain**
+  (rôle, objectif, points forts, points d'attention ; réglable en modification) au lieu
+  du message « Touchez un joueur ».
+- Liste, sous 380 px : les boutons d'action passent sous le nom ; rien n'est retiré.

@@ -289,11 +289,11 @@ export function FenetreFiche({
           </button>
         </header>
 
-        <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <div className="flex min-h-0 flex-1 flex-col large:flex-row">
           {/* Les sections : rangée qui défile sur téléphone, colonne sur tablette. */}
-          <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-secondaire/20 px-3 py-2 md:w-44 md:flex-col md:border-b-0 md:border-r" aria-label={textes.module.titreModification}>
+          <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-secondaire/20 px-3 py-2 large:w-44 large:flex-col large:border-b-0 large:border-r" aria-label={textes.module.titreModification}>
             {joueur !== null || creation ? (
-              <div className="mb-2 hidden md:block">
+              <div className="mb-2 hidden large:block">
                 {joueur === null ? (
                   <p className="text-xs text-secondaire">{textes.module.photoApresCreation}</p>
                 ) : (
@@ -324,7 +324,7 @@ export function FenetreFiche({
             <fieldset disabled={lectureSeule || enCours} className="space-y-4">
               {section === "identite" ? (
                 <>
-                  <div className="md:hidden">
+                  <div className="large:hidden">
                     {joueur === null ? (
                       <p className="text-xs text-secondaire">{textes.module.photoApresCreation}</p>
                     ) : (
@@ -643,7 +643,7 @@ function PhotoFiche({ joueur, modifiable }: { joueur: JoueurEffectif; modifiable
   }
 
   return (
-    <div className="flex items-center gap-3 md:flex-col md:items-start" data-test="photo-fiche">
+    <div className="flex items-center gap-3 large:flex-col large:items-start" data-test="photo-fiche">
       <Portrait joueur={{ prenom: joueur.prenom, nom: joueur.nom, numero: null, nationalite: joueur.nationalite, photo: joueur.photo }} taille="grand" />
       {modifiable ? (
         <div className="flex flex-col gap-1">

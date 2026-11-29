@@ -202,6 +202,27 @@ test.describe("module Effectif", () => {
       await autre.goto("/effectif?onglet=liste");
       await expect(autre.getByTestId("compte")).toContainText("40");
       expect(await debordement(autre), `débordement de la liste à ${largeur} px`).toBe(false);
+      // Aucun texte d'une ligne ne passe sur les icônes d'action, et le nom se lit.
+      const lignes = await autre.getByTestId("joueur").evaluateAll((elements) =>
+        elements.slice(0, 10).map((ligne) => {
+          const actions = ligne.querySelector('[data-test="actions-joueur"]')!.getBoundingClientRect();
+          const nom = ligne.querySelector('[data-test="nom-du-joueur"]')!.getBoundingClientRect();
+          const textes = [...ligne.children].filter((enfant) => enfant.getAttribute("data-test") !== "actions-joueur");
+          const touche = textes.some((enfant) => {
+            const boite = enfant.getBoundingClientRect();
+            return (
+              boite.width > 0 &&
+              boite.right > actions.left + 1 && boite.left < actions.right - 1 &&
+              boite.bottom > actions.top + 1 && boite.top < actions.bottom - 1
+            );
+          });
+          return { touche, largeurNom: nom.width };
+        })
+      );
+      for (const ligne of lignes) {
+        expect(ligne.touche, `texte sur les icônes à ${largeur} px`).toBe(false);
+        expect(ligne.largeurNom, `nom illisible à ${largeur} px`).toBeGreaterThan(20);
+      }
       if ([320, 768, 1280].includes(largeur)) await capturer(autre, `liste-${largeur}`);
       await contexte.close();
     }
@@ -319,6 +340,23 @@ test.describe("module Effectif", () => {
     });
     expect(horsTerrain).toBe(0);
 
+    // Un joueur est toujours sélectionné : sa carte est en bleu, sa zone
+    // d'activité en vert, son rôle expliqué sous le terrain ; toucher un autre
+    // joueur change la sélection.
+    // Dès l'ouverture, un joueur est sélectionné et son rôle est expliqué.
+    const vue = page.getByTestId("terrain-tactique");
+    await expect(vue.locator('[data-test="carte-tactique"][aria-pressed="true"]')).toHaveCount(1);
+    expect(await vue.getByTestId("zone-active").count()).toBeGreaterThan(0);
+    await expect(page.getByTestId("panneau-role")).toBeVisible();
+    await expect(page.getByTestId("panneau-role-vide")).toHaveCount(0);
+    const zonesDepart = await vue.getByTestId("zone-active").evaluateAll((cases) => cases.length);
+    await vue.getByTestId("carte-tactique").nth(0).click();
+    await expect(vue.getByTestId("carte-tactique").nth(0)).toHaveAttribute("aria-pressed", "true");
+    await expect(vue.locator('[data-test="carte-tactique"][aria-pressed="true"]')).toHaveCount(1);
+    await expect(page.getByTestId("nom-role")).toHaveText("Gardien");
+    expect(zonesDepart).toBeGreaterThan(0);
+    await expect(page.getByTestId("role-suivant")).toBeDisabled(); // vue : consultation seulement
+
     await page.getByTestId("modifier-tactique").click();
     const apercu = page.getByTestId("apercu-dispositif");
     const hauteur = async () =>
@@ -341,7 +379,80 @@ test.describe("module Effectif", () => {
     const basse = await hauteur();
     await page.getByTestId("choix-approche").selectOption("haute");
     expect(await hauteur()).toBeLessThan(basse);
+    // En modification aussi : la zone s'allume, et le rôle se règle sous l'aperçu.
+    await apercu.getByTestId("carte-tactique").nth(4).click();
+    expect(await apercu.getByTestId("zone-active").count()).toBeGreaterThan(0);
+    const roleApercu = await page.getByTestId("nom-role").textContent();
+    await page.getByTestId("role-suivant").click();
+    await expect(page.getByTestId("nom-role")).not.toHaveText(roleApercu ?? "");
     await capturer(page, "tactique-edition-390", true);
+
+    // Sur ordinateur (le faux téléphone, D64) : une seule colonne, des cartes
+    // qui ne se chevauchent pas, des onglets qui tiennent.
+    {
+      const contexte = await page.context().browser()!.newContext({
+        storageState: await page.context().storageState(),
+        viewport: { width: 1440, height: 900 },
+        hasTouch: false,
+        isMobile: false,
+        deviceScaleFactor: 1,
+      });
+      const ordinateur = await contexte.newPage();
+      await ordinateur.goto("/effectif?onglet=tactique");
+      // Nouveau contexte sans cache : en développement, la page met plusieurs
+      // secondes à devenir interactive, et un clic trop tôt est perdu.
+      await expect(async () => {
+        if (await ordinateur.getByTestId("modifier-tactique").isVisible()) {
+          await ordinateur.getByTestId("modifier-tactique").click({ timeout: 2_000 });
+        }
+        await expect(ordinateur.getByTestId("edition-tactique")).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 45_000 });
+      const cartes = ordinateur.getByTestId("apercu-dispositif");
+      await expect(cartes.getByTestId("carte-tactique")).toHaveCount(11);
+      const largeurs = await ordinateur.evaluate(() => ({
+        terrain: document.querySelector('[data-test="apercu-dispositif"]')!.getBoundingClientRect().width,
+        ecran: document.querySelector(".appareil-ecran")!.clientWidth,
+      }));
+      expect(largeurs.terrain, "le terrain prend toute la largeur").toBeGreaterThan(largeurs.ecran * 0.8);
+      for (const preselection of [0, 1, 2, 3]) {
+        if (preselection > 0) await ordinateur.getByTestId("preselection-suivante").click();
+        const pire = await cartes.evaluate((terrain) => {
+          const boites = [...terrain.querySelectorAll('[data-test="carte-tactique"]')].map((element) => element.getBoundingClientRect());
+          let maximum = 0;
+          for (let a = 0; a < boites.length; a += 1) {
+            for (let b = a + 1; b < boites.length; b += 1) {
+              const x = Math.max(0, Math.min(boites[a]!.right, boites[b]!.right) - Math.max(boites[a]!.left, boites[b]!.left));
+              const y = Math.max(0, Math.min(boites[a]!.bottom, boites[b]!.bottom) - Math.max(boites[a]!.top, boites[b]!.top));
+              maximum = Math.max(maximum, (x * y) / Math.min(boites[a]!.width * boites[a]!.height, boites[b]!.width * boites[b]!.height));
+            }
+          }
+          return maximum;
+        });
+        expect(pire, `cartes qui se chevauchent (présélection ${preselection})`).toBeLessThan(0.12);
+      }
+      expect(await debordement(ordinateur)).toBe(false);
+      await capturer(ordinateur, "tactique-edition-1440");
+      await ordinateur.goto("/effectif?onglet=liste");
+      await capturer(ordinateur, "liste-1440");
+      // La fiche se pose exactement sur l'écran du faux téléphone.
+      await expect(async () => {
+        await ordinateur.getByTestId("modifier-joueur").first().click({ timeout: 2_000 });
+        await expect(ordinateur.locator("dialog.fenetre-fiche")).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 45_000 });
+      const cadres = await ordinateur.evaluate(() => {
+        const boite = document.querySelector("dialog.fenetre-fiche")!.getBoundingClientRect();
+        const fiche = { left: boite.left, right: boite.right, top: boite.top, bottom: boite.bottom };
+        // L'écran du téléphone : le cadre moins son bord de 12 px (la fiche couvre aussi la barre du haut).
+        const cadre = document.querySelector(".appareil")!.getBoundingClientRect();
+        return { fiche, ecran: { left: cadre.left + 12, right: cadre.right - 12, top: cadre.top + 12, bottom: cadre.bottom - 12 } };
+      });
+      expect(cadres.fiche.left).toBeGreaterThanOrEqual(cadres.ecran.left - 1);
+      expect(cadres.fiche.right).toBeLessThanOrEqual(cadres.ecran.right + 1);
+      expect(cadres.fiche.top).toBeGreaterThanOrEqual(cadres.ecran.top - 1);
+      expect(cadres.fiche.bottom).toBeLessThanOrEqual(cadres.ecran.bottom + 1);
+      await capturer(ordinateur, "fiche-1440");
+      await contexte.close();
+    }
 
     // ---- Consignes d'équipe : proposées selon le style, elles déplacent les joueurs ----
     await page.getByTestId("onglet-consignes").click();
@@ -361,7 +472,10 @@ test.describe("module Effectif", () => {
 
     // ---- Rôles : sélection en cyan, zone d'activité en vert, panneau à côté ----
     await page.getByTestId("sous-consignes-roles").click();
-    await expect(page.getByTestId("panneau-role-vide")).toBeVisible();
+    // Un joueur est déjà sélectionné : son rôle est expliqué, pas un message d'attente.
+    await expect(page.getByTestId("panneau-role-vide")).toHaveCount(0);
+    await expect(page.getByTestId("panneau-role")).toBeVisible();
+    expect(await page.getByTestId("terrain-roles").getByTestId("zone-active").count()).toBeGreaterThan(0);
     const terrain = page.getByTestId("terrain-roles");
     await terrain.getByTestId("carte-tactique").nth(5).click();
     await expect(terrain.getByTestId("carte-tactique").nth(5)).toHaveAttribute("aria-pressed", "true");

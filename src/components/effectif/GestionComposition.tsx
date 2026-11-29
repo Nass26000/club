@@ -560,7 +560,7 @@ function Bandeau({
         </span>
       </h2>
       {joueurs.length === 0 ? null : (
-        <ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-2 large:grid-cols-4">
           {joueurs.map((joueur) => (
             <li key={joueur.id}>
               <button

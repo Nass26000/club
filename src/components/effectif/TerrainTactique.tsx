@@ -8,11 +8,30 @@ import type { Case } from "@/lib/effectif/types";
 import { textes } from "@/textes/fr";
 
 /**
+ * Le joueur choisi à l'ouverture (capture « Rôles » : il y a toujours un
+ * joueur sélectionné, et son rôle est expliqué) : le plus proche du rond
+ * central, en général un milieu.
+ */
+export function joueurCentral(positions: readonly Case[]): number {
+  let meilleur = 0;
+  let distance = Number.POSITIVE_INFINITY;
+  positions.forEach((laCase, emplacement) => {
+    const ecart = (laCase.x - 50) ** 2 + (laCase.y - 50) ** 2;
+    if (ecart < distance) {
+      distance = ecart;
+      meilleur = emplacement;
+    }
+  });
+  return meilleur;
+}
+
+/**
  * Le terrain des onglets Tactique et Consignes (captures « OM DÉFAUT » et
  * « Rôles ») : une carte par case, posée à sa position TACTIQUE (approche
  * défensive et consignes appliquées), avec le nom, le rôle, l'objectif et le
  * poste. En mode « zones », la grille du terrain s'affiche et la zone
- * d'activité du joueur choisi s'allume en vert ; le joueur choisi est en cyan.
+ * d'activité du joueur choisi s'allume en vert ; le joueur choisi est en bleu
+ * (le cyan de la charte), carte pleine.
  */
 export function TerrainTactique({
   positions,
@@ -55,6 +74,8 @@ export function TerrainTactique({
         </div>
       )}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-texte/15" />
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-[14%] w-[52%] -translate-x-1/2 border border-t-0 border-texte/15" />
+      <div aria-hidden className="pointer-events-none absolute bottom-0 left-1/2 h-[14%] w-[52%] -translate-x-1/2 border border-b-0 border-texte/15" />
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-[20%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-texte/15" />
 
       {positions.map((laCase, emplacement) => {
@@ -63,26 +84,28 @@ export function TerrainTactique({
         const choisi = selection === emplacement;
         const contenu = (
           <>
-            <span className="block truncate text-[11px] font-bold text-texte">
+            <span className={`block truncate text-[11px] font-bold ${choisi ? "text-fond" : "text-texte"}`}>
               {joueur?.nom ?? textes.tactique.caseLibre}
             </span>
             {compact ? null : (
               <>
-                <span className="block truncate text-[10px] leading-tight text-texte/85">
+                <span className={`block truncate text-[10px] leading-tight ${choisi ? "text-fond" : "text-texte/85"}`}>
                   {role === undefined ? "" : textes.rolesTactiques[role.role as keyof typeof textes.rolesTactiques].nom}
                 </span>
-                <span className="block truncate text-[10px] leading-tight text-secondaire">
+                <span className={`block truncate text-[10px] leading-tight ${choisi ? "text-fond/80" : "text-secondaire"}`}>
                   {role === undefined ? "" : textes.objectifsRole[role.objectif].nom}
                 </span>
               </>
             )}
-            <span className={`mt-0.5 block rounded-sm text-[10px] font-bold ${choisi ? "bg-cyan text-fond" : "bg-fond/70 text-accent"}`}>
+            <span className={`mt-0.5 block rounded-sm text-[10px] font-bold ${choisi ? "bg-fond text-cyan" : "bg-fond/70 text-accent"}`}>
               {laCase.poste}
             </span>
           </>
         );
+        // Le joueur choisi : carte pleine, en bleu (le cyan de la charte), comme
+        // sur la capture « Rôles ».
         const classes = `carte-tactique absolute flex -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border px-1 py-1 text-center ${
-          choisi ? "border-cyan bg-cyan/25 ring-2 ring-cyan" : "border-texte/25 bg-carte/90"
+          choisi ? "carte-tactique-choisie border-cyan bg-cyan ring-2 ring-cyan/50" : "border-texte/25 bg-carte/90"
         }`;
         // La carte reste entière dans le terrain : son centre ne s'approche pas
         // du bord de plus d'une demi-largeur de carte.

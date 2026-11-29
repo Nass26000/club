@@ -1,6 +1,15 @@
 @import "tailwindcss";
 @config "../../tailwind.config.ts";
 
+/*
+ * « large: » remplace « md: » dans l'application. Un grand écran ne suffit pas :
+ * sur un ordinateur, l'application s'affiche dans un faux téléphone de 390 px
+ * (D64, plus bas) ; une mise en page large y écrasait les colonnes les unes sur
+ * les autres. « large: » ne s'applique donc qu'aux grands écrans SANS cadre :
+ * une tablette, ou une fenêtre d'ordinateur trop basse pour le cadre.
+ */
+@custom-variant large (@media (min-width: 48rem) and (not ((pointer: fine) and (min-height: 600px))));
+
 /* Charte CLUB XI : fond sombre, chiffres alignés pour les mesures. */
 @layer base {
   :root {
@@ -44,7 +53,7 @@
   }
 
   .titre-ecran {
-    @apply text-2xl leading-tight sm:text-3xl;
+    @apply text-2xl leading-tight large:text-3xl;
   }
 
   .etiquette {
@@ -70,6 +79,38 @@
 
   .bouton-onglet {
     @apply flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition;
+  }
+
+  /*
+   * Les onglets du module Effectif : de vrais boutons, bien visibles, même
+   * quand ils ne sont pas choisis (fond de carte, bord clair, texte blanc).
+   * Le choisi est plein vert, texte noir (charte).
+   */
+  .onglet-module {
+    @apply flex items-center justify-center rounded-xl border-2 border-secondaire/60 bg-carte px-2 py-2.5 text-sm font-bold text-texte transition-colors;
+  }
+
+  .onglet-module:hover {
+    @apply border-accent/70;
+  }
+
+  .onglet-module-actif,
+  .onglet-module-actif:hover {
+    @apply border-accent bg-accent text-fond;
+  }
+
+  .onglet-module:focus-visible {
+    outline: 2px solid theme("colors.texte");
+    outline-offset: 2px;
+  }
+
+  /* Flèches ◀ ▶ (présélection, rôle, objectif) : un vrai bouton rond, bien visible. */
+  .bouton-fleche {
+    @apply flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-accent/70 bg-fond text-accent transition-colors disabled:border-secondaire/30 disabled:text-secondaire/40;
+  }
+
+  .bouton-fleche:not(:disabled):hover {
+    @apply bg-accent text-fond;
   }
 
   .message-erreur {
@@ -449,7 +490,8 @@
   }
 }
 
-@media (min-width: 768px) {
+/* Tablette : une grande fenêtre centrée (même condition que « large: »). */
+@media (min-width: 48rem) and (not ((pointer: fine) and (min-height: 600px))) {
   .fenetre-fiche {
     inset: 2rem;
     margin: auto;
@@ -457,6 +499,23 @@
     height: min(48rem, calc(100% - 4rem));
     border: 1px solid color-mix(in srgb, theme("colors.accent") 60%, transparent);
     border-radius: 1.5rem;
+  }
+}
+
+/*
+ * Ordinateur : la fiche s'ouvre par-dessus toute la page (showModal), donc hors
+ * du faux téléphone (D64). On lui donne exactement la place de l'écran du
+ * téléphone, au centre : elle se pose dessus, en mise en page de téléphone (D73).
+ */
+@media screen and (min-width: 640px) and (min-height: 600px) and (pointer: fine) {
+  .fenetre-fiche {
+    inset: 0;
+    margin: auto;
+    width: 390px;
+    height: calc(min(844px, calc(100dvh - 2rem)) - 24px);
+    max-height: calc(min(844px, calc(100dvh - 2rem)) - 24px);
+    border: 0;
+    border-radius: 2.25rem;
   }
 }
 
@@ -492,6 +551,10 @@
   transition: background-color 150ms ease-out, transform 120ms ease-out;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+}
+
+.carte-tactique-choisie {
+  z-index: 2;
 }
 
 button.carte-tactique:active {

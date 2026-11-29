@@ -22,7 +22,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Module | Écrans | Ce qui marche | Ce qui manque |
 |---|---|---|---|
 | Comptes et clubs | E01, E02, E05 | inscription, invitation par lien, équipes, saison, rôles, journal | une issue pour un club sans responsable (question 14) |
-| Effectif et fiches | E06, E07 | onglets **Composition** (formation, terrain, échanges, capitaine, composition enregistrée), **Liste de l'effectif**, **Tactique** (tactiques nommées, présélections, dispositif, style, approche, aperçu) et **Consignes** (consignes d'équipe qui déplacent les joueurs, rôles par case avec zone d'activité) ; pop-up sportive ; fenêtre de fiche à sections (D67 à D72) | **migration 0011 à jouer** ; essai sur un vrai téléphone ; un joueur archivé reste convocable (Présence, Feuille de match) |
+| Effectif et fiches | E06, E07 | onglets **Composition** (formation, terrain, échanges, capitaine, composition enregistrée), **Liste de l'effectif**, **Tactique** (tactiques nommées, présélections, dispositif, style, approche, aperçu) et **Consignes** (consignes d'équipe qui déplacent les joueurs, rôles par case avec zone d'activité) ; pop-up sportive ; fenêtre de fiche à sections (D67 à D72) ; sur ordinateur, mise en page de téléphone dans le cadre, joueur touché en bleu avec sa zone dans Tactique aussi (D73) | **migration 0011 à jouer** ; essai sur un vrai téléphone ; un joueur archivé reste convocable (Présence, Feuille de match) |
 | Présence | E13 à E16 | grille mensuelle, convocations, réponse avec motif, pointage, bilan, taux (4 semaines et saison), séries, seuil de sélection, message WhatsApp | **notifications et e-mails**, taux de l'équipe entière, en-tête à onglets hors calendrier |
 | Feuille de match | E18 | composition sur le terrain, minutes, buts, passes, cartons, score | bandeau « Remplaçants » et « Réservistes », essai sur un match réel |
 | Centre d'évaluation | E08 à E12, E17, E19 | tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
@@ -45,6 +45,10 @@ attend une migration », elle manque ; s'il affiche ses données, elle est là. 
 l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
 
 ### Les règles ajoutées en cours de route
+
+- **Jamais `md:` (ni `sm:`, `lg:`, `xl:`) dans un composant : écrire `large:`** (D73).
+  Sur ordinateur, l'application tient dans un écran de 390 px ; `md:` suivait la fenêtre
+  et écrasait les colonnes. Un test le refuse.
 
 1. **La mise en page des 36 captures d'EA FC est le modèle** (`docs/specs/mise-en-page.md`),
    et chaque information qu'on y voit doit se retrouver dans le bon module. Les règles

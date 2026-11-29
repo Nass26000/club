@@ -362,7 +362,7 @@ export const textes = {
     sousRoles: "Rôles",
     consignesAide: "Proposées selon le style de construction. Cochées, elles déplacent les joueurs sur le terrain.",
     consigneIndisponible: "Non proposée avec ce style de construction",
-    rolesAide: "Touchez un joueur : sa zone d'activité s'allume en vert sur le terrain.",
+    rolesAide: "Le joueur sélectionné est en bleu, sa zone d'activité en vert. Touchez un autre joueur pour voir la sienne.",
     choisirJoueur: "Touchez un joueur sur le terrain pour régler son rôle.",
     role: "Rôle",
     objectif: "Objectif",

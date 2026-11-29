@@ -192,7 +192,7 @@ export function ModuleEffectif({
             </select>
           </label>
         ) : null}
-        <div className="grid w-full grid-cols-2 gap-1 rounded-xl border border-secondaire/30 p-1" role="tablist">
+        <div className="grid w-full grid-cols-2 gap-2" role="tablist">
           {ONGLETS.map((valeur) => (
             <button
               key={valeur}
@@ -201,9 +201,7 @@ export function ModuleEffectif({
               id={`onglet-${valeur}`}
               aria-controls="panneau-effectif"
               aria-selected={onglet === valeur}
-              className={`rounded-lg px-2 py-2 text-sm font-semibold transition-colors ${
-                onglet === valeur ? "bg-accent text-fond" : "text-secondaire"
-              }`}
+              className={`onglet-module ${onglet === valeur ? "onglet-module-actif" : ""}`}
               onClick={() => changerOnglet(valeur)}
               data-test={onglet === valeur ? "onglet-actif" : `onglet-${valeur}`}
             >
