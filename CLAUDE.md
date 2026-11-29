@@ -9,12 +9,17 @@ montre les preuves (sortie des tests, captures), ne demande jamais de copier-col
 écris directement dans les fichiers du projet.
 
 ## Où trouver l'information (lire AVANT d'agir, seulement le document utile)
+- **Où on en est, et ce qui reste : `docs/PLAN.md`, section « Où on en est ».
+  C'est le premier document à ouvrir, à chaque reprise du projet.**
 - Produit, exigences et critères de recette : `docs/PRD.md`
 - Architecture, base de données, RLS, hors ligne, vidéo : `docs/TRD.md`
 - Charte graphique et écrans E01 à E19 : `docs/DESIGN.md`
-- Palier en cours et ce qui est fait : `docs/PLAN.md`
+- Mise en page des écrans, capture par capture : `docs/specs/mise-en-page.md`
 - Décisions prises (D1, D2…) : `docs/DECISIONS.md`
-- Spécification du palier en cours : `docs/specs/`
+- Spécifications des modules : `docs/specs/`
+- Questions en attente de réponse de Nassim : `docs/QUESTIONS-POUR-NASSIM.md`
+- Comment jouer une migration, et lesquelles sont jouées :
+  `docs/APPLIQUER-UNE-MIGRATION.md`
 
 ## Stack
 Next.js (App Router) + TypeScript strict + Tailwind CSS · Supabase (PostgreSQL, Auth,
@@ -39,13 +44,17 @@ Storage, RLS) en région UE · Vercel · Vitest (unitaires + RLS) · Playwright 
 - Rangs et séries de présence : calculés à la volée (vues SQL ou fonctions), jamais stockés.
 - Charte figée : fond #050A09, accent #5AF502, bouton vert = texte noir. Violet et
   magenta interdits dans l'app. Aucun logo de ligue, compétition ou club tiers.
+- Mise en page : les 36 captures de `docs/specs/mise-en-page.md` sont le modèle, et
+  chaque information qu'on y voit va dans le module qui lui revient. Les règles
+  ci-dessus l'emportent quand elles se contredisent (pas de note, pas de radar).
 - Accès aux fiches, aux vidéos et modifications sensibles : journalisés (table `audit_log`).
 - Jamais de secret dans le code. Les clés sont dans `.env.local` (non versionné).
 - Aucune fonction hors du périmètre de `docs/PRD.md`. Si une idée sort du périmètre,
   propose-la et note-la, ne la code pas.
 
 ## Méthode de travail
-1. Lis `docs/PLAN.md` pour savoir où on en est.
+1. Lis `docs/PLAN.md`, section « Où on en est » : ce qui est construit, l'état de la
+   base, ce qui reste, et les pièges déjà payés. Ensuite seulement, agis.
 2. Pour toute tâche touchant plusieurs fichiers : mode plan d'abord, puis plan validé.
 3. Écris les tests en même temps que le code (permissions et isolement des clubs en priorité).
 4. Lance `npm run verify` et corrige jusqu'à ce que ça passe. Montre la sortie.

@@ -111,24 +111,69 @@ note dans `docs/IDEES-HORS-PERIMETRE.md` au lieu de le coder.
 | 24 janv. 2027 | mise en service au club | demande la présence et les notifications |
 | 24 févr. 2027 | essai à blanc | donne l'erreur type de chaque test — sans elle, aucun « progrès » n'est affirmable le 3 mars |
 
-## Palier en cours
-**Tous les modules sont codés** · 27 novembre 2026, très en avance sur le calendrier.
-Club et rôles, fiches joueurs, présence, feuille de match, centre d'évaluation,
-classement interne, carte du joueur, accueils du staff et du joueur.
+## Où on en est — 29 novembre 2026
 
-**Les sept migrations sont jouées** (Nassim, le 27 novembre au soir). Les 188 tests de
-permissions tournent donc pour de vrai contre la base « dev » : plus rien en attente,
-385 tests verts en tout.
+> **À lire en premier si tu reprends le projet.** Tout est commité sur `main`, rien en
+> cours, la base « dev » est à jour.
 
-Le centre d'évaluation a été parcouru de bout en bout sur la vraie base le même soir :
-club, deux attaquants, test « Sprint 30 m », journée, atelier, nomination de
-l'évaluateur, duel saisi, journée publiée, rapport et export CSV lus, rang vérifié sur
-la fiche. Le responsable voit bien « vous ne tenez pas cet atelier », l'évaluateur voit
-« saisir les mesures », et une fois la journée publiée les boutons d'ajout et de retrait
-disparaissent.
+### Ce qui est construit et vérifié
 
-Le Palier 0-1 attend toujours sa recette à la main : l'essai depuis l'iPhone et, surtout,
-une vraie vidéo au ralenti à 240 images/s. C'est le risque n° 1 du projet.
+Les huit modules tiennent de bout en bout, sur la vraie base :
+
+| Module | Écrans | État |
+|---|---|---|
+| Comptes et clubs | E01, E02, E05, invitations | en service |
+| Effectif et fiches | E06, E07 (+ vue terrain, profil mesuré) | en service |
+| Présence | E13 (grille mensuelle), E14, E15, E16 | en service |
+| Feuille de match | E18 (+ composition sur le terrain) | en service |
+| Centre d'évaluation | E08 à E12, E17, E19 | en service |
+| Statistiques du club | buteurs, passeurs, temps de jeu, cartons, bilan | en service |
+| Accueils | E03 staff, E04 joueur | en service |
+
+**414 tests verts, 48 parcours verts, rien en attente.** Les 188 tests de permissions
+tournent pour de vrai contre Supabase « dev ».
+
+### L'état de la base
+
+Les **huit migrations sont jouées** (`0001` à `0008`), la dernière le 28 novembre. Pour
+le vérifier sans ouvrir Supabase : ouvre l'écran concerné. S'il dit « cette partie
+attend une migration », elle manque ; s'il affiche ses données, elle est là. Interroger
+l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
+
+### Les deux règles qui se sont ajoutées en cours de route
+
+1. **La mise en page des 36 captures d'EA FC est le modèle** (`docs/specs/mise-en-page.md`),
+   et chaque information qu'on y voit doit se retrouver dans le bon module. Deux
+   exceptions, écrites dans le document : pas de note globale, pas de radar, pas de logo
+   tiers — les règles de `CLAUDE.md` l'emportent.
+2. **Le joueur verra le classement nominatif de son équipe** (D63), pas seulement son
+   rang. Décidé, pas encore fait : ça touche la règle de lecture dans la base, pas
+   seulement un écran.
+
+### Ce qui reste, dans l'ordre
+
+1. **La recette à la main du Palier 0-1**, jamais faite : l'essai depuis l'iPhone et,
+   surtout, **une vraie vidéo au ralenti à 240 images/s**. C'est le **risque n° 1 du
+   projet** — tout le centre d'évaluation en dépend, et il n'a jamais été levé.
+2. Le **classement nominatif** visible du joueur (D63).
+3. Les **sous-onglets** sur les écrans qui ont encore un en-tête simple (effectif,
+   présence, évaluations) — le composant existe déjà, `src/components/EnTeteModule.tsx`.
+4. La **file d'attente hors ligne** (IndexedDB, TRD §5). La saisie est prête pour elle :
+   identifiants générés côté téléphone, écritures idempotentes.
+5. Le **téléversement des vidéos** vers le stockage. Le chemin est enregistré et borné au
+   dossier du club ; le fichier ne monte pas encore.
+6. Les **questions 14 à 23** de `docs/QUESTIONS-POUR-NASSIM.md`, en attente de réponse.
+
+### Trois pièges déjà payés, à ne pas repayer
+
+- **Une écriture refusée par la RLS ne lève rien** : elle touche zéro ligne. Le dépôt
+  traite ça comme un refus (D60) ; ne jamais annoncer « enregistré » sans vérifier.
+- **Une politique SELECT ne doit jamais relire sa propre table** : un
+  `insert … returning` se refuserait lui-même (D41).
+- **Une règle de calcul écrite à deux endroits finit par diverger.** Le rang et la
+  tentative retenue sont écrits à l'identique dans la base et dans `rapport.ts` (D53,
+  D58), et c'est vérifié des deux côtés avec les mêmes chiffres.
+
 Mode de travail : tout se voit et se corrige en local avant toute mise en ligne (D13).
 
 ## Paliers
