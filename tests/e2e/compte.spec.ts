@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { ouvrirMenu } from "./aide";
+
 /**
  * Parcours du compte (S-01). Ces tests ont besoin du projet Supabase « dev » :
  * tant que `.env.local` est vide, ils sont mis de côté.
@@ -34,8 +36,10 @@ test.describe("compte", () => {
     await expect(page).toHaveURL(/\/accueil$/u);
     await expect(page.getByTestId("nom-personne")).toHaveText(compte.nom);
 
+    await ouvrirMenu(page);
     await page.getByTestId("deconnexion").click();
     await expect(page).toHaveURL(/\/connexion$/u);
+    await expect(page.getByTestId("bouton-menu")).toHaveCount(0);
 
     await page.getByLabel("Adresse e-mail").fill(compte.email);
     await page.getByLabel("Mot de passe").fill(compte.motDePasse);
@@ -56,6 +60,7 @@ test.describe("compte", () => {
     await page.getByTestId("envoyer").click();
     await expect(page).toHaveURL(/\/accueil$/u);
 
+    await ouvrirMenu(page);
     await page.getByTestId("deconnexion").click();
     await expect(page).toHaveURL(/\/connexion$/u);
 
@@ -79,6 +84,7 @@ test.describe("compte", () => {
     await page.getByLabel("Mot de passe").fill(compte.motDePasse);
     await page.getByTestId("envoyer").click();
     await expect(page).toHaveURL(/\/accueil$/u);
+    await ouvrirMenu(page);
     await page.getByTestId("deconnexion").click();
     // Attendre d'être REVENU sur la connexion avant de cliquer : sans cela, le
     // clic part parfois sur la page d'accueil encore affichée.
@@ -93,7 +99,7 @@ test.describe("compte", () => {
     await expect(page.getByTestId("erreur")).toContainText("déjà un compte");
   });
 
-  test("depuis l'accueil, le lien mène au laboratoire vidéo", async ({ page }) => {
+  test("depuis le menu, on arrive au laboratoire vidéo", async ({ page }) => {
     const compte = compteJetable();
 
     await page.goto("/connexion");
@@ -104,6 +110,7 @@ test.describe("compte", () => {
     await page.getByTestId("envoyer").click();
     await expect(page).toHaveURL(/\/accueil$/u);
 
+    await ouvrirMenu(page);
     await page.getByTestId("lien-labo").click();
     await expect(page).toHaveURL(/\/labo\/video$/u);
   });

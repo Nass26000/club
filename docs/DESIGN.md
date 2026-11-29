@@ -28,8 +28,11 @@ Jetons Tailwind (`tailwind.config`) : `fond`, `carte`, `accent`, `texte`, `secon
 - Aucun logo de ligue, de compétition ou de club tiers, y compris sur la carte partageable.
 - Pas de test validé → « non évalué » en gris. Marge d'erreur > progrès → « incertain » en orange.
 - Mesure affichée : `4,21 s ± 0,05 s` (virgule décimale française, unité, marge).
-- Navigation : barre latérale sur ordinateur et tablette ; 4 onglets en bas sur téléphone
-  pour le joueur : **Accueil, Calendrier, Progression, Profil**.
+- Navigation (D64) : une barre en haut de chaque écran avec le menu **☰**, fermé par
+  défaut ; ses lignes dépendent du rôle actif. Sur un ordinateur, l'application s'affiche
+  dans un écran de téléphone au centre ; sur un téléphone, en plein écran.
+- ~~Barre latérale sur ordinateur et tablette ; 4 onglets en bas sur téléphone pour le
+  joueur : Accueil, Calendrier, Progression, Profil.~~ Remplacé par D64.
 
 ## Écrans (19)
 

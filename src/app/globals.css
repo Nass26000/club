@@ -84,3 +84,85 @@
     @apply font-texte text-3xl tabular-nums text-accent;
   }
 }
+
+/*
+ * L'appareil : l'application se présente comme un écran de téléphone (D64).
+ *
+ * Sur un vrai téléphone, il n'y a rien à dessiner : la page occupe tout
+ * l'écran et défile normalement, la barre du haut restant collée.
+ */
+.appareil {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.appareil-ecran {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.barre-application {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  /* iPhone : ni sous l'heure, ni sous l'encoche quand on le tient en largeur. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
+    env(safe-area-inset-left);
+  background: theme("colors.fond");
+}
+
+/* Sous la barre, la grande marge du haut des écrans ne sert plus à rien. */
+.barre-application + .appareil-ecran > main {
+  padding-top: 1.25rem;
+}
+
+/* Le menu se pose PAR-DESSUS l'écran : fermé ou ouvert, rien ne se décale. */
+.menu-deroulant {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  max-height: calc(100dvh - 4rem - env(safe-area-inset-top));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.5rem 1rem;
+  background: theme("colors.carte");
+  border-bottom: 1px solid theme("colors.secondaire");
+  border-radius: 0 0 1rem 1rem;
+}
+
+/*
+ * Sur un ordinateur seulement (souris, fenêtre assez grande) : un faux
+ * téléphone au centre. Un vrai téléphone, même tenu en largeur, et une
+ * tablette ne le voient jamais.
+ */
+@media screen and (min-width: 640px) and (min-height: 600px) and (pointer: fine) {
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .appareil {
+    --hauteur: min(844px, calc(100dvh - 2rem));
+    width: 414px; /* 390 px d'écran + 12 px de bord de chaque côté */
+    height: var(--hauteur);
+    min-height: 0;
+    overflow: hidden;
+    border: 12px solid theme("colors.carte");
+    border-radius: 3rem;
+    outline: 1px solid theme("colors.secondaire");
+    background: theme("colors.fond");
+  }
+
+  .appareil-ecran {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .menu-deroulant {
+    max-height: calc(var(--hauteur) - 6rem);
+  }
+}

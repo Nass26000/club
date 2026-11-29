@@ -35,6 +35,11 @@ Le reste de la mise en page est repris tel quel.
 droite, et le club actif. C'est ce qui manquait le plus : aujourd'hui chaque écran est
 une colonne de panneaux sans repère de navigation.
 
+Au-dessus de cet en-tête, la barre de l'application porte le menu **☰** qui mène d'un
+module à l'autre (D64). Les captures n'en ont pas : c'est une demande de Nassim, du
+29 novembre. L'en-tête de module garde son rôle : les sous-onglets **à l'intérieur** d'un
+module.
+
 ### Vue terrain avec les joueurs placés (capture 1)
 
 Onze cartes posées sur un terrain, par ligne : gardien en bas, défenseurs, milieux,

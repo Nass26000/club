@@ -672,3 +672,23 @@ de son coéquipier pour savoir qu'il est devant lui.
 
 C'est le bon sens de l'ordre : on a livré le plus fermé, on ouvre ensuite. L'inverse ne
 se rattrape pas — une mesure vue une fois est vue.
+
+**D64 · 29 nov. 2026 · Un menu ☰ en haut de chaque écran, et l'application dans un écran de
+téléphone.** Demande de Nassim. **Remplace la règle de navigation de `docs/DESIGN.md`**
+(« barre latérale sur ordinateur et tablette ; 4 onglets en bas sur téléphone pour le
+joueur : Accueil, Calendrier, Progression, Profil »), qui n'avait jamais été construite.
+
+Fermé, le menu ne laisse qu'une barre fine : toute la place revient à l'écran. Il se ferme
+en choisissant une ligne, en touchant à côté ou avec la touche Échap. Ses lignes dépendent
+du **rôle actif** (S-03). En conséquence, **les tuiles de navigation et le bloc « Compte »
+quittent l'accueil** : garder les deux aurait fait deux chemins à tenir à jour.
+
+Le cadre de téléphone n'existe que **sur un ordinateur** (souris et grande fenêtre). Un
+vrai téléphone, même tenu en largeur, et une tablette gardent le plein écran.
+
+Ce que ça coûte : un module est à **deux touchers** (☰ puis la ligne) au lieu d'un onglet
+toujours visible ; le joueur n'a pas de raccourci « Progression » ni « Profil » (sa fiche
+reste ouverte depuis son accueil) ; et il n'y a pas de disposition large pour ordinateur ni
+tablette — la tablette affiche la colonne du téléphone.
+
+Le menu ne protège rien : il choisit ce qu'on montre. Les droits restent à la base (RLS).

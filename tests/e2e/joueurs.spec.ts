@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { colonneExiste, tableExiste } from "../rls/aide";
-import { CONFIGURE, compteJetable, creerClub, sInscrire } from "./aide";
+import { CONFIGURE, compteJetable, creerClub, ouvrirMenu, sInscrire } from "./aide";
 
 /**
  * Parcours du Palier 3 : l'effectif et les fiches joueurs sur la vraie base
@@ -186,6 +186,13 @@ test.describe("effectif et fiches joueurs", () => {
     // « vous n'avez pas le droit », qui confirmerait qu'elle existe.
     await pageJoueur.goto(lienAutre ?? "");
     await expect(pageJoueur.getByTestId("fiche-introuvable")).toBeVisible();
+
+    // Son menu ne propose que ce qui est pour lui (D64).
+    await ouvrirMenu(pageJoueur);
+    await expect(pageJoueur.getByTestId("lien-calendrier")).toBeVisible();
+    await expect(pageJoueur.getByTestId("lien-effectif")).toHaveCount(0);
+    await expect(pageJoueur.getByTestId("lien-parametres")).toHaveCount(0);
+    await expect(pageJoueur.getByTestId("email-personne")).toHaveText(compte.email);
 
     // L'effectif, pour lui, se réduit à lui-même.
     await pageJoueur.goto("/effectif");

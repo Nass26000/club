@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { tableExiste } from "../rls/aide";
-import { CONFIGURE, compteJetable, creerClub, sInscrire } from "./aide";
+import { CONFIGURE, compteJetable, creerClub, ouvrirMenu, sInscrire } from "./aide";
 
 /**
  * Parcours du Palier 2 : créer un club, le régler, inviter quelqu'un, changer
@@ -136,6 +136,9 @@ test.describe("club et rôles", () => {
 
     // Entraîneur : pas de lien vers les paramètres, et l'adresse forcée renvoie
     // à l'accueil. (La base refuserait de toute façon toute écriture.)
+    await pageInvitee.goto("/accueil");
+    await ouvrirMenu(pageInvitee);
+    await expect(pageInvitee.getByTestId("lien-effectif")).toBeVisible();
     await expect(pageInvitee.getByTestId("lien-parametres")).toHaveCount(0);
     await pageInvitee.goto("/club/parametres");
     await expect(pageInvitee).toHaveURL(/\/accueil$/u);
@@ -169,6 +172,7 @@ test.describe("club et rôles", () => {
     await page.goto("/accueil");
     await expect(page.getByTestId("nom-club-actif")).toHaveText("ESSAI CLUB BRAVO");
 
+    await ouvrirMenu(page);
     await page.getByTestId("lien-contexte").click();
     await expect(page.getByTestId("adhesion")).toHaveCount(2);
 

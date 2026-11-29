@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { BarreApplication } from "@/components/BarreApplication";
 import { COULEURS } from "@/lib/charte";
 import { textes } from "@/textes/fr";
 
@@ -39,12 +40,23 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  // Sans « cover », env(safe-area-inset-*) vaut zéro : sur l'application ajoutée
+  // à l'écran d'accueil, le ☰ passerait sous l'heure et la batterie.
+  viewportFit: "cover",
 };
 
 export default function MiseEnPageRacine({ children }: { children: ReactNode }) {
   return (
     <html lang="fr" className={`${inter.variable} ${montserrat.variable}`}>
-      <body className="min-h-dvh bg-fond font-texte text-texte antialiased">{children}</body>
+      <body className="min-h-dvh bg-fond font-texte text-texte antialiased">
+        {/* Le cadre de téléphone n'apparaît que sur un ordinateur (globals.css). */}
+        <div className="appareil" data-test="appareil">
+          <BarreApplication />
+          <div id="appareil-ecran" className="appareil-ecran" data-test="appareil-ecran">
+            {children}
+          </div>
+        </div>
+      </body>
     </html>
   );
 }

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { CONFIGURE, creerClub, sInscrire } from "./aide";
+import { CONFIGURE, creerClub, ouvrirMenu, sInscrire } from "./aide";
 
 /**
  * Centre d'évaluation : les écrans tiennent-ils debout sur un téléphone ?
@@ -92,8 +92,9 @@ test.describe("les écrans d'évaluation sur un téléphone", () => {
     }
   });
 
-  test("l'accueil du staff mène au centre d'évaluation", async ({ page }) => {
+  test("le menu du staff mène au centre d'évaluation", async ({ page }) => {
     await page.goto("/accueil");
+    await ouvrirMenu(page);
     await page.getByTestId("lien-evaluations").click();
     await expect(page).toHaveURL(/\/evaluations$/u);
   });

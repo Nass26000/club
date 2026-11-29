@@ -118,7 +118,7 @@ note dans `docs/IDEES-HORS-PERIMETRE.md` au lieu de le coder.
 
 ### Ce qui est construit et vérifié
 
-Les huit modules tiennent de bout en bout, sur la vraie base :
+Ces modules tiennent de bout en bout, sur la vraie base :
 
 | Module | Écrans | État |
 |---|---|---|
@@ -130,8 +130,14 @@ Les huit modules tiennent de bout en bout, sur la vraie base :
 | Statistiques du club | buteurs, passeurs, temps de jeu, cartons, bilan | en service |
 | Accueils | E03 staff, E04 joueur | en service |
 
-**414 tests verts, 48 parcours verts, rien en attente.** Les 188 tests de permissions
-tournent pour de vrai contre Supabase « dev ».
+Depuis le 29 novembre (D64), la navigation entre modules est dans le **menu ☰** de la
+barre du haut, et l'accueil ne porte plus de tuiles. Sur un ordinateur, l'application
+s'affiche dans un **écran de téléphone**. **Pas essayé sur un vrai iPhone** : à vérifier
+avec l'application ajoutée à l'écran d'accueil, que le ☰ ne passe pas sous l'heure.
+
+**429 tests verts (`npm run verify`) et 56 parcours verts** au 29 novembre — les
+parcours en trois passes, à cause de la limite d'inscriptions (voir plus bas). Les tests
+de permissions tournent pour de vrai contre Supabase « dev ».
 
 ### L'état de la base
 
@@ -152,7 +158,8 @@ l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
 
 ### Ce qui reste, dans l'ordre
 
-1. **La recette à la main du Palier 0-1**, jamais faite : l'essai depuis l'iPhone et,
+1. **La recette à la main du Palier 0-1**, jamais faite : l'essai depuis l'iPhone (menu
+   ☰ compris) et,
    surtout, **une vraie vidéo au ralenti à 240 images/s**. C'est le **risque n° 1 du
    projet** — tout le centre d'évaluation en dépend, et il n'a jamais été levé.
 2. Le **classement nominatif** visible du joueur (D63).
@@ -163,6 +170,13 @@ l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
 5. Le **téléversement des vidéos** vers le stockage. Le chemin est enregistré et borné au
    dossier du club ; le fichier ne monte pas encore.
 6. Les **questions 14 à 23** de `docs/QUESTIONS-POUR-NASSIM.md`, en attente de réponse.
+
+### Un piège des parcours navigateur
+
+La suite complète (`npm run test:e2e`) crée plus de comptes que Supabase n'en accepte en
+quelques minutes. Les derniers parcours échouent alors avec « Trop de tentatives » à
+l'écran (voir `test-results/`) : attendre sept minutes et rejouer seulement ceux-là. Ne
+pas la lancer juste après `npm run verify`.
 
 ### Trois pièges déjà payés, à ne pas repayer
 

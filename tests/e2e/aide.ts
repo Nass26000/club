@@ -36,3 +36,9 @@ export async function creerClub(page: Page, nom: string): Promise<void> {
   await page.getByTestId("bouton-creer-club").click();
   await expect(page).toHaveURL(/\/club\/parametres/u);
 }
+
+/** Déroule le menu ☰ de la barre du haut (D64). */
+export async function ouvrirMenu(page: Page): Promise<void> {
+  await page.getByTestId("bouton-menu").click();
+  await expect(page.getByTestId("menu-application")).toBeVisible();
+}
