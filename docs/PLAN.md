@@ -4,92 +4,151 @@ Budget : ~11 h/semaine, ~150 h au total, du 30 novembre 2026 au 28 février 2027
 Chaque palier se termine par une recette validée par Nassim (`/recette-palier`).
 Claude met ce fichier à jour à la fin de chaque session.
 
-## Nassim : lis ceci d'abord
+## Où on en est — 29 novembre 2026
 
-**Où on en est au 26 novembre 2026, fin d'après-midi.** La nuit du 25 au 26 a produit la
-maquette de l'effectif et de la fiche joueur ; l'après-midi du 26, le **Palier 2** entier
-(club, saison, équipes, rôles, invitations, journal d'audit). Tout est commité, rien n'est
-poussé.
+> **À lire en premier si tu reprends le projet.** Tout est commité sur `main`, rien en
+> cours, la base « dev » est à jour. **La V1 n'est pas terminée.** L'application tourne
+> seulement en local : rien n'est en ligne, rien n'est poussé, aucune recette n'est
+> validée.
 
-**Il y a une chose, et une seule, à faire de ton côté :** jouer la migration
-`supabase/migrations/0002_club_et_roles.sql` dans l'éditeur SQL de Supabase. Cinq minutes,
-marche à suivre dans **`docs/APPLIQUER-UNE-MIGRATION.md`** (et surtout : couper la
-traduction automatique de Chrome avant de coller).
+Pour la voir : `npm run dev`, puis `http://localhost:3000` sur l'ordinateur
+(`npm run adresse` donne l'adresse et la marche à suivre pour le téléphone).
 
-### Ce qui marche, et comment le voir
+### Ce qui est construit
 
-```
-npm run dev
-```
+« Marche » veut dire : codé, branché sur la base « dev » et couvert par des tests
+automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 
-puis sur l'ordinateur : `http://localhost:3000`
-(pour le téléphone : `npm run adresse` donne l'adresse et la marche à suivre)
+| Module | Écrans | Ce qui marche | Ce qui manque |
+|---|---|---|---|
+| Comptes et clubs | E01, E02, E05 | inscription, invitation par lien, équipes, saison, rôles, journal | une issue pour un club sans responsable (question 14) |
+| Effectif et fiches | E06, E07 | fiches, vue terrain, profil mesuré, « non évalué » | matchs joués à chaque poste, en-tête à onglets |
+| Présence | E13 à E16 | grille mensuelle, convocations, réponse avec motif, pointage, bilan, taux (4 semaines et saison), séries, seuil de sélection, message WhatsApp | **notifications et e-mails**, taux de l'équipe entière, en-tête à onglets hors calendrier |
+| Feuille de match | E18 | composition sur le terrain, minutes, buts, passes, cartons, score | bandeau « Remplaçants » et « Réservistes », essai sur un match réel |
+| Centre d'évaluation | E08 à E12, E17, E19 | tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
+| Statistiques du club | — | buteurs, passeurs, temps de jeu, cartons, bilan | — (voir les éléments écartés, plus bas) |
+| Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
+| Navigation | menu ☰ (D64) | menu selon le rôle ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
-| Écran | Adresse | État |
-|---|---|---|
-| Connexion / inscription (E01) | `/connexion` | **Vrai**, branché sur la base |
-| Accueil provisoire | `/accueil` | **Vrai**, protégé, montre le club actif |
-| Mes clubs et mon rôle actif (E02) | `/contexte` | **Vrai** · palier 2 |
-| Créer un club | `/club/nouveau` | **Vrai** · palier 2, prérempli de valeurs fictives |
-| Paramètres du club (E05) | `/club/parametres` | **Vrai** · palier 2, responsable seulement |
-| Rejoindre par invitation (S-01) | `/invitation/…` | **Vrai** · palier 2 |
-| Mesure d'une détente (E17) | `/labo/video` | **Vrai** prototype |
-| Liste de l'effectif (E06) | `/effectif` | **Maquette**, données fictives |
-| Fiche joueur (E07) | `/joueurs/…` | **Maquette**, données fictives |
+**429 tests verts (`npm run verify`) et 56 parcours verts** au 29 novembre — les
+parcours en trois passes, à cause de la limite d'inscriptions (voir plus bas). Les tests
+de permissions tournent pour de vrai contre Supabase « dev ».
 
-> Les quatre écrans du **palier 2** ont besoin de la migration `0002_club_et_roles.sql`,
-> qui n'est pas encore jouée. Avant cela, ils affichent en orange « la base de données
-> n'est pas à jour ». Cinq minutes : `docs/APPLIQUER-UNE-MIGRATION.md`.
+### L'état de la base
 
-Captures dans `docs/maquettes/` si tu veux voir avant de lancer quoi que ce soit.
+Les **huit migrations sont jouées** (`0001` à `0008`), la dernière le 28 novembre. Pour
+le vérifier sans ouvrir Supabase : ouvre l'écran concerné. S'il dit « cette partie
+attend une migration », elle manque ; s'il affiche ses données, elle est là. Interroger
+l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
 
-La maquette contient un club fictif « CLUB DÉMO », 22 joueurs en seniors R3 et 18 en
-réserve, 8 semaines d'activité (16 séances et 6 matchs par équipe), 2 journées
-d'évaluation sur 4 tests. Taux de présence, séries, temps de jeu et rangs sont
-**calculés** à partir de cette activité, jamais saisis. Chaque champ d'une fiche joueur
-se modifie depuis l'écran.
+### Les règles ajoutées en cours de route
 
-### Ce qu'il faut que tu saches
+1. **La mise en page des 36 captures d'EA FC est le modèle** (`docs/specs/mise-en-page.md`),
+   et chaque information qu'on y voit doit se retrouver dans le bon module. Les règles
+   de `CLAUDE.md` l'emportent : pas de note globale, pas de radar, pas de logo tiers.
+2. **Le joueur verra le classement nominatif de son équipe** (D63). Décidé, pas encore
+   fait.
+3. **Un menu ☰ et un écran de téléphone** (D64). Fait.
 
-- **Le Palier 2 est vrai, pas une maquette** : club, saison, équipes, rôles et
-  invitations vivent dans la base, et c'est la base qui décide qui voit quoi. Un
-  entraîneur qui forcerait l'adresse des paramètres du club se ferait refuser par
-  PostgreSQL, pas seulement par l'écran.
-- **Le formulaire de création d'un club est prérempli de valeurs inventées**
-  (« CLUB DÉMO », « Villeneuve-sur-Exemple ») parce que le nom et la ville du club pilote
-  sont toujours **À COMPLÉTER** dans le PRD. Tu les remplaces à l'écran quand tu les as ;
-  rien de fictif n'est écrit en base sans un clic de ta part.
-- **E06 et E07 restent une maquette** (décision D19) : écrans réels, données fictives en
-  mémoire, aucun rôle. Un bandeau orange le dit. Elles seront reprises sur la vraie base
-  au Palier 3.
-- **La migration a été vérifiée pour de vrai**, pas seulement relue : montée sur un
-  PostgreSQL 15 jetable avec une imitation du socle Supabase, puis une cinquantaine de
-  scénarios de permissions joués dessus. Six défauts trouvés, corrigés et vérifiés.
+### Ce qui reste à faire
 
-### Ce qui reste
+Établi le 29 novembre en confrontant le cahier des charges (`docs/PRD.md`) au code, par
+recherche des fonctions : ce n'est pas une recette. L'ordre ci-dessous est une
+proposition ; Nassim décide (D43).
 
-- **Jouer la migration 0002** (toi, cinq minutes). Ensuite 52 tests de permissions et
-  7 parcours de plus deviennent verts.
-- Les deux essais à la main du Palier 0-1 : ouverture depuis l'iPhone, et mesure d'une
-  **vraie** vidéo au ralenti 240 images/s. Le risque n° 1 du projet n'est toujours pas levé.
-- « Tous les champs modifiables » : fait pour les joueurs (maquette) et pour le club, les
-  saisons, les équipes et les rôles (vrai). Pas encore pour les séances ni les feuilles
-  de match — elles n'existent pas avant les Paliers 4 et 4b.
-- Trois décisions qui t'appartiennent : questions 12, 14 et 15.
+#### 1. À essayer à la main (Nassim, avec un téléphone)
 
-### Tes questions
+- [ ] **Une vraie vidéo iPhone au ralenti à 240 images/s.** C'est le **risque n° 1 du
+      projet** : tout le centre d'évaluation en dépend. À faire dès que possible.
+- [ ] Le même essai sur un Android de l'équipe (question 6).
+- [ ] L'application sur un vrai iPhone, ajoutée à l'écran d'accueil : connexion, et
+      menu ☰ qui ne passe pas sous l'heure.
+- [ ] La recette de chaque palier : aucune n'est validée.
 
-Elles sont dans **`docs/QUESTIONS-POUR-NASSIM.md`** (16 points). Quatre comptent vraiment :
+#### 2. Les relectures qui manquent (Claude)
 
-1. **La huitième** : le classement interne ne peut pas suivre la règle du PRD à la
-   lettre — ce n'est pas un défaut de code, c'est mathématiquement impossible. J'ai pris
-   la règle la plus explicable (décision D22), mais c'est à toi de trancher ce qu'un
-   joueur doit lire.
-2. **La douzième** : le nom, la ville et l'effectif réels du club pilote. Tu les saisis
-   toi-même dans l'écran des paramètres, à la place des valeurs inventées.
-3. **La quatorzième** : supprimer son compte peut laisser un club sans responsable, donc
-   inadministrable. À régler avant la mise en service du 24 janvier.
-4. **La quinzième** : combien de temps garde-t-on le journal des modifications (RGPD).
+`CLAUDE.md` les demande, et elles n'ont **pas** été faites :
+
+- [ ] `revue-securite` sur la migration `0008` (jouée, vérifiée sur PostgreSQL, jamais
+      relue).
+- [ ] `verificateur` sur la mise en page, le calendrier en grille et la fiche joueur. (Le
+      menu ☰, lui, a été relu.)
+
+#### 3. Indispensable avant la mise en service du 24 janvier 2027
+
+- [ ] **Notifications web et e-mails** de convocation (XI-04) : aucun code trouvé.
+      Recette attendue : notification reçue sur iPhone **et** Android.
+- [ ] **Mise en ligne** (Vercel, base « prod ») : sans HTTPS, pas de notifications sur
+      iPhone (D13).
+- [ ] Réponses sur les comptes et les données (questions 14, 15 et 20), et les
+      consentements.
+- [ ] Une séance réelle gérée de bout en bout, et la feuille de match sur un match réel.
+- [ ] Le nom, la ville et l'effectif réels du club, saisis par Nassim **dans la version en
+      ligne** (question 12). Aucune donnée réelle pendant le développement.
+
+#### 4. Indispensable avant l'essai à blanc du 24 février et le 3 mars
+
+- [ ] **Saisie hors réseau** puis synchronisation (EVAL-F03, file IndexedDB, TRD §5) :
+      non écrite. La saisie est prête pour elle (identifiants créés sur le téléphone,
+      écritures idempotentes).
+- [ ] **Envoi des vidéos** vers le stockage : le chemin est enregistré, pas le fichier.
+- [ ] Test de précision du marquage vidéo.
+- [ ] La **liste des tests signée** par les trois éducateurs (question 4).
+- [ ] Les scénarios **T05 et T06** : encore « À COMPLÉTER » dans le PRD.
+- [ ] Sauvegardes.
+- [ ] Mesurer à l'essai à blanc l'erreur type de chaque test : sans elle, aucun
+      « progrès » n'est affirmable.
+
+#### 5. À finir dans les écrans et les fonctions
+
+- [ ] **Classement nominatif** de l'équipe visible du joueur (D63).
+- [ ] **Taux de présence de l'équipe entière** (PRD, M05 : « par joueur et par équipe ») :
+      seul le taux de chaque joueur a été trouvé.
+- [ ] Bandeau **« Remplaçants » et « Réservistes »** sur la feuille de match (E18).
+- [ ] **Nombre de matchs joués à chaque poste** sur la fiche joueur.
+- [ ] **En-tête à onglets** : il n'est que sur les statistiques et le calendrier
+      (composant `src/components/EnTeteModule.tsx`).
+- [ ] **Carte partageable** (XI-02) : le PRD demande une image avec les rangs ; seul un
+      texte sans les rangs est livré (question 22). Attendue dans les deux semaines après
+      le 3 mars.
+
+#### 6. En attente d'une réponse de Nassim
+
+- [ ] **« Remplir les modules avec le plus d'informations possible trouvées sur le net »**,
+      demandé par Nassim. **Pas fait, et la question ne lui a pas été posée avant le
+      29 novembre.** À éclaircir : quelles informations, et comment les concilier avec
+      l'interdiction des données réelles pendant le développement.
+- [ ] Confirmer les éléments **écartés par Claude** : finances, tactiques, classement de
+      la ligue (seul le bilan du club est affiché), notes, radar, logos, photos,
+      nationalité. Les finances et la tactique sont hors périmètre du PRD §5.
+- [ ] « Calendrier synchronisé » (PRD, M05) : aucun export vers l'agenda du téléphone
+      n'a été trouvé. À préciser : est-ce attendu ?
+- [ ] Les séries de présence : le joueur voit la sienne, le staff voit celles de
+      l'équipe. Le PRD dit « visible par le joueur et l'équipe » : les coéquipiers
+      doivent-ils les voir ?
+- [ ] Le seuil de sélection réel (question 5). L'écran permet déjà de le régler.
+- [ ] Dans `docs/QUESTIONS-POUR-NASSIM.md`, restent aussi à trancher ou à confirmer les
+      questions **3, 7, 8, 9, 13, 17, 18, 19 et 23**. La 21 a sa réponse (D63) ; la 16
+      est réglée (migration jouée).
+
+### Un piège des parcours navigateur
+
+La suite complète (`npm run test:e2e`) crée plus de comptes que Supabase n'en accepte en
+quelques minutes. Les derniers parcours échouent alors avec « Trop de tentatives » à
+l'écran (voir `test-results/`) : attendre sept minutes ou plus et rejouer seulement
+ceux-là. Ne pas la lancer juste après `npm run verify`.
+
+### Trois pièges déjà payés, à ne pas repayer
+
+- **Une écriture refusée par la RLS ne lève rien** : elle touche zéro ligne. Le dépôt
+  traite ça comme un refus (D60) ; ne jamais annoncer « enregistré » sans vérifier.
+- **Une politique SELECT ne doit jamais relire sa propre table** : un
+  `insert … returning` se refuserait lui-même (D41).
+- **Une règle de calcul écrite à deux endroits finit par diverger.** Le rang et la
+  tentative retenue sont écrits à l'identique dans la base et dans `rapport.ts` (D53,
+  D58), et c'est vérifié des deux côtés avec les mêmes chiffres.
+
+Mode de travail : tout se voit et se corrige en local avant toute mise en ligne (D13).
 
 ---
 
@@ -110,110 +169,6 @@ note dans `docs/IDEES-HORS-PERIMETRE.md` au lieu de le coder.
 | dès que possible | mesurer une **vraie vidéo iPhone à 240 images/s** | risque n° 1 du projet, jamais levé |
 | 24 janv. 2027 | mise en service au club | demande la présence et les notifications |
 | 24 févr. 2027 | essai à blanc | donne l'erreur type de chaque test — sans elle, aucun « progrès » n'est affirmable le 3 mars |
-
-## Où on en est — 29 novembre 2026
-
-> **À lire en premier si tu reprends le projet.** Tout est commité sur `main`, rien en
-> cours, la base « dev » est à jour.
-
-### Ce qui est construit et vérifié
-
-Ces modules tiennent de bout en bout, sur la vraie base :
-
-| Module | Écrans | État |
-|---|---|---|
-| Comptes et clubs | E01, E02, E05, invitations | en service |
-| Effectif et fiches | E06, E07 (+ vue terrain, profil mesuré) | en service |
-| Présence | E13 (grille mensuelle), E14, E15, E16 | en service |
-| Feuille de match | E18 (+ composition sur le terrain) | en service |
-| Centre d'évaluation | E08 à E12, E17, E19 | en service |
-| Statistiques du club | buteurs, passeurs, temps de jeu, cartons, bilan | en service |
-| Accueils | E03 staff, E04 joueur | en service |
-
-Depuis le 29 novembre (D64), la navigation entre modules est dans le **menu ☰** de la
-barre du haut, et l'accueil ne porte plus de tuiles. Sur un ordinateur, l'application
-s'affiche dans un **écran de téléphone**. **Pas essayé sur un vrai iPhone** : à vérifier
-avec l'application ajoutée à l'écran d'accueil, que le ☰ ne passe pas sous l'heure.
-
-**429 tests verts (`npm run verify`) et 56 parcours verts** au 29 novembre — les
-parcours en trois passes, à cause de la limite d'inscriptions (voir plus bas). Les tests
-de permissions tournent pour de vrai contre Supabase « dev ».
-
-### L'état de la base
-
-Les **huit migrations sont jouées** (`0001` à `0008`), la dernière le 28 novembre. Pour
-le vérifier sans ouvrir Supabase : ouvre l'écran concerné. S'il dit « cette partie
-attend une migration », elle manque ; s'il affiche ses données, elle est là. Interroger
-l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
-
-### Les deux règles qui se sont ajoutées en cours de route
-
-1. **La mise en page des 36 captures d'EA FC est le modèle** (`docs/specs/mise-en-page.md`),
-   et chaque information qu'on y voit doit se retrouver dans le bon module. Deux
-   exceptions, écrites dans le document : pas de note globale, pas de radar, pas de logo
-   tiers — les règles de `CLAUDE.md` l'emportent.
-2. **Le joueur verra le classement nominatif de son équipe** (D63), pas seulement son
-   rang. Décidé, pas encore fait : ça touche la règle de lecture dans la base, pas
-   seulement un écran.
-
-### Ce qui reste, dans l'ordre
-
-1. **La recette à la main du Palier 0-1**, jamais faite : l'essai depuis l'iPhone (menu
-   ☰ compris) et, surtout, **une vraie vidéo au ralenti à 240 images/s**. C'est le **risque n° 1 du
-   projet** — tout le centre d'évaluation en dépend, et il n'a jamais été levé.
-2. Le **classement nominatif** visible du joueur (D63).
-3. Les **sous-onglets** sur les écrans qui ont encore un en-tête simple (effectif,
-   présence, évaluations) — le composant existe déjà, `src/components/EnTeteModule.tsx`.
-4. La **file d'attente hors ligne** (IndexedDB, TRD §5). La saisie est prête pour elle :
-   identifiants générés côté téléphone, écritures idempotentes.
-5. Le **téléversement des vidéos** vers le stockage. Le chemin est enregistré et borné au
-   dossier du club ; le fichier ne monte pas encore.
-6. Les **questions 14 à 23** de `docs/QUESTIONS-POUR-NASSIM.md`, en attente de réponse.
-
-### Ce qui est incomplet sur la règle des 36 captures
-
-- Le bandeau **« Remplaçants » et « Réservistes »** de la feuille de match (E18) n'est pas
-  fait.
-- La fiche joueur n'affiche pas le **nombre de matchs joués à chaque poste**, alors que
-  `mise-en-page.md` l'annonce.
-- L'**en-tête à onglets** n'est que sur les statistiques et le calendrier ; les autres
-  écrans ont encore l'ancien en-tête (le point 3 ci-dessus n'en cite qu'une partie).
-- Nassim a aussi demandé de **remplir les modules avec le plus d'informations possible
-  trouvées sur le net**. **Ce n'est pas fait, et la question ne lui a jamais été posée.**
-  À éclaircir avec lui d'abord : quelles informations, et comment les concilier avec
-  l'interdiction des données réelles pendant le développement.
-- Les **finances, les tactiques, le classement de la ligue** (seul le bilan du club est
-  affiché), les notes, le radar, les logos, les photos et la nationalité ont été écartés
-  par Claude (raisons dans `mise-en-page.md` et `docs/IDEES-HORS-PERIMETRE.md`, pour une
-  partie d'entre eux). **Nassim ne l'a pas confirmé.**
-
-### Les relectures qui manquent
-
-`CLAUDE.md` les demande, et elles n'ont **pas** été faites :
-
-- `revue-securite` sur la migration `0008` (jouée, vérifiée sur PostgreSQL, jamais
-  relue) ;
-- `verificateur` sur la mise en page, le calendrier en grille et la fiche joueur. (Le menu
-  ☰, lui, a été relu.)
-
-### Un piège des parcours navigateur
-
-La suite complète (`npm run test:e2e`) crée plus de comptes que Supabase n'en accepte en
-quelques minutes. Les derniers parcours échouent alors avec « Trop de tentatives » à
-l'écran (voir `test-results/`) : attendre sept minutes et rejouer seulement ceux-là. Ne
-pas la lancer juste après `npm run verify`.
-
-### Trois pièges déjà payés, à ne pas repayer
-
-- **Une écriture refusée par la RLS ne lève rien** : elle touche zéro ligne. Le dépôt
-  traite ça comme un refus (D60) ; ne jamais annoncer « enregistré » sans vérifier.
-- **Une politique SELECT ne doit jamais relire sa propre table** : un
-  `insert … returning` se refuserait lui-même (D41).
-- **Une règle de calcul écrite à deux endroits finit par diverger.** Le rang et la
-  tentative retenue sont écrits à l'identique dans la base et dans `rapport.ts` (D53,
-  D58), et c'est vérifié des deux côtés avec les mêmes chiffres.
-
-Mode de travail : tout se voit et se corrige en local avant toute mise en ligne (D13).
 
 ## Paliers
 
@@ -263,9 +218,7 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 - [x] T03 (fondation) et isolement entre deux clubs : 54 tests de permissions écrits
 - [x] Relue par `verificateur` contre la spec : un défaut bloquant et huit écarts,
       tous corrigés
-- [ ] **Migration à jouer par Nassim** dans l'éditeur SQL de Supabase
-      (`docs/APPLIQUER-UNE-MIGRATION.md`, 5 minutes). Tant que ce n'est pas fait, les
-      54 tests de permissions et les 8 parcours du palier restent en attente.
+- [x] Migration jouée par Nassim ; les tests de permissions du palier tournent
 - [ ] Nom, ville et effectif réels du club pilote saisis dans E05 *(question 12)*
 - [ ] Issue pour un club laissé sans responsable *(question 14, avant le 24 janvier)*
 - [ ] Recette validée
@@ -278,8 +231,7 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 - [x] M02-F01 à F04 (E06, E07) sur la vraie base ; la maquette déménage sous `/demo`
 - [x] T07 « non évalué » : tout l'effectif, tant qu'aucun protocole n'existe (palier 5)
 - [x] **T03 en entier** : un joueur ne lit que sa propre fiche. Les politiques sont
-      vérifiées sur un PostgreSQL jetable ; les tests contre la base « dev »
-      s'exécuteront quand la migration sera jouée
+      vérifiées sur un PostgreSQL jetable, puis contre la base « dev »
 - [x] Relue par `revue-securite` : **deux failles bloquantes** trouvées et reproduites,
       fermées puis revérifiées (D34 à D38)
 - [x] Écran pour lier une fiche au compte d'un joueur (bloc « Compte du joueur »
@@ -287,28 +239,33 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 - [x] Parcours Playwright du palier, dont T03 de bout en bout
 - [x] Relecture `verificateur` contre la spec : trois points bloquants et douze
       écarts, tous corrigés (décisions D39 et D40)
-- [ ] **Migrations 0002 et 0003 à jouer par Nassim** (`docs/APPLIQUER-UNE-MIGRATION.md`)
+- [x] Migrations 0002 et 0003 jouées
 - [ ] Effectif seniors R3 et réserve réel saisi *(question 12)*
 - [ ] Recette validée
 
 ### Palier 4 · Présence et notifications · 4 janv. – 24 janv.
-- [ ] M05-F01 à F03 (E13 à E16)
-- [ ] XI-04 notifications web (iPhone + Android), XI-05 WhatsApp
-- [ ] XI-06 séries, XI-07 règle de sélection
+- [x] M05-F01 à F03 (E13 à E16) codés — « calendrier synchronisé » à préciser
+- [ ] Taux de présence de l'équipe entière (4 semaines et saison)
+- [ ] XI-04 notifications web (iPhone + Android) et e-mail
+- [x] XI-05 message WhatsApp (lien `wa.me`)
+- [x] XI-06 séries, XI-07 règle de sélection codées — visibilité des séries à préciser
 - [ ] Une séance réelle gérée de bout en bout
 - [ ] Recette validée
 - [ ] **Mise en service au club : 24 janvier** (consentements + présence réelle)
 
 ### Palier 4b · Feuille de match · 25 janv. – 31 janv.
-- [ ] XI-08 sur un match réel ; temps de jeu visible sur la fiche
+- [x] XI-08 codé ; temps de jeu visible sur la fiche
+- [ ] XI-08 essayé sur un match réel
 - [ ] Recette validée
 
 ### Palier 5 · Évaluation et vidéo · 1er févr. – 21 févr.
 - [x] EVAL-F01 à F06 (E08 à E12), XI-03 — **codé en avance, le 27 nov. 2026**
-- [x] XI-01 classement interne, XI-02 carte partageable (E19)
+- [x] XI-01 classement interne : le joueur voit son rang (D22, à confirmer : question 8)
+- [ ] XI-02 carte partageable (E19) : un texte sans les rangs est livré, le PRD demande
+      une image avec les rangs (question 22)
 - [x] Accueils définitifs E03 (staff) et E04 (joueur)
-- [ ] Migrations 0005, 0006 et 0007 jouées dans Supabase → **c'est l'étape de Nassim**
-- [ ] Les 28 tests de permissions du module exécutés pour de vrai (ils attendent 0007)
+- [x] Migrations 0005, 0006 et 0007 jouées dans Supabase
+- [x] Les tests de permissions du module exécutés pour de vrai
 - [x] E17 marquage vidéo image par image, **dans la saisie** : la cadence est lue dans
       le fichier, la mesure vient des deux marques, le champ libre a disparu
 - [ ] Classement nominatif de l'équipe visible du joueur (D63, décidé le 27 nov.)
@@ -337,6 +294,12 @@ Mode de travail : tout se voit et se corrige en local avant toute mise en ligne 
 
 ## Journal des sessions
 <!-- Claude ajoute une ligne par session : date · ce qui a été fait · prochaine étape -->
+- 29 nov. 2026 (suite) · **Menu ☰ et écran de téléphone** (D64), puis **suivi remis à
+  jour** : le haut de ce fichier datait du 26 novembre. La liste « Ce qui reste à faire »
+  vient d'une confrontation du PRD au code ; elle a fait ressortir les notifications
+  (XI-04), absentes des listes précédentes.
+  · **Prochaine étape : au choix de Nassim.** Proposition : l'essai de la vraie vidéo à
+  240 images/s et les deux relectures manquantes.
 - 29 nov. 2026 · **La fiche joueur à la façon de la capture 2.** L'en-tête porte
   maintenant le nom en gros et, sous lui, « Numéro 9 · Attaquant · Seniors R3 ». Le bloc
   d'identité est passé en deux colonnes (postes, pied fort, âge, né le, taille), suivi
