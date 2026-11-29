@@ -22,7 +22,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Module | Écrans | Ce qui marche | Ce qui manque |
 |---|---|---|---|
 | Comptes et clubs | E01, E02, E05 | inscription, invitation par lien, équipes, saison, rôles, journal | une issue pour un club sans responsable (question 14) |
-| Effectif et fiches | E06, E07 | fiches, profil mesuré, « non évalué » ; onglets **Gestion d'équipe** (terrain des titulaires, bandeaux Remplaçants et Réservistes, D66) et **Liste** ; **fenêtre joueur** (photo, drapeau, mesures, présence, temps de jeu) ; photo et nationalité sur la fiche (D65) | **migration 0009 à jouer** pour la photo et la nationalité ; matchs joués à chaque poste |
+| Effectif et fiches | E06, E07 | fiches, profil mesuré, « non évalué » ; onglets **Gestion d'équipe** (terrain des titulaires, bandeaux Remplaçants et Réservistes, D66) et **Liste** ; **fenêtre joueur** (photo, drapeau, mesures, présence, temps de jeu) ; photo et nationalité sur la fiche (D65) | essai d'une vraie photo prise au téléphone ; matchs joués à chaque poste |
 | Présence | E13 à E16 | grille mensuelle, convocations, réponse avec motif, pointage, bilan, taux (4 semaines et saison), séries, seuil de sélection, message WhatsApp | **notifications et e-mails**, taux de l'équipe entière, en-tête à onglets hors calendrier |
 | Feuille de match | E18 | composition sur le terrain, minutes, buts, passes, cartons, score | bandeau « Remplaçants » et « Réservistes », essai sur un match réel |
 | Centre d'évaluation | E08 à E12, E17, E19 | tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
@@ -36,11 +36,9 @@ de permissions tournent pour de vrai contre Supabase « dev ».
 
 ### L'état de la base
 
-Huit migrations sont jouées (`0001` à `0008`), la dernière le 28 novembre. **La `0009`
-(photo et nationalité, D65) est écrite et relue, pas encore jouée** : à Nassim de la
-jouer (`docs/APPLIQUER-UNE-MIGRATION.md`). Sans elle, l'onglet Gestion d'équipe marche
-mais montre les initiales, et ses tests de droits (`tests/rls/photos.test.ts`) restent en
-attente. Pour
+Les **neuf migrations sont jouées** (`0001` à `0009`), la dernière le 29 novembre (photo
+et nationalité, D65). Ses tests de droits (`tests/rls/photos.test.ts`, 10 cas) passent
+contre la base « dev ». Pour
 le vérifier sans ouvrir Supabase : ouvre l'écran concerné. S'il dit « cette partie
 attend une migration », elle manque ; s'il affiche ses données, elle est là. Interroger
 l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
@@ -54,8 +52,8 @@ l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
    fait.
 3. **Un menu ☰ et un écran de téléphone** (D64). Fait.
 4. **Photo et nationalité du joueur** (D65) et **titulaires / remplaçants / réservistes
-   lus sur la feuille du prochain match** (D66). Faits le 29 novembre ; la photo attend
-   la migration 0009.
+   lus sur la feuille du prochain match** (D66). Faits le 29 novembre, migration 0009
+   jouée.
 
 ### Ce qui reste à faire
 
@@ -65,8 +63,9 @@ proposition ; Nassim décide (D43).
 
 #### 1. À essayer à la main (Nassim, avec un téléphone)
 
-- [ ] **Jouer la migration 0009**, puis ajouter une photo et une nationalité à un joueur
-      depuis sa fiche, et rouvrir l'onglet Gestion d'équipe.
+- [ ] Ajouter une **vraie photo prise au téléphone** et une nationalité à un joueur depuis
+      sa fiche, puis rouvrir l'onglet Gestion d'équipe (la migration 0009 est jouée ;
+      l'envoi d'une photo n'a pas encore été essayé à la main).
 
 - [ ] **Une vraie vidéo iPhone au ralenti à 240 images/s.** C'est le **risque n° 1 du
       projet** : tout le centre d'évaluation en dépend. À faire dès que possible.
