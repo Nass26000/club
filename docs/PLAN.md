@@ -159,8 +159,7 @@ l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
 ### Ce qui reste, dans l'ordre
 
 1. **La recette à la main du Palier 0-1**, jamais faite : l'essai depuis l'iPhone (menu
-   ☰ compris) et,
-   surtout, **une vraie vidéo au ralenti à 240 images/s**. C'est le **risque n° 1 du
+   ☰ compris) et, surtout, **une vraie vidéo au ralenti à 240 images/s**. C'est le **risque n° 1 du
    projet** — tout le centre d'évaluation en dépend, et il n'a jamais été levé.
 2. Le **classement nominatif** visible du joueur (D63).
 3. Les **sous-onglets** sur les écrans qui ont encore un en-tête simple (effectif,
@@ -170,6 +169,32 @@ l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
 5. Le **téléversement des vidéos** vers le stockage. Le chemin est enregistré et borné au
    dossier du club ; le fichier ne monte pas encore.
 6. Les **questions 14 à 23** de `docs/QUESTIONS-POUR-NASSIM.md`, en attente de réponse.
+
+### Ce qui est incomplet sur la règle des 36 captures
+
+- Le bandeau **« Remplaçants » et « Réservistes »** de la feuille de match (E18) n'est pas
+  fait.
+- La fiche joueur n'affiche pas le **nombre de matchs joués à chaque poste**, alors que
+  `mise-en-page.md` l'annonce.
+- L'**en-tête à onglets** n'est que sur les statistiques et le calendrier ; les autres
+  écrans ont encore l'ancien en-tête (le point 3 ci-dessus n'en cite qu'une partie).
+- Nassim a aussi demandé de **remplir les modules avec le plus d'informations possible
+  trouvées sur le net**. **Ce n'est pas fait, et la question ne lui a jamais été posée.**
+  À éclaircir avec lui d'abord : quelles informations, et comment les concilier avec
+  l'interdiction des données réelles pendant le développement.
+- Les **finances, les tactiques, le classement de la ligue** (seul le bilan du club est
+  affiché), les notes, le radar, les logos, les photos et la nationalité ont été écartés
+  par Claude (raisons dans `mise-en-page.md` et `docs/IDEES-HORS-PERIMETRE.md`, pour une
+  partie d'entre eux). **Nassim ne l'a pas confirmé.**
+
+### Les relectures qui manquent
+
+`CLAUDE.md` les demande, et elles n'ont **pas** été faites :
+
+- `revue-securite` sur la migration `0008` (jouée, vérifiée sur PostgreSQL, jamais
+  relue) ;
+- `verificateur` sur la mise en page, le calendrier en grille et la fiche joueur. (Le menu
+  ☰, lui, a été relu.)
 
 ### Un piège des parcours navigateur
 
