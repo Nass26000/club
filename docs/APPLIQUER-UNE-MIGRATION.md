@@ -77,10 +77,10 @@ Les parcours du palier doivent passer aussi.
 | `0009_photo_nationalite.sql` | la photo et la nationalité du joueur (D65) | **oui**, 29 nov. 2026 |
 | `0010_effectif_refonte.sql` | refonte de l'Effectif : composition, notes, état du joueur, archivage (D67 à D71) | **oui**, 29 nov. 2026 |
 | `0011_tactiques.sql` | onglets Tactique et Consignes : tactiques nommées, consignes, rôles (D72) | **non — à jouer** |
-| `0012_exercices.sql` | les exercices créés par le coach, privés à leur auteur (D75) ; ne dépend que de 0001 et 0002 ; son retour en arrière efface les exercices créés | **non — à jouer** |
+| `0012_exercices.sql` | les exercices créés par le coach, privés à leur auteur (D75) ; ne dépend que de 0001 et 0002 ; son retour en arrière efface les exercices créés | **oui**, 30 nov. 2026 |
 
-**Deux migrations restent à jouer : la `0011` et la `0012`** (dans cet ordre, ou la 0012
-seule : elle ne dépend pas de la 0011). Sans la 0011, les onglets Tactique et Consignes se règlent et s'affichent, mais rien ne s'enregistre : l'écran le dit en orange. Sans la 0012, le catalogue d'exercices et l'entraînement proposé marchent, mais « Mes exercices » attend : l'écran le dit en orange.
+**Une migration reste à jouer : la `0011`** (la 0012, qui n'en dépend pas, a été jouée
+avant elle). Sans la 0011, les onglets Tactique et Consignes se règlent et s'affichent, mais rien ne s'enregistre : l'écran le dit en orange.
 
 Pour savoir si une migration est passée sans ouvrir Supabase : **ouvre l'écran
 concerné**. S'il affiche « cette partie attend une migration », elle manque ; s'il

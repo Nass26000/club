@@ -130,7 +130,7 @@ Mesure de référence (production, 30 nov.) : ~28 ms par toucher, ~110 ms par on
   **couverture** : de 8 à 24 joueurs, chaque catégorie a au moins un exercice adapté à
   chaque intensité, et l'entraînement proposé n'a jamais besoin de l'intensité voisine ;
   formulaire, mémoire.
-- Droits (`tests/rls/exercices.test.ts`, en attente de la 0012) : l'auteur crée, relit,
+- Droits (`tests/rls/exercices.test.ts`, 9 tests, verts depuis la 0012 jouée le 30 nov.) : l'auteur crée, relit,
   supprime ; personne d'autre ne voit ni ne supprime ; un joueur ne crée rien ; pas
   d'écriture dans un autre club ; auteur, id et date imposés par la base ; bornes.
 - Parcours (`tests/e2e/entrainement.spec.ts`) : régler 14 joueurs en intensité haute,

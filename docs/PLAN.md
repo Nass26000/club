@@ -23,7 +23,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 |---|---|---|---|
 | Comptes et clubs | E01, E05 | inscription, invitation par lien, équipes, saison, rôles, journal ; rôle le plus élevé pris automatiquement (D74) | une issue pour un club sans responsable (question 14) |
 | Effectif et fiches | E06, E07 | onglets **Composition** (formation, terrain, échanges, capitaine, composition enregistrée), **Liste de l'effectif**, **Tactique** (tactiques nommées, présélections, dispositif, style, approche, aperçu) et **Consignes** (consignes d'équipe qui déplacent les joueurs, rôles par case avec zone d'activité) ; pop-up sportive ; fenêtre de fiche à sections (D67 à D72) ; sur ordinateur, mise en page de téléphone dans le cadre, joueur touché en bleu avec sa zone dans Tactique aussi (D73) | **migration 0011 à jouer** ; essai sur un vrai téléphone ; un joueur archivé reste proposé sur la feuille de match |
-| Calendrier et Entraînement | E13, E16 (`/entrainement`) | grille mensuelle ; onglet **Programme** : entraînements à venir et passés, « Programmer un entraînement », lieu, objectif, bilan, annulation (D74) ; onglet **Exercices** : 46 exercices à durée fixe, groupe du jour (joueurs, intensité), entraînement proposé avec durée totale, filtres par catégorie, exercices du coach (D75) | **migration 0012 à jouer** (« Mes exercices ») ; notifications de rappel (question 25) ; essai avec un vrai entraînement |
+| Calendrier et Entraînement | E13, E16 (`/entrainement`) | grille mensuelle ; onglet **Programme** : entraînements à venir et passés, « Programmer un entraînement », lieu, objectif, bilan, annulation (D74) ; onglet **Exercices** : 46 exercices à durée fixe, groupe du jour (joueurs, intensité), entraînement proposé avec durée totale, filtres par catégorie, exercices du coach (D75, migration 0012 jouée) | notifications de rappel (question 25) ; essai avec un vrai entraînement |
 | Feuille de match | E18 | composition sur le terrain, minutes, buts, passes, cartons, score | bandeau « Remplaçants » et « Réservistes », essai sur un match réel |
 | Centre d'évaluation | E09 à E12, E17, E19 | onglets Journées et Tests (D74), tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
 | Statistiques du club | — | buteurs, passeurs, temps de jeu, cartons, bilan | — (voir les éléments écartés, plus bas) |
@@ -36,16 +36,15 @@ effectif et calendrier, en plusieurs passes à cause de la limite d'inscriptions
 plus bas). Tous passent, sauf « mois vide » du calendrier : il a dépassé son délai
 pendant l'inscription freinée par Supabase, alors que la page affichait bien son
 message. Les tests de permissions tournent pour de vrai contre Supabase « dev » ; ceux
-de la 0011 et de la 0012 attendent que ces migrations soient jouées.
+de la 0012 (9) et le parcours de création d'exercice sont verts depuis qu'elle est jouée,
+ceux de la 0011 attendent.
 
 ### L'état de la base
 
-Dix migrations sont jouées (`0001` à `0010`). **La `0011` (tactiques, D72) et la `0012`
-(exercices du coach, D75) sont écrites et relues, pas encore jouées** : à Nassim de les
-jouer (la 0012 ne dépend pas de la 0011). Leurs tests de droits
-(`tests/rls/tactiques.test.ts`, `tests/rls/exercices.test.ts`), la fin du parcours
-« tactique et consignes » et la création d'exercice du parcours « Entraînement »
-attendent d'ici là. Pour
+Onze migrations sont jouées (`0001` à `0010`, et la `0012` — exercices du coach, D75 —
+le 30 novembre). **La `0011` (tactiques, D72) est écrite et relue, pas encore jouée** :
+à Nassim de la jouer. Ses tests de droits (`tests/rls/tactiques.test.ts`) et la fin du
+parcours « tactique et consignes » attendent d'ici là. Pour
 le vérifier sans ouvrir Supabase : ouvre l'écran concerné. S'il dit « cette partie
 attend une migration », elle manque ; s'il affiche ses données, elle est là. Interroger
 l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
