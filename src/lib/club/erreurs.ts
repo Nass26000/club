@@ -185,11 +185,6 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   // `FICHE_INCONNUE` dit volontairement la même chose qu'un refus de droit :
   // on ne confirme jamais qu'une fiche existe.
   if (texte.includes("FICHE_INCONNUE")) return "ACCES_REFUSE";
-  if (texte.includes("rattachement_equipe_du_meme_club")) {
-    return /on table "equipes"|table « equipes »/iu.test(texte)
-      ? "EQUIPE_AVEC_MEMBRES"
-      : "EQUIPE_INTROUVABLE";
-  }
   if (texte.includes("joueurs_postes_check") || texte.includes("joueurs_pied_fort_check")) {
     return "FICHE_JOUEUR_INVALIDE";
   }
@@ -237,4 +232,14 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (/fetch failed|network|ENOTFOUND|ECONNREFUSED/iu.test(texte)) return "PAS_DE_RESEAU";
 
   return "INATTENDUE";
+}
+
+/** Lève l'erreur de la base traduite en code interne, s'il y en a une. */
+export function leverSiErreur(erreur: ErreurPostgrest | null): void {
+  if (erreur !== null) throw new ErreurBase(lireErreurBase(erreur));
+}
+
+/** Le code à montrer pour un souci attrapé : le sien, ou « inattendue ». */
+export function codeDe(souci: unknown): CodeErreurBase {
+  return estErreurBase(souci) ? souci.code : "INATTENDUE";
 }

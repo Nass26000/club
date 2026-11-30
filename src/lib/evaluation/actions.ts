@@ -42,37 +42,11 @@ import {
   estStatutJournee,
   estTypeJournee,
 } from "./types";
+import { decimal, entier, lireValeurMesure, texte } from "./formulaire";
 
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 /** Un identifiant venu du téléphone : on ne l'écrit pas sans l'avoir reconnu. */
 const FORME_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
-
-function texte(donnees: FormData, nom: string, longueurMax: number): string {
-  const valeur = donnees.get(nom);
-  return typeof valeur === "string" ? valeur.trim().slice(0, longueurMax) : "";
-}
-
-function entier(donnees: FormData, nom: string, min: number, max: number): number | null {
-  const brut = texte(donnees, nom, 10);
-  if (brut.length === 0) return null;
-  const lu = Number(brut);
-  if (!Number.isInteger(lu) || lu < min || lu > max) return null;
-  return lu;
-}
-
-/**
- * Un nombre décimal saisi à la française OU à l'anglaise.
- *
- * Un éducateur au bord du terrain tape « 4,21 » : le refuser parce que
- * JavaScript veut un point serait une faute de notre part, pas de la sienne.
- */
-function decimal(donnees: FormData, nom: string, min: number, max: number): number | null {
-  const brut = texte(donnees, nom, 16).replace(",", ".");
-  if (brut.length === 0) return null;
-  const lu = Number(brut);
-  if (!Number.isFinite(lu) || lu < min || lu > max) return null;
-  return lu;
-}
 
 function ouNull(valeur: string): string | null {
   return valeur.length === 0 ? null : valeur;
@@ -349,7 +323,8 @@ export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
   const atelierId = texte(donnees, "atelierId", 40);
   const joueurId = texte(donnees, "joueurId", 40);
   const adversaireId = ouNull(texte(donnees, "adversaireId", 40));
-  const valeur = decimal(donnees, "valeur", -100000, 100000);
+  // En vidéo, la valeur arrive sous `valeurVideo` (bug corrigé le 30 nov.).
+  const valeur = lireValeurMesure(donnees);
   const brutSource = donnees.get("source");
   const ecartee = donnees.get("ecartee") !== null;
   const motif = ouNull(texte(donnees, "motif", 200));
@@ -381,9 +356,7 @@ export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
 
     // Le duel : la mesure de l'adversaire, s'il y en a une. Deux écritures,
     // et c'est voulu — chacune est la mesure d'un joueur, pas la moitié d'une.
-    const valeurAdversaire =
-      decimal(donnees, "valeurVideoAdversaire", -100000, 100000) ??
-      decimal(donnees, "valeurAdversaire", -100000, 100000);
+    const valeurAdversaire = lireValeurMesure(donnees, "Adversaire");
     if (adversaireId !== null && valeurAdversaire !== null) {
       const brutIdAdversaire = texte(donnees, "mesureIdAdversaire", 40);
       await enregistrerMesure({
