@@ -38,8 +38,6 @@
 
   /* Cibles tactiles : 44 px minimum (TRD §8). */
   button,
-  [role="button"],
-  a.bouton,
   input,
   select {
     min-height: 44px;
@@ -199,6 +197,9 @@
     border-radius: 3rem;
     outline: 1px solid theme("colors.secondaire");
     background: theme("colors.fond");
+    /* Les voiles et la fenêtre joueur restent DANS le faux téléphone : un
+       élément `fixed` se place par rapport à l'ancêtre qui porte un transform. */
+    transform: translateZ(0);
   }
 
   .appareil-ecran {
@@ -210,12 +211,6 @@
   .menu-deroulant {
     max-height: calc(var(--hauteur) - 6rem);
   }
-
-  /* Les voiles et la fenêtre joueur restent DANS le faux téléphone : un
-     élément `fixed` se place par rapport à l'ancêtre qui porte un transform. */
-  .appareil {
-    transform: translateZ(0);
-  }
 }
 
 /*
@@ -224,15 +219,6 @@
  * Seuls `transform` et `opacity` s'animent : le téléphone les confie à la carte
  * graphique, sans recalculer la page. C'est ce qui rend l'ouverture fluide.
  */
-.terrain-equipe {
-  background:
-    repeating-linear-gradient(
-      180deg,
-      theme("colors.carte") 0 2.5rem,
-      color-mix(in srgb, theme("colors.carte") 82%, theme("colors.accent") 4%) 2.5rem 5rem
-    );
-}
-
 .carte-joueur {
   -webkit-tap-highlight-color: transparent;
   transition: transform 120ms ease-out;
@@ -241,22 +227,6 @@
 
 .carte-joueur:active {
   transform: scale(0.94);
-}
-
-.carte-joueur:focus-visible {
-  outline: 2px solid theme("colors.accent");
-  outline-offset: 2px;
-}
-
-.bandeau-joueurs {
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: 1rem; /* l'aimantation respecte la marge du bord */
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-
-.bandeau-joueurs > li {
-  scroll-snap-align: start;
 }
 
 .fenetre-joueur {
@@ -354,19 +324,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fenetre-joueur-voile,
-  .fenetre-joueur-panneau,
-  .carte-joueur {
-    transition: none;
-  }
-
-  .fenetre-joueur-apparition,
-  .squelette {
-    animation: none;
-  }
-}
-
 /*
  * Module Effectif refondu (D67 à D71).
  */
@@ -393,10 +350,6 @@
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   transition: transform 120ms ease-out;
-}
-
-.case-terrain:active {
-  transform: translate(-50%, -50%) scale(0.95);
 }
 
 .case-terrain:focus-visible,
@@ -443,7 +396,6 @@
   justify-content: center;
   width: 2.75rem;
   height: 2.75rem;
-  min-height: 44px;
   border-radius: 0.6rem;
   border: 1px solid color-mix(in srgb, theme("colors.secondaire") 35%, transparent);
   color: theme("colors.texte");
@@ -561,6 +513,7 @@
   z-index: 2;
 }
 
+.case-terrain:active,
 button.carte-tactique:active {
   transform: translate(-50%, -50%) scale(0.95);
 }
@@ -610,10 +563,18 @@ button.carte-tactique:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .fenetre-joueur-voile,
+  .fenetre-joueur-panneau,
+  .carte-joueur,
   .interrupteur,
   .interrupteur::after,
   .carte-tactique {
     transition: none;
+  }
+
+  .fenetre-joueur-apparition,
+  .squelette {
+    animation: none;
   }
 }
 
@@ -648,11 +609,6 @@ button.carte-tactique:active {
 /* Puces de filtre du module Entraînement : une rangée qui défile au pouce. */
 .puce-filtre {
   @apply shrink-0 rounded-full border-2 border-secondaire/60 bg-carte px-4 py-2 text-sm font-bold text-texte;
-  min-height: 44px;
-}
-
-.puce-filtre[aria-pressed="true"] {
-  @apply border-accent bg-accent text-fond;
 }
 
 /* Boutons du réglage (− / + et intensité) : grosse cible, état choisi en vert. */
@@ -661,6 +617,7 @@ button.carte-tactique:active {
   min-height: 44px;
 }
 
+.puce-filtre[aria-pressed="true"],
 .bouton-reglage[aria-pressed="true"],
 .bouton-reglage:has(input:checked) {
   @apply border-accent bg-accent text-fond;

@@ -227,7 +227,6 @@ export const textes = {
     uniteSeconde: "s",
     uniteCentimetre: "cm",
     nonEvalue: "non évalué",
-    incertain: "incertain",
   },
 
   demo: {
@@ -270,20 +269,11 @@ export const textes = {
     compte: "joueurs",
     compteUn: "joueur",
     aucunJoueur: "Aucun joueur ne correspond à ces filtres.",
-    ajouterJoueur: "Ajouter un joueur",
-    effectifVide: "Cet effectif est vide.",
-    effectifVideAide: "Ajoutez vos joueurs un par un, ou commencez avec un effectif inventé.",
-    effectifVidePourVous: "Aucun joueur dans vos équipes.",
-    effectifVidePourVousAide:
-      "Vous voyez les joueurs des équipes que vous entraînez. Le club en compte peut-être d'autres ailleurs.",
     remplirDemo: "Remplir avec un effectif fictif",
     remplirDemoAide:
       "Crée 40 joueurs inventés, répartis entre les deux équipes, pour voir l'application vivre. À remplacer par votre vrai effectif : vous pourrez les modifier ou les supprimer un par un.",
     sansEquipe: "Sans équipe",
     numeroDoublon: "Numéro en double dans l'équipe",
-    lienMaquette: "Voir la maquette (résultats, temps de jeu)",
-    lienMaquetteAide:
-      "Les résultats et le temps de jeu ne sont pas encore en service. La maquette, sur des joueurs inventés, montre à quoi ils ressembleront.",
     matchs: "Matchs",
   },
 
@@ -316,12 +306,9 @@ export const textes = {
     retour: "Retour",
     annuler: "Annuler les changements",
     enregistree: "Tactique enregistrée.",
-    nonEnregistree: "Changements non enregistrés",
     nouvelleNonEnregistree: "Tactique proposée par défaut — pas encore enregistrée.",
     apercu: "Aperçu du dispositif",
     lectureSeule: "Vous pouvez consulter cette tactique, pas la modifier.",
-    migrationAJouer:
-      "La migration 0011 n'est pas encore jouée : les tactiques et les consignes ne s'enregistrent pas encore (docs/APPLIQUER-UNE-MIGRATION.md).",
     lienComposition: "Le dispositif de la tactique active devient la formation de la composition.",
     caseLibre: "Libre",
     // Consignes
@@ -339,7 +326,6 @@ export const textes = {
     objectifSuivant: "Objectif suivant",
     forces: "Points forts",
     attention: "Points d'attention",
-    zoneActivite: "Zone d'activité",
     sansJoueur: "Case sans joueur dans la composition",
     noteGenerale: "Note générale",
   },
@@ -469,7 +455,6 @@ export const textes = {
   /** Le module Effectif refondu (D67 à D71). */
   module: {
     titre: "Effectif",
-    ongletGestion: "Gestion d'équipe",
     ongletListe: "Liste de l'effectif",
     choixEquipe: "Équipe",
     formation: "Formation",
@@ -501,15 +486,11 @@ export const textes = {
     aucuneEquipe: "Aucune équipe dans ce club pour le moment.",
     aucunJoueurEquipe: "Aucun joueur rattaché à cette équipe.",
     horsPoste: "Hors poste",
-    migrationAJouer:
-      "La migration 0010 n'est pas encore jouée : la composition, les notes et l'état du joueur ne s'enregistrent pas encore (docs/APPLIQUER-UNE-MIGRATION.md).",
     erreurReseau: "La connexion a échoué. Rien n'est perdu : réessayez.",
     // Pop-up sportive
     infosJoueur: "Infos joueur",
     stylesJeu: "Styles de jeu",
     aucunStyle: "Aucun style de jeu renseigné.",
-    qualites: "Qualités",
-    qualitesGardien: "Gardien",
     gestesTechniques: "Gestes tech.",
     noteGenerale: "Note générale",
     noteSur99: "sur 99",
@@ -519,7 +500,6 @@ export const textes = {
     nonRenseigne: "Non renseigné",
     nonEvalue: "Non évalué",
     actionRemplacer: "Remplacer",
-    actionModifierRole: "Modifier rôle",
     actionFiche: "Fiche détaillée",
     actionCapitaine: "Nommer capitaine",
     actionRetirerCapitaine: "Retirer le brassard",
@@ -538,7 +518,6 @@ export const textes = {
     pied: "Pied",
     disponibilite: "Disponibilité",
     reprisePrevue: "Reprise prévue le",
-    enregistrerRole: "Enregistrer le rôle",
     roleAide: "Le rôle se lit sur la pop-up et la fiche. 40 caractères au plus.",
     // Liste
     rechercher: "Rechercher un joueur, une licence, un poste…",
@@ -622,8 +601,6 @@ export const textes = {
     roleSportif: "Rôle",
     objectifTactique: "Objectif",
     typeAcceleration: "Type d'accélération",
-    choisir: "Choisir…",
-    obligatoire: "obligatoire",
     santeAide:
       "Seulement la disponibilité sportive. Aucun diagnostic ni antécédent médical n'est enregistré dans CLUB XI (D70).",
     conditionAide: "Observations du staff, datées automatiquement. Laissez vide si personne n'a observé.",
@@ -663,7 +640,6 @@ export const textes = {
     mineur: "Joueur mineur : le consentement du représentant légal est requis.",
     annuler: "Annuler",
     enregistrerFiche: "Enregistrer",
-    ficheEnregistree: "Fiche enregistrée.",
     corrigerChamps: "Corrigez les champs signalés en rouge.",
     quitterSansEnregistrer: "Fermer sans enregistrer les modifications ?",
     lectureSeuleFiche: "Vous pouvez consulter cette fiche, pas la modifier.",
@@ -765,55 +741,10 @@ export const textes = {
     arret_reflexe: "Arrêt réflexe (gardien)",
   },
 
-  categoriesEquipe: {
-    seniors_r3: "Seniors R3",
-    reserve: "Réserve",
-  },
-
-  /** L'onglet « Gestion d'équipe » et la fenêtre joueur (D65, D66). */
+  /** La fenêtre joueur (D65, D66). */
   equipe: {
-    ongletGestion: "Gestion d'équipe",
-    ongletListe: "Liste",
-    sousTitre: "Titulaires, remplaçants et réservistes",
-    choixEquipe: "Équipe",
-    aucuneEquipe: "Aucune équipe à afficher.",
-    matchRetenu: "Composition du match",
-    prochainMatch: "Prochain match",
-    dernierMatch: "Dernier match",
-    contre: "contre",
-    domicile: "Domicile",
-    exterieur: "Extérieur",
-    aucunMatch:
-      "Aucun match au calendrier pour cette équipe : tout l'effectif est rangé en réservistes.",
-    aucuneComposition:
-      "La composition de ce match n'est pas encore saisie : aucun titulaire n'est coché sur la feuille de match.",
-    saisirComposition: "Saisir la composition",
-    titulaires: "Titulaires",
-    remplacants: "Remplaçants",
-    reservistes: "Réservistes",
-    aucunRemplacant: "Aucun remplaçant pour ce match.",
-    aucunReserviste: "Aucun réserviste.",
-    appuyerPourVoir: "Touchez un joueur pour voir sa fiche.",
-    // Fenêtre joueur
-    fermer: "Fermer",
     nationaliteInconnue: "Nationalité non renseignée",
-    tailleInconnue: "Taille non renseignée",
-    numeroAbsent: "Sans numéro",
-    titreMesures: "Profil mesuré",
-    aideMesures: "Valeur mesurée ± marge d'erreur. Aucune note, aucun score.",
-    mesureesSur: "mesurées sur",
-    chargement: "Chargement…",
     indisponible: "Ces informations ne sont pas disponibles pour le moment.",
-    aucuneDimension: "Le club n'a encore choisi aucune dimension à mesurer.",
-    titreTempsDeJeu: "Temps de jeu",
-    matchsJoues: "Matchs",
-    minutes: "Minutes",
-    buts: "Buts",
-    passes: "Passes d.",
-    cartons: "Cartons",
-    aucunMatchJoue: "Aucun match joué.",
-    ficheComplete: "Voir la fiche complète",
-    joueurIntrouvable: "Cette fiche n'est pas accessible.",
   },
 
   fiche: {
@@ -821,7 +752,6 @@ export const textes = {
     prenom: "Prénom",
     nomDeFamille: "Nom",
     numero: "Numéro",
-    poste: "Poste",
     postes: "Postes",
     piedFort: "Pied fort",
     age: "Âge",
@@ -834,7 +764,6 @@ export const textes = {
     enregistre: "Fiche mise à jour.",
     nationalite: "Nationalité",
     nationaliteAucune: "Non renseignée",
-    photo: "Photo",
     photoAide:
       "Prise ou choisie sur le téléphone, réduite avant l'envoi. Visible seulement par ceux qui voient la fiche : le joueur, le responsable et ses entraîneurs.",
     photoChoisir: "Choisir une photo",
@@ -883,9 +812,6 @@ export const textes = {
     introuvable: "Ce joueur n'existe pas.",
 
     // Palier 3 — la fiche sur la vraie base
-    titreNouveau: "Nouveau joueur",
-    sousTitreNouveau: "Vous pourrez tout modifier ensuite.",
-    creer: "Créer la fiche",
     supprimerFiche: "Supprimer cette fiche",
     supprimerFicheAide:
       "La fiche disparaît pour tout le monde. La suppression est gardée dans le journal du club.",
@@ -928,8 +854,6 @@ export const textes = {
     sousTitreAcces:
       "Les dernières consultations par quelqu'un d'autre que le joueur. Une par personne et par tranche de dix minutes.",
     aucunAcces: "Aucune consultation enregistrée.",
-    resultatsPlusTard:
-      "Les journées d'évaluation ne sont pas encore en service. Tant qu'aucun test n'est validé, ce joueur reste « non évalué » : jamais une note inventée.",
   },
 
   roles: {
@@ -1066,7 +990,6 @@ export const textes = {
     allerAuClub: "Continuer",
   },
 
-
   // Événements : entraînements et matchs (calendrier, Entraînement, feuille de match)
   evenements: {
     moisPrecedent: "Mois précédent",
@@ -1087,10 +1010,7 @@ export const textes = {
     lieuNonPrecise: "Non précisé",
     titreCalendrier: "Calendrier",
     sousTitreCalendrier: "Les entraînements et les matchs de l'équipe.",
-    aVenir: "À venir",
-    passes: "Passés",
     aucun: "Aucun entraînement ni match pour l'instant.",
-    aucunAVenir: "Rien de prévu pour le moment.",
     seance: "Entraînement",
     match: "Match",
     contre: "contre",
@@ -1112,7 +1032,6 @@ export const textes = {
 
     bilan: "Bilan",
     bilanAide: "Ce qui s'est passé, pour s'en souvenir. Visible du staff seulement.",
-    score: "Score",
     scorePour: "Nous",
     scoreContre: "Eux",
     enregistrerBilan: "Enregistrer le bilan",
@@ -1295,7 +1214,6 @@ export const textes = {
     modifier: "Modifier",
     nouvelleVersion: "Créer la version suivante",
     version: "version",
-    verrouille: "Verrouillé",
     verrouilleAide: "Ce test a servi à mesurer. Pour le changer, créez-en une version.",
     remplacePar: "Remplacé par la version suivante",
     erreurTypeEstimee: "Erreur type estimée",
@@ -1389,7 +1307,6 @@ export const textes = {
     marquerArrivee: "Marquer l'arrivée",
     mesureDepuisVideo:
       "Mesure calculée à partir des deux marques. Elle remplace ce que vous auriez saisi à la main.",
-    champCadence: "Images par seconde lues dans le fichier",
     champImageDepart: "Image de départ",
     champImageArrivee: "Image d'arrivée",
     enregistrer: "Enregistrer la mesure",
@@ -1405,7 +1322,6 @@ export const textes = {
     corriger: "Corriger",
     retirer: "Retirer cette mesure",
     enregistre: "Mesure enregistrée.",
-    mesureLibre: "Mesure libre",
     labo: "Mesurer sur une vidéo",
   },
 
@@ -1455,12 +1371,9 @@ export const textes = {
   },
 
   terrain: {
-    titre: "Vue terrain",
     sansPoste: "Sans poste renseigné",
     sansPosteAide:
       "Ces joueurs ne sont pas placés sur le terrain : on ne devine pas un poste. Ouvrez leur fiche pour le renseigner.",
-    vueListe: "Voir en liste",
-    vueTerrain: "Voir sur le terrain",
     titulaires: "Les titulaires",
     aucunTitulaire: "Aucun titulaire coché sur la feuille de match.",
   },
@@ -1520,7 +1433,6 @@ export const textes = {
     titreCreationClub: "Créer un club · CLUB XI",
     titreParametres: "Paramètres du club · CLUB XI",
     titreInvitation: "Invitation · CLUB XI",
-    titreNouveauJoueur: "Nouveau joueur · CLUB XI",
     titreCalendrier: "Calendrier · CLUB XI",
     titreEvenement: "Entraînement ou match · CLUB XI",
     titreNouvelEvenement: "Nouvel entraînement ou match · CLUB XI",
