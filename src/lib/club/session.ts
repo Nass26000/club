@@ -6,6 +6,8 @@
  * navigateur, pour être testable.
  */
 
+import { cache } from "react";
+
 import { adhesionActive } from "./contexte";
 import { listerMesAdhesions } from "./depot";
 import type { Adhesion } from "./types";
@@ -17,10 +19,14 @@ export type Contexte = {
   basePasAJour: boolean;
 };
 
-export async function lireContexte(): Promise<Contexte> {
+/**
+ * Lu une fois par requête (`cache`) : la barre de menu et la page s'en
+ * servent toutes deux, une seule lecture des adhésions suffit (D75, vitesse).
+ */
+export const lireContexte = cache(async function lireContexte(): Promise<Contexte> {
   const { adhesions, basePasAJour } = await listerMesAdhesions();
   return { adhesions, active: adhesionActive(adhesions), basePasAJour };
-}
+});
 
 /**
  * Le club actif, ou `null`. Deuxième retour : travaille-t-on en ce moment avec

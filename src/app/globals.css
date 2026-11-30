@@ -121,6 +121,10 @@
     @apply rounded-xl border border-incertain/50 bg-incertain/10 px-4 py-3 text-sm text-incertain;
   }
 
+  .message-succes {
+    @apply rounded-xl border border-accent/50 bg-accent/10 px-4 py-3 text-sm text-accent;
+  }
+
   .mesure {
     @apply font-texte text-3xl tabular-nums text-accent;
   }
@@ -611,4 +615,79 @@ button.carte-tactique:active {
   .carte-tactique {
     transition: none;
   }
+}
+
+/*
+ * Réponse immédiate au toucher (D75, « aucune latence ») : chaque bouton
+ * s'enfonce dès que le doigt le touche, sans attendre le serveur, et
+ * `touch-action: manipulation` supprime l'attente du double-tap sur iPhone.
+ * Seul `transform` s'anime : le téléphone le confie à la carte graphique.
+ */
+.bouton-principal,
+.bouton-secondaire,
+.onglet-module,
+.bouton-fleche,
+.puce-filtre,
+.bouton-reglage {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition-property: transform, background-color, border-color, color;
+  transition-duration: 90ms;
+  transition-timing-function: ease-out;
+}
+
+.bouton-principal:active,
+.bouton-secondaire:active,
+.onglet-module:active,
+.bouton-fleche:active,
+.puce-filtre:active,
+.bouton-reglage:active {
+  transform: scale(0.96);
+}
+
+/* Puces de filtre du module Entraînement : une rangée qui défile au pouce. */
+.puce-filtre {
+  @apply shrink-0 rounded-full border-2 border-secondaire/60 bg-carte px-4 py-2 text-sm font-bold text-texte;
+  min-height: 44px;
+}
+
+.puce-filtre[aria-pressed="true"] {
+  @apply border-accent bg-accent text-fond;
+}
+
+/* Boutons du réglage (− / + et intensité) : grosse cible, état choisi en vert. */
+.bouton-reglage {
+  @apply flex items-center justify-center rounded-xl border-2 border-secondaire/60 bg-fond px-3 py-2.5 text-sm font-bold text-texte;
+  min-height: 44px;
+}
+
+.bouton-reglage[aria-pressed="true"],
+.bouton-reglage:has(input:checked) {
+  @apply border-accent bg-accent text-fond;
+}
+
+/* Le bouton radio caché garde l'anneau de focus au clavier. */
+.bouton-reglage:has(input:focus-visible) {
+  outline: 2px solid theme("colors.texte");
+  outline-offset: 2px;
+}
+
+.bouton-reglage:disabled {
+  @apply border-secondaire/20 text-secondaire/40;
+}
+
+/* Une rangée de puces qui défile sans barre visible. */
+.rangee-defilante {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.rangee-defilante::-webkit-scrollbar {
+  display: none;
+}
+
+/* Les cartes hors de l'écran ne sont pas dessinées tant qu'on n'y arrive pas. */
+.carte-exercice {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 9rem;
 }

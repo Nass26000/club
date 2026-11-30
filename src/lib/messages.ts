@@ -49,6 +49,8 @@ export function messageErreur(erreur: unknown): string {
 /** Traduit un code d'erreur de la base (palier 2) en phrase française. */
 export function messageErreurBase(code: CodeErreurBase): string {
   switch (code) {
+    case "EXERCICE_INVALIDE":
+      return textes.erreurs.exerciceInvalide;
     case "TACTIQUE_INVALIDE":
       return textes.erreurs.tactiqueInvalide;
     case "TACTIQUE_NOM_EN_DOUBLE":

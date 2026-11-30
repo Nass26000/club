@@ -51,7 +51,7 @@ depuis le local. **Tranché par D14** : pas de Docker à installer. Les tests RL
 contre ce projet et repartent de `seed.sql` (2 clubs fictifs) ; un projet « test » séparé
 sera créé au moment de la mise en ligne (D13).
 
-## 3. Modèle de données (16 tables, dont 2 conservées sans usage)
+## 3. Modèle de données (17 tables, dont 2 conservées sans usage)
 
 Règle : chaque table métier a `id uuid`, `club_id uuid not null`, `created_at`,
 `updated_at`. Toutes les dates en UTC, affichées en heure de Paris.
@@ -73,7 +73,11 @@ Règle : chaque table métier a `id uuid`, `club_id uuid not null`, `created_at`
 | `convocations` | **conservée en base, plus lue ni écrite par l'application (D74)** : reponse, motif, present, retard_min | événement, joueur |
 | `feuille_match` | evenement_id, joueur_id, titulaire, minute_entree, minute_sortie, buts, passes_d, cartons_jaunes, carton_rouge | événement, joueur |
 | `regles_selection` | **conservée en base, plus lue ni écrite par l'application (D74)** | équipe |
+| `exercices` (D75, migration 0012) | cree_par (rempli par la base), titre, categorie, duree_min, joueurs_min, joueurs_max, intensite, objectif, deroulement, consignes, materiel, cree_le — **privée à son auteur** tant qu'il est staff du club ; pas de modification | club, auteur |
 | `audit_log` | user_id, action, table, ligne_id, horodatage | — (lecture responsable seulement) |
+
+Le **catalogue** d'exercices (D75) n'est pas en base : ce sont des textes,
+`src/textes/exercices.ts`, livrés avec l'application.
 
 L'enum des motifs d'absence reste en base avec `convocations` (D74), sans usage.
 

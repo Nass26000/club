@@ -19,7 +19,7 @@ PRD §5, qui dit « ne pas coder ».
 |---|---|---|
 | Analyse vidéo IA, caméra embarquée, détection d'actions | §5 « M06 analyse vidéo IA », « caméras et capteurs » | un modèle de vision, du matériel, de l'hébergement vidéo lourd : un projet en soi |
 | ~~Préparation tactique, compositions, plans de jeu, zones d'influence~~ — **entré dans le périmètre par D68 et D72** (29 nov. 2026) | §5 « M03 tactique » | un éditeur de terrain, un modèle de données tactique |
-| Contenu des entraînements : bibliothèque d'exercices, animations, programmes (la liste des entraînements, elle, est entrée par D74) | §5 « M04 performance physique » (pour la charge), et la bibliothèque n'est nulle part | du contenu pédagogique à produire, pas seulement du code |
+| ~~Contenu des entraînements : bibliothèque d'exercices, animations, programmes~~ — **la bibliothèque d'exercices est entrée dans le périmètre par D75** (30 nov. 2026) ; les animations et les programmes sur plusieurs semaines restent dehors | §5 « M04 performance physique » (pour la charge) | du contenu pédagogique à produire, pas seulement du code |
 | Santé, blessures, rééducation, nutrition, hydratation | §5 « M08 santé/nutrition » | **données de santé** : un cadre RGPD bien plus lourd que le reste (TRD §9 dit « pas de données de santé ») |
 | XI Évolution : niveaux, XP, missions, quêtes, récompenses | §5 « M09 missions/XP » (les séries de présence, seules prévues en V1, sont supprimées par D74) | un moteur de progression et du contenu |
 | Espace supporter, Shorts, actualités du club | §5 « P01 Shorts et espace supporter » | modération, hébergement vidéo, audience publique |
@@ -99,3 +99,17 @@ Nassim a retiré du menu et de l'application le **suivi de présence** : convoca
 réponses et motifs, pointage, taux et séries de présence, seuil de sélection, message
 WhatsApp. Les données déjà en base sont gardées, invisibles : si l'idée revient, elle
 repart de là, sans rien perdre. À rouvrir seulement sur demande de Nassim.
+
+---
+
+## 30 novembre 2026 — après D75 (exercices d'entraînement)
+
+Deux suites possibles, à décider par Nassim, pas codées :
+
+- **Rattacher l'entraînement proposé à un entraînement programmé** : aujourd'hui, il est
+  gardé sur le téléphone du coach. Le rattacher demanderait une table de plus (les
+  exercices d'un entraînement) et permettrait au joueur de voir le contenu prévu.
+- **Partager ses exercices avec les autres éducateurs du club** : aujourd'hui, « Mes
+  exercices » est privé à son auteur. Le partager demande de décider qui modifie et qui
+  supprime un exercice partagé.
+

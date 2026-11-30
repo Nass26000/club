@@ -60,7 +60,7 @@ contenu.
 | E13 | Calendrier | Tous | équipe et joueur |
 | E14 | Programmer un entraînement ou un match (`/evenements/nouveau`) | Staff | date, heure, lieu, objectif ; adversaire et domicile pour un match |
 | E15 | Détail d'un entraînement ou d'un match (`/evenements/[id]`) | Tous (bilan et annulation : staff) | bilan, annulation, lien vers la feuille de match |
-| E16 | Entraînement (`/entrainement`) | Tous | à venir / passés : date, heure, lieu, objectif, bilan, « annulé » ; bouton « Programmer un entraînement » pour le staff |
+| E16 | Entraînement (`/entrainement`) | Tous | onglet **Programme** : à venir / passés : date, heure, lieu, objectif, bilan, « annulé » ; bouton « Programmer un entraînement » pour le staff. Onglet **Exercices** (`/entrainement/exercices`, staff, D75) : groupe du jour (joueurs, intensité), entraînement proposé avec durée totale, puces de catégorie, cartes d'exercice, « Créer un exercice » |
 | E17 | Marquage vidéo image par image | Entraîneur | lecteur, ◀ ▶ image, marquer départ/arrivée, fps affiché |
 | E18 | Feuille de match | Entraîneur | composition, minutes, buts, passes D, cartons |
 | E19 | Carte de résultats et partage | Joueur | aperçu image, consentement, partage |

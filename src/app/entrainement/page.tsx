@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
+import { OngletsEntrainement } from "@/components/entrainement/OngletsEntrainement";
 import { listerEquipes } from "@/lib/club/depot";
 import { lireClubActif } from "@/lib/club/session";
 import { listerEvenements } from "@/lib/evenements/depot";
@@ -10,6 +11,7 @@ import { separerEntrainements } from "@/lib/evenements/entrainements";
 import type { Evenement } from "@/lib/evenements/types";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { formaterDate } from "@/lib/affichage";
+import { estStaff as estStaffRole } from "@/lib/exercices/types";
 import { messageErreur } from "@/lib/messages";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
@@ -18,6 +20,8 @@ export const metadata: Metadata = { title: textes.meta.titreEntrainement };
 export const dynamic = "force-dynamic";
 
 type Parametres = { equipe?: string };
+
+const FORME_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 /**
  * Entraînement (D74) : les entraînements d'une équipe, à venir puis passés.
@@ -39,9 +43,11 @@ export default async function PageEntrainement({
   const parametres = await searchParams;
   const { clubId, contexte } = await lireClubActif();
 
+  const estStaff = estStaffRole(contexte.active?.role);
+
   if (contexte.basePasAJour) {
     return (
-      <Cadre>
+      <Cadre onglets={estStaff}>
         <p className="message-attention" data-test="base-pas-a-jour">
           {textes.erreurs.basePasAJour}
         </p>
@@ -50,29 +56,38 @@ export default async function PageEntrainement({
   }
   if (clubId === null) redirect("/accueil");
 
-  const estStaff = contexte.active !== null && contexte.active.role !== "joueur";
-
   // On lit TOUT avant de composer : un `try` autour du JSX n'attrape rien.
   let equipes: Awaited<ReturnType<typeof listerEquipes>> = [];
   let evenements: Evenement[] = [];
   let pasAJour = false;
   let souci: unknown = null;
   try {
-    equipes = await listerEquipes(clubId);
-    const equipeId =
-      parametres.equipe !== undefined && equipes.some((equipe) => equipe.id === parametres.equipe)
+    // Les équipes et les entraînements partent EN MÊME TEMPS : un aller-retour
+    // vers la base au lieu de deux à la suite.
+    const equipeDemandee =
+      parametres.equipe !== undefined && FORME_ID.test(parametres.equipe)
         ? parametres.equipe
         : undefined;
-    const lus = await listerEvenements(clubId, { equipeId });
-    pasAJour = lus.basePasAJour;
-    evenements = lus.evenements;
+    const [equipesLues, lus] = await Promise.all([
+      listerEquipes(clubId),
+      listerEvenements(clubId, { equipeId: equipeDemandee }),
+    ]);
+    equipes = equipesLues;
+    // Une équipe inconnue (ou d'un autre club) dans l'adresse : on montre tout,
+    // comme si le filtre n'avait pas été choisi.
+    const lusValides =
+      equipeDemandee !== undefined && !equipes.some((equipe) => equipe.id === equipeDemandee)
+        ? await listerEvenements(clubId, {})
+        : lus;
+    pasAJour = lusValides.basePasAJour;
+    evenements = lusValides.evenements;
   } catch (probleme) {
     souci = probleme;
   }
 
   if (pasAJour) {
     return (
-      <Cadre>
+      <Cadre onglets={estStaff}>
         <p className="message-attention" data-test="base-pas-a-jour">
           {textes.erreurs.basePasAJour}
         </p>
@@ -81,7 +96,7 @@ export default async function PageEntrainement({
   }
   if (souci !== null) {
     return (
-      <Cadre>
+      <Cadre onglets={estStaff}>
         <p className="message-erreur" data-test="message-erreur">
           {messageErreur(souci)}
         </p>
@@ -89,15 +104,19 @@ export default async function PageEntrainement({
     );
   }
 
-  const { aVenir, passes, passesMasques } = separerEntrainements(evenements, aujourdhuiAParis());
+  const { aVenir, passes, passesMasques } = separerEntrainements(
+    evenements,
+    aujourdhuiAParis()
+  );
   const equipeChoisie = equipes.find((equipe) => equipe.id === parametres.equipe) ?? null;
   const sousTitre = `${textes.entrainement.sousTitre} · ${
-    equipeChoisie?.nom ?? (equipes.length === 1 ? equipes[0]!.nom : textes.entrainement.toutesEquipes)
+    equipeChoisie?.nom ??
+    (equipes.length === 1 ? equipes[0]!.nom : textes.entrainement.toutesEquipes)
   }`;
 
   if (equipes.length === 0) {
     return (
-      <Cadre sousTitre={sousTitre}>
+      <Cadre sousTitre={sousTitre} onglets={estStaff}>
         <p className="panneau text-sm text-secondaire" data-test="aucune-equipe-entrainement">
           {textes.entrainement.aucuneEquipe}
         </p>
@@ -109,7 +128,7 @@ export default async function PageEntrainement({
   }`;
 
   return (
-    <Cadre sousTitre={sousTitre}>
+    <Cadre sousTitre={sousTitre} onglets={estStaff}>
       {equipes.length > 1 ? (
         <form className="mb-4 flex gap-2" method="get" data-test="filtre-equipe-entrainement">
           <label className="min-w-0 flex-1">
@@ -130,13 +149,19 @@ export default async function PageEntrainement({
       ) : null}
 
       {estStaff ? (
-        <Link href={lienProgrammer} className="bouton-principal mb-5" data-test="programmer-entrainement">
+        <Link
+          href={lienProgrammer}
+          className="bouton-principal mb-5"
+          data-test="programmer-entrainement"
+        >
           {textes.entrainement.programmer}
         </Link>
       ) : null}
 
       <section aria-labelledby="titre-a-venir" data-test="entrainements-a-venir">
-        <h2 id="titre-a-venir" className="text-base">{textes.entrainement.aVenir}</h2>
+        <h2 id="titre-a-venir" className="text-base">
+          {textes.entrainement.aVenir}
+        </h2>
         {aVenir.length === 0 ? (
           <p className="panneau mt-2 text-sm text-secondaire" data-test="aucun-a-venir">
             {textes.entrainement.aucunAVenir}
@@ -145,14 +170,21 @@ export default async function PageEntrainement({
         ) : (
           <ul className="mt-2 space-y-3">
             {aVenir.map((evenement) => (
-              <CarteEntrainement key={evenement.id} evenement={evenement} passe={false} estStaff={estStaff} />
+              <CarteEntrainement
+                key={evenement.id}
+                evenement={evenement}
+                passe={false}
+                estStaff={estStaff}
+              />
             ))}
           </ul>
         )}
       </section>
 
       <section className="mt-6" aria-labelledby="titre-passes" data-test="entrainements-passes">
-        <h2 id="titre-passes" className="text-base">{textes.entrainement.passes}</h2>
+        <h2 id="titre-passes" className="text-base">
+          {textes.entrainement.passes}
+        </h2>
         {passes.length === 0 ? (
           <p className="panneau mt-2 text-sm text-secondaire" data-test="aucun-passe">
             {textes.entrainement.aucunPasse}
@@ -160,7 +192,12 @@ export default async function PageEntrainement({
         ) : (
           <ul className="mt-2 space-y-3">
             {passes.map((evenement) => (
-              <CarteEntrainement key={evenement.id} evenement={evenement} passe estStaff={estStaff} />
+              <CarteEntrainement
+                key={evenement.id}
+                evenement={evenement}
+                passe
+                estStaff={estStaff}
+              />
             ))}
           </ul>
         )}
@@ -188,14 +225,20 @@ function CarteEntrainement({
 
   return (
     <li data-test="entrainement">
-      <Link href={`/evenements/${evenement.id}`} className={`panneau block ${annule ? "opacity-70" : ""}`}>
+      <Link
+        href={`/evenements/${evenement.id}`}
+        className={`panneau block ${annule ? "opacity-70" : ""}`}
+      >
         <p className="flex items-baseline justify-between gap-3">
           <span className="font-semibold text-texte" data-test="date-entrainement">
             {formaterDate(evenement.date)}
             {evenement.heure === null ? "" : ` · ${evenement.heure}`}
           </span>
           {etat === null ? null : (
-            <span className={`shrink-0 text-xs font-semibold ${etat.classe}`} data-test="etat-entrainement">
+            <span
+              className={`shrink-0 text-xs font-semibold ${etat.classe}`}
+              data-test="etat-entrainement"
+            >
               {etat.texte}
             </span>
           )}
@@ -214,7 +257,10 @@ function CarteEntrainement({
               {textes.entrainement.pasDeBilan}
             </p>
           ) : (
-            <p className="mt-2 line-clamp-3 border-l-2 border-accent/60 pl-2 text-sm text-texte" data-test="bilan-entrainement">
+            <p
+              className="mt-2 line-clamp-3 border-l-2 border-accent/60 pl-2 text-sm text-texte"
+              data-test="bilan-entrainement"
+            >
               {evenement.bilan}
             </p>
           )
@@ -224,10 +270,23 @@ function CarteEntrainement({
   );
 }
 
-function Cadre({ children, sousTitre }: { children: React.ReactNode; sousTitre?: string }) {
+function Cadre({
+  children,
+  sousTitre,
+  onglets = false,
+}: {
+  children: React.ReactNode;
+  sousTitre?: string;
+  /** Les onglets Programme | Exercices : staff seulement (D75). */
+  onglets?: boolean;
+}) {
   return (
     <CadreEcran>
-      <EnTeteModule module={textes.entrainement.titre} sousTitre={sousTitre ?? textes.entrainement.sousTitre} />
+      <EnTeteModule
+        module={textes.entrainement.titre}
+        sousTitre={sousTitre ?? textes.entrainement.sousTitre}
+      />
+      {onglets ? <OngletsEntrainement actif="programme" /> : null}
       {children}
     </CadreEcran>
   );

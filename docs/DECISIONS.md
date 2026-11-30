@@ -853,3 +853,44 @@ les décisions antérieures (notamment D23, D24, D66 pour les convocations) ; el
   **toujours le plus élevé** (responsable, entraîneur, joueur), dans le club rejoint le
   plus récemment. Une personne joueur et entraîneur voit l'application en entraîneur.
 
+**D75 · 30 nov. 2026 · Le module Entraînement contient de vrais exercices.** Demande de
+Nassim : des exercices filtrables par catégorie, une durée fixe par exercice, le nombre de
+joueurs et l'intensité indiqués au début, des exercices créés par le coach, et un écran
+sans latence. **Fait entrer** dans le périmètre le « contenu des entraînements /
+bibliothèque d'exercices », jusqu'ici dans `docs/IDEES-HORS-PERIMETRE.md` (comme D68 et
+D72 l'ont fait pour la tactique). Sa taille est compensée par la présence retirée en D74
+(règle « aucun ajout sans retrait de même taille », PRD §5).
+
+- `/entrainement` a deux onglets pour le staff : **Programme** (l'écran de D74,
+  inchangé) et **Exercices** (`/entrainement/exercices`). Le joueur n'a que le Programme ;
+  un joueur qui force l'adresse des Exercices est renvoyé.
+- **Exercices** : en haut, le **groupe du jour** (nombre de joueurs de 4 à 30, intensité
+  basse / moyenne / haute) ; puis l'**entraînement proposé** (échauffement, technique,
+  tactique, physique — finition à basse intensité —, retour au calme), avec « Changer »,
+  « Retirer », des exercices **ajoutés en plus** et la **durée totale** ; puis des
+  **puces de catégorie** (Toutes, Échauffement, Technique, Tactique, Physique, Jeux
+  réduits, Finition, Gardiens, Retour au calme, Mes exercices) et la liste. Un exercice
+  non adapté au groupe est masqué, et l'écran dit combien (« Tout afficher »).
+- **Catalogue** de 46 exercices écrits pour des seniors amateurs, chacun avec une durée
+  fixe, des joueurs min et max, une intensité, l'organisation, le matériel, le
+  déroulement, les points de coaching et des variantes. Ils reprennent la pratique
+  reconnue (échauffement préventif du type FIFA 11+, rondos, jeux de position, jeux
+  réduits réglés par l'espace par joueur, intermittent 15-15, sprints répétés, Nordic,
+  finition, gardiens). De 8 à 24 joueurs, chaque catégorie a un exercice adapté à chaque
+  intensité (testé) ; les ateliers gardiens et finition se jouent par groupes. Ce sont des
+  textes : `src/textes/exercices.ts`, sans base ni réseau.
+- **Exercices du coach** : table `exercices` (migration **0012**), **privée à son
+  auteur**, tant qu'il est staff du club ; création et suppression, pas de modification
+  en V1. Ils vont dans « Mes exercices », dans leur catégorie, et peuvent être proposés.
+- L'entraînement proposé et le réglage sont **gardés sur le téléphone**
+  (localStorage), pas en base : ils ne sont pas rattachés à un entraînement programmé.
+  Ce rattachement, et le partage des exercices entre éducateurs, sont notés dans les
+  idées.
+- **Vitesse** : tout le filtrage se fait dans le téléphone (zéro réseau au toucher) ;
+  chaque bouton s'enfonce dès le toucher (`touch-action: manipulation`, état pressé) ;
+  écran d'attente instantané (`loading.tsx`) ; la personne connectée et le club actif
+  sont lus **une fois par requête** (`cache` de React) au lieu de deux, pour toute
+  l'application. Mesuré sur la version de production : environ 28 ms entre le toucher
+  et l'écran à jour, 113 ms pour changer d'onglet (contre 1 075 ms sur le serveur de
+  développement, qui compile chaque écran à sa première ouverture).
+

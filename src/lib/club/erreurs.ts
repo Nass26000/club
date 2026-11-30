@@ -4,6 +4,8 @@
  */
 
 export const CODES_ERREUR_BASE = [
+  /** Exercice du coach refusé : champ manquant ou hors bornes (D75). */
+  "EXERCICE_INVALIDE",
   /** Tactique refusée : valeur hors des listes, champ manquant (D72). */
   "TACTIQUE_INVALIDE",
   /** Une autre tactique de l'équipe porte déjà ce nom. */
@@ -100,7 +102,9 @@ export const CODES_ERREUR_BASE = [
 export type CodeErreurBase = (typeof CODES_ERREUR_BASE)[number];
 
 export function estCodeErreurBase(valeur: unknown): valeur is CodeErreurBase {
-  return typeof valeur === "string" && (CODES_ERREUR_BASE as readonly string[]).includes(valeur);
+  return (
+    typeof valeur === "string" && (CODES_ERREUR_BASE as readonly string[]).includes(valeur)
+  );
 }
 
 export class ErreurBase extends Error {
@@ -148,18 +152,23 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("DERNIER_RESPONSABLE")) return "DERNIER_RESPONSABLE";
   if (texte.includes("COMPOSITION_INVALIDE")) return "COMPOSITION_INVALIDE";
   if (texte.includes("TACTIQUE_INVALIDE")) return "TACTIQUE_INVALIDE";
+  if (texte.includes("exercices_") && texte.includes("check")) return "EXERCICE_INVALIDE";
+  if (texte.includes("exercice_joueurs_dans_l_ordre")) return "EXERCICE_INVALIDE";
+  if (texte.includes("exercice_textes_sans_controle")) return "EXERCICE_INVALIDE";
   if (texte.includes("tactique_nom_unique_par_equipe")) return "TACTIQUE_NOM_EN_DOUBLE";
   if (texte.includes("tactique_une_active_par_equipe")) return "TACTIQUE_INVALIDE";
   if (texte.includes("tactiques_") && texte.includes("check")) return "TACTIQUE_INVALIDE";
   if (texte.includes("tactique_consignes_plates_sans_doublon")) return "TACTIQUE_INVALIDE";
   if (texte.includes("JOUEUR_NON_ELIGIBLE")) return "JOUEUR_NON_ELIGIBLE";
   if (texte.includes("joueur_licence_unique_dans_le_club")) return "LICENCE_EN_DOUBLE";
-  if (texte.includes("NOTE_DANS_LE_FUTUR") || texte.includes("note_bornes")) return "NOTE_INVALIDE";
+  if (texte.includes("NOTE_DANS_LE_FUTUR") || texte.includes("note_bornes"))
+    return "NOTE_INVALIDE";
   if (texte.includes("DATE_DE_NAISSANCE_DANS_LE_FUTUR")) return "DATE_DANS_LE_FUTUR";
   if (texte.includes("DATE_DE_NAISSANCE_TROP_ANCIENNE")) return "DATE_TROP_ANCIENNE";
   if (texte.includes("PAS_UN_MATCH")) return "PAS_UN_MATCH";
   if (texte.includes("evenement_match_seulement")) return "EVENEMENT_INVALIDE";
-  if (texte.includes("CONSENTEMENT_DATE_DANS_LE_FUTUR")) return "CONSENTEMENT_DATE_DANS_LE_FUTUR";
+  if (texte.includes("CONSENTEMENT_DATE_DANS_LE_FUTUR"))
+    return "CONSENTEMENT_DATE_DANS_LE_FUTUR";
   if (texte.includes("RATTACHEMENT_EN_DOUBLE")) return "RATTACHEMENT_EN_DOUBLE";
   if (texte.includes("EQUIPE_HORS_DE_VOS_EQUIPES")) return "EQUIPE_HORS_DE_VOS_EQUIPES";
   if (texte.includes("rattachement_dates_dans_l_ordre")) return "DATES_DANS_LE_MAUVAIS_ORDRE";

@@ -48,6 +48,7 @@ Joueur mineur inscrit : consentement d'un représentant légal, compte en lectur
 | Programmer un entraînement ou un match, écrire le bilan, annuler | Oui | Ses équipes | Non |
 | Voir les entraînements et les matchs | Tous | Ses équipes | Ceux de ses équipes |
 | Remplir la feuille de match | Oui | Ses équipes | Non |
+| Voir le catalogue d'exercices, créer et supprimer **ses** exercices (D75) | Les siens | Les siens | Non |
 | Partager sa carte de résultats | Non | Non | La sienne, s'il y consent |
 | Exporter des données | Oui | Ses équipes | Ses propres données |
 
@@ -131,6 +132,19 @@ cible, puis ateliers par poste. **Liste définitive : À COMPLÉTER.**
   - Étant donné un entraînement annulé, alors il reste dans la liste, marqué « annulé ».
   - Étant donné un entraînement passé avec un bilan, alors le bilan s'affiche ; sans
     bilan, la ligne le dit, sans texte inventé.
+- **XI-10 Exercices d'entraînement (D75, onglet « Exercices » de E16,
+  `/entrainement/exercices`, staff seulement)** : un catalogue d'exercices à durée fixe
+  (joueurs min–max, intensité, organisation, déroulement, points de coaching), filtrable
+  par catégorie ; le coach indique au départ le nombre de joueurs et l'intensité, la liste
+  et un entraînement proposé s'y adaptent ; il crée ses propres exercices.
+  - Étant donné 14 joueurs et l'intensité haute, quand l'entraîneur touche « Tactique »,
+    alors seuls des exercices tactiques jouables à 14 en intensité haute s'affichent, et
+    l'écran dit combien d'autres sont masqués.
+  - Étant donné un exercice créé par un entraîneur, alors il apparaît dans « Mes
+    exercices » et dans sa catégorie ; aucun autre compte ne le voit (autre entraîneur,
+    responsable, joueur, autre club), et la base refuse qu'un joueur en crée un.
+  - Étant donné un toucher sur un filtre, l'intensité ou le nombre de joueurs, alors
+    l'écran est à jour sans aller-retour au serveur.
 - **Supprimé par D74** (29 nov. 2026) : convocations, réponses et motifs d'absence,
   pointage, taux et séries de présence, règle de sélection, message WhatsApp
   (anciennes XI-05, XI-06, XI-07, écrans E14 à E16 de présence). Les données déjà en

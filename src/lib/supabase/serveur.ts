@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 import { CLE_PUBLIQUE_SUPABASE, URL_SUPABASE, supabaseConfigure } from "./config";
 
@@ -33,8 +34,12 @@ export async function clientServeur() {
 /**
  * Personne connectée, ou `null`. Rend aussi `null` si la base n'est pas encore
  * configurée, pour que les écrans protégés renvoient vers E01 sans écran blanc.
+ *
+ * `cache` : lu UNE fois par requête. La barre de menu et la page le demandent
+ * chacune ; sans lui, chaque écran faisait deux allers-retours à Supabase Auth
+ * pour la même réponse (D75, vitesse).
  */
-export async function personneConnectee() {
+export const personneConnectee = cache(async function personneConnectee() {
   if (!supabaseConfigure()) return null;
 
   try {
@@ -45,4 +50,4 @@ export async function personneConnectee() {
   } catch {
     return null;
   }
-}
+});

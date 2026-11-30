@@ -4,7 +4,7 @@ Budget : ~11 h/semaine, ~150 h au total, du 30 novembre 2026 au 28 février 2027
 Chaque palier se termine par une recette validée par Nassim (`/recette-palier`).
 Claude met ce fichier à jour à la fin de chaque session.
 
-## Où on en est — 29 novembre 2026
+## Où on en est — 30 novembre 2026
 
 > **À lire en premier si tu reprends le projet.** Tout est commité sur `main`, rien en
 > cours, la base « dev » est à jour. **La V1 n'est pas terminée.** L'application tourne
@@ -23,22 +23,28 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 |---|---|---|---|
 | Comptes et clubs | E01, E05 | inscription, invitation par lien, équipes, saison, rôles, journal ; rôle le plus élevé pris automatiquement (D74) | une issue pour un club sans responsable (question 14) |
 | Effectif et fiches | E06, E07 | onglets **Composition** (formation, terrain, échanges, capitaine, composition enregistrée), **Liste de l'effectif**, **Tactique** (tactiques nommées, présélections, dispositif, style, approche, aperçu) et **Consignes** (consignes d'équipe qui déplacent les joueurs, rôles par case avec zone d'activité) ; pop-up sportive ; fenêtre de fiche à sections (D67 à D72) ; sur ordinateur, mise en page de téléphone dans le cadre, joueur touché en bleu avec sa zone dans Tactique aussi (D73) | **migration 0011 à jouer** ; essai sur un vrai téléphone ; un joueur archivé reste proposé sur la feuille de match |
-| Calendrier et Entraînement | E13, E16 (`/entrainement`) | grille mensuelle ; entraînements à venir et passés, « Programmer un entraînement », lieu, objectif, bilan, annulation (D74) | notifications de rappel (question 25) ; essai avec une vraie séance |
+| Calendrier et Entraînement | E13, E16 (`/entrainement`) | grille mensuelle ; onglet **Programme** : entraînements à venir et passés, « Programmer un entraînement », lieu, objectif, bilan, annulation (D74) ; onglet **Exercices** : 46 exercices à durée fixe, groupe du jour (joueurs, intensité), entraînement proposé avec durée totale, filtres par catégorie, exercices du coach (D75) | **migration 0012 à jouer** (« Mes exercices ») ; notifications de rappel (question 25) ; essai avec un vrai entraînement |
 | Feuille de match | E18 | composition sur le terrain, minutes, buts, passes, cartons, score | bandeau « Remplaçants » et « Réservistes », essai sur un match réel |
 | Centre d'évaluation | E09 à E12, E17, E19 | onglets Journées et Tests (D74), tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
 | Statistiques du club | — | buteurs, passeurs, temps de jeu, cartons, bilan | — (voir les éléments écartés, plus bas) |
 | Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
 | Navigation | menu ☰ (D64) | menu selon le rôle ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
-**429 tests verts (`npm run verify`) et 56 parcours verts** au 29 novembre — les
-parcours en trois passes, à cause de la limite d'inscriptions (voir plus bas). Les tests
-de permissions tournent pour de vrai contre Supabase « dev ».
+**558 tests verts (`npm run verify`) et 58 parcours** au 30 novembre. Après D75, on a
+relancé les parcours Entraînement (3, dont un avec un vrai compte joueur), menu,
+effectif et calendrier, en plusieurs passes à cause de la limite d'inscriptions (voir
+plus bas). Tous passent, sauf « mois vide » du calendrier : il a dépassé son délai
+pendant l'inscription freinée par Supabase, alors que la page affichait bien son
+message. Les tests de permissions tournent pour de vrai contre Supabase « dev » ; ceux
+de la 0011 et de la 0012 attendent que ces migrations soient jouées.
 
 ### L'état de la base
 
-Dix migrations sont jouées (`0001` à `0010`). **La `0011` (tactiques, D72) est écrite
-et relue, pas encore jouée** : à Nassim de la jouer. Ses tests de droits
-(`tests/rls/tactiques.test.ts`) et la fin du parcours « tactique et consignes »
+Dix migrations sont jouées (`0001` à `0010`). **La `0011` (tactiques, D72) et la `0012`
+(exercices du coach, D75) sont écrites et relues, pas encore jouées** : à Nassim de les
+jouer (la 0012 ne dépend pas de la 0011). Leurs tests de droits
+(`tests/rls/tactiques.test.ts`, `tests/rls/exercices.test.ts`), la fin du parcours
+« tactique et consignes » et la création d'exercice du parcours « Entraînement »
 attendent d'ici là. Pour
 le vérifier sans ouvrir Supabase : ouvre l'écran concerné. S'il dit « cette partie
 attend une migration », elle manque ; s'il affiche ses données, elle est là. Interroger
@@ -49,6 +55,11 @@ l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
 - **Jamais `md:` (ni `sm:`, `lg:`, `xl:`) dans un composant : écrire `large:`** (D73).
   Sur ordinateur, l'application tient dans un écran de 390 px ; `md:` suivait la fenêtre
   et écrasait les colonnes. Un test le refuse.
+- **Le module Entraînement a de vrais exercices** (D75) : onglet Exercices, catalogue
+  dans `src/textes/exercices.ts` (des textes : jamais « séance »). **Un toucher n'attend
+  jamais le réseau** : filtrer, régler, composer se fait dans le téléphone. Pour juger la
+  vitesse, mesurer sur la version de production (`next build` puis `next start`), pas sur
+  `npm run dev`, dix fois plus lent au premier affichage d'un écran.
 - **Plus de Présence, de Bibliothèque de tests ni de « Changer de club ou de rôle »**
   (D74), demandé par Nassim : à la place, **Entraînement** dans le menu ; les tests sont
   l'onglet « Tests » d'Évaluations ; le rôle actif est toujours le plus élevé. Les
