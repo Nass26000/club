@@ -6,6 +6,8 @@
  * ce qui permet de proposer un entraînement adapté au groupe du jour.
  */
 
+import { dansLaListe } from "@/lib/forme";
+
 export const CATEGORIES = [
   "echauffement",
   "technique",
@@ -30,13 +32,8 @@ export function estStaff(role: string | undefined): boolean {
   return role === "entraineur" || role === "responsable";
 }
 
-export function estCategorie(valeur: unknown): valeur is Categorie {
-  return typeof valeur === "string" && (CATEGORIES as readonly string[]).includes(valeur);
-}
-
-export function estIntensite(valeur: unknown): valeur is Intensite {
-  return typeof valeur === "string" && (INTENSITES as readonly string[]).includes(valeur);
-}
+export const estCategorie = dansLaListe(CATEGORIES);
+export const estIntensite = dansLaListe(INTENSITES);
 
 export type Exercice = {
   id: string;

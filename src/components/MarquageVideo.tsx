@@ -117,9 +117,8 @@ export function MarquageVideo({
     try {
       const lues = await lireCadence(fichier);
       setCadences(lues);
-      // Toute mesure par vidéo exige le ralenti : la base pose la même borne
-      // (`video_cadence_suffisante`, 120 images/s). Mieux vaut le dire ici que
-      // faire refilmer après coup.
+      // Toute mesure par vidéo exige le ralenti : même borne que la base
+      // (`video_cadence_suffisante`, 120 images/s), voir la règle 2 plus haut.
       if (!cadenceAcceptable(lues.cadenceEnregistrement, "sprint")) {
         throw new ErreurMesure("CADENCE_TROP_LENTE", lues.cadenceEnregistrement);
       }
@@ -261,29 +260,24 @@ export function MarquageVideo({
         </>
       )}
 
-      {/* Ce que le serveur recevra. Rien ici ne se tape à la main. */}
-      <input type="hidden" name={`chemin${prefixe}`} value={complet ? chemin : ""} />
-      <input
-        type="hidden"
-        name={`fps${prefixe}`}
-        value={complet && cadence !== null ? String(cadence) : ""}
-      />
-      <input
-        type="hidden"
-        name={`imageDepart${prefixe}`}
-        value={complet && depart !== null ? String(depart) : ""}
-      />
-      <input
-        type="hidden"
-        name={`imageArrivee${prefixe}`}
-        value={complet && arrivee !== null ? String(arrivee) : ""}
-      />
-      {/* La mesure elle-même, calculée à partir des deux marques. */}
-      <input
-        type="hidden"
-        name={`valeurVideo${prefixe}`}
-        value={complet && temps !== null ? String(temps) : ""}
-      />
+      {/* Ce que le serveur recevra. Rien ici ne se tape à la main ; `valeurVideo`
+          est la mesure elle-même, calculée à partir des deux marques. */}
+      {(
+        [
+          ["chemin", chemin],
+          ["fps", cadence],
+          ["imageDepart", depart],
+          ["imageArrivee", arrivee],
+          ["valeurVideo", temps],
+        ] as const
+      ).map(([nom, valeur]) => (
+        <input
+          key={nom}
+          type="hidden"
+          name={`${nom}${prefixe}`}
+          value={complet && valeur !== null ? String(valeur) : ""}
+        />
+      ))}
     </fieldset>
   );
 }

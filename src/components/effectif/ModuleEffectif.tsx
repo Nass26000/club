@@ -15,6 +15,7 @@ import { textes } from "@/textes/fr";
 
 import { FenetreFiche } from "./FenetreFiche";
 import { GestionComposition } from "./GestionComposition";
+import { MessageRetour, type Retour } from "./Indicateurs";
 import { ListeEffectif } from "./ListeEffectif";
 import { OngletConsignes } from "./OngletConsignes";
 import { OngletTactique } from "./OngletTactique";
@@ -23,10 +24,10 @@ export type Onglet = "gestion" | "liste" | "tactique" | "consignes";
 const ONGLETS: readonly Onglet[] = ["gestion", "liste", "tactique", "consignes"];
 
 /**
- * Le module Effectif : deux onglets sur UNE source de données. Les deux
+ * Le module Effectif : quatre onglets sur UNE source de données. Tous
  * reçoivent les mêmes joueurs, lus une seule fois par le serveur ; après une
  * création ou une modification, `router.refresh()` relit cette source et les
- * deux onglets se mettent à jour ensemble, sans rechargement de page.
+ * onglets se mettent à jour ensemble, sans rechargement de page.
  *
  * Passer d'un onglet à l'autre ne demande rien au serveur : c'est un état
  * local, recopié dans l'adresse pour qu'un rafraîchissement retombe au même
@@ -44,8 +45,8 @@ export function ModuleEffectif({
   donnees: DonneesEffectif;
   equipe: Equipe | null;
   composition: Composition | null;
-  /** Les tactiques enregistrées de l'équipe ; `null` tant que la migration 0011 manque. */
-  tactiques: Tactique[] | null;
+  /** Les tactiques enregistrées de l'équipe (D72). */
+  tactiques: Tactique[];
   ongletInitial: Onglet;
   estResponsable: boolean;
   demoPermise: boolean;
@@ -63,14 +64,14 @@ export function ModuleEffectif({
   // ---- La tactique : partagée par les onglets Tactique et Consignes ----
   const tactiqueInitiale = useMemo(
     () =>
-      tactiques?.find((t) => t.active) ??
-      tactiques?.[0] ??
+      tactiques.find((t) => t.active) ??
+      tactiques[0] ??
       tactiqueParDefaut(composition?.formation ?? "4-3-3", textes.tactique.nomParDefaut),
     [tactiques, composition]
   );
   const [reference, setReference] = useState<Tactique>(tactiqueInitiale);
   const [tactique, setTactique] = useState<Tactique>(tactiqueInitiale);
-  const [messageTactique, setMessageTactique] = useState<{ type: "ok" | "erreur"; texte: string } | null>(null);
+  const [messageTactique, setMessageTactique] = useState<Retour | null>(null);
   const [enCoursTactique, demarrerTactique] = useTransition();
   const tactiqueModifiee = JSON.stringify(tactique) !== JSON.stringify(reference);
 
@@ -108,7 +109,7 @@ export function ModuleEffectif({
     demarrerTactique(async () => {
       const resultat = await supprimerTactique(id).catch(() => null);
       if (resultat?.ok === true) {
-        const suivante = (tactiques ?? []).find((t) => t.id !== id) ?? tactiqueParDefaut(tactique.dispositif, textes.tactique.nomParDefaut);
+        const suivante = tactiques.find((t) => t.id !== id) ?? tactiqueParDefaut(tactique.dispositif, textes.tactique.nomParDefaut);
         setTactique(suivante);
         setReference(suivante);
         router.refresh();
@@ -163,7 +164,7 @@ export function ModuleEffectif({
 
   return (
     <>
-      {/* L'équipe, puis les deux onglets. */}
+      {/* L'équipe, puis les quatre onglets. */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {donnees.equipes.length > 0 ? (
           <label className="flex min-w-0 flex-1 items-center gap-2">
@@ -230,10 +231,9 @@ export function ModuleEffectif({
             joueurs={joueursEquipe}
             initiale={composition}
             peutModifier={donnees.equipesEncadrees.includes(equipe.id)}
-            refonteDisponible={donnees.refonteDisponible}
             onOuvrirFiche={setFiche}
             onChangement={signalerChangement}
-            formationImposee={tactiques?.some((t) => t.active) === true ? tactiques.find((t) => t.active)!.dispositif : null}
+            formationImposee={tactiques.find((t) => t.active)?.dispositif ?? null}
           />
         )
       ) : onglet === "tactique" || onglet === "consignes" ? (
@@ -241,13 +241,12 @@ export function ModuleEffectif({
           <p className="panneau text-sm text-secondaire">{textes.module.aucuneEquipe}</p>
         ) : onglet === "tactique" ? (
           <OngletTactique
-            tactiques={tactiques ?? []}
+            tactiques={tactiques}
             courante={tactique}
             setCourante={changerTactique}
             modifiee={tactiqueModifiee}
             joueurParCase={joueurParCase}
             modifiable={encadre}
-            migrationJouee={tactiques !== null}
             enCours={enCoursTactique}
             message={messageTactique}
             onSauver={enregistrerTactique}
@@ -256,7 +255,7 @@ export function ModuleEffectif({
               setMessageTactique(null);
             }}
             onChoisir={(id) => {
-              const choisie = (tactiques ?? []).find((t) => t.id === id);
+              const choisie = tactiques.find((t) => t.id === id);
               if (choisie === undefined) return;
               if (tactiqueModifiee && !window.confirm(textes.module.quitterSansEnregistrer)) return;
               setTactique(choisie);
@@ -279,21 +278,16 @@ export function ModuleEffectif({
               setCourante={changerTactique}
               joueurParCase={joueurParCase}
               modifiable={encadre}
-              migrationJouee={tactiques !== null}
             />
             {encadre && (tactiqueModifiee || messageTactique !== null) ? (
               <div className="barre-enregistrement mt-4" data-test="barre-consignes">
-                {messageTactique === null ? null : (
-                  <p className={`mb-2 text-sm ${messageTactique.type === "ok" ? "text-accent" : "text-erreur"}`} role="alert" data-test="message-tactique">
-                    {messageTactique.texte}
-                  </p>
-                )}
+                <MessageRetour message={messageTactique} classe="mb-2" test="message-tactique" />
                 {tactiqueModifiee ? (
                   <div className="flex gap-2">
                     <button type="button" className="bouton-secondaire flex-1" disabled={enCoursTactique} onClick={() => { setTactique(reference); setMessageTactique(null); }} data-test="annuler-consignes">
                       {textes.tactique.annuler}
                     </button>
-                    <button type="button" className="bouton-principal flex-1" disabled={enCoursTactique || tactiques === null} onClick={() => enregistrerTactique(false)} data-test="sauvegarder-consignes">
+                    <button type="button" className="bouton-principal flex-1" disabled={enCoursTactique} onClick={() => enregistrerTactique(false)} data-test="sauvegarder-consignes">
                       {enCoursTactique ? textes.tactique.sauvegarde : textes.tactique.sauvegarder}
                     </button>
                   </div>
@@ -308,7 +302,6 @@ export function ModuleEffectif({
           equipes={donnees.equipes}
           statuts={statuts}
           estResponsable={estResponsable}
-          refonteDisponible={donnees.refonteDisponible}
           demoPermise={demoPermise}
           onOuvrir={setFiche}
           onCreer={peutCreer ? () => setFiche("nouveau") : null}
@@ -324,7 +317,6 @@ export function ModuleEffectif({
             (element) => estResponsable || donnees.equipesEncadrees.includes(element.id)
           )}
           equipeParDefaut={equipe?.id ?? null}
-          refonteDisponible={donnees.refonteDisponible}
           onFermer={() => setFiche(null)}
         />
       )}

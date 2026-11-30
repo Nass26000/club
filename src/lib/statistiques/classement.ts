@@ -7,14 +7,14 @@
  * passeur ne se comparent pas, et le produit refuse de prétendre le contraire.
  */
 
+import { dansLaListe } from "@/lib/forme";
+
 import type { LigneStat } from "./depot";
 
 export const CLASSEMENTS = ["buteurs", "passes", "minutes", "cartons"] as const;
 export type Classement = (typeof CLASSEMENTS)[number];
 
-export function estClassement(valeur: unknown): valeur is Classement {
-  return typeof valeur === "string" && (CLASSEMENTS as readonly string[]).includes(valeur);
-}
+export const estClassement = dansLaListe(CLASSEMENTS);
 
 /** La valeur qui sert à classer, pour un classement donné. */
 export function valeurClassee(ligne: LigneStat, classement: Classement): number {
@@ -48,23 +48,15 @@ export function classer(
 ): LigneStat[] {
   return lignes
     .filter((ligne) => valeurClassee(ligne, classement) > 0)
-    .sort((a, b) => {
-      const ecart = valeurClassee(b, classement) - valeurClassee(a, classement);
-      if (ecart !== 0) return ecart;
-
-      // Sur les cartons, jouer plus n'est pas une circonstance atténuante qu'on
-      // met en avant : on garde l'ordre alphabétique après le nombre de cartons
-      // rouges, pour ne pas suggérer un classement de la « faute par match ».
-      if (classement === "cartons") {
-        const rouges = b.cartonsRouges - a.cartonsRouges;
-        if (rouges !== 0) return rouges;
-        return a.nom.localeCompare(b.nom, "fr-FR");
-      }
-
-      const matchs = a.matchs - b.matchs;
-      if (matchs !== 0) return matchs;
-      return a.nom.localeCompare(b.nom, "fr-FR");
-    });
+    .sort(
+      (a, b) =>
+        valeurClassee(b, classement) - valeurClassee(a, classement) ||
+        // Sur les cartons, jouer plus n'est pas une circonstance atténuante qu'on
+        // met en avant : on garde l'ordre alphabétique après le nombre de cartons
+        // rouges, pour ne pas suggérer un classement de la « faute par match ».
+        (classement === "cartons" ? b.cartonsRouges - a.cartonsRouges : a.matchs - b.matchs) ||
+        a.nom.localeCompare(b.nom, "fr-FR")
+    );
 }
 
 /**

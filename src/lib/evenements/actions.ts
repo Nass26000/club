@@ -10,7 +10,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { estErreurBase, type CodeErreurBase } from "@/lib/club/erreurs";
+import { codeDe, type CodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 
 import { annulerEvenement, creerEvenement, enregistrerBilan } from "./depot";
@@ -41,10 +41,6 @@ function retour(chemin: string, erreur?: CodeErreurBase, extra?: string): never 
   redirect(parties.length === 0 ? chemin : `${chemin}?${parties.join("&")}`);
 }
 
-function codeDe(souci: unknown): CodeErreurBase {
-  return estErreurBase(souci) ? souci.code : "INATTENDUE";
-}
-
 // ---------------------------------------------------------------------------
 
 export async function creerUnEvenement(donnees: FormData): Promise<void> {
@@ -56,10 +52,12 @@ export async function creerUnEvenement(donnees: FormData): Promise<void> {
   const date = texte(donnees, "date", 10);
   const heure = texte(donnees, "heure", 5);
 
-  if (!estTypeEvenement(brutType) || equipeId.length === 0 || !FORME_DATE.test(date)) {
-    retour("/evenements/nouveau", "EVENEMENT_INVALIDE");
-  }
-  if (heure.length > 0 && !FORME_HEURE.test(heure)) {
+  if (
+    !estTypeEvenement(brutType) ||
+    equipeId.length === 0 ||
+    !FORME_DATE.test(date) ||
+    (heure.length > 0 && !FORME_HEURE.test(heure))
+  ) {
     retour("/evenements/nouveau", "EVENEMENT_INVALIDE");
   }
 
@@ -86,7 +84,6 @@ export async function creerUnEvenement(donnees: FormData): Promise<void> {
       adversaire: adversaire.length > 0 ? adversaire : null,
       domicile,
     });
-
   } catch (souci) {
     retour("/evenements/nouveau", codeDe(souci));
   }

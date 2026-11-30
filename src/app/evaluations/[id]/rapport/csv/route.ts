@@ -10,15 +10,8 @@
  */
 
 import { lireClubActif } from "@/lib/club/session";
-import {
-  lireJournee,
-  listerAteliers,
-  listerJoueursDeLAtelier,
-  listerMesuresDuProtocole,
-  listerTentatives,
-} from "@/lib/evaluation/depot";
-import { construireRapport, trierRapport } from "@/lib/evaluation/rapport";
-import { joueurDansLeGroupe } from "@/lib/evaluation/types";
+import { lireJournee } from "@/lib/evaluation/depot";
+import { rapportsDeLaJournee } from "@/lib/evaluation/fiche";
 import { formaterNombre } from "@/lib/metier";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
@@ -44,9 +37,6 @@ export async function GET(
   const journee = await lireJournee(id, clubId);
   if (journee === null) return new Response(null, { status: 404 });
 
-  const ateliers = await listerAteliers(id);
-  const effectif = await listerJoueursDeLAtelier(clubId);
-
   const lignes: string[] = [
     [
       textes.journees.champLibelle,
@@ -69,37 +59,7 @@ export async function GET(
       .join(";"),
   ];
 
-  for (const atelier of ateliers) {
-    const tentatives = await listerTentatives(atelier.id);
-    const historique = await listerMesuresDuProtocole(atelier.protocoleId);
-    const concernes = effectif.filter((joueur) =>
-      joueurDansLeGroupe(joueur.postes, atelier.groupe)
-    );
-
-    const rapport = trierRapport(
-      construireRapport(
-        concernes.map((joueur) => ({
-          id: joueur.id,
-          nom: joueur.nom,
-          numero: joueur.numero,
-          equipeId: joueur.equipeId,
-        })),
-        tentatives.map((tentative) => ({
-          joueurId: tentative.joueurId,
-          valeur: tentative.valeurBrute,
-          valide: tentative.valide,
-        })),
-        historique,
-        {
-          sens: atelier.sens,
-          erreurType: atelier.erreurType,
-          journeeId: journee.id,
-          dateJournee: journee.date,
-          erreurTypeMesuree: atelier.erreurTypeMesuree,
-        }
-      )
-    );
-
+  for (const { atelier, lignes: rapport } of await rapportsDeLaJournee(clubId, journee)) {
     for (const ligne of rapport) {
       lignes.push(
         [
@@ -117,13 +77,7 @@ export async function GET(
           ligne.rang === null ? "" : String(ligne.rang),
           ligne.rang === null ? "" : String(ligne.effectif),
           ligne.exAequo ? textes.rapport.exAequo : "",
-          ligne.progression === null
-            ? ""
-            : ligne.progression === "progres"
-              ? textes.rapport.progres
-              : ligne.progression === "recul"
-                ? textes.rapport.recul
-                : textes.rapport.incertain,
+          ligne.progression === null ? "" : textes.rapport[ligne.progression],
         ]
           .map(champ)
           .join(";")

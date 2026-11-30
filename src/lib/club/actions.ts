@@ -17,13 +17,14 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { clientServeur } from "@/lib/supabase/serveur";
+import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 
 import { rejoindreClub } from "./depot";
 import { lireErreurBase, type CodeErreurBase } from "./erreurs";
-import { estCategorie, estPerimetre, estRole, type Perimetre, type Role } from "./types";
+import { estCategorie, estRole, type Perimetre, type Role } from "./types";
 
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
+const PARAMETRES = "/club/parametres";
 
 function texte(donnees: FormData, nom: string, longueurMax: number): string {
   const valeur = donnees.get(nom);
@@ -35,21 +36,49 @@ function date(donnees: FormData, nom: string): string | null {
   return FORME_DATE.test(valeur) ? valeur : null;
 }
 
-function role(donnees: FormData, nom: string): Role | null {
-  const valeur = donnees.get(nom);
-  return estRole(valeur) ? valeur : null;
+function role(donnees: FormData): Role {
+  const valeur = donnees.get("role");
+  if (!estRole(valeur)) retour(PARAMETRES, "INATTENDUE");
+  return valeur;
 }
 
 /**
  * Le couple périmètre / équipe doit rester cohérent : « tout le club » sans
- * équipe, « une équipe » avec. La base a la même contrainte, en dur.
+ * équipe, « une équipe » avec. Un responsable administre tout le club : jamais
+ * limité à une équipe. La base a les mêmes contraintes, en dur, et refuserait
+ * l'écriture.
  */
-function perimetreEtEquipe(donnees: FormData): { perimetre: Perimetre; equipeId: string | null } {
-  const brut = donnees.get("perimetre");
-  const perimetre: Perimetre = estPerimetre(brut) ? brut : "club";
+function perimetreEtEquipe(
+  donnees: FormData,
+  roleChoisi: Role
+): { perimetre: Perimetre; equipeId: string | null } {
   const equipe = texte(donnees, "equipeId", 40);
-  if (perimetre === "equipe" && equipe.length > 0) return { perimetre: "equipe", equipeId: equipe };
+  if (roleChoisi !== "responsable" && donnees.get("perimetre") === "equipe" && equipe !== "") {
+    return { perimetre: "equipe", equipeId: equipe };
+  }
   return { perimetre: "club", equipeId: null };
+}
+
+/** Une saison saisie : un libellé, et deux dates dans le bon ordre. */
+function saison(donnees: FormData): { libelle: string; debut: string; fin: string } {
+  const libelle = texte(donnees, "libelle", 60);
+  const debut = date(donnees, "debut");
+  const fin = date(donnees, "fin");
+  if (libelle.length === 0) retour(PARAMETRES, "NOM_DE_SAISON_INVALIDE");
+  if (debut === null || fin === null || fin <= debut) {
+    retour(PARAMETRES, "DATES_DANS_LE_MAUVAIS_ORDRE");
+  }
+  return { libelle, debut, fin };
+}
+
+/** Une équipe saisie : un nom, une catégorie de la liste, une saison facultative. */
+function equipe(donnees: FormData) {
+  const nom = texte(donnees, "nom", 60);
+  const categorie = donnees.get("categorie");
+  if (nom.length === 0) retour(PARAMETRES, "NOM_D_EQUIPE_INVALIDE");
+  if (!estCategorie(categorie)) retour(PARAMETRES, "INATTENDUE");
+  const saisonId = texte(donnees, "saisonId", 40);
+  return { nom, categorie, saisonId: saisonId.length > 0 ? saisonId : null };
 }
 
 /** Un seul chemin de sortie : on revient à l'écran, avec ou sans message. */
@@ -59,6 +88,17 @@ function retour(chemin: string, erreur?: CodeErreurBase, extra?: string): never 
   if (extra !== undefined) parties.push(extra);
   revalidatePath(chemin);
   redirect(parties.length === 0 ? chemin : `${chemin}?${parties.join("&")}`);
+}
+
+/** La fin de toute écriture de E05 : refusée par la base, filtrée, ou faite. */
+function conclure(resultat: {
+  data: unknown[] | null;
+  error: Parameters<typeof lireErreurBase>[0];
+}): never {
+  if (resultat.error !== null) retour(PARAMETRES, lireErreurBase(resultat.error));
+  // Zéro ligne touchée = la RLS a filtré : la personne n'a pas le rôle qu'il faut.
+  if ((resultat.data ?? []).length === 0) retour(PARAMETRES, "ACCES_REFUSE");
+  retour(PARAMETRES);
 }
 
 // ---------------------------------------------------------------------------
@@ -93,8 +133,7 @@ export async function creerClub(donnees: FormData): Promise<void> {
 
   // Le club qu'on vient de créer devient actif de lui-même : c'est le club
   // rejoint le plus récemment, et on y est responsable (S-03, D74).
-
-  retour("/club/parametres");
+  retour(PARAMETRES);
 }
 
 // ---------------------------------------------------------------------------
@@ -104,19 +143,16 @@ export async function creerClub(donnees: FormData): Promise<void> {
 export async function enregistrerClub(donnees: FormData): Promise<void> {
   const clubId = texte(donnees, "clubId", 40);
   const nom = texte(donnees, "nom", 80);
-  if (nom.length === 0) retour("/club/parametres", "NOM_DE_CLUB_INVALIDE");
+  if (nom.length === 0) retour(PARAMETRES, "NOM_DE_CLUB_INVALIDE");
 
   const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("clubs")
-    .update({ nom, ville: texte(donnees, "ville", 80), pays: texte(donnees, "pays", 60) })
-    .eq("id", clubId)
-    .select("id");
-
-  if (error !== null) retour("/club/parametres", lireErreurBase(error));
-  // Zéro ligne modifiée = la RLS a filtré : la personne n'est pas responsable.
-  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
-  retour("/club/parametres");
+  conclure(
+    await supabase
+      .from("clubs")
+      .update({ nom, ville: texte(donnees, "ville", 80), pays: texte(donnees, "pays", 60) })
+      .eq("id", clubId)
+      .select("id")
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -125,53 +161,29 @@ export async function enregistrerClub(donnees: FormData): Promise<void> {
 
 export async function ajouterSaison(donnees: FormData): Promise<void> {
   const clubId = texte(donnees, "clubId", 40);
-  const libelle = texte(donnees, "libelle", 60);
-  const debut = date(donnees, "debut");
-  const fin = date(donnees, "fin");
-
-  if (libelle.length === 0) retour("/club/parametres", "NOM_DE_SAISON_INVALIDE");
-  if (debut === null || fin === null || fin <= debut) {
-    retour("/club/parametres", "DATES_DANS_LE_MAUVAIS_ORDRE");
-  }
+  const { libelle, debut, fin } = saison(donnees);
 
   const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("saisons")
-    .insert({
-      club_id: clubId,
-      libelle,
-      debut,
-      fin,
-      active: donnees.get("active") !== null,
-    })
-    .select("id");
-
-  if (error !== null) retour("/club/parametres", lireErreurBase(error));
-  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
-  retour("/club/parametres");
+  conclure(
+    await supabase
+      .from("saisons")
+      .insert({ club_id: clubId, libelle, debut, fin, active: donnees.get("active") !== null })
+      .select("id")
+  );
 }
 
 export async function enregistrerSaison(donnees: FormData): Promise<void> {
   const saisonId = texte(donnees, "saisonId", 40);
-  const libelle = texte(donnees, "libelle", 60);
-  const debut = date(donnees, "debut");
-  const fin = date(donnees, "fin");
-
-  if (libelle.length === 0) retour("/club/parametres", "NOM_DE_SAISON_INVALIDE");
-  if (debut === null || fin === null || fin <= debut) {
-    retour("/club/parametres", "DATES_DANS_LE_MAUVAIS_ORDRE");
-  }
+  const { libelle, debut, fin } = saison(donnees);
 
   const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("saisons")
-    .update({ libelle, debut, fin })
-    .eq("id", saisonId)
-    .select("id");
-
-  if (error !== null) retour("/club/parametres", lireErreurBase(error));
-  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
-  retour("/club/parametres");
+  conclure(
+    await supabase
+      .from("saisons")
+      .update({ libelle, debut, fin })
+      .eq("id", saisonId)
+      .select("id")
+  );
 }
 
 export async function activerSaison(donnees: FormData): Promise<void> {
@@ -179,15 +191,9 @@ export async function activerSaison(donnees: FormData): Promise<void> {
   const supabase = await clientServeur();
   // Le déclencheur `une_seule_saison_active` désactive l'autre dans la même
   // transaction : l'écran n'a rien à orchestrer.
-  const { data, error } = await supabase
-    .from("saisons")
-    .update({ active: true })
-    .eq("id", saisonId)
-    .select("id");
-
-  if (error !== null) retour("/club/parametres", lireErreurBase(error));
-  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
-  retour("/club/parametres");
+  conclure(
+    await supabase.from("saisons").update({ active: true }).eq("id", saisonId).select("id")
+  );
 }
 
 export async function supprimerSaison(donnees: FormData): Promise<void> {
@@ -195,14 +201,7 @@ export async function supprimerSaison(donnees: FormData): Promise<void> {
   const supabase = await clientServeur();
   // `.select()` sur une suppression : sans lui, une ligne écartée par la RLS
   // ne rend AUCUNE erreur, et l'écran se rechargerait comme si c'était fait.
-  const { data, error } = await supabase
-    .from("saisons")
-    .delete()
-    .eq("id", saisonId)
-    .select("id");
-  if (error !== null) retour("/club/parametres", lireErreurBase(error));
-  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
-  retour("/club/parametres");
+  conclure(await supabase.from("saisons").delete().eq("id", saisonId).select("id"));
 }
 
 // ---------------------------------------------------------------------------
@@ -211,65 +210,35 @@ export async function supprimerSaison(donnees: FormData): Promise<void> {
 
 export async function ajouterEquipe(donnees: FormData): Promise<void> {
   const clubId = texte(donnees, "clubId", 40);
-  const nom = texte(donnees, "nom", 60);
-  const brutCategorie = donnees.get("categorie");
-  if (nom.length === 0) retour("/club/parametres", "NOM_D_EQUIPE_INVALIDE");
-  if (!estCategorie(brutCategorie)) retour("/club/parametres", "INATTENDUE");
-
-  const saisonId = texte(donnees, "saisonId", 40);
+  const { nom, categorie, saisonId } = equipe(donnees);
 
   const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("equipes")
-    .insert({
-      club_id: clubId,
-      nom,
-      categorie: brutCategorie,
-      saison_id: saisonId.length > 0 ? saisonId : null,
-    })
-    .select("id");
-
-  if (error !== null) retour("/club/parametres", lireErreurBase(error));
-  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
-  retour("/club/parametres");
+  conclure(
+    await supabase
+      .from("equipes")
+      .insert({ club_id: clubId, nom, categorie, saison_id: saisonId })
+      .select("id")
+  );
 }
 
 export async function enregistrerEquipe(donnees: FormData): Promise<void> {
   const equipeId = texte(donnees, "equipeId", 40);
-  const nom = texte(donnees, "nom", 60);
-  const brutCategorie = donnees.get("categorie");
-  if (nom.length === 0) retour("/club/parametres", "NOM_D_EQUIPE_INVALIDE");
-  if (!estCategorie(brutCategorie)) retour("/club/parametres", "INATTENDUE");
-
-  const saisonId = texte(donnees, "saisonId", 40);
+  const { nom, categorie, saisonId } = equipe(donnees);
 
   const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("equipes")
-    .update({
-      nom,
-      categorie: brutCategorie,
-      saison_id: saisonId.length > 0 ? saisonId : null,
-    })
-    .eq("id", equipeId)
-    .select("id");
-
-  if (error !== null) retour("/club/parametres", lireErreurBase(error));
-  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
-  retour("/club/parametres");
+  conclure(
+    await supabase
+      .from("equipes")
+      .update({ nom, categorie, saison_id: saisonId })
+      .eq("id", equipeId)
+      .select("id")
+  );
 }
 
 export async function supprimerEquipe(donnees: FormData): Promise<void> {
   const equipeId = texte(donnees, "equipeId", 40);
   const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("equipes")
-    .delete()
-    .eq("id", equipeId)
-    .select("id");
-  if (error !== null) retour("/club/parametres", lireErreurBase(error));
-  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
-  retour("/club/parametres");
+  conclure(await supabase.from("equipes").delete().eq("id", equipeId).select("id"));
 }
 
 // ---------------------------------------------------------------------------
@@ -278,44 +247,24 @@ export async function supprimerEquipe(donnees: FormData): Promise<void> {
 
 export async function enregistrerMembre(donnees: FormData): Promise<void> {
   const adhesionId = texte(donnees, "adhesionId", 40);
-  const nouveauRole = role(donnees, "role");
-  if (nouveauRole === null) retour("/club/parametres", "INATTENDUE");
-
-  const { perimetre, equipeId } = perimetreEtEquipe(donnees);
-  // Un responsable administre tout le club : jamais limité à une équipe.
-  // Même contrainte en base, qui refuserait l'écriture.
-  const perimetreFinal: Perimetre = nouveauRole === "responsable" ? "club" : perimetre;
-  const equipeFinale = perimetreFinal === "equipe" ? equipeId : null;
+  const nouveauRole = role(donnees);
+  const { perimetre, equipeId } = perimetreEtEquipe(donnees, nouveauRole);
   const fin = date(donnees, "fin");
 
   const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("adhesions")
-    .update({
-      role: nouveauRole,
-      perimetre: perimetreFinal,
-      equipe_id: equipeFinale,
-      fin,
-    })
-    .eq("id", adhesionId)
-    .select("id");
-
-  if (error !== null) retour("/club/parametres", lireErreurBase(error));
-  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
-  retour("/club/parametres");
+  conclure(
+    await supabase
+      .from("adhesions")
+      .update({ role: nouveauRole, perimetre, equipe_id: equipeId, fin })
+      .eq("id", adhesionId)
+      .select("id")
+  );
 }
 
 export async function terminerAdhesion(donnees: FormData): Promise<void> {
   const adhesionId = texte(donnees, "adhesionId", 40);
   const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("adhesions")
-    .delete()
-    .eq("id", adhesionId)
-    .select("id");
-  if (error !== null) retour("/club/parametres", lireErreurBase(error));
-  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
-  retour("/club/parametres");
+  conclure(await supabase.from("adhesions").delete().eq("id", adhesionId).select("id"));
 }
 
 // ---------------------------------------------------------------------------
@@ -324,46 +273,37 @@ export async function terminerAdhesion(donnees: FormData): Promise<void> {
 
 export async function creerInvitation(donnees: FormData): Promise<void> {
   const clubId = texte(donnees, "clubId", 40);
-  const rolePropose = role(donnees, "role");
-  if (rolePropose === null) retour("/club/parametres", "INATTENDUE");
-
-  const { perimetre, equipeId } = perimetreEtEquipe(donnees);
-  const perimetreFinal: Perimetre = rolePropose === "responsable" ? "club" : perimetre;
-  const equipeFinale = perimetreFinal === "equipe" ? equipeId : null;
+  const rolePropose = role(donnees);
+  const { perimetre, equipeId } = perimetreEtEquipe(donnees, rolePropose);
   const email = texte(donnees, "email", 180);
+  const auteur = await personneConnectee();
 
   const supabase = await clientServeur();
-  const { data: utilisateur } = await supabase.auth.getUser();
-
-  const { data, error } = await supabase
-    .from("invitations")
-    .insert({
-      club_id: clubId,
-      role: rolePropose,
-      perimetre: perimetreFinal,
-      equipe_id: equipeFinale,
-      email: email.length > 0 ? email : null,
-      cree_par: utilisateur.user?.id ?? null,
-    })
-    .select("id");
-
-  if (error !== null) retour("/club/parametres", lireErreurBase(error));
-  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
-  retour("/club/parametres");
+  conclure(
+    await supabase
+      .from("invitations")
+      .insert({
+        club_id: clubId,
+        role: rolePropose,
+        perimetre,
+        equipe_id: equipeId,
+        email: email.length > 0 ? email : null,
+        cree_par: auteur?.id ?? null,
+      })
+      .select("id")
+  );
 }
 
 export async function revoquerInvitation(donnees: FormData): Promise<void> {
   const invitationId = texte(donnees, "invitationId", 40);
   const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("invitations")
-    .update({ revoquee_le: new Date().toISOString() })
-    .eq("id", invitationId)
-    .select("id");
-
-  if (error !== null) retour("/club/parametres", lireErreurBase(error));
-  if ((data ?? []).length === 0) retour("/club/parametres", "ACCES_REFUSE");
-  retour("/club/parametres");
+  conclure(
+    await supabase
+      .from("invitations")
+      .update({ revoquee_le: new Date().toISOString() })
+      .eq("id", invitationId)
+      .select("id")
+  );
 }
 
 // ---------------------------------------------------------------------------

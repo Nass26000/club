@@ -4,8 +4,15 @@ import { carteEnTexte, lignesDeLaCarte } from "@/lib/evaluation/carte";
 import { listerDimensionsDuClub } from "@/lib/evaluation/depot";
 import { lireResultatsDuJoueur, type ResultatJoueur } from "@/lib/evaluation/fiche";
 import { couverture, profilParDimension, type LigneProfil } from "@/lib/evaluation/profil";
-import { formaterMesure, formaterNombre } from "@/lib/metier";
+import { formaterMesure, formaterNombre, type LectureProgression } from "@/lib/metier";
 import { textes } from "@/textes/fr";
+
+/** La couleur et le mot de chaque lecture de progression (2 × l'erreur type). */
+const PROGRESSION: Record<LectureProgression, { classe: string; texte: string }> = {
+  progres: { classe: "text-accent", texte: textes.rapport.progres },
+  recul: { classe: "text-erreur", texte: textes.rapport.recul },
+  incertain: { classe: "text-incertain", texte: textes.rapport.incertain },
+};
 
 /**
  * E12 individuel — les résultats d'un joueur sur sa fiche, et XI-02 — sa carte.
@@ -143,20 +150,10 @@ export async function ResultatsEvaluation({
                 </p>
               ) : (
                 <p
-                  className={`mt-2 text-sm ${
-                    resultat.progression === "progres"
-                      ? "text-accent"
-                      : resultat.progression === "recul"
-                        ? "text-erreur"
-                        : "text-incertain"
-                  }`}
+                  className={`mt-2 text-sm ${PROGRESSION[resultat.progression].classe}`}
                   data-test="progression"
                 >
-                  {resultat.progression === "progres"
-                    ? textes.rapport.progres
-                    : resultat.progression === "recul"
-                      ? textes.rapport.recul
-                      : textes.rapport.incertain}
+                  {PROGRESSION[resultat.progression].texte}
                   {resultat.ecart === null
                     ? ""
                     : ` · ${formaterNombre(resultat.ecart, resultat.atelier.decimales)} ${

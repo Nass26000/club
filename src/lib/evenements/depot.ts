@@ -6,7 +6,7 @@
  * la RLS décide de ce qu'on a le droit de voir.
  */
 
-import { ErreurBase, lireErreurBase, tableAbsente } from "@/lib/club/erreurs";
+import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 import type { Evenement, TypeEvenement } from "./types";
@@ -31,12 +31,6 @@ type LigneEvenement = {
 const COLONNES_EVENEMENT =
   "id, club_id, equipe_id, type, date, heure, lieu, objectif, bilan, " +
   "adversaire, domicile, score_pour, score_contre, annule_le";
-
-function leverSiErreur(erreur: Parameters<typeof lireErreurBase>[0]): void {
-  if (erreur === null) return;
-  if (tableAbsente(erreur)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  throw new ErreurBase(lireErreurBase(erreur));
-}
 
 async function nomsDesEquipes(clubId: string): Promise<Map<string, string>> {
   const supabase = await clientServeur();
@@ -120,17 +114,11 @@ export async function lireEvenement(
 // Écritures
 // ---------------------------------------------------------------------------
 
-export type ChampsEvenement = {
-  equipeId: string;
-  type: TypeEvenement;
-  date: string;
-  heure: string | null;
-  lieu: string | null;
-  objectif: string | null;
-  adversaire: string | null;
-  /** Match à domicile, à l'extérieur, ou non précisé. Toujours `null` pour une séance. */
-  domicile: boolean | null;
-};
+/** Pour une séance, `adversaire` et `domicile` partent à `null` (voir `creerEvenement`). */
+export type ChampsEvenement = Omit<
+  Evenement,
+  "id" | "clubId" | "equipeNom" | "bilan" | "scorePour" | "scoreContre" | "annuleLe"
+>;
 
 export async function creerEvenement(
   clubId: string,

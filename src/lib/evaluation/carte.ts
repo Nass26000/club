@@ -11,10 +11,11 @@
  */
 
 import { formaterDate } from "@/lib/affichage";
-import { formaterMesure } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 
 import type { ResultatJoueur } from "./fiche";
+import { plusRecenteParCle } from "./profil";
+import { mesureDeLAtelier } from "./rapport";
 
 export type LigneCarte = {
   intitule: string;
@@ -31,26 +32,13 @@ export type LigneCarte = {
  * comparer ce qui ne se compare pas (EVAL-F02). Chacune garde la sienne.
  */
 export function lignesDeLaCarte(resultats: readonly ResultatJoueur[]): LigneCarte[] {
-  const parProtocole = new Map<string, ResultatJoueur>();
-
-  for (const resultat of resultats) {
-    if (!Number.isFinite(resultat.valeur)) continue;
-    const deja = parProtocole.get(resultat.atelier.protocoleId);
-    if (deja === undefined || deja.journee.date < resultat.journee.date) {
-      parProtocole.set(resultat.atelier.protocoleId, resultat);
-    }
-  }
+  const parProtocole = plusRecenteParCle(resultats, (resultat) => resultat.atelier.protocoleId);
 
   return [...parProtocole.values()]
     .sort((a, b) => a.atelier.protocoleNom.localeCompare(b.atelier.protocoleNom, "fr-FR"))
     .map((resultat) => ({
       intitule: `${resultat.atelier.protocoleNom} (${textes.protocoles.version} ${resultat.atelier.protocoleVersion})`,
-      mesure: formaterMesure(
-        resultat.valeur,
-        resultat.atelier.unite,
-        resultat.atelier.erreurType,
-        resultat.atelier.decimales
-      ),
+      mesure: mesureDeLAtelier(resultat.valeur, resultat.atelier),
       journee: formaterDate(resultat.journee.date),
       margeEstimee: !resultat.atelier.erreurTypeMesuree,
     }));

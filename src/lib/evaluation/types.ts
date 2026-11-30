@@ -6,6 +6,7 @@
  * marge d'erreur. C'est la colonne vertébrale du produit (CLAUDE.md).
  */
 
+import { dansLaListe } from "@/lib/forme";
 import type { Poste } from "@/lib/joueurs/types";
 
 export const SENS = ["plus_haut", "plus_bas"] as const;
@@ -119,29 +120,12 @@ export type RangJoueur = {
   exAequo: boolean;
 };
 
-export function estSens(valeur: unknown): valeur is Sens {
-  return typeof valeur === "string" && (SENS as readonly string[]).includes(valeur);
-}
-
-export function estMethode(valeur: unknown): valeur is Methode {
-  return typeof valeur === "string" && (METHODES as readonly string[]).includes(valeur);
-}
-
-export function estTypeJournee(valeur: unknown): valeur is TypeJournee {
-  return typeof valeur === "string" && (TYPES_JOURNEE as readonly string[]).includes(valeur);
-}
-
-export function estStatutJournee(valeur: unknown): valeur is StatutJournee {
-  return typeof valeur === "string" && (STATUTS_JOURNEE as readonly string[]).includes(valeur);
-}
-
-export function estGroupe(valeur: unknown): valeur is Groupe {
-  return typeof valeur === "string" && (GROUPES as readonly string[]).includes(valeur);
-}
-
-export function estSource(valeur: unknown): valeur is Source {
-  return typeof valeur === "string" && (SOURCES as readonly string[]).includes(valeur);
-}
+export const estSens = dansLaListe(SENS);
+export const estMethode = dansLaListe(METHODES);
+export const estTypeJournee = dansLaListe(TYPES_JOURNEE);
+export const estStatutJournee = dansLaListe(STATUTS_JOURNEE);
+export const estGroupe = dansLaListe(GROUPES);
+export const estSource = dansLaListe(SOURCES);
 
 /**
  * Quels postes composent un atelier (EVAL-F01).

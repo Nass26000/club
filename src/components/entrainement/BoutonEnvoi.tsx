@@ -10,19 +10,17 @@ import { useFormStatus } from "react-dom";
 export function BoutonEnvoi({
   libelle,
   libelleEnCours,
-  className = "bouton-principal",
   dataTest,
 }: {
   libelle: string;
   libelleEnCours: string;
-  className?: string;
   dataTest?: string;
 }) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
-      className={className}
+      className="bouton-principal"
       disabled={pending}
       aria-busy={pending}
       data-test={dataTest}

@@ -17,8 +17,7 @@ export type Onglet = {
  * l'application : chaque écran était une colonne de panneaux sans repère, et on
  * ne savait jamais ce qu'il y avait à côté.
  *
- * Les sous-onglets défilent horizontalement sur un téléphone plutôt que de
- * passer à la ligne : la rangée reste une rangée, comme sur la capture.
+ * Les sous-onglets défilent horizontalement (`RangeeOnglets`).
  */
 export function EnTeteModule({
   module,
@@ -52,34 +51,57 @@ export function EnTeteModule({
       )}
 
       {onglets.length === 0 ? null : (
-        <nav
-          className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1"
-          data-test="onglets-module"
-        >
-          {onglets.map((onglet) =>
-            onglet.actif === true ? (
-              <span
-                key={onglet.href}
-                className="shrink-0 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-fond"
-                data-test="onglet-actif"
-                aria-current="page"
-              >
-                {onglet.libelle}
-              </span>
-            ) : (
-              <Link
-                key={onglet.href}
-                href={onglet.href}
-                className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-secondaire"
-                data-test="onglet"
-              >
-                {onglet.libelle}
-              </Link>
-            )
-          )}
-        </nav>
+        <RangeeOnglets
+          marge="mt-4"
+          onglets={onglets}
+          tests={{ rangee: "onglets-module", actif: "onglet-actif", lien: "onglet" }}
+        />
       )}
     </header>
+  );
+}
+
+/**
+ * Une rangée d'onglets. Elle défile horizontalement sur un téléphone plutôt que
+ * de passer à la ligne : la rangée reste une rangée, comme sur la capture.
+ */
+export function RangeeOnglets({
+  onglets,
+  marge,
+  tests,
+}: {
+  onglets: readonly Onglet[];
+  marge: string;
+  /** Les `data-test` de la rangée, de l'onglet actif et des autres onglets. */
+  tests: { rangee: string; actif: string; lien: string };
+}) {
+  return (
+    <nav
+      className={`-mx-4 ${marge} flex gap-2 overflow-x-auto px-4 pb-1`}
+      data-test={tests.rangee}
+    >
+      {onglets.map((onglet) =>
+        onglet.actif === true ? (
+          <span
+            key={onglet.href}
+            className="shrink-0 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-fond"
+            data-test={tests.actif}
+            aria-current="page"
+          >
+            {onglet.libelle}
+          </span>
+        ) : (
+          <Link
+            key={onglet.href}
+            href={onglet.href}
+            className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-secondaire"
+            data-test={tests.lien}
+          >
+            {onglet.libelle}
+          </Link>
+        )
+      )}
+    </nav>
   );
 }
 

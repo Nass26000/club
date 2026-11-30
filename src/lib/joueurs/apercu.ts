@@ -21,6 +21,7 @@ import { listerDimensionsDuClub } from "@/lib/evaluation/depot";
 import { lireResultatsDuJoueur } from "@/lib/evaluation/fiche";
 import { couverture, profilParDimension } from "@/lib/evaluation/profil";
 import { lireTempsDeJeu, type TempsDeJeu } from "@/lib/evenements/feuille";
+import { estIdentifiant } from "@/lib/forme";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 import { journaliserAccesFiche } from "./depot";
@@ -48,10 +49,8 @@ export type ApercuJoueur = {
   tempsDeJeu: TempsDeJeu | null;
 };
 
-const IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
-
 export async function lireApercuJoueur(joueurId: string): Promise<ApercuJoueur | null> {
-  if (typeof joueurId !== "string" || !IDENTIFIANT.test(joueurId)) return null;
+  if (!estIdentifiant(joueurId)) return null;
 
   const { clubId } = await lireClubActif();
   if (clubId === null) return null;
@@ -81,7 +80,7 @@ export async function lireApercuJoueur(joueurId: string): Promise<ApercuJoueur |
  * dix minutes (ni celle du titulaire sur sa propre fiche).
  */
 export async function noterOuverture(joueurId: string): Promise<void> {
-  if (typeof joueurId !== "string" || !IDENTIFIANT.test(joueurId)) return;
+  if (!estIdentifiant(joueurId)) return;
   await journaliserAccesFiche(joueurId);
 }
 

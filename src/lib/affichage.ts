@@ -8,6 +8,7 @@ import type {
   StatutJournee,
   TypeJournee,
 } from "@/lib/evaluation/types";
+import type { Evenement } from "@/lib/evenements/types";
 import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 
@@ -42,7 +43,8 @@ export function formaterPourcentage(valeur: number | null): string {
   return `${formaterNombre(valeur, 0)} %`;
 }
 
-const MOIS = [
+/** Les mois, en français : dates, onglets et titre du calendrier. */
+export const MOIS = [
   "janvier",
   "février",
   "mars",
@@ -55,7 +57,7 @@ const MOIS = [
   "octobre",
   "novembre",
   "décembre",
-];
+] as const;
 
 /** « 1998-03-12 » devient « 12 mars 1998 ». Pas d'Intl : même rendu partout. */
 export function formaterDate(iso: string): string {
@@ -73,7 +75,7 @@ export function formaterDate(iso: string): string {
 export function formaterHorodatage(iso: string): string {
   const instant = new Date(iso);
   if (Number.isNaN(instant.getTime())) return iso;
-  const parties = new Intl.DateTimeFormat("fr-FR", {
+  return new Intl.DateTimeFormat("fr-FR", {
     timeZone: "Europe/Paris",
     day: "numeric",
     month: "long",
@@ -81,7 +83,6 @@ export function formaterHorodatage(iso: string): string {
     hour: "2-digit",
     minute: "2-digit",
   }).format(instant);
-  return parties;
 }
 
 export function ageEnAnnees(dateNaissanceIso: string, aujourdhuiIso: string): number {
@@ -93,6 +94,14 @@ export function ageEnAnnees(dateNaissanceIso: string, aujourdhuiIso: string): nu
     age--;
   }
   return age;
+}
+
+/** « Match contre Lyon », « Entraînement » : le titre d'un événement. */
+export function titreEvenement(evenement: Pick<Evenement, "type" | "adversaire">): string {
+  const type = evenement.type === "match" ? textes.evenements.match : textes.evenements.seance;
+  return evenement.adversaire === null
+    ? type
+    : `${type} ${textes.evenements.contre} ${evenement.adversaire}`;
 }
 
 // --- Centre d'évaluation ---------------------------------------------------

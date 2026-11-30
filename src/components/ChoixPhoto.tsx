@@ -1,8 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
-import { changerPhoto, retirerPhoto } from "@/lib/joueurs/actions";
+import { enleverPhoto, envoyerPhoto, type Resultat } from "@/lib/effectif/actions";
 import { textes } from "@/textes/fr";
 
 /** Côté du carré envoyé : assez net pour la fenêtre joueur, léger à charger. */
@@ -17,9 +18,26 @@ const COTE = 512;
  * dans l'effectif aussi.
  */
 export function ChoixPhoto({ joueurId, aUnePhoto }: { joueurId: string; aUnePhoto: boolean }) {
+  const router = useRouter();
   const champ = useRef<HTMLInputElement>(null);
   const [enCours, demarrer] = useTransition();
   const [illisible, setIllisible] = useState(false);
+
+  /**
+   * La fiche se recharge ensuite à l'adresse qui porte le bandeau (« photo
+   * enregistrée » ou « retirée ») ou le message d'erreur (`?erreur=…`). La
+   * navigation reste dans la transition : le bouton dit « Envoi… » jusqu'au bout.
+   */
+  function suivre(resultat: Resultat, succes: string, siInvalide: string) {
+    const adresse = resultat.ok
+      ? `/joueurs/${joueurId}?${succes}`
+      : resultat.code === "AUCUN_CLUB_ACTIF"
+        ? "/accueil"
+        : resultat.code === "SAISIE_INVALIDE"
+          ? siInvalide
+          : `/joueurs/${joueurId}?erreur=${resultat.code}`;
+    demarrer(() => router.push(adresse));
+  }
 
   async function envoyer(fichier: File) {
     setIllisible(false);
@@ -31,7 +49,8 @@ export function ChoixPhoto({ joueurId, aUnePhoto }: { joueurId: string; aUnePhot
     const donnees = new FormData();
     donnees.set("joueurId", joueurId);
     donnees.set("photo", image, "photo");
-    demarrer(() => changerPhoto(donnees));
+    const siInvalide = `/joueurs/${joueurId}?erreur=FICHE_JOUEUR_INVALIDE`;
+    demarrer(async () => suivre(await envoyerPhoto(donnees), "photo=1", siInvalide));
   }
 
   return (
@@ -69,11 +88,11 @@ export function ChoixPhoto({ joueurId, aUnePhoto }: { joueurId: string; aUnePhot
             type="button"
             className="bouton-secondaire px-3 py-2 text-sm text-secondaire"
             disabled={enCours}
-            onClick={() => {
-              const donnees = new FormData();
-              donnees.set("joueurId", joueurId);
-              demarrer(() => retirerPhoto(donnees));
-            }}
+            onClick={() =>
+              demarrer(async () =>
+                suivre(await enleverPhoto(joueurId), "photo=0", "/effectif?erreur=ACCES_REFUSE")
+              )
+            }
             data-test="retirer-photo"
           >
             {textes.fiche.photoRetirer}

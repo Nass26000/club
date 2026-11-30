@@ -7,7 +7,7 @@
  * calcule une note : il n'y en a pas.
  */
 
-import { ErreurBase, lireErreurBase, tableAbsente } from "@/lib/club/erreurs";
+import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 
 import {
@@ -118,11 +118,13 @@ function enNombre(valeur: string | number): number {
   return typeof valeur === "number" ? valeur : Number(valeur);
 }
 
-function leverSiErreur(erreur: Parameters<typeof lireErreurBase>[0]): void {
-  if (erreur === null) return;
-  if (tableAbsente(erreur)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  throw new ErreurBase(lireErreurBase(erreur));
-}
+/** Ce qu'on attend d'une écriture une fois la table choisie : `.from("…").update({…})`… */
+type Base = Awaited<ReturnType<typeof clientServeur>>;
+type Reponse<T> = PromiseLike<{ data: T | null; error: Parameters<typeof leverSiErreur>[0] }>;
+type Ecriture = {
+  eq(colonne: "id", valeur: string): { select(colonnes: "id"): Reponse<unknown[]> };
+};
+type Insertion = { select(colonnes: "id"): { single(): Reponse<{ id: string }> } };
 
 /**
  * Une écriture qui ne touche AUCUNE ligne est un refus, pas un succès.
@@ -133,15 +135,21 @@ function leverSiErreur(erreur: Parameters<typeof lireErreurBase>[0]): void {
  * « Enregistré ». Un éducateur voyait sa correction acceptée alors que rien
  * n'avait bougé — et rien n'entrait dans le journal d'audit non plus.
  *
- * Toutes les écritures de ce dépôt demandent donc leur ligne en retour et
- * passent par ici.
+ * Toutes les modifications et suppressions de ce dépôt passent donc par ici :
+ * la ligne `id` est demandée en retour, et son absence est un refus.
  */
-function exigerUneLigne(
-  erreur: Parameters<typeof lireErreurBase>[0],
-  lignes: { id: string }[] | null
-): void {
-  leverSiErreur(erreur);
-  if ((lignes ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
+async function ecrireUneLigne(id: string, ecriture: (base: Base) => Ecriture): Promise<void> {
+  const { data, error } = await ecriture(await clientServeur()).eq("id", id).select("id");
+  leverSiErreur(error);
+  if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
+}
+
+/** Insère une ligne et rend son identifiant. */
+async function insererUneLigne(ecriture: (base: Base) => Insertion): Promise<string> {
+  const { data, error } = await ecriture(await clientServeur()).select("id").single();
+  leverSiErreur(error);
+  if (data === null) throw new ErreurBase("INATTENDUE");
+  return data.id;
 }
 
 function enProtocole(ligne: LigneProtocole): Protocole {
@@ -281,13 +289,17 @@ export async function lireProtocole(id: string, clubId: string): Promise<Protoco
   return data === null ? null : enProtocole(data);
 }
 
-export async function creerProtocole(clubId: string, saisie: SaisieProtocole): Promise<string> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("protocoles")
-    .insert({
+/** Un nouveau test (version 1), ou la version suivante d'un test qui a servi. */
+export async function creerProtocole(
+  clubId: string,
+  saisie: SaisieProtocole,
+  version = 1
+): Promise<string> {
+  return insererUneLigne((base) =>
+    base.from("protocoles").insert({
       club_id: clubId,
       nom: saisie.nom,
+      version,
       dimension: saisie.dimension,
       unite: saisie.unite,
       sens: saisie.sens,
@@ -299,19 +311,12 @@ export async function creerProtocole(clubId: string, saisie: SaisieProtocole): P
       materiel: saisie.materiel,
       consignes: saisie.consignes,
     })
-    .select("id")
-    .single<{ id: string }>();
-
-  leverSiErreur(error);
-  if (data === null) throw new ErreurBase("INATTENDUE");
-  return data.id;
+  );
 }
 
 export async function modifierProtocole(id: string, saisie: SaisieProtocole): Promise<void> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("protocoles")
-    .update({
+  await ecrireUneLigne(id, (base) =>
+    base.from("protocoles").update({
       nom: saisie.nom,
       dimension: saisie.dimension,
       unite: saisie.unite,
@@ -324,11 +329,7 @@ export async function modifierProtocole(id: string, saisie: SaisieProtocole): Pr
       materiel: saisie.materiel,
       consignes: saisie.consignes,
     })
-    .eq("id", id)
-    .select("id")
-    .returns<{ id: string }[]>();
-
-  exigerUneLigne(error, data);
+  );
 }
 
 /**
@@ -343,57 +344,19 @@ export async function creerVersionSuivante(id: string, clubId: string): Promise<
   const source = await lireProtocole(id, clubId);
   if (source === null) throw new ErreurBase("ACCES_REFUSE");
 
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("protocoles")
-    .insert({
-      club_id: clubId,
-      nom: source.nom,
-      version: source.version + 1,
-      dimension: source.dimension,
-      materiel: source.materiel,
-      consignes: source.consignes,
-      nb_tentatives: source.nbTentatives,
-      unite: source.unite,
-      sens: source.sens,
-      methode: source.methode,
-      decimales: source.decimales,
-      erreur_type: source.erreurType,
-      erreur_type_mesuree: source.erreurTypeMesuree,
-    })
-    .select("id")
-    .single<{ id: string }>();
-
-  leverSiErreur(error);
-  if (data === null) throw new ErreurBase("INATTENDUE");
+  const nouvelle = await creerProtocole(clubId, source, source.version + 1);
 
   // L'ancienne version se ferme en désignant celle qui la remplace. Si cette
   // écriture échoue, la nouvelle version existe quand même : c'est le bon sens
   // de l'échec — une version en trop se voit, une version perdue non.
-  await fermerProtocole(id, data.id);
-  return data.id;
+  await fermerProtocole(id, nouvelle);
+  return nouvelle;
 }
 
 export async function fermerProtocole(id: string, remplacePar: string): Promise<void> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("protocoles")
-    .update({ verrouille: true, remplace_par: remplacePar })
-    .eq("id", id)
-    .select("id")
-    .returns<{ id: string }[]>();
-  exigerUneLigne(error, data);
-}
-
-export async function verrouillerProtocole(id: string, verrouille: boolean): Promise<void> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("protocoles")
-    .update({ verrouille })
-    .eq("id", id)
-    .select("id")
-    .returns<{ id: string }[]>();
-  exigerUneLigne(error, data);
+  await ecrireUneLigne(id, (base) =>
+    base.from("protocoles").update({ verrouille: true, remplace_par: remplacePar })
+  );
 }
 
 /**
@@ -404,25 +367,13 @@ export async function verrouillerProtocole(id: string, verrouille: boolean): Pro
  * que ce serait présenter une estimation comme un étalonnage (EVAL-F06).
  */
 export async function mesurerErreurType(id: string, erreurType: number): Promise<void> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("protocoles")
-    .update({ erreur_type: erreurType, erreur_type_mesuree: true })
-    .eq("id", id)
-    .select("id")
-    .returns<{ id: string }[]>();
-  exigerUneLigne(error, data);
+  await ecrireUneLigne(id, (base) =>
+    base.from("protocoles").update({ erreur_type: erreurType, erreur_type_mesuree: true })
+  );
 }
 
 export async function supprimerProtocole(id: string): Promise<void> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("protocoles")
-    .delete()
-    .eq("id", id)
-    .select("id")
-    .returns<{ id: string }[]>();
-  exigerUneLigne(error, data);
+  await ecrireUneLigne(id, (base) => base.from("protocoles").delete());
 }
 
 // ---------------------------------------------------------------------------
@@ -467,10 +418,8 @@ export async function lireJournee(id: string, clubId: string): Promise<Journee |
 }
 
 export async function creerJournee(clubId: string, saisie: SaisieJournee): Promise<string> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("journees_eval")
-    .insert({
+  return insererUneLigne((base) =>
+    base.from("journees_eval").insert({
       club_id: clubId,
       libelle: saisie.libelle,
       date: saisie.date,
@@ -478,29 +427,19 @@ export async function creerJournee(clubId: string, saisie: SaisieJournee): Promi
       lieu: saisie.lieu,
       conditions: saisie.conditions,
     })
-    .select("id")
-    .single<{ id: string }>();
-
-  leverSiErreur(error);
-  if (data === null) throw new ErreurBase("INATTENDUE");
-  return data.id;
+  );
 }
 
 export async function modifierJournee(id: string, saisie: SaisieJournee): Promise<void> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("journees_eval")
-    .update({
+  await ecrireUneLigne(id, (base) =>
+    base.from("journees_eval").update({
       libelle: saisie.libelle,
       date: saisie.date,
       type: saisie.type,
       lieu: saisie.lieu,
       conditions: saisie.conditions,
     })
-    .eq("id", id)
-    .select("id")
-    .returns<{ id: string }[]>();
-  exigerUneLigne(error, data);
+  );
 }
 
 /**
@@ -509,14 +448,7 @@ export async function modifierJournee(id: string, saisie: SaisieJournee): Promis
  * c'est la trace de « à partir de quand les joueurs ont vu leurs résultats ».
  */
 export async function changerStatutJournee(id: string, statut: StatutJournee): Promise<void> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("journees_eval")
-    .update({ statut })
-    .eq("id", id)
-    .select("id")
-    .returns<{ id: string }[]>();
-  exigerUneLigne(error, data);
+  await ecrireUneLigne(id, (base) => base.from("journees_eval").update({ statut }));
 }
 
 /**
@@ -534,13 +466,7 @@ export async function supprimerJournee(id: string): Promise<void> {
   const { error: erreurAteliers } = await supabase.from("ateliers").delete().eq("journee_id", id);
   leverSiErreur(erreurAteliers);
 
-  const { data, error } = await supabase
-    .from("journees_eval")
-    .delete()
-    .eq("id", id)
-    .select("id")
-    .returns<{ id: string }[]>();
-  exigerUneLigne(error, data);
+  await ecrireUneLigne(id, (base) => base.from("journees_eval").delete());
 }
 
 // ---------------------------------------------------------------------------
@@ -640,16 +566,11 @@ export async function creerAtelier(
   protocoleId: string,
   groupe: Groupe
 ): Promise<string> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("ateliers")
-    .insert({ club_id: clubId, journee_id: journeeId, protocole_id: protocoleId, groupe })
-    .select("id")
-    .single<{ id: string }>();
-
-  leverSiErreur(error);
-  if (data === null) throw new ErreurBase("INATTENDUE");
-  return data.id;
+  return insererUneLigne((base) =>
+    base
+      .from("ateliers")
+      .insert({ club_id: clubId, journee_id: journeeId, protocole_id: protocoleId, groupe })
+  );
 }
 
 /**
@@ -671,14 +592,7 @@ export async function nommerEvaluateur(
 }
 
 export async function supprimerAtelier(id: string): Promise<void> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("ateliers")
-    .delete()
-    .eq("id", id)
-    .select("id")
-    .returns<{ id: string }[]>();
-  exigerUneLigne(error, data);
+  await ecrireUneLigne(id, (base) => base.from("ateliers").delete());
 }
 
 /** Les entraîneurs du club, pour choisir qui tient l'atelier. */
@@ -760,18 +674,13 @@ export async function corrigerTentative(
   valide: boolean,
   motifInvalide: string | null
 ): Promise<void> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("tentatives")
-    .update({
+  await ecrireUneLigne(id, (base) =>
+    base.from("tentatives").update({
       valeur_brute: valeur,
       valide,
       motif_invalide: valide ? null : motifInvalide,
     })
-    .eq("id", id)
-    .select("id")
-    .returns<{ id: string }[]>();
-  exigerUneLigne(error, data);
+  );
 }
 
 export async function supprimerTentative(id: string): Promise<void> {
@@ -791,13 +700,7 @@ export async function supprimerTentative(id: string): Promise<void> {
     .eq("tentative_id", id);
   leverSiErreur(erreurVideo);
 
-  const { data, error } = await supabase
-    .from("tentatives")
-    .delete()
-    .eq("id", id)
-    .select("id")
-    .returns<{ id: string }[]>();
-  exigerUneLigne(error, data);
+  await ecrireUneLigne(id, (base) => base.from("tentatives").delete());
 }
 
 /**
@@ -950,50 +853,6 @@ export async function lireRang(atelierId: string, joueurId: string): Promise<Ran
   const ligne = lignes[0];
   if (ligne === undefined) return null;
   return { rang: ligne.rang, effectif: ligne.effectif, exAequo: ligne.ex_aequo };
-}
-
-/** Toutes les mesures valides d'un joueur, journée par journée (historique E12). */
-export async function listerMesuresDuJoueur(
-  clubId: string,
-  joueurId: string
-): Promise<
-  {
-    tentative: Tentative;
-    atelier: Atelier;
-    journee: Journee;
-  }[]
-> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("tentatives")
-    .select(COLONNES_TENTATIVE)
-    .eq("joueur_id", joueurId)
-    .order("horodatage", { ascending: true })
-    .returns<LigneTentative[]>();
-
-  if (tableAbsente(error)) return [];
-  leverSiErreur(error);
-
-  const tentatives = (data ?? []).map(enTentative);
-  if (tentatives.length === 0) return [];
-
-  const { journees } = await listerJournees(clubId);
-  const parJournee = new Map(journees.map((journee) => [journee.id, journee]));
-
-  const ateliers = new Map<string, Atelier>();
-  for (const journee of journees) {
-    for (const atelier of await listerAteliers(journee.id)) {
-      ateliers.set(atelier.id, atelier);
-    }
-  }
-
-  return tentatives.flatMap((tentative) => {
-    const atelier = ateliers.get(tentative.atelierId);
-    if (atelier === undefined) return [];
-    const journee = parJournee.get(atelier.journeeId);
-    if (journee === undefined) return [];
-    return [{ tentative, atelier, journee }];
-  });
 }
 
 /**

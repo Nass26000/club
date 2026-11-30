@@ -7,6 +7,8 @@
  * jamais deux listes qui divergent.
  */
 
+import { dansLaListe } from "@/lib/forme";
+
 export const POSTES = ["gardien", "defenseur", "milieu", "attaquant"] as const;
 export type Poste = (typeof POSTES)[number];
 
@@ -53,13 +55,6 @@ export type Rattachement = {
 export type ResumeJoueur = {
   joueur: Joueur;
   equipes: { id: string; nom: string }[];
-  /**
-   * Faux tant qu'aucun test n'est validé : la fiche dit « non évalué » (T07).
-   * À ce palier, c'est faux pour tout le monde — les protocoles et les mesures
-   * arrivent au Palier 5. Le champ existe déjà pour que l'écran soit juste
-   * le jour où ils arriveront.
-   */
-  evalue: boolean;
   /** Un autre joueur de la même équipe porte le même numéro. */
   numeroEnDoublon: boolean;
 };
@@ -67,7 +62,6 @@ export type ResumeJoueur = {
 export type FicheJoueur = {
   joueur: Joueur;
   rattachements: Rattachement[];
-  evalue: boolean;
   numeroEnDoublon: boolean;
   /** La personne connectée a-t-elle le droit de modifier cette fiche ? */
   peutModifier: boolean;
@@ -91,13 +85,8 @@ export type ChampsJoueur = {
   consentementRepresentant: boolean;
 };
 
-export function estPoste(valeur: unknown): valeur is Poste {
-  return typeof valeur === "string" && (POSTES as readonly string[]).includes(valeur);
-}
-
-export function estPiedFort(valeur: unknown): valeur is PiedFort {
-  return typeof valeur === "string" && (PIEDS as readonly string[]).includes(valeur);
-}
+export const estPoste = dansLaListe(POSTES);
+export const estPiedFort = dansLaListe(PIEDS);
 
 /**
  * Âge en années révolues. Le jour exact de l'anniversaire compte comme l'âge

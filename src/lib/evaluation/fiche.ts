@@ -12,12 +12,19 @@ import { lireProgression, type LectureProgression } from "@/lib/metier";
 import {
   lireRang,
   listerAteliers,
+  listerJoueursDeLAtelier,
   listerJournees,
   listerMesuresDuProtocole,
   listerTentatives,
 } from "./depot";
-import { mesureDeComparaison, mesureRetenue } from "./rapport";
-import type { Atelier, Journee, RangJoueur } from "./types";
+import {
+  construireRapport,
+  mesureDeComparaison,
+  mesureRetenue,
+  trierRapport,
+  type LigneRapport,
+} from "./rapport";
+import { joueurDansLeGroupe, type Atelier, type Journee, type RangJoueur } from "./types";
 
 export type ResultatJoueur = {
   atelier: Atelier;
@@ -114,4 +121,42 @@ export async function lireResultatsDuJoueur(
   }
 
   return resultats;
+}
+
+export type BlocRapport = { atelier: Atelier; lignes: LigneRapport[] };
+
+/**
+ * Le rapport de chaque atelier d'une journée (E12), trié pour l'affichage. Sert
+ * à l'écran et à l'export CSV : les deux lisent donc exactement les mêmes lignes.
+ */
+export async function rapportsDeLaJournee(
+  clubId: string,
+  journee: Journee
+): Promise<BlocRapport[]> {
+  const ateliers = await listerAteliers(journee.id);
+  const effectif = await listerJoueursDeLAtelier(clubId);
+
+  return Promise.all(
+    ateliers.map(async (atelier) => {
+      const tentatives = await listerTentatives(atelier.id);
+      const historique = await listerMesuresDuProtocole(atelier.protocoleId);
+      const lignes = construireRapport(
+        effectif.filter((joueur) => joueurDansLeGroupe(joueur.postes, atelier.groupe)),
+        tentatives.map((tentative) => ({
+          joueurId: tentative.joueurId,
+          valeur: tentative.valeurBrute,
+          valide: tentative.valide,
+        })),
+        historique,
+        {
+          sens: atelier.sens,
+          erreurType: atelier.erreurType,
+          journeeId: journee.id,
+          dateJournee: journee.date,
+          erreurTypeMesuree: atelier.erreurTypeMesuree,
+        }
+      );
+      return { atelier, lignes: trierRapport(lignes) };
+    })
+  );
 }

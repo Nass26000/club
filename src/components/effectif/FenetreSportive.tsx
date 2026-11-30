@@ -21,13 +21,15 @@ import {
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { noterOuverture, type ApercuJoueur } from "@/lib/joueurs/apercu";
 import { drapeau, nomDuPays } from "@/lib/joueurs/pays";
-import { formaterMesure, formaterNombre } from "@/lib/metier";
+import { formaterNombre } from "@/lib/metier";
 import { messageErreurBase } from "@/lib/messages";
 import { textes } from "@/textes/fr";
 
 import { Portrait } from "../PortraitJoueur";
 
-import { IconeDisponibilite, IconeForme, IconeMoral, PictoStyle } from "./Indicateurs";
+import {
+  IconeDisponibilite, IconeForme, IconeMoral, ListeMesures, NoteGenerale, Options, PictoStyle,
+} from "./Indicateurs";
 
 const DUREE = 220;
 
@@ -104,7 +106,6 @@ export function FenetreSportive({
   const aujourdhui = aujourdhuiAParis();
   const age = ageCalcule(joueur.dateNaissance, aujourdhui);
   const gardien = joueur.postes[0] === "gardien";
-  const generale = joueur.notes.generale ?? null;
   const pays = joueur.nationalite;
 
   return (
@@ -124,17 +125,7 @@ export function FenetreSportive({
             />
             <div className="min-w-0 flex-1 pb-1">
               <p className="flex items-baseline gap-2">
-                <span
-                  className={`font-titre text-5xl font-black italic leading-none ${generale === null ? "text-secondaire" : "text-accent"}`}
-                  data-test="note-generale"
-                  aria-label={
-                    generale === null
-                      ? `${textes.module.noteGenerale} : ${textes.module.nonEvalue}`
-                      : `${textes.module.noteGenerale} : ${generale.note} ${textes.module.noteSur99}`
-                  }
-                >
-                  {generale === null ? textes.module.noteNonEvaluee : formaterNombre(generale.note)}
-                </span>
+                <NoteGenerale joueur={joueur} grande />
                 <span className="truncate text-sm text-secondaire">
                   {[posteAffiche, ...joueur.postes.map((poste) => textes.postesCourts[poste])]
                     .filter((poste, index, liste): poste is string => poste !== null && liste.indexOf(poste) === index)
@@ -381,20 +372,7 @@ function Mesures({ apercu }: { apercu: Promise<ApercuJoueur | null> }) {
     <section className="fenetre-joueur-apparition mt-4" data-test="mesures-fenetre">
       <h3 className="text-sm text-texte">{textes.module.mesuresCentre}</h3>
       <p className="mt-0.5 text-[11px] text-secondaire">{textes.module.mesuresAide}</p>
-      <ul className="mt-2 space-y-1.5">
-        {donnees.profil.map((ligne) => (
-          <li key={ligne.dimension} className="flex items-baseline justify-between gap-3 rounded-lg border border-secondaire/15 px-3 py-1.5 text-sm">
-            <span className="truncate text-texte">{ligne.dimension}</span>
-            {ligne.mesure === null ? (
-              <span className="shrink-0 text-secondaire">{textes.module.nonEvalue}</span>
-            ) : (
-              <span className="mesure shrink-0 text-sm">
-                {formaterMesure(ligne.mesure.valeur, ligne.mesure.unite, ligne.mesure.erreurType, ligne.mesure.decimales)}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+      <ListeMesures profil={donnees.profil} />
     </section>
   );
 }
@@ -447,10 +425,7 @@ function EditionRole({ joueur, onFini }: { joueur: JoueurEffectif; onFini: () =>
       <div>
         <label className="etiquette" htmlFor={`objectif-${joueur.id}`}>{textes.module.objectif}</label>
         <select id={`objectif-${joueur.id}`} className="champ" value={objectif} onChange={(evenement) => setObjectif(evenement.target.value as Objectif | "")}>
-          <option value="">{textes.module.nonRenseigne}</option>
-          {OBJECTIFS.map((valeur) => (
-            <option key={valeur} value={valeur}>{textes.objectifs[valeur]}</option>
-          ))}
+          <Options valeurs={OBJECTIFS} libelles={textes.objectifs} vide={textes.module.nonRenseigne} />
         </select>
       </div>
       <div>

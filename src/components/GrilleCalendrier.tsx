@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { RangeeOnglets } from "@/components/EnTeteModule";
 import {
   grilleDuMois,
   JOURS_COURTS,
@@ -49,32 +50,15 @@ export function GrilleCalendrier({
 
   return (
     <section data-test="grille-calendrier">
-      <nav
-        className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1"
-        data-test="onglets-mois"
-      >
-        {moisProposes.map((candidat) =>
-          candidat === mois ? (
-            <span
-              key={candidat}
-              className="shrink-0 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-fond"
-              aria-current="page"
-              data-test="mois-actif"
-            >
-              {libelleMoisCourt(candidat)}
-            </span>
-          ) : (
-            <Link
-              key={candidat}
-              href={lienDuMois(candidat)}
-              className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-secondaire"
-              data-test="onglet-mois"
-            >
-              {libelleMoisCourt(candidat)}
-            </Link>
-          )
-        )}
-      </nav>
+      <RangeeOnglets
+        marge="mb-3"
+        tests={{ rangee: "onglets-mois", actif: "mois-actif", lien: "onglet-mois" }}
+        onglets={moisProposes.map((candidat) => ({
+          libelle: libelleMoisCourt(candidat),
+          href: lienDuMois(candidat),
+          actif: candidat === mois,
+        }))}
+      />
 
       <div className="rounded-2xl border border-secondaire/20 bg-carte p-2">
         <div className="grid grid-cols-7 gap-1">
@@ -178,7 +162,7 @@ function Marque({ evenement }: { evenement: Evenement }) {
     if (resultat !== null) {
       return (
         <span
-          className={`text-[10px] font-semibold tabular-nums ${couleurDuResultat(resultat)}`}
+          className={`text-[10px] font-semibold tabular-nums ${COULEUR_DU_RESULTAT[resultat]}`}
           data-test="marque-score"
         >
           {formaterNombre(evenement.scorePour ?? 0)}-
@@ -208,13 +192,8 @@ function Marque({ evenement }: { evenement: Evenement }) {
   );
 }
 
-function couleurDuResultat(resultat: Resultat): string {
-  switch (resultat) {
-    case "victoire":
-      return "text-accent";
-    case "nul":
-      return "text-incertain";
-    case "defaite":
-      return "text-erreur";
-  }
-}
+const COULEUR_DU_RESULTAT: Record<Resultat, string> = {
+  victoire: "text-accent",
+  nul: "text-incertain",
+  defaite: "text-erreur",
+};

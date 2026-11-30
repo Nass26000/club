@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ChangeEvent, ReactNode } from "react";
 
 import {
   cadenceAcceptable,
@@ -19,7 +20,21 @@ import { messageErreur, messageErreurMesure } from "@/lib/messages";
 import { lireCadence } from "@/lib/video/cadence";
 import { textes } from "@/textes/fr";
 
-type Resultat = { tempsDeVol: string; hauteur: string };
+const MARQUE = "text-lg tabular-nums";
+
+type ProprietesPaire = { terme: string; test: string; classe?: string; children: ReactNode };
+
+/** Une paire terme / valeur des panneaux du labo. */
+function Paire({ terme, test, classe = "mesure", children }: ProprietesPaire) {
+  return (
+    <div>
+      <dt className="text-xs text-secondaire">{terme}</dt>
+      <dd className={classe} data-test={test}>
+        {children}
+      </dd>
+    </div>
+  );
+}
 
 export function LaboDetente() {
   const refVideo = useRef<HTMLVideoElement | null>(null);
@@ -115,27 +130,22 @@ export function LaboDetente() {
     }
   }
 
-  function resultat(): Resultat | null {
-    if (cadence === null || decollage === null || atterrissage === null) return null;
-    const tempsDeVol = tempsDepuisImages(decollage, atterrissage, cadence);
-    const hauteurMetres = hauteurDetente(tempsDeVol);
-    const margeMetres = margeHauteurDetente(tempsDeVol, cadence);
-    return {
-      tempsDeVol: formaterMesure(tempsDeVol, textes.mesure.uniteSeconde, 2 / cadence),
-      hauteur: formaterMesure(
-        hauteurMetres * 100,
-        textes.mesure.uniteCentimetre,
-        margeMetres * 100
-      ),
-    };
-  }
-
-  let mesure: Resultat | null = null;
+  let mesure: { tempsDeVol: string; hauteur: string } | null = null;
   let erreurMesure: string | null = null;
-  try {
-    mesure = resultat();
-  } catch (probleme) {
-    erreurMesure = messageErreur(probleme);
+  if (cadence !== null && decollage !== null && atterrissage !== null) {
+    try {
+      const tempsDeVol = tempsDepuisImages(decollage, atterrissage, cadence);
+      mesure = {
+        tempsDeVol: formaterMesure(tempsDeVol, textes.mesure.uniteSeconde, 2 / cadence),
+        hauteur: formaterMesure(
+          hauteurDetente(tempsDeVol) * 100,
+          textes.mesure.uniteCentimetre,
+          margeHauteurDetente(tempsDeVol, cadence) * 100
+        ),
+      };
+    } catch (probleme) {
+      erreurMesure = messageErreur(probleme);
+    }
   }
 
   return (
@@ -173,19 +183,13 @@ export function LaboDetente() {
       {cadences !== null ? (
         <section className="panneau" data-test="panneau-cadence">
           <dl className="grid grid-cols-2 gap-4">
-            <div>
-              <dt className="text-xs text-secondaire">{textes.labo.cadenceEnregistrement}</dt>
-              <dd className="mesure" data-test="cadence-enregistrement">
-                {formaterNombre(cadences.cadenceEnregistrement)}{" "}
-                <span className="text-sm text-secondaire">{textes.labo.uniteCadence}</span>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-secondaire">{textes.labo.nombreImages}</dt>
-              <dd className="mesure" data-test="nombre-images">
-                {formaterNombre(cadences.nombreImages)}
-              </dd>
-            </div>
+            <Paire terme={textes.labo.cadenceEnregistrement} test="cadence-enregistrement">
+              {formaterNombre(cadences.cadenceEnregistrement)}{" "}
+              <span className="text-sm text-secondaire">{textes.labo.uniteCadence}</span>
+            </Paire>
+            <Paire terme={textes.labo.nombreImages} test="nombre-images">
+              {formaterNombre(cadences.nombreImages)}
+            </Paire>
           </dl>
           {cadences.cadenceLecture !== cadences.cadenceEnregistrement ? (
             <div className="mt-4">
@@ -282,18 +286,12 @@ export function LaboDetente() {
       {mesurable ? (
         <section className="panneau" data-test="panneau-resultat">
           <dl className="grid grid-cols-2 gap-4">
-            <div>
-              <dt className="text-xs text-secondaire">{textes.labo.decollage}</dt>
-              <dd className="text-lg tabular-nums" data-test="marque-decollage">
-                {decollage === null ? textes.mesure.nonEvalue : formaterNombre(decollage)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-secondaire">{textes.labo.atterrissage}</dt>
-              <dd className="text-lg tabular-nums" data-test="marque-atterrissage">
-                {atterrissage === null ? textes.mesure.nonEvalue : formaterNombre(atterrissage)}
-              </dd>
-            </div>
+            <Paire terme={textes.labo.decollage} test="marque-decollage" classe={MARQUE}>
+              {decollage === null ? textes.mesure.nonEvalue : formaterNombre(decollage)}
+            </Paire>
+            <Paire terme={textes.labo.atterrissage} test="marque-atterrissage" classe={MARQUE}>
+              {atterrissage === null ? textes.mesure.nonEvalue : formaterNombre(atterrissage)}
+            </Paire>
           </dl>
 
           <hr className="my-4 border-secondaire/20" />
@@ -308,18 +306,12 @@ export function LaboDetente() {
             </p>
           ) : (
             <dl className="space-y-4">
-              <div>
-                <dt className="text-xs text-secondaire">{textes.labo.tempsDeVol}</dt>
-                <dd className="mesure" data-test="temps-de-vol">
-                  {mesure.tempsDeVol}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-secondaire">{textes.labo.hauteur}</dt>
-                <dd className="mesure" data-test="hauteur">
-                  {mesure.hauteur}
-                </dd>
-              </div>
+              <Paire terme={textes.labo.tempsDeVol} test="temps-de-vol">
+                {mesure.tempsDeVol}
+              </Paire>
+              <Paire terme={textes.labo.hauteur} test="hauteur">
+                {mesure.hauteur}
+              </Paire>
               <p className="text-xs text-secondaire">{textes.labo.controleBonSens}</p>
             </dl>
           )}

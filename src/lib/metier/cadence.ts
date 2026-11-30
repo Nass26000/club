@@ -1,4 +1,4 @@
-import { ErreurMesure } from "./erreurs";
+import { ErreurMesure, estFiniPositif } from "./erreurs";
 
 /** Cadence minimale pour mesurer un sprint ou une détente (TRD §6). */
 export const CADENCE_MINIMALE_MESURE = 120;
@@ -13,11 +13,8 @@ export type TestMesure = (typeof TESTS_AU_RALENTI)[number] | "autre";
  * Faux sous 120 images/s pour le sprint et la détente.
  */
 export function cadenceAcceptable(cadence: number, test: TestMesure): boolean {
-  if (!Number.isFinite(cadence) || cadence <= 0) return false;
-  if (test === "sprint" || test === "detente") {
-    return cadence >= CADENCE_MINIMALE_MESURE;
-  }
-  return true;
+  const auRalenti = test === "sprint" || test === "detente";
+  return estFiniPositif(cadence) && (!auRalenti || cadence >= CADENCE_MINIMALE_MESURE);
 }
 
 /** Ce que mp4box.js nous apprend sur la piste vidéo du fichier. */
@@ -60,14 +57,11 @@ function arrondiCadence(valeur: number): number {
 export function cadencesDepuisPiste(piste: PisteVideo): Cadences {
   const { nombreImages, dureePiste, echellePiste, dureeFilm, echelleFilm } = piste;
 
-  if (!Number.isFinite(nombreImages) || nombreImages < 2) {
-    throw new ErreurMesure("CADENCE_INCONNUE");
-  }
   if (
-    !Number.isFinite(dureePiste) ||
-    !Number.isFinite(echellePiste) ||
-    dureePiste <= 0 ||
-    echellePiste <= 0
+    !Number.isFinite(nombreImages) ||
+    nombreImages < 2 ||
+    !estFiniPositif(dureePiste) ||
+    !estFiniPositif(echellePiste)
   ) {
     throw new ErreurMesure("CADENCE_INCONNUE");
   }
@@ -77,19 +71,12 @@ export function cadencesDepuisPiste(piste: PisteVideo): Cadences {
 
   let cadenceLecture = cadenceEnregistrement;
   let dureeLecture = dureeEnregistrement;
-  if (
-    Number.isFinite(dureeFilm) &&
-    Number.isFinite(echelleFilm) &&
-    dureeFilm > 0 &&
-    echelleFilm > 0
-  ) {
+  if (estFiniPositif(dureeFilm) && estFiniPositif(echelleFilm)) {
     dureeLecture = dureeFilm / echelleFilm;
     cadenceLecture = arrondiCadence(nombreImages / dureeLecture);
   }
 
-  if (!Number.isFinite(cadenceEnregistrement) || cadenceEnregistrement <= 0) {
-    throw new ErreurMesure("CADENCE_INCONNUE");
-  }
+  if (!estFiniPositif(cadenceEnregistrement)) throw new ErreurMesure("CADENCE_INCONNUE");
 
   return {
     cadenceEnregistrement,

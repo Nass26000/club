@@ -6,7 +6,7 @@
  * n'est jamais eux qui protègent.
  */
 
-import { ErreurBase, lireErreurBase, tableAbsente } from "@/lib/club/erreurs";
+import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 import { enLignes, type ExerciceSaisi } from "./saisie";
@@ -68,7 +68,7 @@ export async function listerMesExercices(
     .returns<LigneExercice[]>();
 
   if (tableAbsente(error)) return { exercices: [], tablePrete: false };
-  if (error !== null) throw new ErreurBase(lireErreurBase(error));
+  leverSiErreur(error);
 
   return {
     exercices: (data ?? []).flatMap((ligne) => {
@@ -79,9 +79,9 @@ export async function listerMesExercices(
   };
 }
 
-export async function creerExercice(clubId: string, saisi: ExerciceSaisi): Promise<string> {
+export async function creerExercice(clubId: string, saisi: ExerciceSaisi): Promise<void> {
   const supabase = await clientServeur();
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from("exercices")
     .insert({
       club_id: clubId,
@@ -98,9 +98,7 @@ export async function creerExercice(clubId: string, saisi: ExerciceSaisi): Promi
     })
     .select("id")
     .single<{ id: string }>();
-
-  if (error !== null) throw new ErreurBase(lireErreurBase(error));
-  return data.id;
+  leverSiErreur(error);
 }
 
 /** Supprime un de mes exercices. Rien de supprimé = refusé (ou inexistant : même réponse). */
@@ -113,6 +111,6 @@ export async function supprimerExercice(id: string): Promise<void> {
     .select("id")
     .returns<{ id: string }[]>();
 
-  if (error !== null) throw new ErreurBase(lireErreurBase(error));
+  leverSiErreur(error);
   if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
 }

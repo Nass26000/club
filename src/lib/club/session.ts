@@ -10,20 +10,13 @@ import { cache } from "react";
 
 import { adhesionActive } from "./contexte";
 import { listerMesAdhesions } from "./depot";
-import type { Adhesion } from "./types";
-
-export type Contexte = {
-  adhesions: Adhesion[];
-  active: Adhesion | null;
-  /** La migration 0002 n'a pas encore été jouée. */
-  basePasAJour: boolean;
-};
 
 /**
  * Lu une fois par requête (`cache`) : la barre de menu et la page s'en
  * servent toutes deux, une seule lecture des adhésions suffit (D75, vitesse).
+ * `basePasAJour` : la migration 0002 n'a pas encore été jouée.
  */
-export const lireContexte = cache(async function lireContexte(): Promise<Contexte> {
+export const lireContexte = cache(async function lireContexte() {
   const { adhesions, basePasAJour } = await listerMesAdhesions();
   return { adhesions, active: adhesionActive(adhesions), basePasAJour };
 });
@@ -38,14 +31,11 @@ export const lireContexte = cache(async function lireContexte(): Promise<Context
  * On s'en sert pour CHOISIR CE QU'ON AFFICHE. Ce n'est jamais ce qui protège
  * l'écriture : la base refuse de toute façon (RLS).
  */
-export async function lireClubActif(): Promise<{
-  clubId: string | null;
-  estResponsable: boolean;
-  contexte: Contexte;
-}> {
+export async function lireClubActif() {
   const contexte = await lireContexte();
-  const clubId = contexte.active?.clubId ?? null;
-  const estResponsable = contexte.active?.role === "responsable";
-
-  return { clubId, estResponsable, contexte };
+  return {
+    clubId: contexte.active?.clubId ?? null,
+    estResponsable: contexte.active?.role === "responsable",
+    contexte,
+  };
 }

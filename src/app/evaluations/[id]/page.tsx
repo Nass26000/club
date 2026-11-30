@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { estCodeErreurBase } from "@/lib/club/erreurs";
+import { Champ } from "@/components/Champ";
+import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
+import { CadreEvaluations } from "@/components/OngletsEvaluations";
 import { lireClubActif } from "@/lib/club/session";
 import {
   formaterDate,
@@ -27,19 +29,19 @@ import {
   listerProtocoles,
   listerTentatives,
 } from "@/lib/evaluation/depot";
+import { grouperPar } from "@/lib/evaluation/rapport";
 import {
   GROUPES,
-  TYPES_JOURNEE,
   groupesSeChevauchent,
   type Atelier,
-  type Groupe,
   type Journee,
   type Protocole,
 } from "@/lib/evaluation/types";
 import { formaterNombre } from "@/lib/metier";
-import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
+
+import { ChampsJournee } from "../ChampsJournee";
 
 export const metadata: Metadata = { title: textes.meta.titreJournee };
 export const dynamic = "force-dynamic";
@@ -61,15 +63,7 @@ export default async function PageJournee({
   const parametres = await searchParams;
   const { clubId, estResponsable, contexte } = await lireClubActif();
 
-  if (contexte.basePasAJour) {
-    return (
-      <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
-      </Cadre>
-    );
-  }
+  if (contexte.basePasAJour) return <Cadre><BasePasAJour /></Cadre>;
   if (clubId === null) redirect("/accueil");
 
   let journee: Journee | null = null;
@@ -98,15 +92,7 @@ export default async function PageJournee({
     souci = probleme;
   }
 
-  if (souci !== null) {
-    return (
-      <Cadre>
-        <p className="message-erreur" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
-      </Cadre>
-    );
-  }
+  if (souci !== null) return <Cadre><MessageErreur souci={souci} /></Cadre>;
   if (journee === null) {
     return (
       <Cadre>
@@ -120,19 +106,24 @@ export default async function PageJournee({
   const publiee = journee.statut === "publiee";
   // Les tests encore ouverts à un nouvel atelier : pour chacun, les groupes
   // déjà pris, afin que l'écran ne propose pas un chevauchement (D-18).
-  const prisParProtocole = new Map<string, Groupe[]>();
-  for (const atelier of ateliers) {
-    const deja = prisParProtocole.get(atelier.protocoleId) ?? [];
-    deja.push(atelier.groupe);
-    prisParProtocole.set(atelier.protocoleId, deja);
-  }
-  const groupesLibres = (protocoleId: string): Groupe[] =>
-    GROUPES.filter(
-      (groupe) => !groupesSeChevauchent(prisParProtocole.get(protocoleId) ?? [], groupe)
+  const prisParProtocole = grouperPar(ateliers, (atelier) => atelier.protocoleId);
+  const protocolesOuverts = protocoles.filter((protocole) => {
+    const pris = (prisParProtocole.get(protocole.id) ?? []).map((atelier) => atelier.groupe);
+    return (
+      protocole.remplacePar === null &&
+      GROUPES.some((groupe) => !groupesSeChevauchent(pris, groupe))
     );
+  });
 
-  const protocolesOuverts = protocoles.filter(
-    (protocole) => protocole.remplacePar === null && groupesLibres(protocole.id).length > 0
+  const optionsEntraineurs = (
+    <>
+      <option value="">{textes.journees.aucunEvaluateur}</option>
+      {entraineurs.map((entraineur) => (
+        <option key={entraineur.userId} value={entraineur.userId}>
+          {entraineur.nom}
+        </option>
+      ))}
+    </>
   );
 
   return (
@@ -141,11 +132,7 @@ export default async function PageJournee({
         journee.statut
       )}`}
     >
-      {estCodeErreurBase(parametres.erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(parametres.erreur)}
-        </p>
-      ) : null}
+      <ErreurDeLAdresse code={parametres.erreur} />
 
       <section className="panneau" data-test="entete-journee">
         <h2 className="text-base" data-test="libelle-journee">
@@ -200,76 +187,7 @@ export default async function PageJournee({
           </summary>
           <form action={enregistrerJournee} className="mt-4 space-y-3">
             <input type="hidden" name="journeeId" value={journee.id} />
-
-            <div>
-              <label className="etiquette" htmlFor="libelle">
-                {textes.journees.champLibelle}
-              </label>
-              <input
-                id="libelle"
-                name="libelle"
-                type="text"
-                required
-                maxLength={80}
-                className="champ"
-                defaultValue={journee.libelle}
-              />
-            </div>
-
-            <div>
-              <label className="etiquette" htmlFor="date">
-                {textes.journees.champDate}
-              </label>
-              <input
-                id="date"
-                name="date"
-                type="date"
-                required
-                className="champ"
-                defaultValue={journee.date}
-              />
-            </div>
-
-            <div>
-              <label className="etiquette" htmlFor="type">
-                {textes.journees.champType}
-              </label>
-              <select id="type" name="type" className="champ" defaultValue={journee.type}>
-                {TYPES_JOURNEE.map((type) => (
-                  <option key={type} value={type}>
-                    {libelleTypeJournee(type)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="etiquette" htmlFor="lieu">
-                {textes.journees.champLieu}
-              </label>
-              <input
-                id="lieu"
-                name="lieu"
-                type="text"
-                maxLength={120}
-                className="champ"
-                defaultValue={journee.lieu ?? ""}
-              />
-            </div>
-
-            <div>
-              <label className="etiquette" htmlFor="conditions">
-                {textes.journees.champConditions}
-              </label>
-              <textarea
-                id="conditions"
-                name="conditions"
-                rows={3}
-                maxLength={500}
-                className="champ"
-                defaultValue={journee.conditions ?? ""}
-              />
-            </div>
+            <ChampsJournee journee={journee} />
 
             <button
               type="submit"
@@ -337,12 +255,7 @@ export default async function PageJournee({
                     className="champ"
                     defaultValue={atelier.evaluateurId ?? ""}
                   >
-                    <option value="">{textes.journees.aucunEvaluateur}</option>
-                    {entraineurs.map((entraineur) => (
-                      <option key={entraineur.userId} value={entraineur.userId}>
-                        {entraineur.nom}
-                      </option>
-                    ))}
+                    {optionsEntraineurs}
                   </select>
                   <p className="mt-1 text-xs text-secondaire">
                     {entraineurs.length === 0
@@ -386,10 +299,7 @@ export default async function PageJournee({
           <input type="hidden" name="journeeId" value={journee.id} />
           <h3 className="text-base">{textes.journees.ajouterAtelier}</h3>
 
-          <div>
-            <label className="etiquette" htmlFor="protocoleId">
-              {textes.journees.champProtocole}
-            </label>
+          <Champ id="protocoleId" libelle={textes.journees.champProtocole}>
             <select id="protocoleId" name="protocoleId" className="champ" required>
               {protocolesOuverts.map((protocole) => (
                 <option key={protocole.id} value={protocole.id}>
@@ -397,12 +307,17 @@ export default async function PageJournee({
                 </option>
               ))}
             </select>
-          </div>
+          </Champ>
 
-          <div>
-            <label className="etiquette" htmlFor="groupe">
-              {textes.journees.champGroupe}
-            </label>
+          <Champ
+            id="groupe"
+            libelle={textes.journees.champGroupe}
+            aide={
+              <p className="mt-1 text-xs text-secondaire">
+                {textes.erreurs.ateliersQuiSeChevauchent}
+              </p>
+            }
+          >
             <select id="groupe" name="groupe" className="champ" defaultValue="tous">
               {GROUPES.map((groupe) => (
                 <option key={groupe} value={groupe}>
@@ -410,30 +325,24 @@ export default async function PageJournee({
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-xs text-secondaire">
-              {textes.erreurs.ateliersQuiSeChevauchent}
-            </p>
-          </div>
+          </Champ>
 
           {estResponsable ? (
-            <div>
-              <label className="etiquette" htmlFor="evaluateurId">
-                {textes.journees.champEvaluateur}
-              </label>
+            <Champ
+              id="evaluateurId"
+              libelle={textes.journees.champEvaluateur}
+              aide={
+                entraineurs.length === 0 ? (
+                  <p className="mt-1 text-xs text-secondaire" data-test="aucun-entraineur">
+                    {textes.journees.aucunEntraineur}
+                  </p>
+                ) : null
+              }
+            >
               <select id="evaluateurId" name="evaluateurId" className="champ" defaultValue="">
-                <option value="">{textes.journees.aucunEvaluateur}</option>
-                {entraineurs.map((entraineur) => (
-                  <option key={entraineur.userId} value={entraineur.userId}>
-                    {entraineur.nom}
-                  </option>
-                ))}
+                {optionsEntraineurs}
               </select>
-              {entraineurs.length === 0 ? (
-                <p className="mt-1 text-xs text-secondaire" data-test="aucun-entraineur">
-                  {textes.journees.aucunEntraineur}
-                </p>
-              ) : null}
-            </div>
+            </Champ>
           ) : null}
 
           <button type="submit" className="bouton-principal" data-test="ajouter-atelier">
@@ -456,15 +365,8 @@ export default async function PageJournee({
 
 function Cadre({ children, sousTitre }: { children: React.ReactNode; sousTitre?: string }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href="/evaluations" className="text-sm text-secondaire underline">
-          {textes.journees.titre}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.journees.titre}</h1>
-        <p className="mt-1 text-sm text-secondaire">{sousTitre ?? textes.journees.sousTitre}</p>
-      </header>
+    <CadreEvaluations sousTitre={sousTitre ?? textes.journees.sousTitre}>
       {children}
-    </main>
+    </CadreEvaluations>
   );
 }

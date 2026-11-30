@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { Champ } from "@/components/Champ";
+import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
+import { BasePasAJour, ErreurDeLAdresse } from "@/components/MessagesEtat";
 import { creerClub } from "@/lib/club/actions";
-import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireContexte } from "@/lib/club/session";
 import { CLUB_FICTIF, EQUIPES_FICTIVES, saisonProposee } from "@/lib/donnees/fictif";
-import { messageErreurBase } from "@/lib/messages";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -42,26 +42,13 @@ export default async function PageNouveauClub({
   const { basePasAJour } = await lireContexte();
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href="/accueil" className="text-sm text-secondaire underline">
-          {textes.accueil.titre}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.creationClub.titre}</h1>
-        <p className="mt-1 text-sm text-secondaire">{textes.creationClub.sousTitre}</p>
-      </header>
-
-      {basePasAJour ? (
-        <p className="message-attention mb-4" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
-      ) : null}
-
-      {estCodeErreurBase(erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(erreur)}
-        </p>
-      ) : null}
+    <CadreEcran>
+      <EnTeteModule
+        module={textes.creationClub.titre}
+        sousTitre={textes.creationClub.sousTitre}
+      />
+      {basePasAJour ? <BasePasAJour className="mb-4" /> : null}
+      <ErreurDeLAdresse code={erreur} />
 
       <p className="message-attention mb-4" data-test="valeurs-fictives">
         {textes.creationClub.valeursFictives}
@@ -69,10 +56,7 @@ export default async function PageNouveauClub({
 
       <form action={creerClub} className="space-y-4" data-test="formulaire-club">
         <section className="panneau space-y-3">
-          <div>
-            <label className="etiquette" htmlFor="nom">
-              {textes.creationClub.champNom}
-            </label>
+          <Champ id="nom" libelle={textes.creationClub.champNom}>
             <input
               id="nom"
               name="nom"
@@ -81,11 +65,8 @@ export default async function PageNouveauClub({
               maxLength={80}
               required
             />
-          </div>
-          <div>
-            <label className="etiquette" htmlFor="ville">
-              {textes.creationClub.champVille}
-            </label>
+          </Champ>
+          <Champ id="ville" libelle={textes.creationClub.champVille}>
             <input
               id="ville"
               name="ville"
@@ -93,11 +74,8 @@ export default async function PageNouveauClub({
               defaultValue={CLUB_FICTIF.ville}
               maxLength={80}
             />
-          </div>
-          <div>
-            <label className="etiquette" htmlFor="pays">
-              {textes.creationClub.champPays}
-            </label>
+          </Champ>
+          <Champ id="pays" libelle={textes.creationClub.champPays}>
             <input
               id="pays"
               name="pays"
@@ -105,7 +83,7 @@ export default async function PageNouveauClub({
               defaultValue={CLUB_FICTIF.pays}
               maxLength={60}
             />
-          </div>
+          </Champ>
         </section>
 
         <section className="panneau space-y-3">
@@ -124,10 +102,7 @@ export default async function PageNouveauClub({
             </span>
           </label>
 
-          <div>
-            <label className="etiquette" htmlFor="saisonLibelle">
-              {textes.creationClub.champSaison}
-            </label>
+          <Champ id="saisonLibelle" libelle={textes.creationClub.champSaison}>
             <input
               id="saisonLibelle"
               name="saisonLibelle"
@@ -135,12 +110,13 @@ export default async function PageNouveauClub({
               defaultValue={saison.libelle}
               maxLength={60}
             />
-          </div>
+          </Champ>
           <div className="flex gap-3">
-            <div className="flex-1">
-              <label className="etiquette" htmlFor="saisonDebut">
-                {textes.creationClub.champSaisonDebut}
-              </label>
+            <Champ
+              id="saisonDebut"
+              libelle={textes.creationClub.champSaisonDebut}
+              className="flex-1"
+            >
               <input
                 id="saisonDebut"
                 name="saisonDebut"
@@ -148,11 +124,12 @@ export default async function PageNouveauClub({
                 className="champ"
                 defaultValue={saison.debut}
               />
-            </div>
-            <div className="flex-1">
-              <label className="etiquette" htmlFor="saisonFin">
-                {textes.creationClub.champSaisonFin}
-              </label>
+            </Champ>
+            <Champ
+              id="saisonFin"
+              libelle={textes.creationClub.champSaisonFin}
+              className="flex-1"
+            >
               <input
                 id="saisonFin"
                 name="saisonFin"
@@ -160,12 +137,9 @@ export default async function PageNouveauClub({
                 className="champ"
                 defaultValue={saison.fin}
               />
-            </div>
+            </Champ>
           </div>
-          <div>
-            <label className="etiquette" htmlFor="equipeSeniors">
-              {textes.creationClub.champEquipeSeniors}
-            </label>
+          <Champ id="equipeSeniors" libelle={textes.creationClub.champEquipeSeniors}>
             <input
               id="equipeSeniors"
               name="equipeSeniors"
@@ -173,11 +147,8 @@ export default async function PageNouveauClub({
               defaultValue={EQUIPES_FICTIVES.seniors}
               maxLength={60}
             />
-          </div>
-          <div>
-            <label className="etiquette" htmlFor="equipeReserve">
-              {textes.creationClub.champEquipeReserve}
-            </label>
+          </Champ>
+          <Champ id="equipeReserve" libelle={textes.creationClub.champEquipeReserve}>
             <input
               id="equipeReserve"
               name="equipeReserve"
@@ -185,13 +156,13 @@ export default async function PageNouveauClub({
               defaultValue={EQUIPES_FICTIVES.reserve}
               maxLength={60}
             />
-          </div>
+          </Champ>
         </section>
 
         <button type="submit" className="bouton-principal" data-test="bouton-creer-club">
           {textes.creationClub.bouton}
         </button>
       </form>
-    </main>
+    </CadreEcran>
   );
 }

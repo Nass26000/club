@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { Champ } from "@/components/Champ";
+import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
+import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { VueTerrain } from "@/components/VueTerrain";
-import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { enregistrerLaFeuille } from "@/lib/evenements/actions";
 import { listerJoueurs } from "@/lib/joueurs/depot";
@@ -15,7 +16,6 @@ import {
   type LigneFeuille,
 } from "@/lib/evenements/feuille";
 import { formaterDate } from "@/lib/affichage";
-import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { formaterNombre } from "@/lib/metier";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
@@ -43,9 +43,7 @@ export default async function PageFeuille({
   if (contexte.basePasAJour) {
     return (
       <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
+        <BasePasAJour />
       </Cadre>
     );
   }
@@ -74,9 +72,7 @@ export default async function PageFeuille({
   if (souci !== null) {
     return (
       <Cadre>
-        <p className="message-erreur" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
+        <MessageErreur souci={souci} />
       </Cadre>
     );
   }
@@ -147,11 +143,7 @@ export default async function PageFeuille({
         </p>
       ) : null}
 
-      {estCodeErreurBase(parametres.erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(parametres.erreur)}
-        </p>
-      ) : null}
+      <ErreurDeLAdresse code={parametres.erreur} />
 
       {total.tropDeTitulaires ? (
         <p className="message-attention mb-4" data-test="trop-de-titulaires">
@@ -246,10 +238,7 @@ export default async function PageFeuille({
               </div>
 
               <div className="mt-3 grid grid-cols-3 gap-3">
-                <div>
-                  <label className="etiquette" htmlFor={`buts-${ligne.joueurId}`}>
-                    {textes.feuille.buts}
-                  </label>
+                <Champ id={`buts-${ligne.joueurId}`} libelle={textes.feuille.buts}>
                   <input
                     id={`buts-${ligne.joueurId}`}
                     name={`buts-${ligne.joueurId}`}
@@ -259,11 +248,8 @@ export default async function PageFeuille({
                     className="champ"
                     defaultValue={ligne.buts}
                   />
-                </div>
-                <div>
-                  <label className="etiquette" htmlFor={`passes-${ligne.joueurId}`}>
-                    {textes.feuille.passesD}
-                  </label>
+                </Champ>
+                <Champ id={`passes-${ligne.joueurId}`} libelle={textes.feuille.passesD}>
                   <input
                     id={`passes-${ligne.joueurId}`}
                     name={`passes-${ligne.joueurId}`}
@@ -273,11 +259,8 @@ export default async function PageFeuille({
                     className="champ"
                     defaultValue={ligne.passesD}
                   />
-                </div>
-                <div>
-                  <label className="etiquette" htmlFor={`jaunes-${ligne.joueurId}`}>
-                    {textes.feuille.jaunes}
-                  </label>
+                </Champ>
+                <Champ id={`jaunes-${ligne.joueurId}`} libelle={textes.feuille.jaunes}>
                   <input
                     id={`jaunes-${ligne.joueurId}`}
                     name={`jaunes-${ligne.joueurId}`}
@@ -287,7 +270,7 @@ export default async function PageFeuille({
                     className="champ"
                     defaultValue={ligne.cartonsJaunes}
                   />
-                </div>
+                </Champ>
               </div>
 
               <label className="mt-3 flex items-center gap-3 text-sm">
@@ -328,15 +311,13 @@ export default async function PageFeuille({
 
 function Cadre({ children, sousTitre }: { children: React.ReactNode; sousTitre?: string }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href="/calendrier" className="text-sm text-secondaire underline">
-          {textes.evenements.titreCalendrier}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.feuille.titre}</h1>
-        <p className="mt-1 text-sm text-secondaire">{sousTitre ?? textes.feuille.sousTitre}</p>
-      </header>
+    <CadreEcran>
+      <EnTeteModule
+        module={textes.feuille.titre}
+        sousTitre={sousTitre ?? textes.feuille.sousTitre}
+        retour={{ libelle: textes.evenements.titreCalendrier, href: "/calendrier" }}
+      />
       {children}
-    </main>
+    </CadreEcran>
   );
 }

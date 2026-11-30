@@ -7,9 +7,14 @@
  *  - rien de calculé n'est stocké — ni le rang, ni la progression.
  */
 
-import { classer, lireProgression, type LectureProgression } from "@/lib/metier";
+import {
+  classer,
+  formaterMesure,
+  lireProgression,
+  type LectureProgression,
+} from "@/lib/metier";
 
-import type { Sens } from "./types";
+import type { Atelier, Sens } from "./types";
 
 /** Le minimum pour qu'un rang veuille dire quelque chose (spec du module). */
 export const MINIMUM_POUR_CLASSER = 2;
@@ -60,15 +65,33 @@ export function mesureRetenue(
   tentatives: readonly MesureBrute[],
   sens: Sens
 ): number | null {
-  const valides = tentatives.filter((tentative) => tentative.valide);
-  if (valides.length === 0) return null;
+  const valeurs = tentatives
+    .filter((tentative) => tentative.valide)
+    .map((tentative) => tentative.valeur);
+  if (valeurs.length === 0) return null;
+  return sens === "plus_haut" ? Math.max(...valeurs) : Math.min(...valeurs);
+}
 
-  return valides.reduce((meilleure, tentative) => {
-    if (meilleure === null) return tentative.valeur;
-    const mieux =
-      sens === "plus_haut" ? tentative.valeur > meilleure : tentative.valeur < meilleure;
-    return mieux ? tentative.valeur : meilleure;
-  }, null as number | null);
+/** Range les éléments par clé, dans leur ordre d'arrivée. */
+export function grouperPar<T>(
+  elements: Iterable<T>,
+  cle: (element: T) => string
+): Map<string, T[]> {
+  const groupes = new Map<string, T[]>();
+  for (const element of elements) {
+    const deja = groupes.get(cle(element));
+    if (deja === undefined) groupes.set(cle(element), [element]);
+    else deja.push(element);
+  }
+  return groupes;
+}
+
+/** Une mesure dans l'unité de l'atelier, avec sa marge : jamais l'une sans l'autre. */
+export function mesureDeLAtelier(
+  valeur: number,
+  atelier: Pick<Atelier, "unite" | "erreurType" | "decimales">
+): string {
+  return formaterMesure(valeur, atelier.unite, atelier.erreurType, atelier.decimales);
 }
 
 /**
@@ -126,12 +149,7 @@ export function construireRapport(
     erreurTypeMesuree: boolean;
   }
 ): LigneRapport[] {
-  const parJoueur = new Map<string, MesureBrute[]>();
-  for (const tentative of tentatives) {
-    const deja = parJoueur.get(tentative.joueurId) ?? [];
-    deja.push(tentative);
-    parJoueur.set(tentative.joueurId, deja);
-  }
+  const parJoueur = grouperPar(tentatives, (tentative) => tentative.joueurId);
 
   const retenues = joueurs.map((joueur) => ({
     joueur,

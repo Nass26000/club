@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
+import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { OngletsEntrainement } from "@/components/entrainement/OngletsEntrainement";
 import { listerEquipes } from "@/lib/club/depot";
 import { lireClubActif } from "@/lib/club/session";
@@ -12,7 +13,7 @@ import type { Evenement } from "@/lib/evenements/types";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { formaterDate } from "@/lib/affichage";
 import { estStaff as estStaffRole } from "@/lib/exercices/types";
-import { messageErreur } from "@/lib/messages";
+import { estIdentifiant } from "@/lib/forme";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -20,8 +21,6 @@ export const metadata: Metadata = { title: textes.meta.titreEntrainement };
 export const dynamic = "force-dynamic";
 
 type Parametres = { equipe?: string };
-
-const FORME_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 /**
  * Entraînement (D74) : les entraînements d'une équipe, à venir puis passés.
@@ -48,9 +47,7 @@ export default async function PageEntrainement({
   if (contexte.basePasAJour) {
     return (
       <Cadre onglets={estStaff}>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
+        <BasePasAJour />
       </Cadre>
     );
   }
@@ -64,10 +61,7 @@ export default async function PageEntrainement({
   try {
     // Les équipes et les entraînements partent EN MÊME TEMPS : un aller-retour
     // vers la base au lieu de deux à la suite.
-    const equipeDemandee =
-      parametres.equipe !== undefined && FORME_ID.test(parametres.equipe)
-        ? parametres.equipe
-        : undefined;
+    const equipeDemandee = estIdentifiant(parametres.equipe) ? parametres.equipe : undefined;
     const [equipesLues, lus] = await Promise.all([
       listerEquipes(clubId),
       listerEvenements(clubId, { equipeId: equipeDemandee }),
@@ -88,18 +82,14 @@ export default async function PageEntrainement({
   if (pasAJour) {
     return (
       <Cadre onglets={estStaff}>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
+        <BasePasAJour />
       </Cadre>
     );
   }
   if (souci !== null) {
     return (
       <Cadre onglets={estStaff}>
-        <p className="message-erreur" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
+        <MessageErreur souci={souci} />
       </Cadre>
     );
   }
@@ -221,7 +211,6 @@ function CarteEntrainement({
   estStaff: boolean;
 }) {
   const annule = evenement.annuleLe !== null;
-  const etat = annule ? { texte: textes.entrainement.annule, classe: "text-incertain" } : null;
 
   return (
     <li data-test="entrainement">
@@ -234,14 +223,14 @@ function CarteEntrainement({
             {formaterDate(evenement.date)}
             {evenement.heure === null ? "" : ` · ${evenement.heure}`}
           </span>
-          {etat === null ? null : (
+          {annule ? (
             <span
-              className={`shrink-0 text-xs font-semibold ${etat.classe}`}
+              className="shrink-0 text-xs font-semibold text-incertain"
               data-test="etat-entrainement"
             >
-              {etat.texte}
+              {textes.entrainement.annule}
             </span>
-          )}
+          ) : null}
         </p>
         <p className="mt-1 text-sm text-secondaire">
           {evenement.equipeNom}

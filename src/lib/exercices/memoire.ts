@@ -39,6 +39,11 @@ export const MEMOIRE_DEFAUT: Memoire = Object.freeze({
   extras: [],
 }) as Memoire;
 
+function entierEntre(valeur: unknown, min: number, max: number): valeur is number {
+  if (typeof valeur !== "number" || !Number.isInteger(valeur)) return false;
+  return valeur >= min && valeur <= max;
+}
+
 /** Relit ce qui est stocké ; tout ce qui est douteux retombe sur le défaut. */
 export function analyserMemoire(brut: string | null): Memoire {
   if (brut === null) return MEMOIRE_DEFAUT;
@@ -51,27 +56,16 @@ export function analyserMemoire(brut: string | null): Memoire {
   if (typeof lu !== "object" || lu === null) return MEMOIRE_DEFAUT;
   const objet = lu as Record<string, unknown>;
 
-  const joueurs =
-    typeof objet.joueurs === "number" &&
-    Number.isInteger(objet.joueurs) &&
-    objet.joueurs >= JOUEURS_REGLAGE.min &&
-    objet.joueurs <= JOUEURS_REGLAGE.max
-      ? objet.joueurs
-      : MEMOIRE_DEFAUT.joueurs;
+  const joueurs = entierEntre(objet.joueurs, JOUEURS_REGLAGE.min, JOUEURS_REGLAGE.max)
+    ? objet.joueurs
+    : MEMOIRE_DEFAUT.joueurs;
   const intensite = estIntensite(objet.intensite) ? objet.intensite : MEMOIRE_DEFAUT.intensite;
 
   const choix: Partial<Record<Categorie, number>> = {};
   if (typeof objet.choix === "object" && objet.choix !== null) {
     for (const categorie of CATEGORIES) {
       const valeur = (objet.choix as Record<string, unknown>)[categorie];
-      if (
-        typeof valeur === "number" &&
-        Number.isInteger(valeur) &&
-        valeur >= 0 &&
-        valeur < 1000
-      ) {
-        choix[categorie] = valeur;
-      }
+      if (entierEntre(valeur, 0, 999)) choix[categorie] = valeur;
     }
   }
   const retires = Array.isArray(objet.retires)

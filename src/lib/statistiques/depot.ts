@@ -6,7 +6,8 @@
  * passes, des minutes, des cartons — des faits, pas une appréciation.
  */
 
-import { ErreurBase, lireErreurBase, tableAbsente } from "@/lib/club/erreurs";
+import { leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
+import type { LigneTempsJeu } from "@/lib/evenements/feuille";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 export type LigneStat = {
@@ -50,23 +51,6 @@ export type BilanClub = {
 /** Trois points la victoire, un le nul : le barème de la Ligue 1 comme de la R3. */
 const POINTS_VICTOIRE = 3;
 const POINTS_NUL = 1;
-
-type LigneTempsJeu = {
-  joueur_id: string;
-  matchs_joues: number;
-  matchs_titulaire: number;
-  minutes: number;
-  buts: number;
-  passes_d: number;
-  cartons_jaunes: number;
-  cartons_rouges: number;
-};
-
-function leverSiErreur(erreur: Parameters<typeof lireErreurBase>[0]): void {
-  if (erreur === null) return;
-  if (tableAbsente(erreur)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  throw new ErreurBase(lireErreurBase(erreur));
-}
 
 /**
  * Les statistiques de tous les joueurs que l'on a le droit de voir.
@@ -155,8 +139,7 @@ export async function listerStatistiques(
  * faux se publie aussi vite qu'un vrai.
  */
 export async function lireBilanClub(
-  clubId: string,
-  equipeId?: string
+  clubId: string
 ): Promise<{ bilan: BilanClub; basePasAJour: boolean }> {
   const vide: BilanClub = {
     joues: 0,
@@ -172,21 +155,14 @@ export async function lireBilanClub(
   };
 
   const supabase = await clientServeur();
-  let requete = supabase
+  const { data, error } = await supabase
     .from("evenements")
-    .select("score_pour, score_contre, annule_le, equipe_id")
+    .select("score_pour, score_contre, annule_le")
     .eq("club_id", clubId)
-    .eq("type", "match");
-  if (equipeId !== undefined) requete = requete.eq("equipe_id", equipeId);
-
-  const { data, error } = await requete.returns<
-    {
-      score_pour: number | null;
-      score_contre: number | null;
-      annule_le: string | null;
-      equipe_id: string;
-    }[]
-  >();
+    .eq("type", "match")
+    .returns<
+      { score_pour: number | null; score_contre: number | null; annule_le: string | null }[]
+    >();
 
   if (tableAbsente(error)) return { bilan: vide, basePasAJour: true };
   leverSiErreur(error);

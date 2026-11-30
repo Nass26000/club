@@ -9,18 +9,15 @@
  * verrait un message clair plutôt qu'une erreur de PostgreSQL.
  */
 
-import { estPiedFort, estPoste, type ChampsJoueur, type PiedFort, type Poste } from "./types";
+import { texte } from "@/lib/evaluation/formulaire";
+
+import { estPiedFort, estPoste, type ChampsJoueur, type PiedFort } from "./types";
 import { estCodePays } from "./pays";
 
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
 /** Cent ans en arrière, comme le déclencheur `verifier_fiche_joueur`. */
 export const AGE_MAXIMAL = 100;
-
-function texteDe(donnees: FormData, nom: string, longueurMax: number): string {
-  const valeur = donnees.get(nom);
-  return typeof valeur === "string" ? valeur.trim().slice(0, longueurMax) : "";
-}
 
 /**
  * Un consentement se GARDE avec sa date. Cocher la case pose la date du jour ;
@@ -49,22 +46,22 @@ export function dateDeNaissanceLaPlusAncienne(aujourdhuiIso: string): string {
  * la personne finit par surprendre tout le monde.
  */
 export function lireChamps(donnees: FormData, aujourdhuiIso: string): ChampsJoueur | null {
-  const prenom = texteDe(donnees, "prenom", 60);
-  const nom = texteDe(donnees, "nom", 60);
-  const dateNaissance = texteDe(donnees, "dateNaissance", 10);
+  const prenom = texte(donnees, "prenom", 60);
+  const nom = texte(donnees, "nom", 60);
+  const dateNaissance = texte(donnees, "dateNaissance", 10);
 
   if (prenom.length === 0 || nom.length === 0) return null;
   if (!FORME_DATE.test(dateNaissance)) return null;
   if (dateNaissance >= aujourdhuiIso) return null;
   if (dateNaissance < dateDeNaissanceLaPlusAncienne(aujourdhuiIso)) return null;
 
-  const postes = donnees.getAll("postes").filter((valeur): valeur is Poste => estPoste(valeur));
+  const postes = donnees.getAll("postes").filter(estPoste);
   if (postes.length === 0 || postes.length > 4) return null;
 
   const brutPied = donnees.get("piedFort");
   const piedFort: PiedFort = estPiedFort(brutPied) ? brutPied : "droit";
 
-  const brutNumero = texteDe(donnees, "numero", 3);
+  const brutNumero = texte(donnees, "numero", 3);
   let numero: number | null = null;
   if (brutNumero.length > 0) {
     const lu = Number(brutNumero);
@@ -74,7 +71,7 @@ export function lireChamps(donnees: FormData, aujourdhuiIso: string): ChampsJoue
 
   // La taille : facultative, et bornée comme en base. Hors bornes, on refuse la
   // saisie entière plutôt que d'enregistrer une faute de frappe en silence.
-  const brutTaille = texteDe(donnees, "tailleCm", 3);
+  const brutTaille = texte(donnees, "tailleCm", 3);
   let tailleCm: number | null = null;
   if (brutTaille.length > 0) {
     const lue = Number(brutTaille);
@@ -86,14 +83,14 @@ export function lireChamps(donnees: FormData, aujourdhuiIso: string): ChampsJoue
   // renseignée ; un code inconnu fait refuser la saisie, comme la taille.
   let nationalite: string | null | undefined;
   if (donnees.has("nationalite")) {
-    const brutPays = texteDe(donnees, "nationalite", 2).toUpperCase();
+    const brutPays = texte(donnees, "nationalite", 2).toUpperCase();
     if (brutPays.length === 0) nationalite = null;
     else if (estCodePays(brutPays)) nationalite = brutPays;
     else return null;
   }
 
-  const representantNom = texteDe(donnees, "representantLegalNom", 120);
-  const representantContact = texteDe(donnees, "representantLegalContact", 180);
+  const representantNom = texte(donnees, "representantLegalNom", 120);
+  const representantContact = texte(donnees, "representantLegalContact", 180);
 
   return {
     prenom,

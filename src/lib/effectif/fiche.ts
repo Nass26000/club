@@ -7,8 +7,10 @@
  * Fonction pure, testée sans base.
  */
 
+import { dansLaListe } from "@/lib/forme";
 import { estCodePays } from "@/lib/joueurs/pays";
-import { estPiedFort, estPoste, MAJORITE, type PiedFort, type Poste } from "@/lib/joueurs/types";
+import { ageALaDate, estPiedFort, estPoste, MAJORITE } from "@/lib/joueurs/types";
+import type { PiedFort, Poste } from "@/lib/joueurs/types";
 
 import {
   ACCELERATIONS,
@@ -93,11 +95,10 @@ function entier(valeur: unknown, min: number, max: number): number | null | unde
   return nombre;
 }
 
+/** Une valeur de la liste, ou `null` si le champ est vide ; `undefined` si inconnue. */
 function dansListe<T extends string>(liste: readonly T[], valeur: unknown): T | null | undefined {
   if (valeur === null || valeur === undefined || valeur === "") return null;
-  return typeof valeur === "string" && (liste as readonly string[]).includes(valeur)
-    ? (valeur as T)
-    : undefined;
+  return dansLaListe(liste)(valeur) ? valeur : undefined;
 }
 
 /**
@@ -166,14 +167,7 @@ export function validerFiche(brut: Record<string, unknown>, aujourdhui: string):
   if (typeAcceleration === undefined) erreurs.typeAcceleration = "VALEUR_INCONNUE";
 
   const stylesBruts = Array.isArray(brut.stylesJeu) ? brut.stylesJeu : [];
-  const stylesJeu = [
-    ...new Set(
-      stylesBruts.filter(
-        (style): style is StyleJeu =>
-          typeof style === "string" && (STYLES_JEU as readonly string[]).includes(style)
-      )
-    ),
-  ];
+  const stylesJeu = [...new Set(stylesBruts.filter(dansLaListe(STYLES_JEU)))];
   if (stylesJeu.length !== stylesBruts.length || stylesJeu.length > 10) {
     erreurs.stylesJeu = "VALEUR_INCONNUE";
   }
@@ -248,9 +242,7 @@ export function validerFiche(brut: Record<string, unknown>, aujourdhui: string):
 /** Âge en années révolues, calculé : jamais saisi. */
 export function ageCalcule(dateNaissance: string, aujourdhui: string): number | null {
   if (!dateValide(dateNaissance) || dateNaissance >= aujourdhui) return null;
-  const [a, m, j] = dateNaissance.split("-").map(Number) as [number, number, number];
-  const [ra, rm, rj] = aujourdhui.split("-").map(Number) as [number, number, number];
-  return ra - a - (rm < m || (rm === m && rj < j) ? 1 : 0);
+  return ageALaDate(dateNaissance, aujourdhui);
 }
 
 export function estMineurA(dateNaissance: string, aujourdhui: string): boolean {

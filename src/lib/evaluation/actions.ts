@@ -13,8 +13,9 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { estErreurBase, type CodeErreurBase } from "@/lib/club/erreurs";
+import { codeDe, type CodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
+import { estIdentifiant } from "@/lib/forme";
 
 import {
   changerStatutJournee,
@@ -45,8 +46,6 @@ import {
 import { decimal, entier, lireValeurMesure, texte } from "./formulaire";
 
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
-/** Un identifiant venu du téléphone : on ne l'écrit pas sans l'avoir reconnu. */
-const FORME_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
 function ouNull(valeur: string): string | null {
   return valeur.length === 0 ? null : valeur;
@@ -60,8 +59,13 @@ function retour(chemin: string, erreur?: CodeErreurBase, extra?: string): never 
   redirect(parties.length === 0 ? chemin : `${chemin}?${parties.join("&")}`);
 }
 
-function codeDe(souci: unknown): CodeErreurBase {
-  return estErreurBase(souci) ? souci.code : "INATTENDUE";
+/** Lance l'écriture ; si la base la refuse, revient sur `cheminSiEchec` avec le code. */
+async function tenter<T>(action: () => Promise<T>, cheminSiEchec: string): Promise<T> {
+  try {
+    return await action();
+  } catch (souci) {
+    retour(cheminSiEchec, codeDe(souci));
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -117,15 +121,10 @@ export async function enregistrerProtocole(donnees: FormData): Promise<void> {
 
   if (saisie === null) retour(retourVers, "PROTOCOLE_INVALIDE");
 
-  try {
-    if (identifiant.length === 0) {
-      await creerProtocole(clubId, saisie);
-    } else {
-      await modifierProtocole(identifiant, saisie);
-    }
-  } catch (souci) {
-    retour(retourVers, codeDe(souci));
-  }
+  await tenter(async () => {
+    if (identifiant.length === 0) await creerProtocole(clubId, saisie);
+    else await modifierProtocole(identifiant, saisie);
+  }, retourVers);
   retour("/evaluations/tests", undefined, "enregistre=1");
 }
 
@@ -134,12 +133,10 @@ export async function creerLaVersionSuivante(donnees: FormData): Promise<void> {
   if (clubId === null) retour("/accueil");
 
   const identifiant = texte(donnees, "protocoleId", 40);
-  let nouvelle: string;
-  try {
-    nouvelle = await creerVersionSuivante(identifiant, clubId);
-  } catch (souci) {
-    retour("/evaluations/tests", codeDe(souci));
-  }
+  const nouvelle = await tenter(
+    () => creerVersionSuivante(identifiant, clubId),
+    "/evaluations/tests"
+  );
   retour(`/evaluations/tests/nouveau?id=${nouvelle}`);
 }
 
@@ -156,21 +153,13 @@ export async function noterErreurTypeMesuree(donnees: FormData): Promise<void> {
   const valeur = decimal(donnees, "erreurType", 0, 100000);
   if (valeur === null) retour("/evaluations/tests", "PROTOCOLE_INVALIDE");
 
-  try {
-    await mesurerErreurType(identifiant, valeur);
-  } catch (souci) {
-    retour("/evaluations/tests", codeDe(souci));
-  }
+  await tenter(() => mesurerErreurType(identifiant, valeur), "/evaluations/tests");
   retour("/evaluations/tests", undefined, "enregistre=1");
 }
 
 export async function retirerProtocole(donnees: FormData): Promise<void> {
   const identifiant = texte(donnees, "protocoleId", 40);
-  try {
-    await supprimerProtocole(identifiant);
-  } catch (souci) {
-    retour("/evaluations/tests", codeDe(souci));
-  }
+  await tenter(() => supprimerProtocole(identifiant), "/evaluations/tests");
   retour("/evaluations/tests");
 }
 
@@ -201,39 +190,27 @@ export async function enregistrerJournee(donnees: FormData): Promise<void> {
     conditions: ouNull(texte(donnees, "conditions", 500)),
   };
 
-  let cible = identifiant;
-  try {
-    if (identifiant.length === 0) {
-      cible = await creerJournee(clubId, saisie);
-    } else {
-      await modifierJournee(identifiant, saisie);
-    }
-  } catch (souci) {
-    retour(retourVers, codeDe(souci));
-  }
+  const cible = await tenter(async () => {
+    if (identifiant.length === 0) return creerJournee(clubId, saisie);
+    await modifierJournee(identifiant, saisie);
+    return identifiant;
+  }, retourVers);
   retour(`/evaluations/${cible}`);
 }
 
 export async function changerLeStatut(donnees: FormData): Promise<void> {
   const identifiant = texte(donnees, "journeeId", 40);
   const brutStatut = donnees.get("statut");
-  if (!estStatutJournee(brutStatut)) retour(`/evaluations/${identifiant}`, "JOURNEE_INVALIDE");
+  const retourVers = `/evaluations/${identifiant}`;
+  if (!estStatutJournee(brutStatut)) retour(retourVers, "JOURNEE_INVALIDE");
 
-  try {
-    await changerStatutJournee(identifiant, brutStatut);
-  } catch (souci) {
-    retour(`/evaluations/${identifiant}`, codeDe(souci));
-  }
-  retour(`/evaluations/${identifiant}`);
+  await tenter(() => changerStatutJournee(identifiant, brutStatut), retourVers);
+  retour(retourVers);
 }
 
 export async function retirerJournee(donnees: FormData): Promise<void> {
   const identifiant = texte(donnees, "journeeId", 40);
-  try {
-    await supprimerJournee(identifiant);
-  } catch (souci) {
-    retour(`/evaluations/${identifiant}`, codeDe(souci));
-  }
+  await tenter(() => supprimerJournee(identifiant), `/evaluations/${identifiant}`);
   retour("/evaluations");
 }
 
@@ -254,16 +231,12 @@ export async function ajouterAtelier(donnees: FormData): Promise<void> {
     retour(`/evaluations/${journeeId}`, "JOURNEE_INVALIDE");
   }
 
-  try {
+  await tenter(async () => {
     const atelierId = await creerAtelier(clubId, journeeId, protocoleId, brutGroupe);
     // L'évaluateur est posé APRÈS, par la fonction de la base : le lien donne
     // le droit de saisir et de lire, donc seul le responsable le pose (D48).
-    if (evaluateurId.length > 0) {
-      await nommerEvaluateur(atelierId, evaluateurId);
-    }
-  } catch (souci) {
-    retour(`/evaluations/${journeeId}`, codeDe(souci));
-  }
+    if (evaluateurId.length > 0) await nommerEvaluateur(atelierId, evaluateurId);
+  }, `/evaluations/${journeeId}`);
   retour(`/evaluations/${journeeId}`);
 }
 
@@ -271,23 +244,16 @@ export async function designerEvaluateur(donnees: FormData): Promise<void> {
   const journeeId = texte(donnees, "journeeId", 40);
   const atelierId = texte(donnees, "atelierId", 40);
   const evaluateurId = texte(donnees, "evaluateurId", 40);
+  const retourVers = `/evaluations/${journeeId}`;
 
-  try {
-    await nommerEvaluateur(atelierId, ouNull(evaluateurId));
-  } catch (souci) {
-    retour(`/evaluations/${journeeId}`, codeDe(souci));
-  }
-  retour(`/evaluations/${journeeId}`);
+  await tenter(() => nommerEvaluateur(atelierId, ouNull(evaluateurId)), retourVers);
+  retour(retourVers);
 }
 
 export async function retirerAtelier(donnees: FormData): Promise<void> {
   const journeeId = texte(donnees, "journeeId", 40);
   const atelierId = texte(donnees, "atelierId", 40);
-  try {
-    await supprimerAtelier(atelierId);
-  } catch (souci) {
-    retour(`/evaluations/${journeeId}`, codeDe(souci));
-  }
+  await tenter(() => supprimerAtelier(atelierId), `/evaluations/${journeeId}`);
   retour(`/evaluations/${journeeId}`);
 }
 
@@ -333,7 +299,7 @@ export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
   // L'identifiant peut venir du téléphone (TRD §5) : s'il arrive, c'est pour
   // que le renvoi de la même mesure n'en crée pas deux. Sinon on le génère ici.
   const brutId = texte(donnees, "mesureId", 40);
-  const identifiant = FORME_UUID.test(brutId) ? brutId : randomUUID();
+  const identifiant = estIdentifiant(brutId) ? brutId : randomUUID();
 
   if (joueurId.length === 0 || valeur === null || !estSource(brutSource)) {
     retour(retourVers, "MESURE_INVALIDE");
@@ -341,7 +307,7 @@ export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
   if (ecartee && motif === null) retour(retourVers, "MESURE_INVALIDE");
   if (adversaireId !== null && adversaireId === joueurId) retour(retourVers, "DUEL_CONTRE_SOI");
 
-  try {
+  await tenter(async () => {
     await enregistrerMesure({
       id: identifiant,
       atelierId,
@@ -360,7 +326,7 @@ export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
     if (adversaireId !== null && valeurAdversaire !== null) {
       const brutIdAdversaire = texte(donnees, "mesureIdAdversaire", 40);
       await enregistrerMesure({
-        id: FORME_UUID.test(brutIdAdversaire) ? brutIdAdversaire : randomUUID(),
+        id: estIdentifiant(brutIdAdversaire) ? brutIdAdversaire : randomUUID(),
         atelierId,
         joueurId: adversaireId,
         adversaireId: joueurId,
@@ -371,9 +337,7 @@ export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
         video: lireVideo(donnees, "Adversaire"),
       });
     }
-  } catch (souci) {
-    retour(retourVers, codeDe(souci));
-  }
+  }, retourVers);
   retour(retourVers, undefined, "enregistre=1");
 }
 
@@ -388,21 +352,13 @@ export async function corrigerLaMesure(donnees: FormData): Promise<void> {
   if (valeur === null) retour(retourVers, "MESURE_INVALIDE");
   if (ecartee && motif === null) retour(retourVers, "MESURE_INVALIDE");
 
-  try {
-    await corrigerTentative(tentativeId, valeur, !ecartee, motif);
-  } catch (souci) {
-    retour(retourVers, codeDe(souci));
-  }
+  await tenter(() => corrigerTentative(tentativeId, valeur, !ecartee, motif), retourVers);
   retour(retourVers, undefined, "enregistre=1");
 }
 
 export async function retirerMesure(donnees: FormData): Promise<void> {
   const atelierId = texte(donnees, "atelierId", 40);
   const tentativeId = texte(donnees, "tentativeId", 40);
-  try {
-    await supprimerTentative(tentativeId);
-  } catch (souci) {
-    retour(`/ateliers/${atelierId}`, codeDe(souci));
-  }
+  await tenter(() => supprimerTentative(tentativeId), `/ateliers/${atelierId}`);
   retour(`/ateliers/${atelierId}`);
 }

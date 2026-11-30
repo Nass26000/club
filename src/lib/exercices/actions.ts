@@ -8,8 +8,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { estErreurBase, type CodeErreurBase } from "@/lib/club/erreurs";
+import { codeDe, type CodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
+import { estIdentifiant } from "@/lib/forme";
 
 import { creerExercice, supprimerExercice } from "./depot";
 import { lireExerciceSaisi } from "./saisie";
@@ -17,11 +18,6 @@ import { estStaff } from "./types";
 
 const LISTE = "/entrainement/exercices";
 const FORMULAIRE = "/entrainement/exercices/nouveau";
-const FORME_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
-
-function codeDe(souci: unknown): CodeErreurBase {
-  return estErreurBase(souci) ? souci.code : "INATTENDUE";
-}
 
 export async function creerUnExercice(donnees: FormData): Promise<void> {
   const { clubId, contexte } = await lireClubActif();
@@ -46,7 +42,7 @@ export async function creerUnExercice(donnees: FormData): Promise<void> {
 
 export async function supprimerUnExercice(donnees: FormData): Promise<void> {
   const id = donnees.get("id");
-  if (typeof id !== "string" || !FORME_ID.test(id)) redirect(`${LISTE}?erreur=ACCES_REFUSE`);
+  if (!estIdentifiant(id)) redirect(`${LISTE}?erreur=ACCES_REFUSE`);
 
   let erreur: CodeErreurBase | null = null;
   try {

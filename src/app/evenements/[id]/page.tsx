@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { estCodeErreurBase } from "@/lib/club/erreurs";
+import { Champ } from "@/components/Champ";
+import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { lireClubActif } from "@/lib/club/session";
 import { basculerAnnulation, enregistrerLeBilan } from "@/lib/evenements/actions";
 import { lireEvenement } from "@/lib/evenements/depot";
-import { formaterDate } from "@/lib/affichage";
-import { messageErreur, messageErreurBase } from "@/lib/messages";
+import { formaterDate, titreEvenement } from "@/lib/affichage";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -34,9 +34,7 @@ export default async function PageEvenement({
   if (contexte.basePasAJour) {
     return (
       <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
+        <BasePasAJour />
       </Cadre>
     );
   }
@@ -56,9 +54,7 @@ export default async function PageEvenement({
   if (souci !== null) {
     return (
       <Cadre>
-        <p className="message-erreur" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
+        <MessageErreur souci={souci} />
       </Cadre>
     );
   }
@@ -85,11 +81,7 @@ export default async function PageEvenement({
   return (
     <Cadre
       retour={evenement.type === "seance" ? "entrainement" : "calendrier"}
-      titre={`${evenement.type === "match" ? textes.evenements.match : textes.evenements.seance}${
-        evenement.adversaire === null
-          ? ""
-          : ` ${textes.evenements.contre} ${evenement.adversaire}`
-      }`}
+      titre={titreEvenement(evenement)}
       sousTitre={`${formaterDate(evenement.date)}${
         evenement.heure === null ? "" : ` ${textes.evenements.a} ${evenement.heure}`
       } · ${evenement.equipeNom}`}
@@ -100,11 +92,7 @@ export default async function PageEvenement({
         </p>
       ) : null}
 
-      {estCodeErreurBase(parametres.erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(parametres.erreur)}
-        </p>
-      ) : null}
+      <ErreurDeLAdresse code={parametres.erreur} />
 
       {annule ? (
         <p className="message-attention mb-4" data-test="evenement-annule">
@@ -143,10 +131,7 @@ export default async function PageEvenement({
 
             {evenement.type === "match" ? (
               <div className="flex gap-3">
-                <div className="flex-1">
-                  <label className="etiquette" htmlFor="scorePour">
-                    {textes.evenements.scorePour}
-                  </label>
+                <Champ className="flex-1" id="scorePour" libelle={textes.evenements.scorePour}>
                   <input
                     id="scorePour"
                     name="scorePour"
@@ -156,11 +141,12 @@ export default async function PageEvenement({
                     className="champ"
                     defaultValue={evenement.scorePour ?? ""}
                   />
-                </div>
-                <div className="flex-1">
-                  <label className="etiquette" htmlFor="scoreContre">
-                    {textes.evenements.scoreContre}
-                  </label>
+                </Champ>
+                <Champ
+                  className="flex-1"
+                  id="scoreContre"
+                  libelle={textes.evenements.scoreContre}
+                >
                   <input
                     id="scoreContre"
                     name="scoreContre"
@@ -170,7 +156,7 @@ export default async function PageEvenement({
                     className="champ"
                     defaultValue={evenement.scoreContre ?? ""}
                   />
-                </div>
+                </Champ>
               </div>
             ) : null}
 

@@ -8,10 +8,15 @@
  * requêtes simples, lancées EN MÊME TEMPS, rassemblées ici (pas de N+1).
  */
 
-import { ErreurBase, lireErreurBase, tableAbsente } from "@/lib/club/erreurs";
+import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 import type { Equipe } from "@/lib/club/types";
-import { adressesPhotos, cheminPhoto, COMPARTIMENT_PHOTOS } from "@/lib/joueurs/depot";
-import type { PiedFort, Poste } from "@/lib/joueurs/types";
+import {
+  adressesPhotos,
+  cheminPhoto,
+  COMPARTIMENT_PHOTOS,
+  nomsDesProfils,
+} from "@/lib/joueurs/depot";
+import type { Joueur, PiedFort, Poste } from "@/lib/joueurs/types";
 import type { TempsDeJeu } from "@/lib/evenements/feuille";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { clientServeur } from "@/lib/supabase/serveur";
@@ -31,21 +36,10 @@ import {
   type StyleJeu,
 } from "./types";
 
-export type JoueurEffectif = {
-  id: string;
-  clubId: string;
-  userId: string | null;
-  prenom: string;
-  nom: string;
-  dateNaissance: string;
-  postes: Poste[];
-  piedFort: PiedFort;
-  numero: number | null;
-  tailleCm: number | null;
+/** La fiche de base, sans le consentement au partage : il appartient au joueur (D36). */
+export type JoueurEffectif = Omit<Joueur, "consentementPartageLe"> & {
   poidsKg: number | null;
-  nationalite: string | null;
   photo: string | null;
-  photoLe: string | null;
   numeroLicence: string | null;
   dateArrivee: string | null;
   statutAdministratif: StatutAdministratif | null;
@@ -61,10 +55,6 @@ export type JoueurEffectif = {
   typeAcceleration: Acceleration | null;
   stylesJeu: StyleJeu[];
   etatMajLe: string | null;
-  consentementDonneesLe: string | null;
-  representantLegalNom: string | null;
-  representantLegalContact: string | null;
-  consentementRepresentantLe: string | null;
   equipes: { id: string; nom: string }[];
   notes: Partial<Record<Attribut, NoteActuelle>>;
   tempsDeJeu: TempsDeJeu | null;
@@ -77,9 +67,10 @@ export type DonneesEffectif = {
   equipes: Equipe[];
   /** Les équipes que la personne encadre : composition modifiable. */
   equipesEncadrees: string[];
-  /** Faux tant que la migration 0010 n'est pas jouée : notes, état et composition absents. */
-  refonteDisponible: boolean;
 };
+
+/** Les dates de consentement, telles qu'en base. */
+type Consentements = Pick<Joueur, "consentementDonneesLe" | "consentementRepresentantLe">;
 
 type LigneJoueur = {
   id: string;
@@ -92,50 +83,29 @@ type LigneJoueur = {
   pied_fort: PiedFort;
   numero: number | null;
   taille_cm: number | null;
-  nationalite?: string | null;
-  photo_le?: string | null;
-  poids_kg?: number | null;
-  numero_licence?: string | null;
-  date_arrivee?: string | null;
-  statut_administratif?: StatutAdministratif | null;
-  archive_le?: string | null;
-  disponibilite?: Disponibilite | null;
-  reprise_prevue?: string | null;
-  forme?: number | null;
-  moral?: number | null;
-  condition_pct?: number | null;
-  energie_pct?: number | null;
-  role_sportif?: string | null;
-  objectif_tactique?: Objectif | null;
-  type_acceleration?: Acceleration | null;
-  styles_jeu?: StyleJeu[] | null;
-  etat_maj_le?: string | null;
+  nationalite: string | null;
+  photo_le: string | null;
+  poids_kg: number | null;
+  numero_licence: string | null;
+  date_arrivee: string | null;
+  statut_administratif: StatutAdministratif | null;
+  archive_le: string | null;
+  disponibilite: Disponibilite | null;
+  reprise_prevue: string | null;
+  forme: number | null;
+  moral: number | null;
+  condition_pct: number | null;
+  energie_pct: number | null;
+  role_sportif: string | null;
+  objectif_tactique: Objectif | null;
+  type_acceleration: Acceleration | null;
+  styles_jeu: StyleJeu[] | null;
+  etat_maj_le: string | null;
   consentement_donnees_le: string | null;
   representant_legal_nom: string | null;
   representant_legal_contact: string | null;
   consentement_representant_le: string | null;
 };
-
-const COLONNES_BASE =
-  "id, club_id, user_id, prenom, nom, date_naissance, postes, pied_fort, numero, taille_cm, " +
-  "consentement_donnees_le, representant_legal_nom, representant_legal_contact, " +
-  "consentement_representant_le";
-const COLONNES_0009 = `${COLONNES_BASE}, nationalite, photo_le`;
-const COLONNES_0010 =
-  `${COLONNES_0009}, poids_kg, numero_licence, date_arrivee, statut_administratif, archive_le, ` +
-  "disponibilite, reprise_prevue, forme, moral, condition_pct, energie_pct, role_sportif, " +
-  "objectif_tactique, type_acceleration, styles_jeu, etat_maj_le";
-
-function colonneAbsente(erreur: { code?: string; message?: string } | null): boolean {
-  if (erreur === null) return false;
-  return erreur.code === "42703" || /column .* does not exist/iu.test(erreur.message ?? "");
-}
-
-function lever(erreur: Parameters<typeof lireErreurBase>[0]): void {
-  if (erreur === null) return;
-  if (tableAbsente(erreur)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  throw new ErreurBase(lireErreurBase(erreur));
-}
 
 // ---------------------------------------------------------------------------
 // Lecture
@@ -148,17 +118,21 @@ export async function lireEffectif(
   const supabase = await clientServeur();
   const aujourdhui = aujourdhuiAParis();
 
-  const lireJoueurs = (colonnes: string) =>
+  const [joueursLus, equipesLues, liens, notesLues, temps] = await Promise.all([
     supabase
       .from("joueurs")
-      .select(colonnes)
+      .select(
+        "id, club_id, user_id, prenom, nom, date_naissance, postes, pied_fort, numero, " +
+          "taille_cm, nationalite, photo_le, poids_kg, numero_licence, date_arrivee, " +
+          "statut_administratif, archive_le, disponibilite, reprise_prevue, forme, moral, " +
+          "condition_pct, energie_pct, role_sportif, objectif_tactique, type_acceleration, " +
+          "styles_jeu, etat_maj_le, consentement_donnees_le, representant_legal_nom, " +
+          "representant_legal_contact, consentement_representant_le"
+      )
       .eq("club_id", clubId)
       .order("numero", { ascending: true, nullsFirst: false })
       .order("nom", { ascending: true })
-      .returns<LigneJoueur[]>();
-
-  const [joueursLus, equipesLues, liens, notesLues, temps] = await Promise.all([
-    lireJoueurs(COLONNES_0010),
+      .returns<LigneJoueur[]>(),
     supabase
       .from("equipes")
       .select("id, club_id, saison_id, nom, categorie")
@@ -201,21 +175,13 @@ export async function lireEffectif(
       >(),
   ]);
 
-  let { data: lignes, error } = joueursLus;
-  let refonteDisponible = true;
-  if (colonneAbsente(error)) {
-    refonteDisponible = false;
-    ({ data: lignes, error } = await lireJoueurs(COLONNES_0009));
-    if (colonneAbsente(error)) ({ data: lignes, error } = await lireJoueurs(COLONNES_BASE));
-  }
-  lever(error);
-  lever(equipesLues.error);
+  leverSiErreur(joueursLus.error);
+  leverSiErreur(equipesLues.error);
+  leverSiErreur(notesLues.error);
   // Sans ces deux lectures, l'écran montrerait des joueurs « sans équipe » ou
   // « aucun match » : une erreur vaut mieux qu'un affichage faux.
-  lever(liens.error);
-  if (!tableAbsente(temps.error)) lever(temps.error);
-  if (notesLues.error !== null && !tableAbsente(notesLues.error)) lever(notesLues.error);
-  if (tableAbsente(notesLues.error)) refonteDisponible = false;
+  leverSiErreur(liens.error);
+  if (!tableAbsente(temps.error)) leverSiErreur(temps.error);
 
   const equipes: Equipe[] = (equipesLues.data ?? []).map((ligne) => ({
     id: ligne.id,
@@ -273,9 +239,9 @@ export async function lireEffectif(
   );
   const equipesEncadrees = encadrees.filter((id): id is string => id !== null);
 
-  const brutes = lignes ?? [];
+  const brutes = joueursLus.data ?? [];
   const photos = await adressesPhotos(
-    brutes.map((ligne) => ({ id: ligne.id, clubId: ligne.club_id, photoLe: ligne.photo_le ?? null }))
+    brutes.map((ligne) => ({ id: ligne.id, clubId: ligne.club_id, photoLe: ligne.photo_le }))
   );
 
   const joueurs = brutes.map((ligne): JoueurEffectif => {
@@ -291,25 +257,25 @@ export async function lireEffectif(
       piedFort: ligne.pied_fort,
       numero: ligne.numero,
       tailleCm: ligne.taille_cm,
-      poidsKg: ligne.poids_kg ?? null,
-      nationalite: ligne.nationalite ?? null,
+      poidsKg: ligne.poids_kg,
+      nationalite: ligne.nationalite,
       photo: photos.get(ligne.id) ?? null,
-      photoLe: ligne.photo_le ?? null,
-      numeroLicence: ligne.numero_licence ?? null,
-      dateArrivee: ligne.date_arrivee ?? null,
-      statutAdministratif: ligne.statut_administratif ?? null,
-      archiveLe: ligne.archive_le ?? null,
-      disponibilite: ligne.disponibilite ?? null,
-      reprisePrevue: ligne.reprise_prevue ?? null,
-      forme: ligne.forme ?? null,
-      moral: ligne.moral ?? null,
-      conditionPct: ligne.condition_pct ?? null,
-      energiePct: ligne.energie_pct ?? null,
-      roleSportif: ligne.role_sportif ?? null,
-      objectifTactique: ligne.objectif_tactique ?? null,
-      typeAcceleration: ligne.type_acceleration ?? null,
+      photoLe: ligne.photo_le,
+      numeroLicence: ligne.numero_licence,
+      dateArrivee: ligne.date_arrivee,
+      statutAdministratif: ligne.statut_administratif,
+      archiveLe: ligne.archive_le,
+      disponibilite: ligne.disponibilite,
+      reprisePrevue: ligne.reprise_prevue,
+      forme: ligne.forme,
+      moral: ligne.moral,
+      conditionPct: ligne.condition_pct,
+      energiePct: ligne.energie_pct,
+      roleSportif: ligne.role_sportif,
+      objectifTactique: ligne.objectif_tactique,
+      typeAcceleration: ligne.type_acceleration,
       stylesJeu: ligne.styles_jeu ?? [],
-      etatMajLe: ligne.etat_maj_le ?? null,
+      etatMajLe: ligne.etat_maj_le,
       consentementDonneesLe: ligne.consentement_donnees_le,
       representantLegalNom: ligne.representant_legal_nom,
       representantLegalContact: ligne.representant_legal_contact,
@@ -321,7 +287,7 @@ export async function lireEffectif(
     };
   });
 
-  return { joueurs, equipes, equipesEncadrees, refonteDisponible };
+  return { joueurs, equipes, equipesEncadrees };
 }
 
 /** La composition enregistrée d'une équipe, ou `null`. */
@@ -334,8 +300,7 @@ export async function lireCompositionEnregistree(
     .select("id, formation, capitaine_id, modifie_le")
     .eq("equipe_id", equipeId)
     .maybeSingle<{ id: string; formation: string; capitaine_id: string | null; modifie_le: string }>();
-  if (tableAbsente(error)) return null;
-  lever(error);
+  leverSiErreur(error);
   if (composition === null || !estFormation(composition.formation)) return null;
 
   const { data: lignes, error: erreurLignes } = await supabase
@@ -343,7 +308,7 @@ export async function lireCompositionEnregistree(
     .select("joueur_id, statut, emplacement")
     .eq("composition_id", composition.id)
     .returns<{ joueur_id: string; statut: LigneComposition["statut"]; emplacement: number | null }[]>();
-  lever(erreurLignes);
+  leverSiErreur(erreurLignes);
 
   return {
     formation: composition.formation,
@@ -372,10 +337,10 @@ export async function enregistrerComposition(
     p_capitaine: composition.capitaine,
     p_lignes: composition.lignes,
   });
-  lever(error);
+  leverSiErreur(error);
 }
 
-function colonnesFiche(fiche: SaisieFiche, existant: { consentementDonneesLe: string | null; consentementRepresentantLe: string | null } | null) {
+function colonnesFiche(fiche: SaisieFiche, existant: Consentements | null) {
   const maintenant = new Date().toISOString();
   return {
     prenom: fiche.prenom,
@@ -439,15 +404,13 @@ export async function creerFicheComplete(
       consentement_representant: fiche.consentementRepresentant,
     },
   });
-  lever(error);
+  leverSiErreur(error);
   if (typeof data !== "string") throw new ErreurBase("ACCES_REFUSE");
   return data;
 }
 
 /** Les dates de consentement EN BASE : jamais celles qu'envoie le navigateur. */
-export async function lireConsentements(
-  joueurId: string
-): Promise<{ consentementDonneesLe: string | null; consentementRepresentantLe: string | null } | null> {
+export async function lireConsentements(joueurId: string): Promise<Consentements | null> {
   const supabase = await clientServeur();
   const { data } = await supabase
     .from("joueurs")
@@ -464,7 +427,7 @@ export async function lireConsentements(
 export async function modifierFicheComplete(
   joueurId: string,
   fiche: SaisieFiche,
-  existant: { consentementDonneesLe: string | null; consentementRepresentantLe: string | null } | null
+  existant: Consentements | null
 ): Promise<void> {
   const supabase = await clientServeur();
   const { data, error } = await supabase
@@ -472,8 +435,7 @@ export async function modifierFicheComplete(
     .update(colonnesFiche(fiche, existant))
     .eq("id", joueurId)
     .select("id");
-  if (colonneAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  lever(error);
+  leverSiErreur(error);
   // Une écriture refusée par la RLS ne lève rien : elle touche zéro ligne (D60).
   if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
 }
@@ -490,8 +452,7 @@ export async function modifierRole(
     .update({ role_sportif: role, objectif_tactique: objectif })
     .eq("id", joueurId)
     .select("id");
-  if (colonneAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  lever(error);
+  leverSiErreur(error);
   if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
 }
 
@@ -502,8 +463,7 @@ export async function changerArchivage(joueurId: string, archiver: boolean): Pro
     .update({ archive_le: archiver ? new Date().toISOString() : null })
     .eq("id", joueurId)
     .select("id");
-  if (colonneAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  lever(error);
+  leverSiErreur(error);
   if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
 }
 
@@ -524,7 +484,7 @@ export async function supprimerDefinitivement(clubId: string, joueurId: string):
     .eq("id", joueurId)
     .eq("club_id", clubId)
     .select("id");
-  lever(error);
+  leverSiErreur(error);
   if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
 }
 
@@ -548,7 +508,7 @@ export async function ajouterNotes(
       }))
     )
     .select("id");
-  lever(error);
+  leverSiErreur(error);
   if ((data ?? []).length !== notes.length) throw new ErreurBase("ACCES_REFUSE");
 }
 
@@ -567,16 +527,7 @@ export async function lireHistoriqueNotes(joueurId: string): Promise<NoteHistori
     .returns<{ attribut: string; note: number; evalue_le: string; auteur_id: string | null }[]>();
   if (error !== null) return [];
 
-  const auteurs = [...new Set((data ?? []).map((ligne) => ligne.auteur_id).filter((id): id is string => id !== null))];
-  const noms = new Map<string, string>();
-  if (auteurs.length > 0) {
-    const { data: profils } = await supabase
-      .from("profiles")
-      .select("id, nom")
-      .in("id", auteurs)
-      .returns<{ id: string; nom: string }[]>();
-    for (const profil of profils ?? []) noms.set(profil.id, profil.nom);
-  }
+  const noms = await nomsDesProfils((data ?? []).map((ligne) => ligne.auteur_id));
 
   return (data ?? [])
     .filter((ligne) => estAttribut(ligne.attribut))

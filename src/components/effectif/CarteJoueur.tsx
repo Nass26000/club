@@ -1,10 +1,9 @@
 import type { JoueurEffectif } from "@/lib/effectif/depot";
-import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 
 import { Portrait } from "../PortraitJoueur";
 
-import { IconeDisponibilite, IconeForme, IconeMoral } from "./Indicateurs";
+import { IconeDisponibilite, IconeForme, IconeMoral, NoteGenerale } from "./Indicateurs";
 
 /**
  * La carte d'un joueur dans la gestion d'équipe (captures 1 et 36) :
@@ -34,7 +33,6 @@ export function CarteJoueur({
   /** Une cible possible pendant un remplacement. */
   cible: boolean;
 }) {
-  const note = joueur.notes.generale?.note ?? null;
   const contour = selectionne
     ? "ring-2 ring-accent"
     : cible
@@ -52,30 +50,19 @@ export function CarteJoueur({
     </span>
   );
 
-  const noteAffichee = (
-    <span
-      className={`font-titre text-lg font-black italic leading-none ${
-        note === null ? "text-secondaire" : "text-texte"
-      }`}
-      data-test="note-generale-carte"
-      aria-label={
-        note === null
-          ? `${textes.module.noteGenerale} : ${textes.module.nonEvalue}`
-          : `${textes.module.noteGenerale} : ${note} ${textes.module.noteSur99}`
-      }
-    >
-      {note === null ? textes.module.noteNonEvaluee : formaterNombre(note)}
-    </span>
+  const noteAffichee = <NoteGenerale joueur={joueur} />;
+  const portrait = (
+    <Portrait
+      joueur={{ prenom: joueur.prenom, nom: joueur.nom, numero: null, nationalite: null, photo: joueur.photo }}
+      taille="moyen"
+    />
   );
 
   if (format === "terrain") {
     return (
       <span className={`carte-terrain-joueur relative flex flex-col items-center rounded-xl ${contour}`}>
         <span className="relative">
-          <Portrait
-            joueur={{ prenom: joueur.prenom, nom: joueur.nom, numero: null, nationalite: null, photo: joueur.photo }}
-            taille="moyen"
-          />
+          {portrait}
           <span className="absolute -left-3 top-0 flex flex-col items-center gap-0.5">
             <IconeMoral niveau={joueur.moral} taille={12} />
             <IconeForme niveau={joueur.forme} taille={12} />
@@ -117,10 +104,7 @@ export function CarteJoueur({
         </span>
         {etiquettePoste}
       </span>
-      <Portrait
-        joueur={{ prenom: joueur.prenom, nom: joueur.nom, numero: null, nationalite: null, photo: joueur.photo }}
-        taille="moyen"
-      />
+      {portrait}
       <span className="flex min-w-0 flex-1 flex-col items-end">
         {noteAffichee}
         <span className="mt-1 h-0.5 w-full rounded bg-accent/70" aria-hidden />

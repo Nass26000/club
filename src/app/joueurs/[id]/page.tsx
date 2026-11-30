@@ -5,8 +5,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { FormulaireJoueur } from "@/components/FormulaireJoueur";
+import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { listerEquipes, listerMembres } from "@/lib/club/depot";
-import { estCodeErreurBase, estErreurBase } from "@/lib/club/erreurs";
+import { estErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import {
   consentirAuPartage,
@@ -39,7 +40,6 @@ import {
   libellePoste,
   libellePostes,
 } from "@/lib/affichage";
-import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { formaterNombre } from "@/lib/metier";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
@@ -57,9 +57,6 @@ type Parametres = { modifier?: string; enregistre?: string; erreur?: string; pho
  * T03 est tenu par la base : si elle ne rend pas la fiche, on affiche « ce
  * joueur n'existe pas ». On ne dit JAMAIS « vous n'avez pas le droit » : ce
  * serait confirmer que la fiche existe.
- *
- * Les résultats et le temps de jeu arrivent aux paliers 4, 4b
- * et 5. La maquette (`/demo/joueurs/…`) montre à quoi ils ressembleront.
  */
 export default async function PageFicheJoueur({
   params,
@@ -78,9 +75,7 @@ export default async function PageFicheJoueur({
   if (contexte.basePasAJour) {
     return (
       <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
+        <BasePasAJour />
       </Cadre>
     );
   }
@@ -93,16 +88,7 @@ export default async function PageFicheJoueur({
     // « La base n'est pas à jour » n'est pas une erreur de la personne : elle
     // s'affiche en orange, comme sur les autres écrans du palier.
     const pasAJour = estErreurBase(souci) && souci.code === "BASE_PAS_A_JOUR";
-    return (
-      <Cadre>
-        <p
-          className={pasAJour ? "message-attention" : "message-erreur"}
-          data-test={pasAJour ? "base-pas-a-jour" : "message-erreur"}
-        >
-          {messageErreur(souci)}
-        </p>
-      </Cadre>
-    );
+    return <Cadre>{pasAJour ? <BasePasAJour /> : <MessageErreur souci={souci} />}</Cadre>;
   }
 
   if (fiche === null) {
@@ -115,8 +101,6 @@ export default async function PageFicheJoueur({
     );
   }
 
-  // La base décide elle-même s'il y a lieu d'écrire : rien pour le titulaire,
-  // et pas deux fois la même consultation en dix minutes.
   await journaliserAccesFiche(fiche.joueur.id);
 
   const { joueur, rattachements, peutModifier, numeroEnDoublon } = fiche;
@@ -145,6 +129,7 @@ export default async function PageFicheJoueur({
   const nomDuCompte =
     membres.find((membre) => membre.userId === joueur.userId)?.nom ?? null;
   const estLeTitulaire = joueur.userId !== null && joueur.userId === personne.id;
+  const accordDonne = joueur.consentementPartageLe !== null;
 
   return (
     <Cadre
@@ -195,11 +180,7 @@ export default async function PageFicheJoueur({
         </div>
       </section>
 
-      {estCodeErreurBase(parametres.erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(parametres.erreur)}
-        </p>
-      ) : null}
+      <ErreurDeLAdresse code={parametres.erreur} />
 
       {parentalManquant ? (
         <p className="message-attention mb-4" data-test="consentement-parental-manquant">
@@ -220,7 +201,7 @@ export default async function PageFicheJoueur({
           data-test="formulaire-joueur"
         >
           <input type="hidden" name="joueurId" value={joueur.id} />
-          <FormulaireJoueur joueur={joueur} equipes={null} aujourdhui={aujourdhui} />
+          <FormulaireJoueur joueur={joueur} aujourdhui={aujourdhui} />
 
           <div className="flex gap-3">
             <button type="submit" className="bouton-principal" data-test="enregistrer">
@@ -234,34 +215,21 @@ export default async function PageFicheJoueur({
       ) : (
         <section className="panneau mb-4">
           <dl className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <dt className="text-xs text-secondaire">{textes.fiche.postes}</dt>
-              <dd data-test="postes">{libellePostes(joueur.postes)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-secondaire">{textes.fiche.piedFort}</dt>
-              <dd>{libellePied(joueur.piedFort)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-secondaire">{textes.fiche.age}</dt>
-              <dd className="tabular-nums" data-test="age">
-                {formaterNombre(ageALaDate(joueur.dateNaissance, aujourdhui))}{" "}
-                {textes.fiche.ans}
-                {mineur ? ` · ${textes.fiche.joueurMineur}` : ""}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-secondaire">{textes.fiche.neLe}</dt>
-              <dd>{formaterDate(joueur.dateNaissance)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-secondaire">{textes.fiche.taille}</dt>
-              <dd className="tabular-nums" data-test="taille">
-                {joueur.tailleCm === null
-                  ? textes.fiche.tailleNonRenseignee
-                  : `${formaterNombre(joueur.tailleCm)} ${textes.fiche.uniteTaille}`}
-              </dd>
-            </div>
+            <Info libelle={textes.fiche.postes} test="postes">
+              {libellePostes(joueur.postes)}
+            </Info>
+            <Info libelle={textes.fiche.piedFort}>{libellePied(joueur.piedFort)}</Info>
+            <Info libelle={textes.fiche.age} chiffres test="age">
+              {formaterNombre(ageALaDate(joueur.dateNaissance, aujourdhui))}{" "}
+              {textes.fiche.ans}
+              {mineur ? ` · ${textes.fiche.joueurMineur}` : ""}
+            </Info>
+            <Info libelle={textes.fiche.neLe}>{formaterDate(joueur.dateNaissance)}</Info>
+            <Info libelle={textes.fiche.taille} chiffres test="taille">
+              {joueur.tailleCm === null
+                ? textes.fiche.tailleNonRenseignee
+                : `${formaterNombre(joueur.tailleCm)} ${textes.fiche.uniteTaille}`}
+            </Info>
           </dl>
 
           {/* Les postes en cartes, comme les « rôles familiers » des captures :
@@ -379,34 +347,23 @@ export default async function PageFicheJoueur({
           </p>
         ) : (
           <dl className="mt-3 grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <dt className="text-xs text-secondaire">{textes.feuille.minutesJouees}</dt>
-              <dd className="tabular-nums" data-test="minutes-jouees">
-                {formaterNombre(tempsDeJeu.minutes)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-secondaire">{textes.feuille.matchsJoues}</dt>
-              <dd className="tabular-nums">
-                {formaterNombre(tempsDeJeu.matchsJoues)} ·{" "}
-                {formaterNombre(tempsDeJeu.matchsTitulaire)} {textes.feuille.commeTitulaire}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-secondaire">{textes.feuille.buts}</dt>
-              <dd className="tabular-nums">{formaterNombre(tempsDeJeu.buts)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-secondaire">{textes.feuille.passesD}</dt>
-              <dd className="tabular-nums">{formaterNombre(tempsDeJeu.passesD)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-secondaire">{textes.fiche.cartons}</dt>
-              <dd className="tabular-nums">
-                {accorder(tempsDeJeu.cartonsJaunes, textes.fiche.jaune, textes.fiche.jaunes)}{" "}
-                · {accorder(tempsDeJeu.cartonsRouges, textes.fiche.rouge, textes.fiche.rouges)}
-              </dd>
-            </div>
+            <Info libelle={textes.feuille.minutesJouees} chiffres test="minutes-jouees">
+              {formaterNombre(tempsDeJeu.minutes)}
+            </Info>
+            <Info libelle={textes.feuille.matchsJoues} chiffres>
+              {formaterNombre(tempsDeJeu.matchsJoues)} ·{" "}
+              {formaterNombre(tempsDeJeu.matchsTitulaire)} {textes.feuille.commeTitulaire}
+            </Info>
+            <Info libelle={textes.feuille.buts} chiffres>
+              {formaterNombre(tempsDeJeu.buts)}
+            </Info>
+            <Info libelle={textes.feuille.passesD} chiffres>
+              {formaterNombre(tempsDeJeu.passesD)}
+            </Info>
+            <Info libelle={textes.fiche.cartons} chiffres>
+              {accorder(tempsDeJeu.cartonsJaunes, textes.fiche.jaune, textes.fiche.jaunes)}{" "}
+              · {accorder(tempsDeJeu.cartonsRouges, textes.fiche.rouge, textes.fiche.rouges)}
+            </Info>
           </dl>
         )}
       </section>
@@ -434,7 +391,7 @@ export default async function PageFicheJoueur({
           clubId={clubId}
           joueurId={joueur.id}
           nomJoueur={`${joueur.prenom} ${joueur.nom}`}
-          peutPartager={estLeTitulaire && joueur.consentementPartageLe !== null}
+          peutPartager={estLeTitulaire && accordDonne}
         />
       </Suspense>
 
@@ -449,23 +406,13 @@ export default async function PageFicheJoueur({
           </p>
           <form action={consentirAuPartage} className="mt-3">
             <input type="hidden" name="joueurId" value={joueur.id} />
-            <input
-              type="hidden"
-              name="accepte"
-              value={joueur.consentementPartageLe === null ? "1" : "0"}
-            />
+            <input type="hidden" name="accepte" value={accordDonne ? "0" : "1"} />
             <button
               type="submit"
-              className={
-                joueur.consentementPartageLe === null
-                  ? "bouton-principal"
-                  : "bouton-secondaire w-full"
-              }
+              className={accordDonne ? "bouton-secondaire w-full" : "bouton-principal"}
               data-test="bouton-consentement-partage"
             >
-              {joueur.consentementPartageLe === null
-                ? textes.fiche.jAccepteLePartage
-                : textes.fiche.jeRetireMonAccord}
+              {accordDonne ? textes.fiche.jeRetireMonAccord : textes.fiche.jAccepteLePartage}
             </button>
           </form>
         </section>
@@ -562,6 +509,28 @@ export default async function PageFicheJoueur({
         </form>
       ) : null}
     </Cadre>
+  );
+}
+
+/** Une information de la fiche : son intitulé, puis sa valeur (`chiffres` : alignés). */
+function Info({
+  libelle,
+  chiffres = false,
+  test,
+  children,
+}: {
+  libelle: string;
+  chiffres?: boolean;
+  test?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <dt className="text-xs text-secondaire">{libelle}</dt>
+      <dd className={chiffres ? "tabular-nums" : undefined} data-test={test}>
+        {children}
+      </dd>
+    </div>
   );
 }
 

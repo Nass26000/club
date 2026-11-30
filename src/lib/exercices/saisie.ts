@@ -28,6 +28,8 @@ export type ExerciceSaisi = {
 
 type Lecteur = { get(nom: string): unknown };
 
+const B = BORNES_EXERCICE;
+
 /** Pas de caractère de contrôle, sauf les retours à la ligne des textes longs. */
 const CONTROLE_SAUF_LIGNE = /[\u0000-\u0009\u000B\u000C\u000E-\u001F\u007F]/u;
 const CONTROLE = /[\u0000-\u001F\u007F]/u;
@@ -53,24 +55,9 @@ export function lireExerciceSaisi(donnees: Lecteur): ExerciceSaisi | null {
   const materiel = texte(donnees, "materiel");
   const categorie = donnees.get("categorie");
   const intensite = donnees.get("intensite");
-  const dureeMin = entier(
-    donnees,
-    "dureeMin",
-    BORNES_EXERCICE.dureeMin,
-    BORNES_EXERCICE.dureeMax
-  );
-  const joueursMin = entier(
-    donnees,
-    "joueursMin",
-    BORNES_EXERCICE.joueursMin,
-    BORNES_EXERCICE.joueursMax
-  );
-  const joueursMax = entier(
-    donnees,
-    "joueursMax",
-    BORNES_EXERCICE.joueursMin,
-    BORNES_EXERCICE.joueursMax
-  );
+  const dureeMin = entier(donnees, "dureeMin", B.dureeMin, B.dureeMax);
+  const joueursMin = entier(donnees, "joueursMin", B.joueursMin, B.joueursMax);
+  const joueursMax = entier(donnees, "joueursMax", B.joueursMin, B.joueursMax);
 
   if (!estCategorie(categorie) || !estIntensite(intensite)) return null;
   if (
@@ -80,15 +67,14 @@ export function lireExerciceSaisi(donnees: Lecteur): ExerciceSaisi | null {
     joueursMin > joueursMax
   )
     return null;
-  if (titre.length === 0 || titre.length > BORNES_EXERCICE.titre || CONTROLE.test(titre))
-    return null;
+  if (titre.length === 0 || titre.length > B.titre || CONTROLE.test(titre)) return null;
   if (deroulement.length === 0) return null;
 
   const longs: [string, number][] = [
-    [objectif, BORNES_EXERCICE.objectif],
-    [deroulement, BORNES_EXERCICE.deroulement],
-    [consignes, BORNES_EXERCICE.consignes],
-    [materiel, BORNES_EXERCICE.materiel],
+    [objectif, B.objectif],
+    [deroulement, B.deroulement],
+    [consignes, B.consignes],
+    [materiel, B.materiel],
   ];
   if (longs.some(([valeur, max]) => valeur.length > max || CONTROLE_SAUF_LIGNE.test(valeur)))
     return null;

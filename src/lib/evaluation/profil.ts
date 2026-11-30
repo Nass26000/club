@@ -34,6 +34,27 @@ export type LigneProfil = {
 };
 
 /**
+ * Pour chaque clé, le résultat de la journée la plus RÉCENTE.
+ *
+ * Une mesure dont toutes les tentatives ont été écartées ne vaut rien :
+ * `lireResultatsDuJoueur` la rend avec une valeur non finie, et elle est ignorée.
+ */
+export function plusRecenteParCle(
+  resultats: readonly ResultatJoueur[],
+  cle: (resultat: ResultatJoueur) => string
+): Map<string, ResultatJoueur> {
+  const parCle = new Map<string, ResultatJoueur>();
+  for (const resultat of resultats) {
+    if (!Number.isFinite(resultat.valeur)) continue;
+    const deja = parCle.get(cle(resultat));
+    if (deja === undefined || deja.journee.date < resultat.journee.date) {
+      parCle.set(cle(resultat), resultat);
+    }
+  }
+  return parCle;
+}
+
+/**
  * Une ligne par dimension du club, la mesure la plus RÉCENTE pour chacune.
  *
  * On prend la plus récente et non la meilleure : le profil répond à « où en
@@ -47,19 +68,10 @@ export function profilParDimension(
   dimensionsDuClub: readonly string[],
   resultats: readonly ResultatJoueur[]
 ): LigneProfil[] {
-  const meilleureParDimension = new Map<string, ResultatJoueur>();
-
-  for (const resultat of resultats) {
-    // Une mesure dont toutes les tentatives ont été écartées ne vaut rien :
-    // `lireResultatsDuJoueur` la rend avec une valeur non finie.
-    if (!Number.isFinite(resultat.valeur)) continue;
-
-    const dimension = resultat.atelier.dimension;
-    const deja = meilleureParDimension.get(dimension);
-    if (deja === undefined || deja.journee.date < resultat.journee.date) {
-      meilleureParDimension.set(dimension, resultat);
-    }
-  }
+  const meilleureParDimension = plusRecenteParCle(
+    resultats,
+    (resultat) => resultat.atelier.dimension
+  );
 
   // Les dimensions du club d'abord, dans leur ordre ; puis celles qui n'ont
   // plus de test dans la liste mais gardent des mesures — on ne fait

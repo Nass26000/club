@@ -27,17 +27,17 @@ import {
   type Attribut,
 } from "@/lib/effectif/types";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
-import { lireApercuJoueur, type ApercuJoueur } from "@/lib/joueurs/apercu";
+import { lireApercuJoueur } from "@/lib/joueurs/apercu";
 import { paysParNom } from "@/lib/joueurs/pays";
 import { PIEDS, POSTES } from "@/lib/joueurs/types";
-import { formaterMesure, formaterNombre } from "@/lib/metier";
+import { formaterNombre } from "@/lib/metier";
 import { messageErreurBase } from "@/lib/messages";
 import { textes } from "@/textes/fr";
 
 import { reduire } from "../ChoixPhoto";
 import { Portrait } from "../PortraitJoueur";
 
-import { PictoStyle } from "./Indicateurs";
+import { ListeMesures, Options, PictoStyle } from "./Indicateurs";
 
 const SECTIONS = [
   "identite",
@@ -131,13 +131,11 @@ export function FenetreFiche({
   joueur,
   equipes,
   equipeParDefaut,
-  refonteDisponible,
   onFermer,
 }: {
   joueur: JoueurEffectif | null;
   equipes: readonly Equipe[];
   equipeParDefaut: string | null;
-  refonteDisponible: boolean;
   onFermer: () => void;
 }) {
   const router = useRouter();
@@ -156,7 +154,7 @@ export function FenetreFiche({
   const [idCree, setIdCree] = useState<string | null>(null);
   const [section, setSection] = useState<Section>("identite");
   const [erreurs, setErreurs] = useState<Partial<Record<ChampFiche, ErreurChamp>>>({});
-  const [message, setMessage] = useState<{ type: "ok" | "erreur"; texte: string } | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const [notes, setNotes] = useState<Partial<Record<Attribut, string>>>({});
   const [dateNotes, setDateNotes] = useState(aujourdhui);
   const [enCours, demarrer] = useTransition();
@@ -212,7 +210,7 @@ export function FenetreFiche({
             ? section
             : (SECTION_DU_CHAMP[premier] ?? "identite")
       );
-      setMessage({ type: "erreur", texte: noteFausse ? textes.erreurs.noteInvalide : textes.module.corrigerChamps });
+      setMessage(noteFausse ? textes.erreurs.noteInvalide : textes.module.corrigerChamps);
       return;
     }
 
@@ -226,12 +224,9 @@ export function FenetreFiche({
         if (!resultat.ok) {
           if (resultat.champs !== undefined) {
             setErreurs(resultat.champs);
-            setMessage({ type: "erreur", texte: textes.module.corrigerChamps });
+            setMessage(textes.module.corrigerChamps);
           } else {
-            setMessage({
-              type: "erreur",
-              texte: resultat.code === "SAISIE_INVALIDE" ? textes.module.corrigerChamps : messageErreurBase(resultat.code),
-            });
+            setMessage(resultat.code === "SAISIE_INVALIDE" ? textes.module.corrigerChamps : messageErreurBase(resultat.code));
           }
           return;
         }
@@ -239,7 +234,7 @@ export function FenetreFiche({
         if (notesASauver.length > 0) {
           const resultatNotes = await sauverNotes({ joueurId: resultat.valeur, evalueLe: dateNotes, notes: notesASauver });
           if (!resultatNotes.ok) {
-            setMessage({ type: "erreur", texte: messageErreurBase(resultatNotes.code === "SAISIE_INVALIDE" ? "NOTE_INVALIDE" : resultatNotes.code) });
+            setMessage(messageErreurBase(resultatNotes.code === "SAISIE_INVALIDE" ? "NOTE_INVALIDE" : resultatNotes.code));
             router.refresh();
             return;
           }
@@ -247,13 +242,20 @@ export function FenetreFiche({
         router.refresh();
         onFermer();
       } catch {
-        setMessage({ type: "erreur", texte: textes.module.erreurReseau });
+        setMessage(textes.module.erreurReseau);
       }
     });
   }
 
   const age = ageCalcule(String(saisie.dateNaissance), aujourdhui);
   const mineur = estMineurA(String(saisie.dateNaissance), aujourdhui);
+  // La photo : en haut de la colonne des sections sur tablette, d'« Identité » sur téléphone.
+  const photo =
+    joueur === null ? (
+      <p className="text-xs text-secondaire">{textes.module.photoApresCreation}</p>
+    ) : (
+      <PhotoFiche joueur={joueur} modifiable={!lectureSeule} />
+    );
 
   return (
     <dialog
@@ -292,15 +294,7 @@ export function FenetreFiche({
         <div className="flex min-h-0 flex-1 flex-col large:flex-row">
           {/* Les sections : rangée qui défile sur téléphone, colonne sur tablette. */}
           <nav className="flex shrink-0 gap-1 overflow-x-auto border-b border-secondaire/20 px-3 py-2 large:w-44 large:flex-col large:border-b-0 large:border-r" aria-label={textes.module.titreModification}>
-            {joueur !== null || creation ? (
-              <div className="mb-2 hidden large:block">
-                {joueur === null ? (
-                  <p className="text-xs text-secondaire">{textes.module.photoApresCreation}</p>
-                ) : (
-                  <PhotoFiche joueur={joueur} modifiable={!lectureSeule} />
-                )}
-              </div>
-            ) : null}
+            <div className="mb-2 hidden large:block">{photo}</div>
             {SECTIONS.map((nom) => (
               <button
                 key={nom}
@@ -319,18 +313,11 @@ export function FenetreFiche({
 
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
             {lectureSeule ? <p className="message-attention mb-3">{textes.module.lectureSeuleFiche}</p> : null}
-            {!refonteDisponible ? <p className="message-attention mb-3">{textes.module.migrationAJouer}</p> : null}
 
             <fieldset disabled={lectureSeule || enCours} className="space-y-4">
               {section === "identite" ? (
                 <>
-                  <div className="large:hidden">
-                    {joueur === null ? (
-                      <p className="text-xs text-secondaire">{textes.module.photoApresCreation}</p>
-                    ) : (
-                      <PhotoFiche joueur={joueur} modifiable={!lectureSeule} />
-                    )}
-                  </div>
+                  <div className="large:hidden">{photo}</div>
                   <Grille>
                     <Champ nom="nom" libelle={textes.module.nom} obligatoire erreur={erreurs.nom}>
                       <input id="nom" className="champ" value={String(saisie.nom)} maxLength={60} autoComplete="family-name" onChange={(e) => changer("nom", e.target.value)} data-test="champ-nom" />
@@ -369,10 +356,7 @@ export function FenetreFiche({
                     </Champ>
                     <Champ nom="statutAdministratif" libelle={textes.module.statutAdministratif} erreur={erreurs.statutAdministratif}>
                       <select id="statutAdministratif" className="champ" value={String(saisie.statutAdministratif)} onChange={(e) => changer("statutAdministratif", e.target.value)}>
-                        <option value="">{textes.module.nonRenseigne}</option>
-                        {STATUTS_ADMINISTRATIFS.map((statut) => (
-                          <option key={statut} value={statut}>{textes.statutsAdministratifs[statut]}</option>
-                        ))}
+                        <Options valeurs={STATUTS_ADMINISTRATIFS} libelles={textes.statutsAdministratifs} vide={textes.module.nonRenseigne} />
                       </select>
                     </Champ>
                     {creation ? (
@@ -446,9 +430,7 @@ export function FenetreFiche({
                   <Grille>
                     <Champ nom="piedFort" libelle={textes.module.piedFort} obligatoire erreur={erreurs.piedFort}>
                       <select id="piedFort" className="champ" value={String(saisie.piedFort)} onChange={(e) => changer("piedFort", e.target.value)}>
-                        {PIEDS.map((pied) => (
-                          <option key={pied} value={pied}>{textes.pieds[pied]}</option>
-                        ))}
+                        <Options valeurs={PIEDS} libelles={textes.pieds} />
                       </select>
                     </Champ>
                     <Champ nom="roleSportif" libelle={textes.module.roleSportif} erreur={erreurs.roleSportif}>
@@ -456,18 +438,12 @@ export function FenetreFiche({
                     </Champ>
                     <Champ nom="objectifTactique" libelle={textes.module.objectifTactique} erreur={erreurs.objectifTactique}>
                       <select id="objectifTactique" className="champ" value={String(saisie.objectifTactique)} onChange={(e) => changer("objectifTactique", e.target.value)}>
-                        <option value="">{textes.module.nonRenseigne}</option>
-                        {OBJECTIFS.map((objectif) => (
-                          <option key={objectif} value={objectif}>{textes.objectifs[objectif]}</option>
-                        ))}
+                        <Options valeurs={OBJECTIFS} libelles={textes.objectifs} vide={textes.module.nonRenseigne} />
                       </select>
                     </Champ>
                     <Champ nom="typeAcceleration" libelle={textes.module.typeAcceleration} erreur={erreurs.typeAcceleration}>
                       <select id="typeAcceleration" className="champ" value={String(saisie.typeAcceleration)} onChange={(e) => changer("typeAcceleration", e.target.value)}>
-                        <option value="">{textes.module.nonRenseigne}</option>
-                        {ACCELERATIONS.map((acceleration) => (
-                          <option key={acceleration} value={acceleration}>{textes.accelerations[acceleration]}</option>
-                        ))}
+                        <Options valeurs={ACCELERATIONS} libelles={textes.accelerations} vide={textes.module.nonRenseigne} />
                       </select>
                     </Champ>
                   </Grille>
@@ -505,10 +481,7 @@ export function FenetreFiche({
                   <Grille>
                     <Champ nom="disponibilite" libelle={textes.module.disponibilite} erreur={erreurs.disponibilite}>
                       <select id="disponibilite" className="champ" value={String(saisie.disponibilite)} onChange={(e) => changer("disponibilite", e.target.value)} data-test="champ-disponibilite">
-                        <option value="">{textes.module.nonRenseigne}</option>
-                        {DISPONIBILITES.map((valeur) => (
-                          <option key={valeur} value={valeur}>{textes.disponibilites[valeur]}</option>
-                        ))}
+                        <Options valeurs={DISPONIBILITES} libelles={textes.disponibilites} vide={textes.module.nonRenseigne} />
                       </select>
                     </Champ>
                     <Champ nom="reprisePrevue" libelle={textes.module.reprisePrevue} erreur={erreurs.reprisePrevue}>
@@ -556,8 +529,8 @@ export function FenetreFiche({
 
         <footer className="border-t border-secondaire/20 bg-carte px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {message === null ? null : (
-            <p className={`mb-2 text-sm ${message.type === "ok" ? "text-accent" : "text-erreur"}`} role="alert" data-test="message-fiche">
-              {message.texte}
+            <p className="mb-2 text-sm text-erreur" role="alert" data-test="message-fiche">
+              {message}
             </p>
           )}
           <div className="flex gap-2">
@@ -704,6 +677,31 @@ function Statistiques({ joueur }: { joueur: JoueurEffectif | null }) {
   );
 }
 
+const AUCUNE_NOTE: NoteHistorique[] = [];
+type Lecture<T> = (joueurId: string) => Promise<T>;
+
+/**
+ * Lit une donnée du joueur à l'ouverture de la section ; `secours` si la lecture
+ * échoue. `undefined` tant que la réponse n'est pas arrivée (squelette).
+ * `lire` et `secours` doivent être stables : une fonction du module, une constante.
+ */
+function useLecture<T>(joueur: JoueurEffectif | null, lire: Lecture<T>, secours: T) {
+  const [valeur, setValeur] = useState<T | undefined>(undefined);
+  useEffect(() => {
+    if (joueur === null) return;
+    let actif = true;
+    void lire(joueur.id)
+      .catch(() => secours)
+      .then((resultat) => {
+        if (actif) setValeur(resultat);
+      });
+    return () => {
+      actif = false;
+    };
+  }, [joueur, lire, secours]);
+  return valeur;
+}
+
 function Evaluations({
   joueur,
   notes,
@@ -719,19 +717,7 @@ function Evaluations({
   setDateNotes: (date: string) => void;
   aujourdhui: string;
 }) {
-  const [historique, setHistorique] = useState<NoteHistorique[] | null>(null);
-  useEffect(() => {
-    if (joueur === null) return;
-    let actif = true;
-    void historiqueNotes(joueur.id)
-      .catch(() => [])
-      .then((lignes) => {
-        if (actif) setHistorique(lignes);
-      });
-    return () => {
-      actif = false;
-    };
-  }, [joueur]);
+  const historique = useLecture(joueur, historiqueNotes, AUCUNE_NOTE);
 
   return (
     <section data-test="evaluations-fiche">
@@ -773,7 +759,7 @@ function Evaluations({
       {joueur === null ? null : (
         <div className="mt-4">
           <h3 className="mb-2 text-sm text-texte">{textes.module.historique}</h3>
-          {historique === null ? (
+          {historique === undefined ? (
             <span className="squelette block h-10 rounded-xl" />
           ) : historique.length === 0 ? (
             <p className="text-sm text-secondaire">{textes.module.aucunHistorique}</p>
@@ -797,19 +783,7 @@ function Evaluations({
 }
 
 function Progression({ joueur }: { joueur: JoueurEffectif | null }) {
-  const [apercu, setApercu] = useState<ApercuJoueur | null | undefined>(undefined);
-  useEffect(() => {
-    if (joueur === null) return;
-    let actif = true;
-    void lireApercuJoueur(joueur.id)
-      .catch(() => null)
-      .then((resultat) => {
-        if (actif) setApercu(resultat);
-      });
-    return () => {
-      actif = false;
-    };
-  }, [joueur]);
+  const apercu = useLecture(joueur, lireApercuJoueur, null);
 
   if (joueur === null) return <p className="text-sm text-secondaire">{textes.module.progressionAide}</p>;
   if (apercu === undefined) return <span className="squelette block h-24 rounded-xl" />;
@@ -822,18 +796,7 @@ function Progression({ joueur }: { joueur: JoueurEffectif | null }) {
       {apercu.profil.length === 0 ? (
         <p className="mt-1 text-sm text-secondaire">{textes.module.nonEvalue}</p>
       ) : (
-        <ul className="mt-2 space-y-1.5">
-          {apercu.profil.map((ligne) => (
-            <li key={ligne.dimension} className="flex items-baseline justify-between gap-3 rounded-lg border border-secondaire/15 px-3 py-1.5 text-sm">
-              <span className="truncate">{ligne.dimension}</span>
-              {ligne.mesure === null ? (
-                <span className="text-secondaire">{textes.module.nonEvalue}</span>
-              ) : (
-                <span className="mesure text-sm">{formaterMesure(ligne.mesure.valeur, ligne.mesure.unite, ligne.mesure.erreurType, ligne.mesure.decimales)}</span>
-              )}
-            </li>
-          ))}
-        </ul>
+        <ListeMesures profil={apercu.profil} />
       )}
     </section>
   );

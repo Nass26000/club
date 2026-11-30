@@ -1,4 +1,4 @@
-import { ErreurMesure } from "./erreurs";
+import { ErreurMesure, exigerCadence } from "./erreurs";
 
 /** Accélération de la pesanteur, en m/s² (TRD §6). */
 export const GRAVITE = 9.81;
@@ -28,9 +28,7 @@ export function margeHauteurDetente(
   cadence: number,
   imagesDIncertitude = 1
 ): number {
-  if (!Number.isFinite(cadence) || cadence <= 0) {
-    throw new ErreurMesure("CADENCE_INVALIDE");
-  }
+  exigerCadence(cadence);
   if (!Number.isFinite(tempsDeVolSecondes) || tempsDeVolSecondes < 0) {
     throw new ErreurMesure("TEMPS_NEGATIF");
   }

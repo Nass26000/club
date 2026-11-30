@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { lireClubActif } from "@/lib/club/session";
 import { libelleRole } from "@/lib/affichage";
+import { BasePasAJour } from "@/components/MessagesEtat";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -23,10 +24,8 @@ export const dynamic = "force-dynamic";
  *    manquent, journées pas encore publiées ;
  *  - E04, le joueur : ses prochains rendez-vous et ses résultats.
  *
- * Le rôle actif est celui choisi dans E02, pas « un rôle quelconque dans ce
- * club » : quelqu'un qui est responsable ET joueur, et qui choisit sa ligne
- * « Joueur », voit l'application comme un joueur. C'est tout l'objet du rôle
- * actif — et ça ne protège rien : la base refuse de toute façon.
+ * Le rôle actif est le plus élevé du club rejoint le plus récemment (D74). Il
+ * ne protège rien : la base refuse de toute façon.
  */
 export default async function PageAccueil() {
   const personne = await personneConnectee();
@@ -54,11 +53,7 @@ export default async function PageAccueil() {
         </h1>
       </header>
 
-      {contexte.basePasAJour ? (
-        <p className="message-attention mb-4" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
-      ) : null}
+      {contexte.basePasAJour ? <BasePasAJour className="mb-4" /> : null}
 
       {active === null ? (
         <section className="panneau" data-test="sans-club">

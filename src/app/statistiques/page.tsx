@@ -3,8 +3,10 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
+import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { lireClubActif } from "@/lib/club/session";
 import {
+  CLASSEMENTS,
   classer,
   estClassement,
   totalClub,
@@ -14,7 +16,6 @@ import {
 import { lireBilanClub, listerStatistiques, type LigneStat } from "@/lib/statistiques/depot";
 import { accorder } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
-import { messageErreur } from "@/lib/messages";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -23,12 +24,17 @@ export const dynamic = "force-dynamic";
 
 type Parametres = { classement?: string };
 
-const ONGLETS: { cle: Classement; libelle: string }[] = [
-  { cle: "buteurs", libelle: textes.statistiques.ongletButeurs },
-  { cle: "passes", libelle: textes.statistiques.ongletPasses },
-  { cle: "minutes", libelle: textes.statistiques.ongletMinutes },
-  { cle: "cartons", libelle: textes.statistiques.ongletCartons },
-];
+const S = textes.statistiques;
+const CARTONS = S.ongletCartons.toLowerCase();
+
+/** Par classement : son onglet, son message à vide, son unité (`un` but, `des` buts). */
+type Affichage = { onglet: string; vide: string; un: string; des: string };
+const AFFICHAGE: Record<Classement, Affichage> = {
+  buteurs: { onglet: S.ongletButeurs, vide: S.aucunButeur, un: S.but, des: S.buts },
+  passes: { onglet: S.ongletPasses, vide: S.aucunPasseur, un: S.passe, des: S.passes },
+  minutes: { onglet: S.ongletMinutes, vide: S.aucuneMinute, un: S.minute, des: S.minutes },
+  cartons: { onglet: S.ongletCartons, vide: S.aucunCarton, un: CARTONS, des: CARTONS },
+};
 
 /**
  * Statistiques du club : buteurs, passeurs, temps de jeu, cartons, et le bilan.
@@ -55,9 +61,7 @@ export default async function PageStatistiques({
   if (contexte.basePasAJour) {
     return (
       <Cadre classement={classement}>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
+        <BasePasAJour />
       </Cadre>
     );
   }
@@ -84,18 +88,14 @@ export default async function PageStatistiques({
   if (souci !== null) {
     return (
       <Cadre classement={classement}>
-        <p className="message-erreur" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
+        <MessageErreur souci={souci} />
       </Cadre>
     );
   }
   if (basePasAJour) {
     return (
       <Cadre classement={classement}>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
+        <BasePasAJour />
       </Cadre>
     );
   }
@@ -143,7 +143,7 @@ export default async function PageStatistiques({
 
       {classees.length === 0 ? (
         <p className="panneau mt-4 text-sm text-secondaire" data-test="aucune-ligne">
-          {messageVide(classement)}
+          {AFFICHAGE[classement].vide}
         </p>
       ) : (
         <>
@@ -190,7 +190,8 @@ export default async function PageStatistiques({
 
           <section className="panneau mt-4" data-test="total-vu">
             <p className="text-sm text-secondaire">
-              {textes.statistiques.totalVu} : {accorder(total, uniteDe(classement, true), uniteDe(classement))}
+              {textes.statistiques.totalVu} :{" "}
+              {accorder(total, AFFICHAGE[classement].un, AFFICHAGE[classement].des)}
             </p>
             <p className="mt-1 text-xs text-secondaire">{textes.statistiques.totalVuAide}</p>
             {classement === "cartons" ? null : (
@@ -227,32 +228,6 @@ function Chiffre({
   );
 }
 
-function messageVide(classement: Classement): string {
-  switch (classement) {
-    case "buteurs":
-      return textes.statistiques.aucunButeur;
-    case "passes":
-      return textes.statistiques.aucunPasseur;
-    case "minutes":
-      return textes.statistiques.aucuneMinute;
-    case "cartons":
-      return textes.statistiques.aucunCarton;
-  }
-}
-
-function uniteDe(classement: Classement, singulier = false): string {
-  switch (classement) {
-    case "buteurs":
-      return singulier ? textes.statistiques.but : textes.statistiques.buts;
-    case "passes":
-      return singulier ? textes.statistiques.passe : textes.statistiques.passes;
-    case "minutes":
-      return singulier ? textes.statistiques.minute : textes.statistiques.minutes;
-    case "cartons":
-      return textes.statistiques.ongletCartons.toLowerCase();
-  }
-}
-
 function Cadre({
   children,
   classement,
@@ -265,10 +240,10 @@ function Cadre({
       <EnTeteModule
         module={textes.statistiques.titre}
         sousTitre={textes.statistiques.sousTitre}
-        onglets={ONGLETS.map((onglet) => ({
-          libelle: onglet.libelle,
-          href: `/statistiques?classement=${onglet.cle}`,
-          actif: onglet.cle === classement,
+        onglets={CLASSEMENTS.map((cle) => ({
+          libelle: AFFICHAGE[cle].onglet,
+          href: `/statistiques?classement=${cle}`,
+          actif: cle === classement,
         }))}
       />
       {children}

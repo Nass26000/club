@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { estCodeErreurBase } from "@/lib/club/erreurs";
+import { Champ } from "@/components/Champ";
+import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
+import { CadreEvaluations } from "@/components/OngletsEvaluations";
 import { lireClubActif } from "@/lib/club/session";
 import { libelleMethode, libelleSens } from "@/lib/affichage";
 import { enregistrerProtocole } from "@/lib/evaluation/actions";
 import { estStaffDuClub, lireProtocole } from "@/lib/evaluation/depot";
 import { METHODES, SENS, type Protocole } from "@/lib/evaluation/types";
 import { formaterNombre } from "@/lib/metier";
-import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -30,15 +30,7 @@ export default async function PageNouveauProtocole({
   const parametres = await searchParams;
   const { clubId, contexte } = await lireClubActif();
 
-  if (contexte.basePasAJour) {
-    return (
-      <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
-      </Cadre>
-    );
-  }
+  if (contexte.basePasAJour) return <Cadre><BasePasAJour /></Cadre>;
   if (clubId === null) redirect("/accueil");
 
   // Écran d'organisation : la base refuserait de toute façon, mais un joueur
@@ -56,23 +48,11 @@ export default async function PageNouveauProtocole({
     }
   }
 
-  if (souci !== null) {
-    return (
-      <Cadre>
-        <p className="message-erreur" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
-      </Cadre>
-    );
-  }
+  if (souci !== null) return <Cadre><MessageErreur souci={souci} /></Cadre>;
 
   return (
     <Cadre>
-      {estCodeErreurBase(parametres.erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(parametres.erreur)}
-        </p>
-      ) : null}
+      <ErreurDeLAdresse code={parametres.erreur} />
 
       {existant?.verrouille === true ? (
         <p className="message-attention mb-4" data-test="protocole-verrouille">
@@ -85,10 +65,7 @@ export default async function PageNouveauProtocole({
           <input type="hidden" name="protocoleId" value={existant.id} />
         )}
 
-        <div>
-          <label className="etiquette" htmlFor="nom">
-            {textes.protocoles.champNom}
-          </label>
+        <Champ id="nom" libelle={textes.protocoles.champNom}>
           <input
             id="nom"
             name="nom"
@@ -98,12 +75,9 @@ export default async function PageNouveauProtocole({
             className="champ"
             defaultValue={existant?.nom ?? ""}
           />
-        </div>
+        </Champ>
 
-        <div>
-          <label className="etiquette" htmlFor="dimension">
-            {textes.protocoles.champDimension}
-          </label>
+        <Champ id="dimension" libelle={textes.protocoles.champDimension}>
           <input
             id="dimension"
             name="dimension"
@@ -113,13 +87,10 @@ export default async function PageNouveauProtocole({
             className="champ"
             defaultValue={existant?.dimension ?? ""}
           />
-        </div>
+        </Champ>
 
         <div className="flex gap-3">
-          <div className="flex-1">
-            <label className="etiquette" htmlFor="unite">
-              {textes.protocoles.champUnite}
-            </label>
+          <Champ id="unite" libelle={textes.protocoles.champUnite} className="flex-1">
             <input
               id="unite"
               name="unite"
@@ -129,11 +100,8 @@ export default async function PageNouveauProtocole({
               className="champ"
               defaultValue={existant?.unite ?? ""}
             />
-          </div>
-          <div className="flex-1">
-            <label className="etiquette" htmlFor="decimales">
-              {textes.protocoles.champDecimales}
-            </label>
+          </Champ>
+          <Champ id="decimales" libelle={textes.protocoles.champDecimales} className="flex-1">
             <input
               id="decimales"
               name="decimales"
@@ -144,13 +112,10 @@ export default async function PageNouveauProtocole({
               className="champ"
               defaultValue={existant?.decimales ?? 2}
             />
-          </div>
+          </Champ>
         </div>
 
-        <div>
-          <label className="etiquette" htmlFor="sens">
-            {textes.protocoles.champSens}
-          </label>
+        <Champ id="sens" libelle={textes.protocoles.champSens}>
           <select id="sens" name="sens" className="champ" defaultValue={existant?.sens ?? "plus_bas"}>
             {SENS.map((sens) => (
               <option key={sens} value={sens}>
@@ -158,12 +123,15 @@ export default async function PageNouveauProtocole({
               </option>
             ))}
           </select>
-        </div>
+        </Champ>
 
-        <div>
-          <label className="etiquette" htmlFor="methode">
-            {textes.protocoles.champMethode}
-          </label>
+        <Champ
+          id="methode"
+          libelle={textes.protocoles.champMethode}
+          aide={
+            <p className="mt-1 text-xs text-secondaire">{textes.protocoles.methodeVideoAide}</p>
+          }
+        >
           <select
             id="methode"
             name="methode"
@@ -176,14 +144,14 @@ export default async function PageNouveauProtocole({
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-secondaire">{textes.protocoles.methodeVideoAide}</p>
-        </div>
+        </Champ>
 
         <div className="flex gap-3">
-          <div className="flex-1">
-            <label className="etiquette" htmlFor="nbTentatives">
-              {textes.protocoles.champNbTentatives}
-            </label>
+          <Champ
+            id="nbTentatives"
+            libelle={textes.protocoles.champNbTentatives}
+            className="flex-1"
+          >
             <input
               id="nbTentatives"
               name="nbTentatives"
@@ -194,11 +162,8 @@ export default async function PageNouveauProtocole({
               className="champ"
               defaultValue={existant?.nbTentatives ?? 1}
             />
-          </div>
-          <div className="flex-1">
-            <label className="etiquette" htmlFor="erreurType">
-              {textes.protocoles.champErreurType}
-            </label>
+          </Champ>
+          <Champ id="erreurType" libelle={textes.protocoles.champErreurType} className="flex-1">
             <input
               id="erreurType"
               name="erreurType"
@@ -212,7 +177,7 @@ export default async function PageNouveauProtocole({
                   : formaterNombre(existant.erreurType, existant.decimales)
               }
             />
-          </div>
+          </Champ>
         </div>
 
         <label className="flex items-center gap-3 text-sm">
@@ -226,10 +191,7 @@ export default async function PageNouveauProtocole({
         </label>
         <p className="text-xs text-incertain">{textes.protocoles.erreurTypeEstimeeAide}</p>
 
-        <div>
-          <label className="etiquette" htmlFor="materiel">
-            {textes.protocoles.champMateriel}
-          </label>
+        <Champ id="materiel" libelle={textes.protocoles.champMateriel}>
           <textarea
             id="materiel"
             name="materiel"
@@ -238,12 +200,9 @@ export default async function PageNouveauProtocole({
             className="champ"
             defaultValue={existant?.materiel ?? ""}
           />
-        </div>
+        </Champ>
 
-        <div>
-          <label className="etiquette" htmlFor="consignes">
-            {textes.protocoles.champConsignes}
-          </label>
+        <Champ id="consignes" libelle={textes.protocoles.champConsignes}>
           <textarea
             id="consignes"
             name="consignes"
@@ -252,7 +211,7 @@ export default async function PageNouveauProtocole({
             className="champ"
             defaultValue={existant?.consignes ?? ""}
           />
-        </div>
+        </Champ>
 
         <button type="submit" className="bouton-principal" data-test="enregistrer-protocole">
           {textes.protocoles.enregistrer}
@@ -264,14 +223,11 @@ export default async function PageNouveauProtocole({
 
 function Cadre({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href="/evaluations/tests" className="text-sm text-secondaire underline">
-          {textes.protocoles.titre}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.protocoles.nouveau}</h1>
-      </header>
+    <CadreEvaluations
+      titre={textes.protocoles.nouveau}
+      retour={{ libelle: textes.protocoles.titre, href: "/evaluations/tests" }}
+    >
       {children}
-    </main>
+    </CadreEvaluations>
   );
 }

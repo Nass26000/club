@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { estCodeErreurBase } from "@/lib/club/erreurs";
+import { Champ } from "@/components/Champ";
+import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
+import { CadreEvaluations } from "@/components/OngletsEvaluations";
 import { lireClubActif } from "@/lib/club/session";
 import {
   formaterHorodatage,
@@ -21,6 +23,7 @@ import {
   listerVideos,
   type JoueurMesurable,
 } from "@/lib/evaluation/depot";
+import { grouperPar, mesureDeLAtelier } from "@/lib/evaluation/rapport";
 import {
   joueurDansLeGroupe,
   SOURCES_PROPOSEES,
@@ -28,8 +31,7 @@ import {
   type Tentative,
   type VideoMesure,
 } from "@/lib/evaluation/types";
-import { formaterMesure, formaterNombre } from "@/lib/metier";
-import { messageErreur, messageErreurBase } from "@/lib/messages";
+import { formaterNombre } from "@/lib/metier";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 import { MarquageVideo } from "@/components/MarquageVideo";
 import { textes } from "@/textes/fr";
@@ -59,15 +61,7 @@ export default async function PageSaisie({
   const parametres = await searchParams;
   const { clubId, contexte } = await lireClubActif();
 
-  if (contexte.basePasAJour) {
-    return (
-      <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
-      </Cadre>
-    );
-  }
+  if (contexte.basePasAJour) return <Cadre><BasePasAJour /></Cadre>;
   if (clubId === null) redirect("/accueil");
 
   let atelier: Atelier | null = null;
@@ -97,15 +91,7 @@ export default async function PageSaisie({
     souci = probleme;
   }
 
-  if (souci !== null) {
-    return (
-      <Cadre>
-        <p className="message-erreur" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
-      </Cadre>
-    );
-  }
+  if (souci !== null) return <Cadre><MessageErreur souci={souci} /></Cadre>;
   if (atelier === null) {
     return (
       <Cadre>
@@ -120,11 +106,10 @@ export default async function PageSaisie({
   // demande quand même, pour ne pas montrer un formulaire qui sera refusé.
   const supabase = await clientServeur();
   const { data: tientLAtelier } = await supabase.rpc("tient_l_atelier", { p_atelier: id });
+  const sousTitre = `${atelier.protocoleNom} · ${libelleGroupe(atelier.groupe)}`;
   if (tientLAtelier !== true) {
     return (
-      <Cadre
-        sousTitre={`${atelier.protocoleNom} · ${libelleGroupe(atelier.groupe)}`}
-      >
+      <Cadre sousTitre={sousTitre}>
         <p className="message-attention" data-test="pas-evaluateur">
           {textes.journees.pasEvaluateur}
         </p>
@@ -132,28 +117,19 @@ export default async function PageSaisie({
     );
   }
 
-  const parJoueur = new Map<string, Tentative[]>();
-  for (const tentative of tentatives) {
-    const deja = parJoueur.get(tentative.joueurId) ?? [];
-    deja.push(tentative);
-    parJoueur.set(tentative.joueurId, deja);
-  }
+  const parJoueur = grouperPar(tentatives, (tentative) => tentative.joueurId);
 
   const videoAttendue = atelier.methode === "video";
 
   return (
-    <Cadre sousTitre={`${atelier.protocoleNom} · ${libelleGroupe(atelier.groupe)}`}>
+    <Cadre sousTitre={sousTitre}>
       {parametres.enregistre === "1" ? (
         <p className="panneau mb-4 text-sm text-accent" data-test="enregistre">
           {textes.saisie.enregistre}
         </p>
       ) : null}
 
-      {estCodeErreurBase(parametres.erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(parametres.erreur)}
-        </p>
-      ) : null}
+      <ErreurDeLAdresse code={parametres.erreur} />
 
       <section className="panneau" data-test="entete-atelier">
         <p className="text-sm text-secondaire">
@@ -214,12 +190,7 @@ export default async function PageSaisie({
                           data-test="ligne-mesure"
                         >
                           <p className="mesure text-xl" data-test="valeur-mesure">
-                            {formaterMesure(
-                              tentative.valeurBrute,
-                              atelier.unite,
-                              atelier.erreurType,
-                              atelier.decimales
-                            )}
+                            {mesureDeLAtelier(tentative.valeurBrute, atelier)}
                           </p>
                           <p className="mt-1 text-xs text-secondaire">
                             {libelleSource(tentative.source)} ·{" "}
@@ -314,66 +285,56 @@ export default async function PageSaisie({
                     <input type="hidden" name="joueurId" value={joueur.id} />
 
                     {videoAttendue ? (
-                      <p className="text-xs text-secondaire">
-                        {textes.saisie.mesureDepuisVideo}
-                      </p>
+                      <>
+                        <p className="text-xs text-secondaire">
+                          {textes.saisie.mesureDepuisVideo}
+                        </p>
+                        {/* La source ne se choisit pas : ce test SE MESURE en vidéo,
+                            et la base refuse le chronométrage à la main (XI-03). */}
+                        <input type="hidden" name="source" value="video_telephone" />
+                        <MarquageVideo prefixe="" unite={atelier.unite} clubId={clubId} />
+                      </>
                     ) : (
-                      <div>
-                        <label className="etiquette" htmlFor={`valeur-${joueur.id}`}>
-                          {textes.saisie.champValeur} ({atelier.unite})
-                        </label>
-                        <input
+                      <>
+                        <Champ
                           id={`valeur-${joueur.id}`}
-                          name="valeur"
-                          type="text"
-                          inputMode="decimal"
-                          required
-                          className="champ"
-                        />
-                      </div>
-                    )}
-
-                    {videoAttendue ? (
-                      // La source ne se choisit pas : ce test SE MESURE en vidéo,
-                      // et la base refuse le chronométrage à la main (XI-03).
-                      <input type="hidden" name="source" value="video_telephone" />
-                    ) : (
-                      <div>
-                        <label className="etiquette" htmlFor={`source-${joueur.id}`}>
-                          {textes.saisie.champSource}
-                        </label>
-                        <select
-                          id={`source-${joueur.id}`}
-                          name="source"
-                          className="champ"
-                          defaultValue="saisie"
+                          libelle={`${textes.saisie.champValeur} (${atelier.unite})`}
                         >
-                          {SOURCES_PROPOSEES.map((source) => (
-                            <option key={source} value={source}>
-                              {libelleSource(source)}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                          <input
+                            id={`valeur-${joueur.id}`}
+                            name="valeur"
+                            type="text"
+                            inputMode="decimal"
+                            required
+                            className="champ"
+                          />
+                        </Champ>
+                        <Champ id={`source-${joueur.id}`} libelle={textes.saisie.champSource}>
+                          <select
+                            id={`source-${joueur.id}`}
+                            name="source"
+                            className="champ"
+                            defaultValue="saisie"
+                          >
+                            {SOURCES_PROPOSEES.map((source) => (
+                              <option key={source} value={source}>
+                                {libelleSource(source)}
+                              </option>
+                            ))}
+                          </select>
+                        </Champ>
+                      </>
                     )}
-
-                    {videoAttendue ? (
-                      <MarquageVideo
-                        prefixe=""
-                        unite={atelier.unite}
-                        clubId={clubId}
-                      />
-                    ) : null}
 
                     <fieldset className="space-y-3 rounded-xl border border-secondaire/20 p-3">
                       <legend className="px-1 text-sm text-secondaire">
                         {textes.saisie.titreDuel}
                       </legend>
                       <p className="text-xs text-secondaire">{textes.saisie.duelAide}</p>
-                      <div>
-                        <label className="etiquette" htmlFor={`adversaire-${joueur.id}`}>
-                          {textes.saisie.champAdversaire}
-                        </label>
+                      <Champ
+                        id={`adversaire-${joueur.id}`}
+                        libelle={textes.saisie.champAdversaire}
+                      >
                         <select
                           id={`adversaire-${joueur.id}`}
                           name="adversaireId"
@@ -389,12 +350,18 @@ export default async function PageSaisie({
                               </option>
                             ))}
                         </select>
-                      </div>
-                      {videoAttendue ? null : (
-                        <div>
-                          <label className="etiquette" htmlFor={`valeur-adv-${joueur.id}`}>
-                            {textes.saisie.champValeurAdversaire} ({atelier.unite})
-                          </label>
+                      </Champ>
+                      {videoAttendue ? (
+                        <MarquageVideo
+                          prefixe="Adversaire"
+                          unite={atelier.unite}
+                          clubId={clubId}
+                        />
+                      ) : (
+                        <Champ
+                          id={`valeur-adv-${joueur.id}`}
+                          libelle={`${textes.saisie.champValeurAdversaire} (${atelier.unite})`}
+                        >
                           <input
                             id={`valeur-adv-${joueur.id}`}
                             name="valeurAdversaire"
@@ -402,15 +369,8 @@ export default async function PageSaisie({
                             inputMode="decimal"
                             className="champ"
                           />
-                        </div>
+                        </Champ>
                       )}
-                      {videoAttendue ? (
-                        <MarquageVideo
-                          prefixe="Adversaire"
-                          unite={atelier.unite}
-                          clubId={clubId}
-                        />
-                      ) : null}
                     </fieldset>
 
                     <label className="flex items-center gap-3 text-sm">
@@ -421,10 +381,7 @@ export default async function PageSaisie({
                       />
                       {textes.saisie.champTentativeEcartee}
                     </label>
-                    <div>
-                      <label className="etiquette" htmlFor={`motif-${joueur.id}`}>
-                        {textes.saisie.champMotif}
-                      </label>
+                    <Champ id={`motif-${joueur.id}`} libelle={textes.saisie.champMotif}>
                       <input
                         id={`motif-${joueur.id}`}
                         name="motif"
@@ -432,7 +389,7 @@ export default async function PageSaisie({
                         maxLength={200}
                         className="champ"
                       />
-                    </div>
+                    </Champ>
 
                     <button type="submit" className="bouton-principal" data-test="enregistrer-mesure">
                       {textes.saisie.enregistrer}
@@ -450,15 +407,11 @@ export default async function PageSaisie({
 
 function Cadre({ children, sousTitre }: { children: React.ReactNode; sousTitre?: string }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href="/evaluations" className="text-sm text-secondaire underline">
-          {textes.journees.titre}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.saisie.titre}</h1>
-        <p className="mt-1 text-sm text-secondaire">{sousTitre ?? textes.saisie.sousTitre}</p>
-      </header>
+    <CadreEvaluations
+      titre={textes.saisie.titre}
+      sousTitre={sousTitre ?? textes.saisie.sousTitre}
+    >
       {children}
-    </main>
+    </CadreEvaluations>
   );
 }

@@ -8,21 +8,7 @@
  * piège, et le genre de défaut qu'on ne reproduit jamais chez soi.
  */
 
-/** Les mois, en français, pour l'onglet et le titre. */
-const MOIS = [
-  "janvier",
-  "février",
-  "mars",
-  "avril",
-  "mai",
-  "juin",
-  "juillet",
-  "août",
-  "septembre",
-  "octobre",
-  "novembre",
-  "décembre",
-] as const;
+import { MOIS } from "@/lib/affichage";
 
 /** Lundi d'abord : c'est la semaine française, et celle des captures. */
 export const JOURS_COURTS = ["L", "M", "M", "J", "V", "S", "D"] as const;

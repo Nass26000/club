@@ -1,4 +1,4 @@
-import { ErreurMesure } from "./erreurs";
+import { ErreurMesure, exigerCadence } from "./erreurs";
 
 /**
  * Temps écoulé entre deux images, en secondes.
@@ -11,16 +11,13 @@ export function tempsDepuisImages(
   imageFin: number,
   cadence: number
 ): number {
-  if (!Number.isFinite(cadence) || cadence <= 0) {
-    throw new ErreurMesure("CADENCE_INVALIDE");
-  }
-  if (!Number.isInteger(imageDebut) || !Number.isInteger(imageFin)) {
-    throw new ErreurMesure("MARQUES_DANS_LE_MAUVAIS_ORDRE");
-  }
-  if (imageDebut < 0 || imageFin < 0) {
-    throw new ErreurMesure("MARQUES_DANS_LE_MAUVAIS_ORDRE");
-  }
-  if (imageFin <= imageDebut) {
+  exigerCadence(cadence);
+  if (
+    !Number.isInteger(imageDebut) ||
+    !Number.isInteger(imageFin) ||
+    imageDebut < 0 ||
+    imageFin <= imageDebut
+  ) {
     throw new ErreurMesure("MARQUES_DANS_LE_MAUVAIS_ORDRE");
   }
   return (imageFin - imageDebut) / cadence;
@@ -28,9 +25,7 @@ export function tempsDepuisImages(
 
 /** Numéro de l'image affichée pour un instant donné de la vidéo. */
 export function imageDepuisTemps(tempsSecondes: number, cadence: number): number {
-  if (!Number.isFinite(cadence) || cadence <= 0) {
-    throw new ErreurMesure("CADENCE_INVALIDE");
-  }
+  exigerCadence(cadence);
   if (!Number.isFinite(tempsSecondes) || tempsSecondes < 0) return 0;
   return Math.floor(tempsSecondes * cadence + 1e-6);
 }
@@ -40,8 +35,6 @@ export function imageDepuisTemps(tempsSecondes: number, cadence: number): number
  * l'image pour ne pas tomber sur la frontière (TRD §6).
  */
 export function tempsDepuisImage(numeroImage: number, cadence: number): number {
-  if (!Number.isFinite(cadence) || cadence <= 0) {
-    throw new ErreurMesure("CADENCE_INVALIDE");
-  }
+  exigerCadence(cadence);
   return (Math.max(0, numeroImage) + 0.5) / cadence;
 }

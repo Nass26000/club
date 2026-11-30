@@ -14,8 +14,6 @@
 
 import type { Evenement } from "@/lib/evenements/types";
 
-export type RoleDansLEquipe = "titulaire" | "remplacant" | "reserviste";
-
 export type Repartition<T> = {
   titulaires: T[];
   remplacants: T[];

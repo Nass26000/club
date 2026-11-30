@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { BoutonCopier } from "@/components/BoutonCopier";
+import { Champ } from "@/components/Champ";
+import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
+import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import {
   activerSaison,
   ajouterEquipe,
@@ -26,7 +28,6 @@ import {
   listerMembres,
   listerSaisons,
 } from "@/lib/club/depot";
-import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { CATEGORIES, ROLES, type Equipe, type Saison } from "@/lib/club/types";
 import {
@@ -36,7 +37,6 @@ import {
   libellePerimetre,
   libelleRole,
 } from "@/lib/affichage";
-import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -55,47 +55,167 @@ function libelleTableAudit(table: string): string {
   return libelles[table] ?? textes.parametres.auditTables.autre;
 }
 
-/** Liste déroulante des équipes du club, pour rattacher un rôle ou une invitation. */
-function ChoixEquipe({
-  equipes,
+const OPTIONS_CATEGORIES = CATEGORIES.map((categorie) => ({
+  valeur: categorie,
+  libelle: libelleCategorie(categorie),
+}));
+const OPTIONS_ROLES = ROLES.map((role) => ({ valeur: role, libelle: libelleRole(role) }));
+
+/** Une liste déroulante et son étiquette. Chaque option : la valeur envoyée, ce qu'on lit. */
+function ListeDeroulante({
+  id,
+  libelle,
+  nom,
   valeur,
-  identifiant,
+  options,
+  test,
 }: {
-  equipes: readonly Equipe[];
-  valeur: string | null;
-  identifiant: string;
+  id: string;
+  libelle: string;
+  nom: string;
+  valeur?: string | undefined;
+  options: readonly { valeur: string; libelle: string }[];
+  test?: string;
 }) {
   return (
-    <select id={identifiant} name="equipeId" className="champ" defaultValue={valeur ?? ""}>
-      {/* L'option vide, c'est le périmètre « tout le club ». */}
-      <option value="">{libellePerimetre("club")}</option>
-      {equipes.map((equipe) => (
-        <option key={equipe.id} value={equipe.id}>
-          {equipe.nom}
-        </option>
-      ))}
-    </select>
+    <Champ id={id} libelle={libelle}>
+      <select id={id} name={nom} className="champ" defaultValue={valeur} data-test={test}>
+        {options.map((option) => (
+          <option key={option.valeur} value={option.valeur}>
+            {option.libelle}
+          </option>
+        ))}
+      </select>
+    </Champ>
   );
 }
 
-function ChoixSaison({
+/** Les équipes du club, pour rattacher un rôle ou une invitation. */
+function optionsEquipes(equipes: readonly Equipe[]) {
+  return [
+    // L'option vide, c'est le périmètre « tout le club ».
+    { valeur: "", libelle: libellePerimetre("club") },
+    ...equipes.map((equipe) => ({ valeur: equipe.id, libelle: equipe.nom })),
+  ];
+}
+
+/** Libellé et dates d'une saison : ceux d'une saison existante, ou vides pour une nouvelle. */
+function ChampsSaison({ prefixe, saison }: { prefixe: string; saison?: Saison }) {
+  const nouvelle = saison === undefined;
+  const id = (champ: string) => `${prefixe}-${champ}`;
+  return (
+    <>
+      <Champ id={id("nom")} libelle={textes.parametres.saisonLibelle}>
+        <input
+          id={id("nom")}
+          name="libelle"
+          className="champ"
+          defaultValue={saison?.libelle}
+          maxLength={60}
+          required
+          data-test={nouvelle ? "champ-nouvelle-saison" : undefined}
+        />
+      </Champ>
+      <div className="flex gap-2">
+        <Champ id={id("debut")} libelle={textes.parametres.saisonDebut} className="flex-1">
+          <input
+            id={id("debut")}
+            name="debut"
+            type="date"
+            className="champ"
+            defaultValue={saison?.debut}
+            required={nouvelle}
+          />
+        </Champ>
+        <Champ id={id("fin")} libelle={textes.parametres.saisonFin} className="flex-1">
+          <input
+            id={id("fin")}
+            name="fin"
+            type="date"
+            className="champ"
+            defaultValue={saison?.fin}
+            required={nouvelle}
+          />
+        </Champ>
+      </div>
+    </>
+  );
+}
+
+/** Nom, catégorie et saison d'une équipe : existante, ou nouvelle (saison active proposée). */
+function ChampsEquipe({
+  prefixe,
+  equipe,
   saisons,
-  valeur,
-  identifiant,
 }: {
+  prefixe: string;
+  equipe?: Equipe;
   saisons: readonly Saison[];
-  valeur: string | null;
-  identifiant: string;
+}) {
+  const id = (champ: string) => `${prefixe}-${champ}`;
+  const saison =
+    equipe === undefined ? saisons.find((candidate) => candidate.active)?.id : equipe.saisonId;
+  const optionsSaisons = [
+    { valeur: "", libelle: textes.parametres.sansSaison },
+    ...saisons.map((candidate) => ({ valeur: candidate.id, libelle: candidate.libelle })),
+  ];
+  return (
+    <>
+      <Champ id={id("nom")} libelle={textes.parametres.equipeNom}>
+        <input
+          id={id("nom")}
+          name="nom"
+          className="champ"
+          defaultValue={equipe?.nom}
+          maxLength={60}
+          required
+          data-test={equipe === undefined ? "champ-nouvelle-equipe" : undefined}
+        />
+      </Champ>
+      <ListeDeroulante
+        id={id("categorie")}
+        libelle={textes.parametres.equipeCategorie}
+        nom="categorie"
+        valeur={equipe?.categorie}
+        options={OPTIONS_CATEGORIES}
+      />
+      <ListeDeroulante
+        id={id("saison")}
+        libelle={textes.parametres.equipeSaison}
+        nom="saisonId"
+        valeur={saison ?? ""}
+        options={optionsSaisons}
+      />
+    </>
+  );
+}
+
+/** Un formulaire d'un seul bouton, qui envoie l'identifiant d'une ligne. */
+function BoutonAction({
+  action,
+  nom,
+  valeur,
+  libelle,
+  className = "w-full py-2 text-sm text-erreur underline",
+  test,
+  children,
+}: {
+  action: (donnees: FormData) => Promise<void>;
+  nom: string;
+  valeur: string;
+  libelle: string;
+  className?: string;
+  test?: string;
+  children?: React.ReactNode;
 }) {
   return (
-    <select id={identifiant} name="saisonId" className="champ" defaultValue={valeur ?? ""}>
-      <option value="">{textes.parametres.sansSaison}</option>
-      {saisons.map((saison) => (
-        <option key={saison.id} value={saison.id}>
-          {saison.libelle}
-        </option>
-      ))}
-    </select>
+    <form action={action} className="mt-2">
+      <input type="hidden" name={nom} value={valeur} />
+      <button type="submit" className={className} data-test={test}>
+        {libelle}
+      </button>
+      {children}
+    </form>
   );
 }
 
@@ -119,17 +239,13 @@ export default async function PageParametres({
 
   if (contexte.basePasAJour) {
     return (
-      <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
+      <CadreEcran>
         <h1 className="titre-ecran text-accent">{textes.parametres.titre}</h1>
-        <p className="message-attention mt-4" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
-      </main>
+        <BasePasAJour className="mt-4" />
+      </CadreEcran>
     );
   }
-  // Dire POURQUOI on renvoie ailleurs : un renvoi muet laisse croire à un bug.
-  if (clubId === null) redirect("/accueil");
-  if (!estResponsable) redirect("/accueil");
+  if (clubId === null || !estResponsable) redirect("/accueil");
 
   let contenu;
   try {
@@ -143,12 +259,10 @@ export default async function PageParametres({
     };
   } catch (souci) {
     return (
-      <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
+      <CadreEcran>
         <h1 className="titre-ecran text-accent">{textes.parametres.titre}</h1>
-        <p className="message-erreur mt-4" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
-      </main>
+        <MessageErreur souci={souci} className="mt-4" />
+      </CadreEcran>
     );
   }
 
@@ -162,37 +276,20 @@ export default async function PageParametres({
   // Les adresses sont fabriquées ici, hors du JSX : un chemin d'URL n'est pas du
   // texte d'interface, et la règle L1 n'a pas à l'attraper.
   const liens = new Map(
-    invitations.map((invitation) => [
-      invitation.id,
-      `${origine}/invitation/${invitation.jeton}`,
-    ])
+    invitations.map((invit) => [invit.id, `${origine}/invitation/${invit.jeton}`])
   );
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href="/accueil" className="text-sm text-secondaire underline">
-          {textes.accueil.titre}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.parametres.titre}</h1>
-        <p className="mt-1 text-sm text-secondaire">{textes.parametres.sousTitre}</p>
-      </header>
-
-      {estCodeErreurBase(erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(erreur)}
-        </p>
-      ) : null}
+    <CadreEcran>
+      <EnTeteModule module={textes.parametres.titre} sousTitre={textes.parametres.sousTitre} />
+      <ErreurDeLAdresse code={erreur} />
 
       {/* ---------------- Le club ---------------- */}
       <section className="panneau mb-4" data-test="section-club">
         <h2 className="text-lg text-texte">{textes.parametres.sectionClub}</h2>
         <form action={enregistrerClub} className="mt-3 space-y-3">
           <input type="hidden" name="clubId" value={club.id} />
-          <div>
-            <label className="etiquette" htmlFor="club-nom">
-              {textes.creationClub.champNom}
-            </label>
+          <Champ id="club-nom" libelle={textes.creationClub.champNom}>
             <input
               id="club-nom"
               name="nom"
@@ -202,11 +299,8 @@ export default async function PageParametres({
               required
               data-test="champ-nom-club"
             />
-          </div>
-          <div>
-            <label className="etiquette" htmlFor="club-ville">
-              {textes.creationClub.champVille}
-            </label>
+          </Champ>
+          <Champ id="club-ville" libelle={textes.creationClub.champVille}>
             <input
               id="club-ville"
               name="ville"
@@ -214,11 +308,8 @@ export default async function PageParametres({
               defaultValue={club.ville}
               maxLength={80}
             />
-          </div>
-          <div>
-            <label className="etiquette" htmlFor="club-pays">
-              {textes.creationClub.champPays}
-            </label>
+          </Champ>
+          <Champ id="club-pays" libelle={textes.creationClub.champPays}>
             <input
               id="club-pays"
               name="pays"
@@ -226,7 +317,7 @@ export default async function PageParametres({
               defaultValue={club.pays}
               maxLength={60}
             />
-          </div>
+          </Champ>
           <button type="submit" className="bouton-principal" data-test="enregistrer-club">
             {textes.parametres.enregistrer}
           </button>
@@ -249,45 +340,7 @@ export default async function PageParametres({
               >
                 <form action={enregistrerSaison} className="space-y-2">
                   <input type="hidden" name="saisonId" value={saison.id} />
-                  <div>
-                    <label className="etiquette" htmlFor={`saison-nom-${saison.id}`}>
-                      {textes.parametres.saisonLibelle}
-                    </label>
-                    <input
-                      id={`saison-nom-${saison.id}`}
-                      name="libelle"
-                      className="champ"
-                      defaultValue={saison.libelle}
-                      maxLength={60}
-                      required
-                    />
-                  </div>
-                  <div className="flex gap-2">
-                    <div className="flex-1">
-                      <label className="etiquette" htmlFor={`saison-debut-${saison.id}`}>
-                        {textes.parametres.saisonDebut}
-                      </label>
-                      <input
-                        id={`saison-debut-${saison.id}`}
-                        name="debut"
-                        type="date"
-                        className="champ"
-                        defaultValue={saison.debut}
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <label className="etiquette" htmlFor={`saison-fin-${saison.id}`}>
-                        {textes.parametres.saisonFin}
-                      </label>
-                      <input
-                        id={`saison-fin-${saison.id}`}
-                        name="fin"
-                        type="date"
-                        className="champ"
-                        defaultValue={saison.fin}
-                      />
-                    </div>
-                  </div>
+                  <ChampsSaison prefixe={`saison-${saison.id}`} saison={saison} />
                   <button type="submit" className="bouton-secondaire w-full">
                     {textes.parametres.enregistrer}
                   </button>
@@ -298,20 +351,22 @@ export default async function PageParametres({
                     {textes.parametres.active}
                   </p>
                 ) : (
-                  <form action={activerSaison} className="mt-2">
-                    <input type="hidden" name="saisonId" value={saison.id} />
-                    <button type="submit" className="bouton-secondaire w-full" data-test="activer-saison">
-                      {textes.parametres.activer}
-                    </button>
-                  </form>
+                  <BoutonAction
+                    action={activerSaison}
+                    nom="saisonId"
+                    valeur={saison.id}
+                    libelle={textes.parametres.activer}
+                    className="bouton-secondaire w-full"
+                    test="activer-saison"
+                  />
                 )}
 
-                <form action={supprimerSaison} className="mt-2">
-                  <input type="hidden" name="saisonId" value={saison.id} />
-                  <button type="submit" className="w-full py-2 text-sm text-erreur underline">
-                    {textes.parametres.supprimer}
-                  </button>
-                </form>
+                <BoutonAction
+                  action={supprimerSaison}
+                  nom="saisonId"
+                  valeur={saison.id}
+                  libelle={textes.parametres.supprimer}
+                />
               </li>
             ))}
           </ul>
@@ -320,39 +375,7 @@ export default async function PageParametres({
         <form action={ajouterSaison} className="mt-4 space-y-2 border-t border-secondaire/20 pt-4">
           <h3 className="text-base text-texte">{textes.parametres.nouvelleSaison}</h3>
           <input type="hidden" name="clubId" value={club.id} />
-          <div>
-            <label className="etiquette" htmlFor="nouvelle-saison-nom">
-              {textes.parametres.saisonLibelle}
-            </label>
-            <input
-              id="nouvelle-saison-nom"
-              name="libelle"
-              className="champ"
-              maxLength={60}
-              required
-              data-test="champ-nouvelle-saison"
-            />
-          </div>
-          <div className="flex gap-2">
-            <div className="flex-1">
-              <label className="etiquette" htmlFor="nouvelle-saison-debut">
-                {textes.parametres.saisonDebut}
-              </label>
-              <input
-                id="nouvelle-saison-debut"
-                name="debut"
-                type="date"
-                className="champ"
-                required
-              />
-            </div>
-            <div className="flex-1">
-              <label className="etiquette" htmlFor="nouvelle-saison-fin">
-                {textes.parametres.saisonFin}
-              </label>
-              <input id="nouvelle-saison-fin" name="fin" type="date" className="champ" required />
-            </div>
-          </div>
+          <ChampsSaison prefixe="nouvelle-saison" />
           <label className="flex items-center gap-3 text-sm text-texte">
             <input type="checkbox" name="active" className="size-5 accent-accent" />
             <span>{textes.parametres.active}</span>
@@ -379,57 +402,22 @@ export default async function PageParametres({
               >
                 <form action={enregistrerEquipe} className="space-y-2">
                   <input type="hidden" name="equipeId" value={equipe.id} />
-                  <div>
-                    <label className="etiquette" htmlFor={`equipe-nom-${equipe.id}`}>
-                      {textes.parametres.equipeNom}
-                    </label>
-                    <input
-                      id={`equipe-nom-${equipe.id}`}
-                      name="nom"
-                      className="champ"
-                      defaultValue={equipe.nom}
-                      maxLength={60}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="etiquette" htmlFor={`equipe-categorie-${equipe.id}`}>
-                      {textes.parametres.equipeCategorie}
-                    </label>
-                    <select
-                      id={`equipe-categorie-${equipe.id}`}
-                      name="categorie"
-                      className="champ"
-                      defaultValue={equipe.categorie}
-                    >
-                      {CATEGORIES.map((categorie) => (
-                        <option key={categorie} value={categorie}>
-                          {libelleCategorie(categorie)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="etiquette" htmlFor={`equipe-saison-${equipe.id}`}>
-                      {textes.parametres.equipeSaison}
-                    </label>
-                    <ChoixSaison
-                      saisons={saisons}
-                      valeur={equipe.saisonId}
-                      identifiant={`equipe-saison-${equipe.id}`}
-                    />
-                  </div>
+                  <ChampsEquipe
+                    prefixe={`equipe-${equipe.id}`}
+                    equipe={equipe}
+                    saisons={saisons}
+                  />
                   <button type="submit" className="bouton-secondaire w-full">
                     {textes.parametres.enregistrer}
                   </button>
                 </form>
 
-                <form action={supprimerEquipe} className="mt-2">
-                  <input type="hidden" name="equipeId" value={equipe.id} />
-                  <button type="submit" className="w-full py-2 text-sm text-erreur underline">
-                    {textes.parametres.supprimer}
-                  </button>
-                </form>
+                <BoutonAction
+                  action={supprimerEquipe}
+                  nom="equipeId"
+                  valeur={equipe.id}
+                  libelle={textes.parametres.supprimer}
+                />
               </li>
             ))}
           </ul>
@@ -438,41 +426,7 @@ export default async function PageParametres({
         <form action={ajouterEquipe} className="mt-4 space-y-2 border-t border-secondaire/20 pt-4">
           <h3 className="text-base text-texte">{textes.parametres.nouvelleEquipe}</h3>
           <input type="hidden" name="clubId" value={club.id} />
-          <div>
-            <label className="etiquette" htmlFor="nouvelle-equipe-nom">
-              {textes.parametres.equipeNom}
-            </label>
-            <input
-              id="nouvelle-equipe-nom"
-              name="nom"
-              className="champ"
-              maxLength={60}
-              required
-              data-test="champ-nouvelle-equipe"
-            />
-          </div>
-          <div>
-            <label className="etiquette" htmlFor="nouvelle-equipe-categorie">
-              {textes.parametres.equipeCategorie}
-            </label>
-            <select id="nouvelle-equipe-categorie" name="categorie" className="champ">
-              {CATEGORIES.map((categorie) => (
-                <option key={categorie} value={categorie}>
-                  {libelleCategorie(categorie)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="etiquette" htmlFor="nouvelle-equipe-saison">
-              {textes.parametres.equipeSaison}
-            </label>
-            <ChoixSaison
-              saisons={saisons}
-              valeur={saisons.find((saison) => saison.active)?.id ?? null}
-              identifiant="nouvelle-equipe-saison"
-            />
-          </div>
+          <ChampsEquipe prefixe="nouvelle-equipe" saisons={saisons} />
           <button type="submit" className="bouton-principal" data-test="ajouter-equipe">
             {textes.parametres.ajouter}
           </button>
@@ -506,37 +460,24 @@ export default async function PageParametres({
                   {/* Le périmètre se déduit de l'équipe choisie : « tout le club »
                       quand la liste reste sur l'option vide. */}
                   <input type="hidden" name="perimetre" value="equipe" />
-                  <div>
-                    <label className="etiquette" htmlFor={`membre-role-${membre.adhesionId}`}>
-                      {textes.parametres.membreRole}
-                    </label>
-                    <select
-                      id={`membre-role-${membre.adhesionId}`}
-                      name="role"
-                      className="champ"
-                      defaultValue={membre.role}
-                    >
-                      {ROLES.map((role) => (
-                        <option key={role} value={role}>
-                          {libelleRole(role)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="etiquette" htmlFor={`membre-equipe-${membre.adhesionId}`}>
-                      {textes.parametres.membreEquipe}
-                    </label>
-                    <ChoixEquipe
-                      equipes={equipes}
-                      valeur={membre.equipeId}
-                      identifiant={`membre-equipe-${membre.adhesionId}`}
-                    />
-                  </div>
-                  <div>
-                    <label className="etiquette" htmlFor={`membre-fin-${membre.adhesionId}`}>
-                      {textes.parametres.membreJusqu}
-                    </label>
+                  <ListeDeroulante
+                    id={`membre-role-${membre.adhesionId}`}
+                    libelle={textes.parametres.membreRole}
+                    nom="role"
+                    valeur={membre.role}
+                    options={OPTIONS_ROLES}
+                  />
+                  <ListeDeroulante
+                    id={`membre-equipe-${membre.adhesionId}`}
+                    libelle={textes.parametres.membreEquipe}
+                    nom="equipeId"
+                    valeur={membre.equipeId ?? ""}
+                    options={optionsEquipes(equipes)}
+                  />
+                  <Champ
+                    id={`membre-fin-${membre.adhesionId}`}
+                    libelle={textes.parametres.membreJusqu}
+                  >
                     <input
                       id={`membre-fin-${membre.adhesionId}`}
                       name="fin"
@@ -544,23 +485,21 @@ export default async function PageParametres({
                       className="champ"
                       defaultValue={membre.fin ?? ""}
                     />
-                  </div>
+                  </Champ>
                   <button type="submit" className="bouton-secondaire w-full">
                     {textes.parametres.enregistrer}
                   </button>
                 </form>
 
-                <form action={terminerAdhesion} className="mt-2">
-                  <input type="hidden" name="adhesionId" value={membre.adhesionId} />
-                  <button
-                    type="submit"
-                    className="w-full py-2 text-sm text-erreur underline"
-                    data-test="terminer-adhesion"
-                  >
-                    {textes.parametres.terminer}
-                  </button>
+                <BoutonAction
+                  action={terminerAdhesion}
+                  nom="adhesionId"
+                  valeur={membre.adhesionId}
+                  libelle={textes.parametres.terminer}
+                  test="terminer-adhesion"
+                >
                   <p className="text-xs text-secondaire">{textes.parametres.terminerAide}</p>
-                </form>
+                </BoutonAction>
               </li>
             ))}
           </ul>
@@ -606,12 +545,12 @@ export default async function PageParametres({
                     </p>
                     <BoutonCopier texteACopier={liens.get(invitation.id) ?? ""} />
 
-                    <form action={revoquerInvitation} className="mt-2">
-                      <input type="hidden" name="invitationId" value={invitation.id} />
-                      <button type="submit" className="w-full py-2 text-sm text-erreur underline">
-                        {textes.parametres.revoquer}
-                      </button>
-                    </form>
+                    <BoutonAction
+                      action={revoquerInvitation}
+                      nom="invitationId"
+                      valeur={invitation.id}
+                      libelle={textes.parametres.revoquer}
+                    />
                   </>
                 ) : null}
               </li>
@@ -626,34 +565,30 @@ export default async function PageParametres({
           <h3 className="text-base text-texte">{textes.parametres.nouvelleInvitation}</h3>
           <input type="hidden" name="clubId" value={club.id} />
           <input type="hidden" name="perimetre" value="equipe" />
-          <div>
-            <label className="etiquette" htmlFor="invitation-role">
-              {textes.parametres.invitationRole}
-            </label>
-            <select
-              id="invitation-role"
-              name="role"
-              className="champ"
-              defaultValue="entraineur"
-              data-test="invitation-role"
-            >
-              {ROLES.map((role) => (
-                <option key={role} value={role}>
-                  {libelleRole(role)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="etiquette" htmlFor="invitation-equipe">
-              {textes.parametres.invitationEquipe}
-            </label>
-            <ChoixEquipe equipes={equipes} valeur={null} identifiant="invitation-equipe" />
-          </div>
-          <div>
-            <label className="etiquette" htmlFor="invitation-email">
-              {textes.parametres.invitationEmail}
-            </label>
+          <ListeDeroulante
+            id="invitation-role"
+            libelle={textes.parametres.invitationRole}
+            nom="role"
+            valeur="entraineur"
+            options={OPTIONS_ROLES}
+            test="invitation-role"
+          />
+          <ListeDeroulante
+            id="invitation-equipe"
+            libelle={textes.parametres.invitationEquipe}
+            nom="equipeId"
+            valeur=""
+            options={optionsEquipes(equipes)}
+          />
+          <Champ
+            id="invitation-email"
+            libelle={textes.parametres.invitationEmail}
+            aide={
+              <p className="mt-1 text-xs text-secondaire">
+                {textes.parametres.invitationEmailAide}
+              </p>
+            }
+          >
             <input
               id="invitation-email"
               name="email"
@@ -661,10 +596,7 @@ export default async function PageParametres({
               className="champ"
               maxLength={180}
             />
-            <p className="mt-1 text-xs text-secondaire">
-              {textes.parametres.invitationEmailAide}
-            </p>
-          </div>
+          </Champ>
           <button type="submit" className="bouton-principal" data-test="creer-invitation">
             {textes.parametres.invitationCreer}
           </button>
@@ -692,6 +624,6 @@ export default async function PageParametres({
           </ul>
         )}
       </section>
-    </main>
+    </CadreEcran>
   );
 }

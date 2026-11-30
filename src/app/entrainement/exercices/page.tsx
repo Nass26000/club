@@ -2,15 +2,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
+import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { BibliothequeExercices } from "@/components/entrainement/BibliothequeExercices";
 import { OngletsEntrainement } from "@/components/entrainement/OngletsEntrainement";
-import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
-import { estStaff } from "@/lib/exercices/types";
 import { listerMesExercices } from "@/lib/exercices/depot";
 import type { Filtre } from "@/lib/exercices/selection";
-import { estCategorie, type Exercice } from "@/lib/exercices/types";
-import { messageErreur, messageErreurBase } from "@/lib/messages";
+import { estCategorie, estStaff, type Exercice } from "@/lib/exercices/types";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -39,9 +37,7 @@ export default async function PageExercices({
   if (contexte.basePasAJour) {
     return (
       <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
+        <BasePasAJour />
       </Cadre>
     );
   }
@@ -78,16 +74,8 @@ export default async function PageExercices({
           {textes.exercices.supprime}
         </p>
       ) : null}
-      {estCodeErreurBase(parametres.erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(parametres.erreur)}
-        </p>
-      ) : null}
-      {souci === null ? null : (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
-      )}
+      <ErreurDeLAdresse code={parametres.erreur} />
+      {souci === null ? null : <MessageErreur souci={souci} className="mb-4" />}
 
       <BibliothequeExercices
         mesExercices={mesExercices}

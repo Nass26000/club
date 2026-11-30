@@ -4,15 +4,13 @@ import type { Poste } from "@/lib/joueurs/types";
 import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 
-export type JoueurSurLeTerrain = {
+type JoueurSurLeTerrain = {
   id: string;
   nom: string;
   numero: number | null;
   postes: readonly string[];
   /** Une ligne sous le nom : une mesure, des minutes… */
   detail?: string;
-  /** Met la carte en avant : le joueur dont c'est la fiche, par exemple. */
-  enAvant?: boolean;
 };
 
 /**
@@ -32,8 +30,8 @@ export function VueTerrain({
   lien,
 }: {
   joueurs: readonly JoueurSurLeTerrain[];
-  /** Où mène une carte. Sans lien, les cartes ne sont pas cliquables. */
-  lien?: (joueurId: string) => string;
+  /** Où mène une carte. */
+  lien: (joueurId: string) => string;
 }) {
   // De haut en bas, comme sur la capture : l'attaque en haut, le but en bas.
   const lignes: { poste: Poste; joueurs: JoueurSurLeTerrain[] }[] = (
@@ -68,11 +66,7 @@ export function VueTerrain({
                 data-test={`ligne-${ligne.poste}`}
               >
                 {ligne.joueurs.map((joueur) => (
-                  <CarteTerrain
-                    key={joueur.id}
-                    joueur={joueur}
-                    href={lien?.(joueur.id)}
-                  />
+                  <CarteTerrain key={joueur.id} joueur={joueur} href={lien(joueur.id)} />
                 ))}
               </div>
             )
@@ -86,7 +80,7 @@ export function VueTerrain({
           <p className="mt-1 text-xs text-secondaire">{textes.terrain.sansPosteAide}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {sansPoste.map((joueur) => (
-              <CarteTerrain key={joueur.id} joueur={joueur} href={lien?.(joueur.id)} />
+              <CarteTerrain key={joueur.id} joueur={joueur} href={lien(joueur.id)} />
             ))}
           </div>
         </section>
@@ -95,15 +89,13 @@ export function VueTerrain({
   );
 }
 
-function CarteTerrain({
-  joueur,
-  href,
-}: {
-  joueur: JoueurSurLeTerrain;
-  href: string | undefined;
-}) {
-  const contenu = (
-    <>
+function CarteTerrain({ joueur, href }: { joueur: JoueurSurLeTerrain; href: string }) {
+  return (
+    <Link
+      href={href}
+      className="w-[7.5rem] rounded-xl border px-2 py-2 text-center border-secondaire/30 bg-fond"
+      data-test="carte-terrain"
+    >
       <span
         className="block truncate text-xs font-semibold text-texte"
         data-test="nom-sur-terrain"
@@ -116,25 +108,6 @@ function CarteTerrain({
           {joueur.detail}
         </span>
       )}
-    </>
-  );
-
-  const classes = `w-[7.5rem] rounded-xl border px-2 py-2 text-center ${
-    joueur.enAvant === true
-      ? "border-accent bg-accent/10"
-      : "border-secondaire/30 bg-fond"
-  }`;
-
-  if (href === undefined) {
-    return (
-      <span className={classes} data-test="carte-terrain">
-        {contenu}
-      </span>
-    );
-  }
-  return (
-    <Link href={href} className={classes} data-test="carte-terrain">
-      {contenu}
     </Link>
   );
 }

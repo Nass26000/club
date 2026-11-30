@@ -19,6 +19,9 @@ import {
 import { FORMATIONS, type Formation } from "@/lib/effectif/types";
 import { textes } from "@/textes/fr";
 
+import { Champ } from "../Champ";
+
+import { MessageRetour, type Retour } from "./Indicateurs";
 import { PanneauRole } from "./OngletConsignes";
 import { joueurCentral, TerrainTactique } from "./TerrainTactique";
 
@@ -50,7 +53,6 @@ export function OngletTactique({
   modifiee,
   joueurParCase,
   modifiable,
-  migrationJouee,
   enCours,
   message,
   onSauver,
@@ -65,9 +67,8 @@ export function OngletTactique({
   modifiee: boolean;
   joueurParCase: ReadonlyMap<number, JoueurEffectif>;
   modifiable: boolean;
-  migrationJouee: boolean;
   enCours: boolean;
-  message: { type: "ok" | "erreur"; texte: string } | null;
+  message: Retour | null;
   onSauver: (activer: boolean) => void;
   onAnnuler: () => void;
   onChoisir: (id: string) => void;
@@ -127,7 +128,6 @@ export function OngletTactique({
 
   return (
     <div data-test="onglet-tactique">
-      {!migrationJouee ? <p className="message-attention mb-3">{textes.tactique.migrationAJouer}</p> : null}
 
       {/* En-tête : le nom, « Active », et les autres tactiques de l'équipe. */}
       <div className="mb-3 text-center">
@@ -165,7 +165,7 @@ export function OngletTactique({
               </select>
             </label>
           ) : null}
-          {modifiable && migrationJouee && courante.id !== null ? (
+          {modifiable && courante.id !== null ? (
             <button type="button" className="bouton-secondaire shrink-0 px-3 py-2 text-sm" onClick={onNouvelle} data-test="nouvelle-tactique">
               {textes.tactique.nouvelle}
             </button>
@@ -177,18 +177,16 @@ export function OngletTactique({
         <>
           {terrain}
           <dl className="mt-4 grid grid-cols-3 gap-2 text-center" data-test="reglages-tactique">
-            <div>
-              <dt className="text-xs text-secondaire">{textes.tactique.dispositif}</dt>
-              <dd className="mt-1 font-titre text-lg font-black italic text-texte" data-test="valeur-dispositif">{courante.dispositif}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-secondaire">{textes.tactique.styleConstruction}</dt>
-              <dd className="mt-1 font-titre text-lg font-black italic text-texte">{textes.styles[courante.style]}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-secondaire">{textes.tactique.approcheDefensive}</dt>
-              <dd className="mt-1 font-titre text-lg font-black italic text-texte">{textes.approches[courante.approche]}</dd>
-            </div>
+            {([
+              [textes.tactique.dispositif, courante.dispositif, "valeur-dispositif"],
+              [textes.tactique.styleConstruction, textes.styles[courante.style], undefined],
+              [textes.tactique.approcheDefensive, textes.approches[courante.approche], undefined],
+            ] as const).map(([libelle, valeur, test]) => (
+              <div key={libelle}>
+                <dt className="text-xs text-secondaire">{libelle}</dt>
+                <dd className="mt-1 font-titre text-lg font-black italic text-texte" data-test={test}>{valeur}</dd>
+              </div>
+            ))}
           </dl>
           <p className="mt-3 text-center text-xs text-secondaire">{textes.tactique.lienComposition}</p>
           {modifiable ? (
@@ -202,8 +200,7 @@ export function OngletTactique({
       ) : (
         <div className="grid gap-4 large:grid-cols-2" data-test="edition-tactique">
           <div className="space-y-3">
-            <div>
-              <label className="etiquette" htmlFor="nom-tactique">{textes.tactique.nom}</label>
+            <Champ id="nom-tactique" libelle={textes.tactique.nom}>
               <input
                 id="nom-tactique"
                 className="champ"
@@ -212,7 +209,7 @@ export function OngletTactique({
                 onChange={(evenement) => setCourante({ ...courante, nom: evenement.target.value })}
                 data-test="champ-nom-tactique"
               />
-            </div>
+            </Champ>
 
             {/* Présélection tactique : ◀ nom ▶, description, pictogramme. */}
             <section className="rounded-2xl border border-accent/50 bg-fond/60 p-3" data-test="preselection">
@@ -234,21 +231,21 @@ export function OngletTactique({
 
             {/* Les trois réglages, en menus déroulants obligatoires. */}
             <div className="divide-y divide-secondaire/20 rounded-2xl border border-secondaire/20">
-              <Reglage id="dispositif" libelle={textes.tactique.dispositif}>
+              <Champ id="dispositif" libelle={textes.tactique.dispositif} className="px-3 py-2.5">
                 <select id="dispositif" className="champ py-2.5 font-semibold" required value={courante.dispositif} onChange={(e) => regler({ dispositif: e.target.value as Formation })} data-test="choix-dispositif">
                   {FORMATIONS.map((formation) => <option key={formation} value={formation}>{formation}</option>)}
                 </select>
-              </Reglage>
-              <Reglage id="style" libelle={textes.tactique.styleConstruction}>
+              </Champ>
+              <Champ id="style" libelle={textes.tactique.styleConstruction} className="px-3 py-2.5">
                 <select id="style" className="champ py-2.5 font-semibold" required value={courante.style} onChange={(e) => regler({ style: e.target.value as StyleConstruction })} data-test="choix-style">
                   {STYLES_CONSTRUCTION.map((style) => <option key={style} value={style}>{textes.styles[style]}</option>)}
                 </select>
-              </Reglage>
-              <Reglage id="approche" libelle={textes.tactique.approcheDefensive}>
+              </Champ>
+              <Champ id="approche" libelle={textes.tactique.approcheDefensive} className="px-3 py-2.5">
                 <select id="approche" className="champ py-2.5 font-semibold" required value={courante.approche} onChange={(e) => regler({ approche: e.target.value as Approche })} data-test="choix-approche">
                   {APPROCHES.map((approche) => <option key={approche} value={approche}>{textes.approches[approche]}</option>)}
                 </select>
-              </Reglage>
+              </Champ>
             </div>
           </div>
 
@@ -258,17 +255,15 @@ export function OngletTactique({
           </section>
 
           <div className="space-y-2 large:col-span-2">
-            {message === null ? null : (
-              <p className={`text-sm ${message.type === "ok" ? "text-accent" : "text-erreur"}`} role="alert" data-test="message-tactique">{message.texte}</p>
-            )}
-            <button type="button" className="bouton-principal" disabled={enCours || !migrationJouee || (!modifiee && courante.id !== null)} onClick={() => onSauver(false)} data-test="sauvegarder-tactique">
+            <MessageRetour message={message} test="message-tactique" />
+            <button type="button" className="bouton-principal" disabled={enCours || (!modifiee && courante.id !== null)} onClick={() => onSauver(false)} data-test="sauvegarder-tactique">
               {enCours ? textes.tactique.sauvegarde : textes.tactique.sauvegarder}
             </button>
             <div className="flex flex-wrap gap-2">
               <button type="button" className="bouton-secondaire flex-1" onClick={() => { onAnnuler(); setEdition(false); }} data-test="retour-tactique">
                 {modifiee ? textes.tactique.annuler : textes.tactique.retour}
               </button>
-              {!courante.active && migrationJouee ? (
+              {!courante.active ? (
                 <button type="button" className="bouton-secondaire flex-1" disabled={enCours} onClick={() => onSauver(true)} data-test="activer-tactique">
                   {textes.tactique.activer}
                 </button>
@@ -282,15 +277,6 @@ export function OngletTactique({
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-function Reglage({ id, libelle, children }: { id: string; libelle: string; children: React.ReactNode }) {
-  return (
-    <div className="px-3 py-2.5">
-      <label htmlFor={id} className="etiquette">{libelle}</label>
-      {children}
     </div>
   );
 }

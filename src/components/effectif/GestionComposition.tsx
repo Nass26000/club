@@ -30,6 +30,7 @@ import { textes } from "@/textes/fr";
 
 import { CarteJoueur } from "./CarteJoueur";
 import { FenetreSportive } from "./FenetreSportive";
+import { MessageRetour, type Retour } from "./Indicateurs";
 
 type Etat = Pick<Composition, "formation" | "capitaine" | "lignes">;
 
@@ -48,7 +49,6 @@ export function GestionComposition({
   joueurs,
   initiale,
   peutModifier,
-  refonteDisponible,
   onOuvrirFiche,
   onChangement,
   formationImposee,
@@ -58,7 +58,6 @@ export function GestionComposition({
   joueurs: readonly JoueurEffectif[];
   initiale: Composition;
   peutModifier: boolean;
-  refonteDisponible: boolean;
   onOuvrirFiche: (joueurId: string) => void;
   /** Prévient le module qu'il y a des changements non enregistrés (changement d'équipe). */
   onChangement: (modifie: boolean) => void;
@@ -82,7 +81,7 @@ export function GestionComposition({
     }
     return demande;
   }, []);
-  const [message, setMessage] = useState<{ type: "ok" | "erreur"; texte: string } | null>(null);
+  const [message, setMessage] = useState<Retour | null>(null);
   const [enCours, demarrer] = useTransition();
   const [glisse, setGlisse] = useState<string | null>(null);
 
@@ -109,8 +108,6 @@ export function GestionComposition({
   const cases = CASES[etat.formation];
   const titulaireDe = (emplacement: number) =>
     etat.lignes.find((ligne) => ligne.statut === "titulaire" && ligne.emplacement === emplacement);
-  const remplacants = etat.lignes.filter((ligne) => ligne.statut === "remplacant");
-  const reservistes = etat.lignes.filter((ligne) => ligne.statut === "reserviste");
 
   const appliquer = useCallback((lignes: LigneComposition[]) => {
     setEtat((avant) => {
@@ -153,10 +150,6 @@ export function GestionComposition({
   }
 
   function enregistrer() {
-    if (!refonteDisponible) {
-      setMessage({ type: "erreur", texte: textes.module.migrationAJouer });
-      return;
-    }
     if (initiale.illisible === true) {
       setMessage({ type: "erreur", texte: textes.module.compositionIllisible });
       return;
@@ -280,11 +273,6 @@ export function GestionComposition({
       {formationImposee !== null ? (
         <p className="mb-3 text-xs text-secondaire" data-test="formation-imposee">{textes.tactique.lienComposition}</p>
       ) : null}
-      {!refonteDisponible ? (
-        <p className="message-attention mb-3" data-test="migration-a-jouer">
-          {textes.module.migrationAJouer}
-        </p>
-      ) : null}
       {initiale.illisible === true ? (
         <p className="message-erreur mb-3" role="alert">{textes.module.compositionIllisible}</p>
       ) : null}
@@ -306,7 +294,6 @@ export function GestionComposition({
         </p>
       )}
 
-      {/* Le terrain. */}
       <section
         className="terrain-formation relative mb-4 overflow-hidden rounded-2xl border border-secondaire/25"
         aria-label={textes.module.titulaires}
@@ -410,32 +397,20 @@ export function GestionComposition({
         </div>
       ) : null}
 
-      <Bandeau
-        titre={textes.module.remplacants}
-        lignes={remplacants}
-        parId={parId}
-        test="bandeau-remplacants"
-        enMain={enMain}
-        glisse={glisse}
-        onToucher={toucherJoueur}
-        onPrecharger={precharger}
-        glissable={glissable}
-        deposable={deposable}
-        groupe="remplacant"
-      />
-      <Bandeau
-        titre={textes.module.reservistes}
-        lignes={reservistes}
-        parId={parId}
-        test="bandeau-reservistes"
-        enMain={enMain}
-        glisse={glisse}
-        onToucher={toucherJoueur}
-        onPrecharger={precharger}
-        glissable={glissable}
-        deposable={deposable}
-        groupe="reserviste"
-      />
+      {(["remplacant", "reserviste"] as const).map((groupe) => (
+        <Bandeau
+          key={groupe}
+          groupe={groupe}
+          lignes={etat.lignes.filter((ligne) => ligne.statut === groupe)}
+          parId={parId}
+          enMain={enMain}
+          glisse={glisse}
+          onToucher={toucherJoueur}
+          onPrecharger={precharger}
+          glissable={glissable}
+          deposable={deposable}
+        />
+      ))}
 
       {joueurs.length === 0 ? (
         <p className="panneau text-sm text-secondaire">{textes.module.aucunJoueurEquipe}</p>
@@ -449,15 +424,12 @@ export function GestionComposition({
       {/* La barre d'enregistrement : toujours accessible, au-dessus du pouce. */}
       {modifiable && (aEnregistrer || message !== null) ? (
         <div className="barre-enregistrement" data-test="barre-enregistrement">
-          {message === null ? null : (
-            <p
-              className={`mb-2 text-sm ${message.type === "ok" ? "text-accent" : "text-erreur"}`}
-              role={message.type === "erreur" ? "alert" : "status"}
-              data-test={message.type === "ok" ? "composition-enregistree" : "erreur-composition"}
-            >
-              {message.texte}
-            </p>
-          )}
+          <MessageRetour
+            message={message}
+            classe="mb-2"
+            role={message?.type === "ok" ? "status" : "alert"}
+            test={message?.type === "ok" ? "composition-enregistree" : "erreur-composition"}
+          />
           {aEnregistrer ? (
             <div className="flex gap-2">
               <button
@@ -519,29 +491,25 @@ export function GestionComposition({
 }
 
 function Bandeau({
-  titre,
+  groupe,
   lignes,
   parId,
-  test,
   enMain,
   glisse,
   onToucher,
   onPrecharger,
   glissable,
   deposable,
-  groupe,
 }: {
-  titre: string;
+  groupe: "remplacant" | "reserviste";
   lignes: readonly LigneComposition[];
   parId: ReadonlyMap<string, JoueurEffectif>;
-  test: string;
   enMain: string | null;
   glisse: string | null;
   onToucher: (joueurId: string) => void;
   onPrecharger: (joueurId: string) => unknown;
   glissable: (joueurId: string) => object;
   deposable: (cible: Cible) => object;
-  groupe: "remplacant" | "reserviste";
 }) {
   const joueurs = lignes
     .map((ligne) => parId.get(ligne.joueur))
@@ -550,11 +518,11 @@ function Bandeau({
   return (
     <section
       className="mb-4 rounded-2xl border border-secondaire/20 bg-carte/60 p-3"
-      data-test={test}
+      data-test={`bandeau-${groupe}s`}
       {...deposable({ type: "groupe", statut: groupe })}
     >
       <h2 className="mb-2 flex items-baseline gap-2 text-base text-texte">
-        {titre}
+        {groupe === "remplacant" ? textes.module.remplacants : textes.module.reservistes}
         <span className="font-texte text-sm font-normal not-italic text-secondaire" data-test="compteur">
           ({formaterNombre(joueurs.length)})
         </span>

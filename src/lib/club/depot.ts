@@ -14,10 +14,10 @@
  *    au premier changement de schéma.
  */
 
-import { clientServeur } from "@/lib/supabase/serveur";
+import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 
 import { adhesionEnCours } from "./contexte";
-import { ErreurBase, lireErreurBase, tableAbsente } from "./erreurs";
+import { ErreurBase, leverSiErreur, tableAbsente } from "./erreurs";
 import type {
   Adhesion,
   Categorie,
@@ -44,8 +44,6 @@ type LigneAdhesion = {
   fin: string | null;
   cree_le: string;
 };
-
-type LigneClub = { id: string; nom: string; ville: string; pays: string };
 
 type LigneSaison = {
   id: string;
@@ -84,12 +82,6 @@ type LigneAuditBrute = {
   user_id: string | null;
 };
 
-/** Toute erreur de lecture devient une `ErreurBase`, jamais un message anglais. */
-function leverSiErreur(erreur: Parameters<typeof lireErreurBase>[0]): void {
-  if (erreur === null) return;
-  throw new ErreurBase(lireErreurBase(erreur));
-}
-
 // ---------------------------------------------------------------------------
 // Adhésions de la personne connectée (E02)
 // ---------------------------------------------------------------------------
@@ -105,10 +97,9 @@ export async function listerMesAdhesions(): Promise<{
   adhesions: Adhesion[];
   basePasAJour: boolean;
 }> {
-  const supabase = await clientServeur();
-  const { data: utilisateur } = await supabase.auth.getUser();
-  const moi = utilisateur.user?.id;
+  const moi = (await personneConnectee())?.id;
   if (moi === undefined) return { adhesions: [], basePasAJour: false };
+  const supabase = await clientServeur();
 
   // `debut <= aujourd'hui` autant que `fin is null` : une adhésion qui ne
   // commence que plus tard n'est pas encore la sienne ; sans cette borne,
@@ -132,9 +123,7 @@ export async function listerMesAdhesions(): Promise<{
   if (brutes.length === 0) return { adhesions: [], basePasAJour: false };
 
   const clubs = await lireClubsParIdentifiant([...new Set(brutes.map((l) => l.club_id))]);
-  const equipes = await lireEquipesParIdentifiant(
-    brutes.map((ligne) => ligne.equipe_id).filter((id): id is string => id !== null)
-  );
+  const equipes = await lireNomsDEquipes(brutes.map((ligne) => ligne.equipe_id));
 
   return {
     adhesions: brutes
@@ -146,7 +135,7 @@ export async function listerMesAdhesions(): Promise<{
         role: ligne.role,
         perimetre: ligne.perimetre,
         equipeId: ligne.equipe_id,
-        equipeNom: ligne.equipe_id === null ? null : (equipes.get(ligne.equipe_id)?.nom ?? null),
+        equipeNom: nomDe(equipes, ligne.equipe_id),
         debut: ligne.debut,
         fin: ligne.fin,
         creeLe: ligne.cree_le,
@@ -165,23 +154,28 @@ async function lireClubsParIdentifiant(identifiants: string[]): Promise<Map<stri
     .from("clubs")
     .select("id, nom, ville, pays")
     .in("id", identifiants)
-    .returns<LigneClub[]>();
+    .returns<Club[]>();
   leverSiErreur(error);
   return new Map((data ?? []).map((ligne) => [ligne.id, ligne]));
 }
 
-async function lireEquipesParIdentifiant(
-  identifiants: string[]
-): Promise<Map<string, { nom: string }>> {
-  if (identifiants.length === 0) return new Map();
+/** Le nom de chaque équipe citée ; les `null` (pas d'équipe) sont ignorés. */
+async function lireNomsDEquipes(identifiants: (string | null)[]): Promise<Map<string, string>> {
+  const cites = identifiants.filter((id): id is string => id !== null);
+  if (cites.length === 0) return new Map();
   const supabase = await clientServeur();
   const { data, error } = await supabase
     .from("equipes")
     .select("id, nom")
-    .in("id", identifiants)
+    .in("id", cites)
     .returns<{ id: string; nom: string }[]>();
   leverSiErreur(error);
-  return new Map((data ?? []).map((ligne) => [ligne.id, { nom: ligne.nom }]));
+  return new Map((data ?? []).map((ligne) => [ligne.id, ligne.nom]));
+}
+
+/** Le nom trouvé pour cet identifiant, ou `null`. */
+function nomDe(noms: Map<string, string>, id: string | null): string | null {
+  return id === null ? null : (noms.get(id) ?? null);
 }
 
 // ---------------------------------------------------------------------------
@@ -194,8 +188,7 @@ export async function lireClub(clubId: string): Promise<Club | null> {
     .from("clubs")
     .select("id, nom, ville, pays")
     .eq("id", clubId)
-    .maybeSingle<LigneClub>();
-  if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
+    .maybeSingle<Club>();
   leverSiErreur(error);
   return data ?? null;
 }
@@ -208,7 +201,6 @@ export async function listerSaisons(clubId: string): Promise<Saison[]> {
     .eq("club_id", clubId)
     .order("debut", { ascending: false })
     .returns<LigneSaison[]>();
-  if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
   leverSiErreur(error);
   return (data ?? []).map((ligne) => ({
     id: ligne.id,
@@ -228,7 +220,6 @@ export async function listerEquipes(clubId: string): Promise<Equipe[]> {
     .eq("club_id", clubId)
     .order("categorie", { ascending: true })
     .returns<LigneEquipe[]>();
-  if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
   leverSiErreur(error);
   return (data ?? []).map((ligne) => ({
     id: ligne.id,
@@ -252,23 +243,20 @@ export async function listerMembres(clubId: string): Promise<Membre[]> {
     .eq("club_id", clubId)
     .order("role", { ascending: true })
     .returns<LigneAdhesion[]>();
-  if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
   leverSiErreur(error);
 
   const brutes = lignes ?? [];
   const noms = await lireNoms([...new Set(brutes.map((ligne) => ligne.user_id))]);
-  const equipes = await lireEquipesParIdentifiant(
-    brutes.map((ligne) => ligne.equipe_id).filter((id): id is string => id !== null)
-  );
+  const equipes = await lireNomsDEquipes(brutes.map((ligne) => ligne.equipe_id));
 
   return brutes.map((ligne) => ({
     adhesionId: ligne.id,
     userId: ligne.user_id,
-    nom: noms.get(ligne.user_id) ?? null,
+    nom: nomDe(noms, ligne.user_id),
     role: ligne.role,
     perimetre: ligne.perimetre,
     equipeId: ligne.equipe_id,
-    equipeNom: ligne.equipe_id === null ? null : (equipes.get(ligne.equipe_id)?.nom ?? null),
+    equipeNom: nomDe(equipes, ligne.equipe_id),
     debut: ligne.debut,
     fin: ligne.fin,
   }));
@@ -293,13 +281,10 @@ export async function listerInvitations(clubId: string): Promise<Invitation[]> {
     .eq("club_id", clubId)
     .order("cree_le", { ascending: false })
     .returns<LigneInvitation[]>();
-  if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
   leverSiErreur(error);
 
   const brutes = data ?? [];
-  const equipes = await lireEquipesParIdentifiant(
-    brutes.map((ligne) => ligne.equipe_id).filter((id): id is string => id !== null)
-  );
+  const equipes = await lireNomsDEquipes(brutes.map((ligne) => ligne.equipe_id));
   const maintenant = Date.now();
 
   return brutes.map((ligne) => ({
@@ -308,7 +293,7 @@ export async function listerInvitations(clubId: string): Promise<Invitation[]> {
     role: ligne.role,
     perimetre: ligne.perimetre,
     equipeId: ligne.equipe_id,
-    equipeNom: ligne.equipe_id === null ? null : (equipes.get(ligne.equipe_id)?.nom ?? null),
+    equipeNom: nomDe(equipes, ligne.equipe_id),
     email: ligne.email,
     expireLe: ligne.expire_le,
     utiliseeLe: ligne.utilisee_le,
@@ -333,7 +318,6 @@ export async function lireAudit(clubId: string, limite = 20): Promise<LigneAudit
     .order("horodatage", { ascending: false })
     .limit(limite)
     .returns<LigneAuditBrute[]>();
-  if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
   leverSiErreur(error);
 
   const brutes = data ?? [];
@@ -346,7 +330,7 @@ export async function lireAudit(clubId: string, limite = 20): Promise<LigneAudit
     action: ligne.action,
     tableCible: ligne.table_cible,
     horodatage: ligne.horodatage,
-    auteurNom: ligne.user_id === null ? null : (noms.get(ligne.user_id) ?? null),
+    auteurNom: nomDe(noms, ligne.user_id),
   }));
 }
 
@@ -368,13 +352,9 @@ export async function lireLienInvitation(jeton: string): Promise<LienInvitation>
   const lignes = (data ?? []) as LigneLien[];
 
   if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  if (error !== null) {
-    // Un jeton mal formé fait échouer la conversion en uuid côté base : on dit
-    // « inconnue », sans révéler si un jeton de cette forme existe.
-    return { etat: "inconnue", clubNom: null, role: null, perimetre: null, equipeNom: null };
-  }
-
-  const ligne = lignes[0];
+  // Un jeton mal formé fait échouer la conversion en uuid côté base : on dit
+  // « inconnue », sans révéler si un jeton de cette forme existe.
+  const ligne = error === null ? lignes[0] : undefined;
   if (ligne === undefined) {
     return { etat: "inconnue", clubNom: null, role: null, perimetre: null, equipeNom: null };
   }
@@ -399,8 +379,7 @@ export async function rejoindreClub(
   const supabase = await clientServeur();
   const { data, error } = await supabase.rpc("rejoindre_club", { p_jeton: jeton });
 
-  if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  if (error !== null) throw new ErreurBase(lireErreurBase(error));
+  leverSiErreur(error);
 
   const ligne = ((data ?? []) as LigneAdhesionRejointe[])[0];
   if (ligne === undefined) return { etat: "inconnue", clubId: null, clubNom: null };

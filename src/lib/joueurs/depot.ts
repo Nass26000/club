@@ -10,7 +10,7 @@
  */
 
 import { clientServeur } from "@/lib/supabase/serveur";
-import { ErreurBase, lireErreurBase, tableAbsente } from "@/lib/club/erreurs";
+import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 
 import { dateDeConsentement } from "./saisie";
 import {
@@ -34,9 +34,8 @@ type LigneJoueur = {
   postes: Poste[];
   pied_fort: PiedFort;
   taille_cm: number | null;
-  /** Absentes tant que la migration 0009 n'est pas jouée. */
-  nationalite?: string | null;
-  photo_le?: string | null;
+  nationalite: string | null;
+  photo_le: string | null;
   numero: number | null;
   consentement_donnees_le: string | null;
   consentement_partage_le: string | null;
@@ -53,23 +52,10 @@ type LigneRattachement = {
   jusqu: string | null;
 };
 
-const COLONNES_JOUEUR_0008 =
+const COLONNES_JOUEUR =
   "id, club_id, user_id, prenom, nom, date_naissance, postes, pied_fort, numero, taille_cm, " +
-  "consentement_donnees_le, consentement_partage_le, representant_legal_nom, " +
-  "representant_legal_contact, consentement_representant_le";
-
-/** Avec la photo et la nationalité (migration 0009, D65). */
-const COLONNES_JOUEUR = `${COLONNES_JOUEUR_0008}, nationalite, photo_le`;
-
-/**
- * Une colonne inconnue (code 42703) : la migration 0009 n'est pas encore jouée.
- * On relit alors sans la photo ni la nationalité, plutôt que d'afficher « base
- * pas à jour » sur tout l'effectif pour deux champs facultatifs.
- */
-function colonneAbsente(erreur: { code?: string; message?: string } | null): boolean {
-  if (erreur === null) return false;
-  return erreur.code === "42703" || /column .* does not exist/iu.test(erreur.message ?? "");
-}
+  "nationalite, photo_le, consentement_donnees_le, consentement_partage_le, " +
+  "representant_legal_nom, representant_legal_contact, consentement_representant_le";
 
 /** Le compartiment privé des photos (migration 0009). */
 export const COMPARTIMENT_PHOTOS = "photos-joueurs";
@@ -91,8 +77,8 @@ function enJoueur(ligne: LigneJoueur): Joueur {
     piedFort: ligne.pied_fort,
     numero: ligne.numero,
     tailleCm: ligne.taille_cm,
-    nationalite: ligne.nationalite ?? null,
-    photoLe: ligne.photo_le ?? null,
+    nationalite: ligne.nationalite,
+    photoLe: ligne.photo_le,
     consentementDonneesLe: ligne.consentement_donnees_le,
     consentementPartageLe: ligne.consentement_partage_le,
     representantLegalNom: ligne.representant_legal_nom,
@@ -101,21 +87,9 @@ function enJoueur(ligne: LigneJoueur): Joueur {
   };
 }
 
-function leverSiErreur(erreur: Parameters<typeof lireErreurBase>[0]): void {
-  if (erreur === null) return;
-  if (tableAbsente(erreur)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  throw new ErreurBase(lireErreurBase(erreur));
-}
-
 // ---------------------------------------------------------------------------
 // E06 — liste de l'effectif
 // ---------------------------------------------------------------------------
-
-export type FiltresEffectif = {
-  equipeId?: string | undefined;
-  poste?: Poste | undefined;
-  recherche?: string | undefined;
-};
 
 /**
  * L'effectif visible par la personne connectée. Un responsable voit tout son
@@ -123,22 +97,16 @@ export type FiltresEffectif = {
  * pas ce code qui le décide : il demande tout, et la base filtre.
  */
 export async function listerJoueurs(
-  clubId: string,
-  filtres: FiltresEffectif = {}
+  clubId: string
 ): Promise<{ joueurs: ResumeJoueur[]; basePasAJour: boolean }> {
   const supabase = await clientServeur();
-
-  const lire = (colonnes: string) => {
-    let requete = supabase.from("joueurs").select(colonnes).eq("club_id", clubId);
-    if (filtres.poste !== undefined) requete = requete.contains("postes", [filtres.poste]);
-    return requete
-      .order("numero", { ascending: true, nullsFirst: false })
-      .order("nom", { ascending: true })
-      .returns<LigneJoueur[]>();
-  };
-
-  let { data, error } = await lire(COLONNES_JOUEUR);
-  if (colonneAbsente(error)) ({ data, error } = await lire(COLONNES_JOUEUR_0008));
+  const { data, error } = await supabase
+    .from("joueurs")
+    .select(COLONNES_JOUEUR)
+    .eq("club_id", clubId)
+    .order("numero", { ascending: true, nullsFirst: false })
+    .order("nom", { ascending: true })
+    .returns<LigneJoueur[]>();
 
   if (tableAbsente(error)) return { joueurs: [], basePasAJour: true };
   leverSiErreur(error);
@@ -158,38 +126,13 @@ export async function listerJoueurs(
   }));
 
   const doublons = numerosEnDoublon(
-    avecEquipes.map((element) => ({
-      id: element.joueur.id,
-      numero: element.joueur.numero,
-      equipes: element.equipes,
-    }))
+    avecEquipes.map((element) => ({ ...element.joueur, equipes: element.equipes }))
   );
 
-  const recherche = filtres.recherche?.trim().toLocaleLowerCase("fr-FR") ?? "";
-
-  const joueurs = avecEquipes
-    .filter((element) => {
-      if (
-        filtres.equipeId !== undefined &&
-        !element.equipes.some((equipe) => equipe.id === filtres.equipeId)
-      ) {
-        return false;
-      }
-      if (recherche.length > 0) {
-        const entier = `${element.joueur.prenom} ${element.joueur.nom}`.toLocaleLowerCase(
-          "fr-FR"
-        );
-        if (!entier.includes(recherche)) return false;
-      }
-      return true;
-    })
-    .map((element) => ({
-      ...element,
-      // Aucun test validé n'existe avant le palier 5 : tout l'effectif est
-      // « non évalué », et c'est l'état juste (T07).
-      evalue: false,
-      numeroEnDoublon: doublons.has(element.joueur.id),
-    }));
+  const joueurs = avecEquipes.map((element) => ({
+    ...element,
+    numeroEnDoublon: doublons.has(element.joueur.id),
+  }));
 
   return { joueurs, basePasAJour: false };
 }
@@ -254,20 +197,15 @@ export async function lireJoueur(
   // Bornée au club ACTIF (D30) : un responsable de deux clubs qui ouvre
   // l'adresse d'une fiche de l'autre club verrait sinon une fiche hors de son
   // contexte, et l'écran lui proposerait les équipes du mauvais club.
-  const lire = (colonnes: string) =>
-    supabase
-      .from("joueurs")
-      .select(colonnes)
-      .eq("id", joueurId)
-      .eq("club_id", clubId)
-      .maybeSingle<LigneJoueur>();
-
-  let { data, error } = await lire(COLONNES_JOUEUR);
-  if (colonneAbsente(error)) ({ data, error } = await lire(COLONNES_JOUEUR_0008));
+  const { data, error } = await supabase
+    .from("joueurs")
+    .select(COLONNES_JOUEUR)
+    .eq("id", joueurId)
+    .eq("club_id", clubId)
+    .maybeSingle<LigneJoueur>();
 
   if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  if (error !== null) return null;
-  if (data === null) return null;
+  if (error !== null || data === null) return null;
 
   const joueur = enJoueur(data);
   const rattachements = await lireRattachements([joueur.id]);
@@ -293,7 +231,6 @@ export async function lireJoueur(
   return {
     joueur,
     rattachements: liens,
-    evalue: false,
     numeroEnDoublon: doublon,
     peutModifier: peut === true,
   };
@@ -338,25 +275,28 @@ export async function lireAccesFiche(
   if (error !== null) return [];
 
   const lignes = data ?? [];
-  const identifiants = [
-    ...new Set(lignes.map((ligne) => ligne.user_id).filter((id): id is string => id !== null)),
-  ];
-
-  const noms = new Map<string, string>();
-  if (identifiants.length > 0) {
-    const { data: profils } = await supabase
-      .from("profiles")
-      .select("id, nom")
-      .in("id", identifiants)
-      .returns<{ id: string; nom: string }[]>();
-    for (const profil of profils ?? []) noms.set(profil.id, profil.nom);
-  }
+  const noms = await nomsDesProfils(lignes.map((ligne) => ligne.user_id));
 
   return lignes.map((ligne) => ({
     id: ligne.id,
     horodatage: ligne.horodatage,
     auteurNom: ligne.user_id === null ? null : (noms.get(ligne.user_id) ?? null),
   }));
+}
+
+/** Le nom de chaque profil cité (les `null` et les doublons sont écartés). */
+export async function nomsDesProfils(
+  identifiants: readonly (string | null)[]
+): Promise<Map<string, string>> {
+  const uniques = [...new Set(identifiants)].filter((id): id is string => id !== null);
+  if (uniques.length === 0) return new Map();
+  const supabase = await clientServeur();
+  const { data } = await supabase
+    .from("profiles")
+    .select("id, nom")
+    .in("id", uniques)
+    .returns<{ id: string; nom: string }[]>();
+  return new Map((data ?? []).map((profil) => [profil.id, profil.nom]));
 }
 
 // ---------------------------------------------------------------------------
@@ -371,7 +311,7 @@ type ColonnesJoueur = Record<string, unknown>;
  * n'a pas le droit d'écrire cette colonne, et un consentement coché par
  * quelqu'un d'autre ne prouverait rien (PRD §2, XI-02).
  */
-function colonnes(champs: ChampsJoueur, existant: Joueur | null): ColonnesJoueur {
+function colonnes(champs: ChampsJoueur, existant: Joueur): ColonnesJoueur {
   return {
     prenom: champs.prenom,
     nom: champs.nom,
@@ -380,59 +320,19 @@ function colonnes(champs: ChampsJoueur, existant: Joueur | null): ColonnesJoueur
     pied_fort: champs.piedFort,
     numero: champs.numero,
     taille_cm: champs.tailleCm,
+    // `undefined` : le formulaire n'a pas ce champ, on n'y touche pas.
+    ...(champs.nationalite === undefined ? {} : { nationalite: champs.nationalite }),
     consentement_donnees_le: dateDeConsentement(
       champs.consentementDonnees,
-      existant?.consentementDonneesLe ?? null
+      existant.consentementDonneesLe
     ),
     representant_legal_nom: champs.representantLegalNom,
     representant_legal_contact: champs.representantLegalContact,
     consentement_representant_le: dateDeConsentement(
       champs.consentementRepresentant,
-      existant?.consentementRepresentantLe ?? null
+      existant.consentementRepresentantLe
     ),
   };
-}
-
-/**
- * Crée la fiche et son rattachement d'un seul tenant, par `creer_joueur()`.
- *
- * Pas d'insertion directe : une politique ne peut juger que du club et du rôle
- * au moment de la création, et un entraîneur fabriquait ainsi des fiches qu'il
- * ne pouvait plus ni ouvrir, ni rattacher, ni supprimer. La fonction l'oblige à
- * désigner une de ses équipes, donc il voit toujours ce qu'il vient de créer.
- */
-export async function creerJoueur(
-  clubId: string,
-  champs: ChampsJoueur,
-  equipeId: string | null
-): Promise<string> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase.rpc("creer_joueur", {
-    p_club: clubId,
-    p_prenom: champs.prenom,
-    p_nom: champs.nom,
-    p_date_naissance: champs.dateNaissance,
-    p_postes: champs.postes,
-    p_pied_fort: champs.piedFort,
-    p_numero: champs.numero,
-    p_equipe: equipeId,
-  });
-
-  leverSiErreur(error);
-  if (typeof data !== "string") throw new ErreurBase("ACCES_REFUSE");
-
-  // Le reste de la fiche (consentement au traitement, représentant légal) se
-  // pose ensuite : `creer_joueur` ne prend que l'identité, pour rester lisible.
-  // On lit l'erreur : sans cela, l'écran annoncerait « fiche enregistrée »
-  // avec le représentant légal perdu.
-  const { error: erreurReste } = await supabase
-    .from("joueurs")
-    .update(colonnes(champs, null))
-    .eq("id", data);
-  leverSiErreur(erreurReste);
-  await enregistrerNationalite(data, champs.nationalite);
-
-  return data;
 }
 
 /**
@@ -464,32 +364,6 @@ export async function modifierJoueur(
     .eq("id", joueurId)
     .select("id");
 
-  leverSiErreur(error);
-  if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
-  await enregistrerNationalite(joueurId, champs.nationalite);
-}
-
-/**
- * La nationalité s'écrit à part : tant que la migration 0009 n'est pas jouée,
- * la colonne n'existe pas, et elle ne doit pas faire échouer le reste de la
- * fiche, déjà enregistré. On le dit alors en orange (« base pas à jour »).
- */
-async function enregistrerNationalite(
-  joueurId: string,
-  nationalite: string | null | undefined
-): Promise<void> {
-  if (nationalite === undefined) return;
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("joueurs")
-    .update({ nationalite })
-    .eq("id", joueurId)
-    .select("id");
-  if (colonneAbsente(error)) {
-    // Rien à écrire de toute façon : on ne bloque pas la fiche pour un champ vide.
-    if (nationalite === null) return;
-    throw new ErreurBase("BASE_PAS_A_JOUR");
-  }
   leverSiErreur(error);
   if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
 }
@@ -538,7 +412,6 @@ async function daterPhoto(joueurId: string, quand: string | null): Promise<void>
     .update({ photo_le: quand })
     .eq("id", joueurId)
     .select("id");
-  if (colonneAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
   leverSiErreur(error);
   if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
 }

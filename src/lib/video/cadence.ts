@@ -27,11 +27,8 @@ export async function lireCadence(fichier: Blob): Promise<Cadences> {
 }
 
 function choisirPisteVideo(info: Movie): Track {
-  const pistes = info.videoTracks ?? [];
-  const piste = pistes[0];
-  if (piste === undefined) {
-    throw new ErreurMesure("VIDEO_SANS_PISTE_VIDEO");
-  }
+  const piste = (info.videoTracks ?? [])[0];
+  if (piste === undefined) throw new ErreurMesure("VIDEO_SANS_PISTE_VIDEO");
   return piste;
 }
 
@@ -43,36 +40,21 @@ async function lireMetadonnees(fichier: Blob): Promise<Movie> {
     throw new ErreurMesure("FICHIER_ILLISIBLE");
   }
 
+  // Une promesse ne se règle qu'une fois : le premier de `onReady`, `onError`
+  // ou du rejet final l'emporte, les appels suivants sont sans effet.
   return new Promise<Movie>((resoudre, rejeter) => {
     const isoFile = createFile();
-    let termine = false;
-
-    isoFile.onReady = (info) => {
-      if (termine) return;
-      termine = true;
-      resoudre(info);
-    };
-    isoFile.onError = () => {
-      if (termine) return;
-      termine = true;
-      rejeter(new ErreurMesure("CADENCE_INCONNUE"));
-    };
+    isoFile.onReady = resoudre;
+    isoFile.onError = () => rejeter(new ErreurMesure("CADENCE_INCONNUE"));
 
     try {
       isoFile.appendBuffer(MP4BoxBuffer.fromArrayBuffer(donnees, 0));
       isoFile.flush();
     } catch {
-      if (!termine) {
-        termine = true;
-        rejeter(new ErreurMesure("CADENCE_INCONNUE"));
-      }
-      return;
+      // Fichier refusé par mp4box : le rejet juste en dessous s'en charge.
     }
 
     // Pas de `moov` exploitable : mp4box n'a jamais appelé `onReady`.
-    if (!termine) {
-      termine = true;
-      rejeter(new ErreurMesure("CADENCE_INCONNUE"));
-    }
+    rejeter(new ErreurMesure("CADENCE_INCONNUE"));
   });
 }

@@ -1,80 +1,58 @@
-import type { Equipe } from "@/lib/club/types";
+import { Champ } from "@/components/Champ";
 import { paysParNom } from "@/lib/joueurs/pays";
 import { estMineur, PIEDS, POSTES, type Joueur } from "@/lib/joueurs/types";
 import { textes } from "@/textes/fr";
 
 /**
- * Les champs d'une fiche joueur, partagés par la création et la modification :
- * les deux écrans doivent proposer exactement les mêmes champs, sinon un champ
- * n'est saisissable qu'à un seul moment.
- *
- * `joueur` vaut `null` à la création. `equipes` ne sert qu'à la création : le
- * rattachement se gère ensuite depuis la fiche, où un joueur peut appartenir à
- * plusieurs équipes.
+ * Les champs de la fiche joueur, en modification (`/joueurs/[id]?modifier=1`).
+ * La création passe par la fenêtre de fiche de l'Effectif ; le rattachement aux
+ * équipes se gère depuis la fiche, où un joueur peut appartenir à plusieurs.
  */
-export function FormulaireJoueur({
-  joueur,
-  equipes,
-  aujourdhui,
-}: {
-  joueur: Joueur | null;
-  equipes: readonly Equipe[] | null;
-  aujourdhui: string;
-}) {
-  const mineur = joueur !== null && estMineur(joueur.dateNaissance, aujourdhui);
+type Proprietes = { joueur: Joueur; aujourdhui: string };
+
+export function FormulaireJoueur({ joueur, aujourdhui }: Proprietes) {
+  const mineur = estMineur(joueur.dateNaissance, aujourdhui);
 
   return (
     <>
-      <div>
-        <label className="etiquette" htmlFor="prenom">
-          {textes.fiche.prenom}
-        </label>
+      <Champ id="prenom" libelle={textes.fiche.prenom}>
         <input
           id="prenom"
           name="prenom"
           className="champ"
-          defaultValue={joueur?.prenom ?? ""}
+          defaultValue={joueur.prenom}
           maxLength={60}
           required
           data-test="champ-prenom"
         />
-      </div>
+      </Champ>
 
-      <div>
-        <label className="etiquette" htmlFor="nom">
-          {textes.fiche.nomDeFamille}
-        </label>
+      <Champ id="nom" libelle={textes.fiche.nomDeFamille}>
         <input
           id="nom"
           name="nom"
           className="champ"
-          defaultValue={joueur?.nom ?? ""}
+          defaultValue={joueur.nom}
           maxLength={60}
           required
           data-test="champ-nom"
         />
-      </div>
+      </Champ>
 
-      <div>
-        <label className="etiquette" htmlFor="dateNaissance">
-          {textes.fiche.neLe}
-        </label>
+      <Champ id="dateNaissance" libelle={textes.fiche.neLe}>
         <input
           id="dateNaissance"
           name="dateNaissance"
           type="date"
           className="champ"
-          defaultValue={joueur?.dateNaissance ?? ""}
+          defaultValue={joueur.dateNaissance}
           max={aujourdhui}
           required
           data-test="champ-naissance"
         />
-      </div>
+      </Champ>
 
-      <div>
-        <label className="etiquette" htmlFor="numero">
-          {textes.fiche.numero}
-        </label>
+      <Champ id="numero" libelle={textes.fiche.numero}>
         <input
           id="numero"
           name="numero"
@@ -82,15 +60,16 @@ export function FormulaireJoueur({
           min="1"
           max="99"
           className="champ"
-          defaultValue={joueur?.numero ?? ""}
+          defaultValue={joueur.numero ?? ""}
           data-test="champ-numero"
         />
-      </div>
+      </Champ>
 
-      <div>
-        <label className="etiquette" htmlFor="tailleCm">
-          {textes.fiche.taille}
-        </label>
+      <Champ
+        id="tailleCm"
+        libelle={textes.fiche.taille}
+        aide={<p className="mt-1 text-xs text-secondaire">{textes.fiche.tailleAide}</p>}
+      >
         <input
           id="tailleCm"
           name="tailleCm"
@@ -98,21 +77,17 @@ export function FormulaireJoueur({
           min="120"
           max="230"
           className="champ"
-          defaultValue={joueur?.tailleCm ?? ""}
+          defaultValue={joueur.tailleCm ?? ""}
           data-test="champ-taille"
         />
-        <p className="mt-1 text-xs text-secondaire">{textes.fiche.tailleAide}</p>
-      </div>
+      </Champ>
 
-      <div>
-        <label className="etiquette" htmlFor="nationalite">
-          {textes.fiche.nationalite}
-        </label>
+      <Champ id="nationalite" libelle={textes.fiche.nationalite}>
         <select
           id="nationalite"
           name="nationalite"
           className="champ"
-          defaultValue={joueur?.nationalite ?? ""}
+          defaultValue={joueur.nationalite ?? ""}
           data-test="champ-nationalite"
         >
           <option value="">{textes.fiche.nationaliteAucune}</option>
@@ -122,25 +97,17 @@ export function FormulaireJoueur({
             </option>
           ))}
         </select>
-      </div>
+      </Champ>
 
-      <div>
-        <label className="etiquette" htmlFor="piedFort">
-          {textes.fiche.piedFort}
-        </label>
-        <select
-          id="piedFort"
-          name="piedFort"
-          className="champ"
-          defaultValue={joueur?.piedFort ?? "droit"}
-        >
+      <Champ id="piedFort" libelle={textes.fiche.piedFort}>
+        <select id="piedFort" name="piedFort" className="champ" defaultValue={joueur.piedFort}>
           {PIEDS.map((pied) => (
             <option key={pied} value={pied}>
               {textes.pieds[pied]}
             </option>
           ))}
         </select>
-      </div>
+      </Champ>
 
       <fieldset>
         <legend className="etiquette">{textes.fiche.postes}</legend>
@@ -151,7 +118,7 @@ export function FormulaireJoueur({
                 type="checkbox"
                 name="postes"
                 value={poste}
-                defaultChecked={joueur?.postes.includes(poste) ?? false}
+                defaultChecked={joueur.postes.includes(poste)}
                 className="size-5 accent-accent"
               />
               {textes.postes[poste]}
@@ -159,22 +126,6 @@ export function FormulaireJoueur({
           ))}
         </div>
       </fieldset>
-
-      {equipes !== null ? (
-        <div>
-          <label className="etiquette" htmlFor="equipeId">
-            {textes.fiche.equipe}
-          </label>
-          <select id="equipeId" name="equipeId" className="champ" defaultValue="">
-            <option value="">{textes.effectif.sansEquipe}</option>
-            {equipes.map((equipe) => (
-              <option key={equipe.id} value={equipe.id}>
-                {equipe.nom}
-              </option>
-            ))}
-          </select>
-        </div>
-      ) : null}
 
       <fieldset className="border-t border-secondaire/20 pt-4">
         <legend className="etiquette">{textes.fiche.titreConsentements}</legend>
@@ -184,7 +135,7 @@ export function FormulaireJoueur({
           <input
             type="checkbox"
             name="consentementDonnees"
-            defaultChecked={joueur?.consentementDonneesLe !== null && joueur !== null}
+            defaultChecked={joueur.consentementDonneesLe !== null}
             className="mt-1 size-5 shrink-0 accent-accent"
             data-test="consentement-donnees"
           />
@@ -204,37 +155,35 @@ export function FormulaireJoueur({
           <p className="mb-3 text-xs text-incertain">{textes.fiche.joueurMineur}</p>
         ) : null}
 
-        <div>
-          <label className="etiquette" htmlFor="representantLegalNom">
-            {textes.fiche.representantNom}
-          </label>
+        <Champ id="representantLegalNom" libelle={textes.fiche.representantNom}>
           <input
             id="representantLegalNom"
             name="representantLegalNom"
             className="champ"
-            defaultValue={joueur?.representantLegalNom ?? ""}
+            defaultValue={joueur.representantLegalNom ?? ""}
             maxLength={120}
           />
-        </div>
+        </Champ>
 
-        <div className="mt-3">
-          <label className="etiquette" htmlFor="representantLegalContact">
-            {textes.fiche.representantContact}
-          </label>
+        <Champ
+          id="representantLegalContact"
+          libelle={textes.fiche.representantContact}
+          className="mt-3"
+        >
           <input
             id="representantLegalContact"
             name="representantLegalContact"
             className="champ"
-            defaultValue={joueur?.representantLegalContact ?? ""}
+            defaultValue={joueur.representantLegalContact ?? ""}
             maxLength={180}
           />
-        </div>
+        </Champ>
 
         <label className="mt-3 flex items-start gap-3 text-sm">
           <input
             type="checkbox"
             name="consentementRepresentant"
-            defaultChecked={joueur?.consentementRepresentantLe !== null && joueur !== null}
+            defaultChecked={joueur.consentementRepresentantLe !== null}
             className="mt-1 size-5 shrink-0 accent-accent"
           />
           <span>{textes.fiche.consentementRepresentant}</span>

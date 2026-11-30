@@ -5,6 +5,7 @@
  * (contraintes `check`). `tests/unit/effectif.test.ts` vérifie qu'elles ne divergent pas.
  */
 
+import { dansLaListe } from "@/lib/forme";
 import type { Poste } from "@/lib/joueurs/types";
 
 // ---------------------------------------------------------------------------
@@ -24,9 +25,7 @@ export const FORMATIONS = [
 ] as const;
 export type Formation = (typeof FORMATIONS)[number];
 
-export function estFormation(valeur: unknown): valeur is Formation {
-  return typeof valeur === "string" && (FORMATIONS as readonly string[]).includes(valeur);
-}
+export const estFormation = dansLaListe(FORMATIONS);
 
 /** Le libellé d'un poste sur le terrain : GB, DC, MC, AG… (abréviations du football français). */
 export const POSTES_TERRAIN = [
@@ -288,9 +287,7 @@ export const ATTRIBUTS = [
 ] as const;
 export type Attribut = (typeof ATTRIBUTS)[number];
 
-export function estAttribut(valeur: unknown): valeur is Attribut {
-  return typeof valeur === "string" && (ATTRIBUTS as readonly string[]).includes(valeur);
-}
+export const estAttribut = dansLaListe(ATTRIBUTS);
 
 /** Les gestes techniques se comptent en étoiles ; tout le reste sur 99. */
 export function bornesNote(attribut: Attribut): { min: number; max: number } {

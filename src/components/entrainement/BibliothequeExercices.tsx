@@ -62,31 +62,28 @@ export function BibliothequeExercices({
     [tous, joueurs, intensite, memoire.choix]
   );
   const retires = useMemo(() => new Set(memoire.retires), [memoire.retires]);
+  // Les temps que le coach garde, et les exercices qu'ils portent : calculés une fois.
+  const gardes = useMemo(
+    () => propose.filter((temps) => !retires.has(temps.temps)),
+    [propose, retires]
+  );
+  const dansUnTemps = useMemo(
+    () => gardes.flatMap((temps) => (temps.exercice === null ? [] : [temps.exercice.id])),
+    [gardes]
+  );
   // Un exercice ajouté « en plus » que « Changer » ou « Remettre » a ramené dans
   // un temps n'est compté qu'une fois : le temps l'emporte.
-  const extras = useMemo(() => {
-    const dansUnTemps = new Set(
-      propose
-        .filter((temps) => !retires.has(temps.temps))
-        .flatMap((temps) => (temps.exercice === null ? [] : [temps.exercice.id]))
-    );
-    return memoire.extras.flatMap((id) =>
-      parId.has(id) && !dansUnTemps.has(id) ? [parId.get(id)!] : []
-    );
-  }, [memoire.extras, parId, propose, retires]);
-  const total = dureeTotale([
-    ...propose.filter((temps) => !retires.has(temps.temps)).map((temps) => temps.exercice),
-    ...extras,
-  ]);
-  const dansLEntrainement = useMemo(
+  const extras = useMemo(
     () =>
-      new Set([
-        ...propose
-          .filter((temps) => !retires.has(temps.temps))
-          .flatMap((temps) => (temps.exercice === null ? [] : [temps.exercice.id])),
-        ...memoire.extras,
-      ]),
-    [propose, retires, memoire.extras]
+      memoire.extras.flatMap((id) =>
+        parId.has(id) && !dansUnTemps.includes(id) ? [parId.get(id)!] : []
+      ),
+    [memoire.extras, parId, dansUnTemps]
+  );
+  const total = dureeTotale([...gardes.map((temps) => temps.exercice), ...extras]);
+  const dansLEntrainement = useMemo(
+    () => new Set([...dansUnTemps, ...memoire.extras]),
+    [dansUnTemps, memoire.extras]
   );
 
   const { visibles, masques } = useMemo(
@@ -212,35 +209,33 @@ export function BibliothequeExercices({
 
         {proposeOuvert ? null : (
           <ol className="panneau mt-3 space-y-2 p-4" data-test="resume-propose">
-            {propose
-              .filter((temps) => !retires.has(temps.temps))
-              .map((temps) => (
-                <li
-                  key={temps.temps}
-                  className="flex items-baseline justify-between gap-3 text-sm"
-                >
-                  <span className="min-w-0">
-                    <span className="text-xs font-semibold text-secondaire">
-                      {T.categories[temps.temps]} ·{" "}
-                    </span>
-                    <span className="text-texte">
-                      {temps.exercice?.titre ?? T.aucunPourCeTemps}
-                    </span>
-                    {temps.intensiteVoisine ? (
-                      <span
-                        className="text-xs text-incertain"
-                        data-test="resume-intensite-voisine"
-                      >
-                        {" "}
-                        · {T.intensiteVoisine}
-                      </span>
-                    ) : null}
+            {gardes.map((temps) => (
+              <li
+                key={temps.temps}
+                className="flex items-baseline justify-between gap-3 text-sm"
+              >
+                <span className="min-w-0">
+                  <span className="text-xs font-semibold text-secondaire">
+                    {T.categories[temps.temps]} ·{" "}
                   </span>
-                  <span className="shrink-0 font-bold text-accent">
-                    {temps.exercice === null ? "" : `${temps.exercice.dureeMin} ${T.minutes}`}
+                  <span className="text-texte">
+                    {temps.exercice?.titre ?? T.aucunPourCeTemps}
                   </span>
-                </li>
-              ))}
+                  {temps.intensiteVoisine ? (
+                    <span
+                      className="text-xs text-incertain"
+                      data-test="resume-intensite-voisine"
+                    >
+                      {" "}
+                      · {T.intensiteVoisine}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="shrink-0 font-bold text-accent">
+                  {temps.exercice === null ? "" : `${temps.exercice.dureeMin} ${T.minutes}`}
+                </span>
+              </li>
+            ))}
             {extras.map((exercice) => (
               <li
                 key={exercice.id}

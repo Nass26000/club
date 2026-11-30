@@ -30,22 +30,22 @@ export function BarresIntensite({ intensite }: { intensite: Exercice["intensite"
   );
 }
 
-function joueursDe(exercice: Exercice): string {
+function joueursDe({ parGroupes, joueursMin: min, joueursMax: max }: Exercice): string {
   // Un exercice qui se fait avec n'importe quel effectif : on le dit simplement.
-  if (exercice.parGroupes && exercice.joueursMin <= 2 && exercice.joueursMax >= 30)
-    return T.toutLeGroupe;
-  if (exercice.parGroupes) {
-    const taille =
-      exercice.joueursMin === exercice.joueursMax
-        ? `${exercice.joueursMin}`
-        : `${exercice.joueursMin}–${exercice.joueursMax}`;
-    return `${T.parGroupesDe} ${taille}`;
-  }
-  const nombre =
-    exercice.joueursMin === exercice.joueursMax
-      ? `${exercice.joueursMin}`
-      : `${exercice.joueursMin}–${exercice.joueursMax}`;
-  return `${nombre} ${T.joueurs}`;
+  if (parGroupes && min <= 2 && max >= 30) return T.toutLeGroupe;
+  const nombre = min === max ? `${min}` : `${min}–${max}`;
+  return parGroupes ? `${T.parGroupesDe} ${nombre}` : `${nombre} ${T.joueurs}`;
+}
+
+/** Un texte court sous son intertitre ; rien du tout s'il est vide. */
+function Paragraphe({ titre, texte }: { titre: string; texte: string }) {
+  if (texte.length === 0) return null;
+  return (
+    <div className="mt-3">
+      <h4 className="text-xs font-bold uppercase tracking-wide text-secondaire">{titre}</h4>
+      <p className="mt-1 text-sm text-texte/90">{texte}</p>
+    </div>
+  );
 }
 
 function Liste({
@@ -89,7 +89,7 @@ export function CarteExercice({
   /** Petit texte au-dessus du titre (catégorie, ou temps de l'entraînement). */
   etiquette: string;
   nonAdapte?: boolean;
-  actions?: ReactNode;
+  actions: ReactNode;
   dataTest?: string;
 }) {
   const [ouvert, setOuvert] = useState(false);
@@ -145,22 +145,8 @@ export function CarteExercice({
 
       {ouvert ? (
         <div id={idDetail} data-test="detail-exercice">
-          {exercice.organisation.length === 0 ? null : (
-            <div className="mt-3">
-              <h4 className="text-xs font-bold uppercase tracking-wide text-secondaire">
-                {T.organisation}
-              </h4>
-              <p className="mt-1 text-sm text-texte/90">{exercice.organisation}</p>
-            </div>
-          )}
-          {exercice.materiel.length === 0 ? null : (
-            <div className="mt-3">
-              <h4 className="text-xs font-bold uppercase tracking-wide text-secondaire">
-                {T.materiel}
-              </h4>
-              <p className="mt-1 text-sm text-texte/90">{exercice.materiel}</p>
-            </div>
-          )}
+          <Paragraphe titre={T.organisation} texte={exercice.organisation} />
+          <Paragraphe titre={T.materiel} texte={exercice.materiel} />
           <Liste titre={T.deroulement} lignes={exercice.deroulement} numerotee />
           <Liste titre={T.consignes} lignes={exercice.consignes} />
           <Liste titre={T.variantes} lignes={exercice.variantes} />
@@ -186,9 +172,7 @@ export function CarteExercice({
         </div>
       ) : null}
 
-      {actions === undefined ? null : (
-        <div className="mt-3 flex flex-wrap gap-2">{actions}</div>
-      )}
+      <div className="mt-3 flex flex-wrap gap-2">{actions}</div>
     </article>
   );
 }

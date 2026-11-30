@@ -4,7 +4,7 @@ import Link from "next/link";
 import { rejoindre } from "@/lib/club/actions";
 import { lireLienInvitation } from "@/lib/club/depot";
 import { estErreurBase } from "@/lib/club/erreurs";
-import type { EtatLienInvitation, ResultatAdhesion } from "@/lib/club/types";
+import type { ResultatAdhesion } from "@/lib/club/types";
 import { libelleRole } from "@/lib/affichage";
 import { messageErreur } from "@/lib/messages";
 import { supabaseConfigure } from "@/lib/supabase/config";
@@ -14,33 +14,18 @@ import { textes } from "@/textes/fr";
 export const metadata: Metadata = { title: textes.meta.titreInvitation };
 export const dynamic = "force-dynamic";
 
-const ETATS_RESULTAT: readonly ResultatAdhesion[] = [
-  "rejoint",
-  "deja_membre",
-  "inconnue",
-  "perimee",
-  "utilisee",
-  "revoquee",
-];
+/** Chaque état d'un lien qui n'est pas « valide », en phrase française (règle L1). */
+const MESSAGES_ETAT: Record<ResultatAdhesion, string> = {
+  inconnue: textes.invitation.etatInconnue,
+  perimee: textes.invitation.etatPerimee,
+  utilisee: textes.invitation.etatUtilisee,
+  revoquee: textes.invitation.etatRevoquee,
+  deja_membre: textes.invitation.etatDejaMembre,
+  rejoint: textes.invitation.etatRejoint,
+};
 
-/** Traduit l'état d'un lien en phrase française (règle L1). */
-function messageEtat(etat: EtatLienInvitation | ResultatAdhesion): string | null {
-  switch (etat) {
-    case "inconnue":
-      return textes.invitation.etatInconnue;
-    case "perimee":
-      return textes.invitation.etatPerimee;
-    case "utilisee":
-      return textes.invitation.etatUtilisee;
-    case "revoquee":
-      return textes.invitation.etatRevoquee;
-    case "deja_membre":
-      return textes.invitation.etatDejaMembre;
-    case "rejoint":
-      return textes.invitation.etatRejoint;
-    case "valide":
-      return null;
-  }
+function estResultat(valeur: string | undefined): valeur is ResultatAdhesion {
+  return valeur !== undefined && Object.hasOwn(MESSAGES_ETAT, valeur);
 }
 
 /**
@@ -93,17 +78,14 @@ export default async function PageInvitation({
 
   // Un retour d'action (« déjà utilisée », par exemple) prime sur l'état lu :
   // c'est ce qui vient de se passer pour cette personne.
-  const resultat = ETATS_RESULTAT.find((valeur) => valeur === etatRenvoye);
-  const message = messageEtat(resultat ?? lien.etat);
+  const etat = estResultat(etatRenvoye) ? etatRenvoye : lien.etat;
 
-  if (lien.etat !== "valide" || resultat !== undefined) {
+  if (etat !== "valide") {
     return (
       <Cadre>
-        {message === null ? null : (
-          <p className="message-attention" data-test="message-invitation">
-            {message}
-          </p>
-        )}
+        <p className="message-attention" data-test="message-invitation">
+          {MESSAGES_ETAT[etat]}
+        </p>
         <Link href="/accueil" className="bouton-secondaire mt-4 w-full">
           {textes.invitation.allerAuClub}
         </Link>

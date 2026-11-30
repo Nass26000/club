@@ -5,11 +5,12 @@
  * dépôt comme partout ailleurs.
  */
 
-import { ErreurBase, lireErreurBase, tableAbsente } from "@/lib/club/erreurs";
+import { leverSiErreur } from "@/lib/club/erreurs";
 import { clientServeur } from "@/lib/supabase/serveur";
 
-/** Durée d'un match, faute de mieux. Voir `minutesJouees`. */
-export const DUREE_MATCH = 90;
+// Le calcul vit dans `metier`, que le navigateur charge aussi ; ce fichier-ci
+// est réservé au serveur.
+export { DUREE_MATCH, minutesJouees } from "@/lib/metier";
 
 /** Onze sur le terrain : au-delà, l'écran le signale sans rien bloquer. */
 export const TITULAIRES_ATTENDUS = 11;
@@ -38,23 +39,17 @@ export type TempsDeJeu = {
   cartonsRouges: number;
 };
 
-/**
- * Minutes jouées sur un match.
- *
- * Une sortie vide veut dire « il a fini le match » : on compte jusqu'à 90.
- * C'est une convention, pas une mesure — le PRD ne demande pas les arrêts de
- * jeu, et personne ne les note au bord du terrain. L'écran le dit.
- *
- * Pas d'entrée = pas entré = zéro minute, même s'il était sur la feuille.
- */
-export function minutesJouees(
-  minuteEntree: number | null,
-  minuteSortie: number | null
-): number {
-  if (minuteEntree === null) return 0;
-  const sortie = minuteSortie ?? DUREE_MATCH;
-  return Math.max(0, sortie - minuteEntree);
-}
+/** Une ligne de la vue `v_temps_jeu`, telle que la base la rend. */
+export type LigneTempsJeu = {
+  joueur_id: string;
+  matchs_joues: number;
+  matchs_titulaire: number;
+  minutes: number;
+  buts: number;
+  passes_d: number;
+  cartons_jaunes: number;
+  cartons_rouges: number;
+};
 
 /** Le total d'une feuille, pour l'afficher en bas de l'écran. */
 export function totalFeuille(lignes: readonly LigneFeuille[]): {
@@ -95,12 +90,6 @@ type LigneBrute = {
 const COLONNES =
   "id, joueur_id, titulaire, minute_entree, minute_sortie, buts, passes_d, " +
   "cartons_jaunes, carton_rouge";
-
-function leverSiErreur(erreur: Parameters<typeof lireErreurBase>[0]): void {
-  if (erreur === null) return;
-  if (tableAbsente(erreur)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  throw new ErreurBase(lireErreurBase(erreur));
-}
 
 export async function lireFeuille(evenementId: string): Promise<LigneFeuille[]> {
   const supabase = await clientServeur();
@@ -146,16 +135,7 @@ export async function lireFeuille(evenementId: string): Promise<LigneFeuille[]> 
     );
 }
 
-export type SaisieLigne = {
-  joueurId: string;
-  titulaire: boolean;
-  minuteEntree: number | null;
-  minuteSortie: number | null;
-  buts: number;
-  passesD: number;
-  cartonsJaunes: number;
-  cartonRouge: boolean;
-};
+export type SaisieLigne = Omit<LigneFeuille, "id" | "joueurNom" | "numero">;
 
 /**
  * Enregistre la feuille entière. On réécrit chaque ligne plutôt que de
@@ -189,21 +169,20 @@ export async function enregistrerFeuille(
       carton_rouge: saisie.minuteEntree === null ? false : saisie.cartonRouge,
     };
 
-    const existante = parJoueur.get(saisie.joueurId);
-    if (existante === undefined) {
-      const { error } = await supabase
-        .from("feuille_match")
-        .insert({ club_id: clubId, evenement_id: evenementId, joueur_id: saisie.joueurId, ...colonnes })
-        .select("id");
-      leverSiErreur(error);
-    } else {
-      const { error } = await supabase
-        .from("feuille_match")
-        .update(colonnes)
-        .eq("id", existante)
-        .select("id");
-      leverSiErreur(error);
-    }
+    const ligneId = parJoueur.get(saisie.joueurId);
+    const { error } =
+      ligneId === undefined
+        ? await supabase
+            .from("feuille_match")
+            .insert({
+              club_id: clubId,
+              evenement_id: evenementId,
+              joueur_id: saisie.joueurId,
+              ...colonnes,
+            })
+            .select("id")
+        : await supabase.from("feuille_match").update(colonnes).eq("id", ligneId).select("id");
+    leverSiErreur(error);
   }
 }
 
@@ -214,15 +193,7 @@ export async function lireTempsDeJeu(joueurId: string): Promise<TempsDeJeu | nul
     .from("v_temps_jeu")
     .select("matchs_joues, matchs_titulaire, minutes, buts, passes_d, cartons_jaunes, cartons_rouges")
     .eq("joueur_id", joueurId)
-    .maybeSingle<{
-      matchs_joues: number;
-      matchs_titulaire: number;
-      minutes: number;
-      buts: number;
-      passes_d: number;
-      cartons_jaunes: number;
-      cartons_rouges: number;
-    }>();
+    .maybeSingle<Omit<LigneTempsJeu, "joueur_id">>();
 
   if (error !== null || data === null) return null;
   return {

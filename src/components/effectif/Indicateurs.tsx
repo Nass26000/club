@@ -1,11 +1,15 @@
+import type { JoueurEffectif } from "@/lib/effectif/depot";
 import type { Disponibilite, StyleJeu } from "@/lib/effectif/types";
+import type { ApercuJoueur } from "@/lib/joueurs/apercu";
+import { formaterMesure, formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 
 /**
- * Les petits pictogrammes des cartes : forme, moral, disponibilité, styles de
- * jeu. Tous dessinés en SVG, aux couleurs de la charte : rien à télécharger,
- * net à toutes les tailles. Un état « non renseigné » est dessiné en gris,
- * jamais remplacé par une valeur par défaut.
+ * Les petits éléments que partagent les écrans du module. D'abord les
+ * pictogrammes des cartes : forme, moral, disponibilité, styles de jeu. Tous
+ * dessinés en SVG, aux couleurs de la charte : rien à télécharger, net à
+ * toutes les tailles. Un état « non renseigné » est dessiné en gris, jamais
+ * remplacé par une valeur par défaut.
  */
 
 const COULEUR_NIVEAU: Record<number, string> = {
@@ -16,22 +20,24 @@ const COULEUR_NIVEAU: Record<number, string> = {
   5: "text-accent",
 };
 
+type Niveau = { niveau: number | null; taille?: number };
+
+/** Ce que la forme et le moral partagent : taille, couleur et libellé du niveau. */
+function cadre(niveau: number | null, taille: number, libelle: string) {
+  const etat =
+    niveau === null ? textes.module.nonRenseigne : textes.niveaux[niveau as 1 | 2 | 3 | 4 | 5];
+  const couleur = niveau === null ? "text-secondaire/50" : COULEUR_NIVEAU[niveau];
+  return {
+    width: taille, height: taille, viewBox: "0 0 16 16", className: couleur, role: "img",
+    "aria-label": `${libelle} : ${etat}`,
+  };
+}
+
 /** La forme : une flèche, de la chute (1) à la montée franche (5). */
-export function IconeForme({ niveau, taille = 14 }: { niveau: number | null; taille?: number }) {
+export function IconeForme({ niveau, taille = 14 }: Niveau) {
   const angle = niveau === null ? 0 : [90, 45, 0, -45, -90][niveau - 1] ?? 0;
   return (
-    <svg
-      width={taille}
-      height={taille}
-      viewBox="0 0 16 16"
-      className={niveau === null ? "text-secondaire/50" : COULEUR_NIVEAU[niveau]}
-      role="img"
-      aria-label={
-        niveau === null
-          ? `${textes.module.forme} : ${textes.module.nonRenseigne}`
-          : `${textes.module.forme} : ${textes.niveaux[niveau as 1 | 2 | 3 | 4 | 5]}`
-      }
-    >
+    <svg {...cadre(niveau, taille, textes.module.forme)}>
       <g transform={`rotate(${angle} 8 8)`}>
         <path d="M2 8h10M8.5 4.5 12 8l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       </g>
@@ -40,21 +46,10 @@ export function IconeForme({ niveau, taille = 14 }: { niveau: number | null; tai
 }
 
 /** Le moral : un visage, de la bouche tombante (1) au grand sourire (5). */
-export function IconeMoral({ niveau, taille = 14 }: { niveau: number | null; taille?: number }) {
+export function IconeMoral({ niveau, taille = 14 }: Niveau) {
   const courbe = niveau === null ? 0 : (niveau - 3) * 1.6;
   return (
-    <svg
-      width={taille}
-      height={taille}
-      viewBox="0 0 16 16"
-      className={niveau === null ? "text-secondaire/50" : COULEUR_NIVEAU[niveau]}
-      role="img"
-      aria-label={
-        niveau === null
-          ? `${textes.module.moral} : ${textes.module.nonRenseigne}`
-          : `${textes.module.moral} : ${textes.niveaux[niveau as 1 | 2 | 3 | 4 | 5]}`
-      }
-    >
+    <svg {...cadre(niveau, taille, textes.module.moral)}>
       <circle cx="8" cy="8" r="7" fill="currentColor" />
       <circle cx="5.6" cy="6.3" r="1" fill="#050A09" />
       <circle cx="10.4" cy="6.3" r="1" fill="#050A09" />
@@ -143,4 +138,66 @@ export function PictoStyle({ style, actif = true }: { style: StyleJeu; actif?: b
       />
     </svg>
   );
+}
+
+/** La note générale saisie par le staff (D67) : en grand (pop-up) ou en petit (carte). */
+export function NoteGenerale({ joueur, grande }: { joueur: JoueurEffectif; grande?: true }) {
+  const note = joueur.notes.generale?.note ?? null;
+  const taille = grande ? "text-5xl" : "text-lg";
+  const teinte = note === null ? "text-secondaire" : grande ? "text-accent" : "text-texte";
+  const lue = note === null ? textes.module.nonEvalue : `${note} ${textes.module.noteSur99}`;
+  return (
+    <span
+      className={`font-titre ${taille} font-black italic leading-none ${teinte}`}
+      data-test={grande ? "note-generale" : "note-generale-carte"}
+      aria-label={`${textes.module.noteGenerale} : ${lue}`}
+    >
+      {note === null ? textes.module.noteNonEvaluee : formaterNombre(note)}
+    </span>
+  );
+}
+
+/** Les mesures du centre d'évaluation : valeur, unité et marge, ou « non évalué ». */
+export function ListeMesures({ profil }: { profil: ApercuJoueur["profil"] }) {
+  return (
+    <ul className="mt-2 space-y-1.5">
+      {profil.map((ligne) => (
+        <li key={ligne.dimension} className="flex items-baseline justify-between gap-3 rounded-lg border border-secondaire/15 px-3 py-1.5 text-sm">
+          <span className="truncate text-texte">{ligne.dimension}</span>
+          {ligne.mesure === null ? (
+            <span className="shrink-0 text-secondaire">{textes.module.nonEvalue}</span>
+          ) : (
+            <span className="mesure shrink-0 text-sm">
+              {formaterMesure(ligne.mesure.valeur, ligne.mesure.unite, ligne.mesure.erreurType, ligne.mesure.decimales)}
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+type ProprietesOptions<T extends string> =
+  { valeurs: readonly T[]; libelles: Record<T, string>; vide?: string };
+
+/** Les options d'un menu déroulant : un choix vide s'il est permis, puis une par valeur. */
+export function Options<T extends string>({ valeurs, libelles, vide }: ProprietesOptions<T>) {
+  return (
+    <>
+      {vide === undefined ? null : <option value="">{vide}</option>}
+      {valeurs.map((code) => <option key={code} value={code}>{libelles[code]}</option>)}
+    </>
+  );
+}
+
+export type Retour = { type: "ok" | "erreur"; texte: string };
+type ProprietesRetour =
+  { message: Retour | null; classe?: string; role?: string; test: string };
+
+/** Le retour d'un enregistrement : vert s'il a réussi, rouge sinon. */
+export function MessageRetour({ message, classe, role = "alert", test }: ProprietesRetour) {
+  if (message === null) return null;
+  const couleur = message.type === "ok" ? "text-accent" : "text-erreur";
+  const classes = classe === undefined ? `text-sm ${couleur}` : `${classe} text-sm ${couleur}`;
+  return <p className={classes} role={role} data-test={test}>{message.texte}</p>;
 }

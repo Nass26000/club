@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 
 import { EnTeteModule, CadreEcran } from "@/components/EnTeteModule";
 import { GrilleCalendrier } from "@/components/GrilleCalendrier";
+import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { listerEquipes } from "@/lib/club/depot";
-import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { listerEvenements } from "@/lib/evenements/depot";
 import {
@@ -17,8 +17,7 @@ import {
   moisSuivant,
 } from "@/lib/evenements/grille";
 import type { Evenement } from "@/lib/evenements/types";
-import { formaterDate } from "@/lib/affichage";
-import { messageErreur, messageErreurBase } from "@/lib/messages";
+import { formaterDate, titreEvenement } from "@/lib/affichage";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -44,9 +43,7 @@ export default async function PageCalendrier({
   if (contexte.basePasAJour) {
     return (
       <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
+        <BasePasAJour />
       </Cadre>
     );
   }
@@ -71,18 +68,14 @@ export default async function PageCalendrier({
   if (pasAJour) {
     return (
       <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
+        <BasePasAJour />
       </Cadre>
     );
   }
   if (souci !== null) {
     return (
       <Cadre>
-        <p className="message-erreur" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
+        <MessageErreur souci={souci} />
       </Cadre>
     );
   }
@@ -96,9 +89,8 @@ export default async function PageCalendrier({
     mois,
     moisCourant
   );
-  const duMois = evenements
-    .filter((evenement) => moisDe(evenement.date) === mois)
-    .sort((a, b) => a.date.localeCompare(b.date) || (a.heure ?? "").localeCompare(b.heure ?? ""));
+  // Déjà rangés par date puis heure : la base les rend dans cet ordre.
+  const duMois = evenements.filter((evenement) => moisDe(evenement.date) === mois);
 
   /** Garde le filtre d'équipe quand on change de mois. */
   const lienDuMois = (cible: string): string => {
@@ -111,11 +103,7 @@ export default async function PageCalendrier({
 
   return (
     <Cadre mois={mois}>
-      {estCodeErreurBase(parametres.erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(parametres.erreur)}
-        </p>
-      ) : null}
+      <ErreurDeLAdresse code={parametres.erreur} />
 
       <form className="panneau mb-4" method="get" data-test="filtre-equipe">
         <input type="hidden" name="mois" value={mois} />
@@ -180,10 +168,7 @@ export default async function PageCalendrier({
       ) : (
         <ul className="mt-3 space-y-3" data-test="rendez-vous-du-mois">
           {duMois.map((evenement) => (
-            <CarteEvenement
-              key={evenement.id}
-              evenement={evenement}
-            />
+            <CarteEvenement key={evenement.id} evenement={evenement} />
           ))}
         </ul>
       )}
@@ -202,10 +187,7 @@ function CarteEvenement({ evenement }: { evenement: Evenement }) {
     <li className="panneau" data-test="evenement">
       <Link href={`/evenements/${evenement.id}`} className="block">
         <p className="font-semibold text-texte">
-          {evenement.type === "match" ? textes.evenements.match : textes.evenements.seance}
-          {evenement.adversaire === null
-            ? ""
-            : ` ${textes.evenements.contre} ${evenement.adversaire}`}
+          {titreEvenement(evenement)}
           {annule ? ` · ${textes.evenements.annule}` : ""}
         </p>
         <p className="mt-1 text-sm text-secondaire">
@@ -215,7 +197,6 @@ function CarteEvenement({ evenement }: { evenement: Evenement }) {
         </p>
         <p className="mt-1 text-xs text-secondaire">{evenement.equipeNom}</p>
       </Link>
-
     </li>
   );
 }

@@ -99,24 +99,19 @@ export function proposer(
 
   for (const [emplacement, laCase] of CASES[formation].entries()) {
     const famille = FAMILLE[laCase.poste];
+    const premier = restants.findIndex((joueur) => joueur.postes[0] === famille);
     const index =
-      restants.findIndex((joueur) => joueur.postes[0] === famille) >= 0
-        ? restants.findIndex((joueur) => joueur.postes[0] === famille)
-        : restants.findIndex((joueur) => joueur.postes.includes(famille));
-    if (index >= 0) {
-      const [choisi] = restants.splice(index, 1);
-      if (choisi !== undefined) {
-        lignes.push({ joueur: choisi.id, statut: "titulaire", emplacement });
-      }
-    }
+      premier >= 0 ? premier : restants.findIndex((joueur) => joueur.postes.includes(famille));
+    const [choisi] = index >= 0 ? restants.splice(index, 1) : [];
+    if (choisi === undefined) continue;
+    lignes.push({ joueur: choisi.id, statut: "titulaire", emplacement });
   }
 
   const places = new Set(lignes.map((ligne) => ligne.joueur));
   let remplacants = 0;
   for (const joueur of joueurs) {
     if (places.has(joueur.id)) continue;
-    const statut: StatutComposition =
-      joueur.disponible && remplacants < 7 ? "remplacant" : "reserviste";
+    const statut = joueur.disponible && remplacants < 7 ? "remplacant" : "reserviste";
     if (statut === "remplacant") remplacants += 1;
     lignes.push({ joueur: joueur.id, statut, emplacement: null });
   }

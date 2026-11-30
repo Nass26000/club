@@ -10,16 +10,21 @@
  * Les listes fermées ont leur double exact dans la migration 0011.
  */
 
+import { dansLaListe } from "@/lib/forme";
+
 import { CASES, type Case, type Formation, type PosteTerrain } from "./types";
 
 export const STYLES_CONSTRUCTION = ["passes_courtes", "equilibre", "jeu_direct"] as const;
 export type StyleConstruction = (typeof STYLES_CONSTRUCTION)[number];
+export const estStyleConstruction = dansLaListe(STYLES_CONSTRUCTION);
 
 export const APPROCHES = ["haute", "moyenne", "basse"] as const;
 export type Approche = (typeof APPROCHES)[number];
+export const estApproche = dansLaListe(APPROCHES);
 
 export const OBJECTIFS_ROLE = ["defendre", "equilibre", "attaquer"] as const;
 export type ObjectifRole = (typeof OBJECTIFS_ROLE)[number];
+export const estObjectifRole = dansLaListe(OBJECTIFS_ROLE);
 
 // ---------------------------------------------------------------------------
 // Consignes d'équipe
@@ -38,6 +43,7 @@ export const CONSIGNES = [
   "chercher_pivot",
 ] as const;
 export type Consigne = (typeof CONSIGNES)[number];
+export const estConsigne = dansLaListe(CONSIGNES);
 
 /** Les consignes proposées selon le style : on ne demande pas une construction patiente à un jeu direct. */
 export const CONSIGNES_PAR_STYLE: Record<StyleConstruction, readonly Consigne[]> = {
@@ -93,6 +99,7 @@ export function nettoyerConsignes(
 
 export const PRESELECTIONS = ["pressing_haut", "possession", "contre_attaque", "bloc_equilibre"] as const;
 export type Preselection = (typeof PRESELECTIONS)[number];
+export const estPreselection = dansLaListe(PRESELECTIONS);
 
 export const REGLAGES_PRESELECTION: Record<
   Preselection,
@@ -182,7 +189,6 @@ export const ROLES: Record<string, { famille: Famille; motif: readonly Decalage[
   renard: { famille: "pointe", motif: [[0, 0]] },
   faux_9: { famille: "pointe", motif: [[0, 0], [0, 1], [0, 2]] },
 };
-export type Role = keyof typeof ROLES;
 export const IDS_ROLES = Object.keys(ROLES);
 
 const ROLE_PAR_DEFAUT: Record<Famille, string> = {

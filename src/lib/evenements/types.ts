@@ -5,6 +5,8 @@
  * base, intactes, mais ne sont plus lues (D74).
  */
 
+import { dansLaListe } from "@/lib/forme";
+
 export const TYPES_EVENEMENT = ["seance", "match"] as const;
 export type TypeEvenement = (typeof TYPES_EVENEMENT)[number];
 
@@ -27,6 +29,4 @@ export type Evenement = {
   annuleLe: string | null;
 };
 
-export function estTypeEvenement(valeur: unknown): valeur is TypeEvenement {
-  return typeof valeur === "string" && (TYPES_EVENEMENT as readonly string[]).includes(valeur);
-}
+export const estTypeEvenement = dansLaListe(TYPES_EVENEMENT);

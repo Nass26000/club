@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { Champ } from "@/components/Champ";
+import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
+import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { listerEquipes } from "@/lib/club/depot";
-import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { creerUnEvenement } from "@/lib/evenements/actions";
 import { estTypeEvenement } from "@/lib/evenements/types";
-import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -31,9 +31,7 @@ export default async function PageNouvelEvenement({
   if (contexte.basePasAJour) {
     return (
       <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
+        <BasePasAJour />
       </Cadre>
     );
   }
@@ -48,9 +46,7 @@ export default async function PageNouvelEvenement({
   } catch (souci) {
     return (
       <Cadre>
-        <p className="message-erreur" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
+        <MessageErreur souci={souci} />
       </Cadre>
     );
   }
@@ -67,21 +63,14 @@ export default async function PageNouvelEvenement({
 
   return (
     <Cadre>
-      {estCodeErreurBase(parametres.erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(parametres.erreur)}
-        </p>
-      ) : null}
+      <ErreurDeLAdresse code={parametres.erreur} />
 
       <form
         action={creerUnEvenement}
         className="panneau space-y-4"
         data-test="formulaire-evenement"
       >
-        <div>
-          <label className="etiquette" htmlFor="type">
-            {textes.evenements.champType}
-          </label>
+        <Champ id="type" libelle={textes.evenements.champType}>
           <select
             id="type"
             name="type"
@@ -92,12 +81,9 @@ export default async function PageNouvelEvenement({
             <option value="seance">{textes.evenements.seance}</option>
             <option value="match">{textes.evenements.match}</option>
           </select>
-        </div>
+        </Champ>
 
-        <div>
-          <label className="etiquette" htmlFor="equipeId">
-            {textes.evenements.champEquipe}
-          </label>
+        <Champ id="equipeId" libelle={textes.evenements.champEquipe}>
           <select
             id="equipeId"
             name="equipeId"
@@ -111,13 +97,10 @@ export default async function PageNouvelEvenement({
               </option>
             ))}
           </select>
-        </div>
+        </Champ>
 
         <div className="flex gap-3">
-          <div className="flex-1">
-            <label className="etiquette" htmlFor="date">
-              {textes.evenements.champDate}
-            </label>
+          <Champ id="date" libelle={textes.evenements.champDate} className="flex-1">
             <input
               id="date"
               name="date"
@@ -126,26 +109,17 @@ export default async function PageNouvelEvenement({
               required
               data-test="champ-date"
             />
-          </div>
-          <div className="flex-1">
-            <label className="etiquette" htmlFor="heure">
-              {textes.evenements.champHeure}
-            </label>
+          </Champ>
+          <Champ id="heure" libelle={textes.evenements.champHeure} className="flex-1">
             <input id="heure" name="heure" type="time" className="champ" data-test="champ-heure" />
-          </div>
+          </Champ>
         </div>
 
-        <div>
-          <label className="etiquette" htmlFor="lieu">
-            {textes.evenements.champLieu}
-          </label>
+        <Champ id="lieu" libelle={textes.evenements.champLieu}>
           <input id="lieu" name="lieu" className="champ" maxLength={120} data-test="champ-lieu" />
-        </div>
+        </Champ>
 
-        <div>
-          <label className="etiquette" htmlFor="adversaire">
-            {textes.evenements.champAdversaire}
-          </label>
+        <Champ id="adversaire" libelle={textes.evenements.champAdversaire}>
           <input
             id="adversaire"
             name="adversaire"
@@ -153,24 +127,23 @@ export default async function PageNouvelEvenement({
             maxLength={80}
             data-test="champ-adversaire"
           />
-        </div>
+        </Champ>
 
-        <div>
-          <label className="etiquette" htmlFor="domicile">
-            {textes.evenements.champDomicile}
-          </label>
+        <Champ
+          id="domicile"
+          libelle={textes.evenements.champDomicile}
+          aide={
+            <p className="mt-1 text-xs text-secondaire">{textes.evenements.champDomicileAide}</p>
+          }
+        >
           <select id="domicile" name="domicile" className="champ" defaultValue="">
             <option value="">{textes.evenements.lieuNonPrecise}</option>
             <option value="domicile">{textes.evenements.aDomicile}</option>
             <option value="exterieur">{textes.evenements.aLExterieur}</option>
           </select>
-          <p className="mt-1 text-xs text-secondaire">{textes.evenements.champDomicileAide}</p>
-        </div>
+        </Champ>
 
-        <div>
-          <label className="etiquette" htmlFor="objectif">
-            {textes.evenements.champObjectif}
-          </label>
+        <Champ id="objectif" libelle={textes.evenements.champObjectif}>
           <textarea
             id="objectif"
             name="objectif"
@@ -179,7 +152,7 @@ export default async function PageNouvelEvenement({
             maxLength={500}
             data-test="champ-objectif"
           />
-        </div>
+        </Champ>
 
         <button type="submit" className="bouton-principal" data-test="creer-evenement">
           {textes.evenements.creer}
@@ -191,14 +164,12 @@ export default async function PageNouvelEvenement({
 
 function Cadre({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href="/calendrier" className="text-sm text-secondaire underline">
-          {textes.evenements.titreCalendrier}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.evenements.nouveau}</h1>
-      </header>
+    <CadreEcran>
+      <EnTeteModule
+        module={textes.evenements.nouveau}
+        retour={{ libelle: textes.evenements.titreCalendrier, href: "/calendrier" }}
+      />
       {children}
-    </main>
+    </CadreEcran>
   );
 }

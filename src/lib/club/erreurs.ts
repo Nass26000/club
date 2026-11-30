@@ -3,6 +3,8 @@
  * Jamais de message technique anglais à l'écran.
  */
 
+import { dansLaListe } from "@/lib/forme";
+
 export const CODES_ERREUR_BASE = [
   /** Exercice du coach refusé : champ manquant ou hors bornes (D75). */
   "EXERCICE_INVALIDE",
@@ -101,11 +103,7 @@ export const CODES_ERREUR_BASE = [
 
 export type CodeErreurBase = (typeof CODES_ERREUR_BASE)[number];
 
-export function estCodeErreurBase(valeur: unknown): valeur is CodeErreurBase {
-  return (
-    typeof valeur === "string" && (CODES_ERREUR_BASE as readonly string[]).includes(valeur)
-  );
-}
+export const estCodeErreurBase = dansLaListe(CODES_ERREUR_BASE);
 
 export class ErreurBase extends Error {
   readonly code: CodeErreurBase;

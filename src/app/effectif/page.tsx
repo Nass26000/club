@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { ModuleEffectif, type Onglet } from "@/components/effectif/ModuleEffectif";
+import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { lireTactiques } from "@/lib/effectif/depotTactiques";
-import type { Tactique } from "@/lib/effectif/tactique";
 import { lireClubActif } from "@/lib/club/session";
 import { changerFormation, proposer, reconcilier } from "@/lib/effectif/composition";
 import { lireCompositionEnregistree, lireEffectif, type JoueurEffectif } from "@/lib/effectif/depot";
 import type { Composition, LigneComposition } from "@/lib/effectif/types";
 import { aujourdhuiAParis, matchDeReference, repartir } from "@/lib/joueurs/composition";
-import { messageErreur } from "@/lib/messages";
 import { listerEvenements } from "@/lib/evenements/depot";
 import { lireFeuille } from "@/lib/evenements/feuille";
 import { personneConnectee } from "@/lib/supabase/serveur";
@@ -42,7 +41,7 @@ export default async function PageEffectif({
   if (contexte.basePasAJour) {
     return (
       <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">{textes.erreurs.basePasAJour}</p>
+        <BasePasAJour />
       </Cadre>
     );
   }
@@ -54,7 +53,7 @@ export default async function PageEffectif({
   } catch (souci) {
     return (
       <Cadre>
-        <p className="message-erreur" data-test="message-erreur">{messageErreur(souci)}</p>
+        <MessageErreur souci={souci} />
       </Cadre>
     );
   }
@@ -72,21 +71,14 @@ export default async function PageEffectif({
           (joueur) => joueur.archiveLe === null && joueur.equipes.some((element) => element.id === equipe.id)
         );
 
-  // Les tactiques de l'équipe (D72) ; `null` si la migration 0011 manque.
-  let tactiques: Tactique[] | null = null;
-  if (equipe !== null) {
-    try {
-      tactiques = await lireTactiques(equipe.id);
-    } catch {
-      tactiques = [];
-    }
-  }
+  // Les tactiques de l'équipe (D72).
+  const tactiques = equipe === null ? [] : await lireTactiques(equipe.id).catch(() => []);
 
   let composition =
-    equipe === null ? null : await compositionInitiale(clubId, equipe.id, joueursEquipe, donnees.refonteDisponible);
+    equipe === null ? null : await compositionInitiale(clubId, equipe.id, joueursEquipe);
 
   // Le dispositif de la tactique active est la formation de la composition.
-  const active = tactiques?.find((tactique) => tactique.active);
+  const active = tactiques.find((tactique) => tactique.active);
   if (composition !== null && active !== undefined && composition.formation !== active.dispositif) {
     const postesDe = (id: string) => joueursEquipe.find((joueur) => joueur.id === id)?.postes ?? [];
     composition = {
@@ -118,8 +110,7 @@ export default async function PageEffectif({
 async function compositionInitiale(
   clubId: string,
   equipeId: string,
-  joueurs: readonly JoueurEffectif[],
-  refonteDisponible: boolean
+  joueurs: readonly JoueurEffectif[]
 ): Promise<Composition> {
   const ids = joueurs.map((joueur) => joueur.id);
   const postesDe = (id: string) => joueurs.find((joueur) => joueur.id === id)?.postes ?? [];
@@ -128,15 +119,14 @@ async function compositionInitiale(
   // Une lecture en échec n'est PAS « aucune composition » : on le marque, pour
   // qu'une proposition ne soit pas enregistrée par-dessus la vraie.
   let illisible = false;
-  if (refonteDisponible) {
-    try {
-      const enregistree = await lireCompositionEnregistree(equipeId);
-      if (enregistree !== null) {
-        return { ...enregistree, lignes: reconcilier(enregistree.lignes, ids), origine: "enregistree" };
-      }
-    } catch {
-      illisible = true;
+  try {
+    const enregistree = await lireCompositionEnregistree(equipeId);
+    if (enregistree !== null) {
+      const lignes = reconcilier(enregistree.lignes, ids);
+      return { ...enregistree, lignes, origine: "enregistree" };
     }
+  } catch {
+    illisible = true;
   }
 
   // 2. La feuille du prochain match (sinon du dernier), si des titulaires y sont cochés.
@@ -144,10 +134,7 @@ async function compositionInitiale(
   const match = matchDeReference(evenements, aujourdhuiAParis());
   if (match !== null) {
     const feuille = await lireFeuille(match.id).catch(() => []);
-    const { titulaires, remplacants } = repartir(
-      joueurs.map((joueur) => ({ id: joueur.id })),
-      feuille
-    );
+    const { titulaires, remplacants } = repartir(joueurs, feuille);
     if (titulaires.length > 0) {
       const lignes: LigneComposition[] = [
         ...titulaires.slice(0, 11).map((joueur, index) => ({ joueur: joueur.id, statut: "titulaire" as const, emplacement: index })),

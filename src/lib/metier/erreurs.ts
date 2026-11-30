@@ -32,3 +32,13 @@ export class ErreurMesure extends Error {
 export function estErreurMesure(valeur: unknown): valeur is ErreurMesure {
   return valeur instanceof ErreurMesure;
 }
+
+/** Un nombre utilisable comme cadence, durée ou repère de temps : fini et positif. */
+export function estFiniPositif(valeur: number): boolean {
+  return Number.isFinite(valeur) && valeur > 0;
+}
+
+/** Refuse une cadence nulle, négative ou illisible. */
+export function exigerCadence(cadence: number): void {
+  if (!estFiniPositif(cadence)) throw new ErreurMesure("CADENCE_INVALIDE");
+}

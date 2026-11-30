@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { formaterDate } from "@/lib/affichage";
 import { lireAccueilJoueur, type AccueilJoueur } from "@/lib/accueil/depot";
+import { BasePasAJour } from "@/components/MessagesEtat";
 import { textes } from "@/textes/fr";
 
 /** E04 — l'accueil du joueur : ses prochains rendez-vous et ses résultats. */
@@ -13,13 +14,7 @@ export async function AccueilDuJoueur({ clubId }: { clubId: string }) {
     return null;
   }
 
-  if (accueil.basePasAJour) {
-    return (
-      <p className="message-attention mt-4" data-test="base-pas-a-jour">
-        {textes.erreurs.basePasAJour}
-      </p>
-    );
-  }
+  if (accueil.basePasAJour) return <BasePasAJour className="mt-4" />;
 
   if (accueil.ficheId === null) {
     return (
@@ -85,7 +80,6 @@ export async function AccueilDuJoueur({ clubId }: { clubId: string }) {
           {textes.accueil.lienMesResultatsAide}
         </span>
       </Link>
-
     </>
   );
 }

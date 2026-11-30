@@ -44,8 +44,7 @@ function generateur(graine: number) {
 const GRAINE = 20270303;
 
 // Réinitialisé par `fabriquerDonneesDemo()` : sans cela, deux appels successifs
-// fabriqueraient deux clubs différents, et `reinitialiser()` ne remettrait rien
-// à neuf (contrairement à ce qu'annonce la décision D21).
+// fabriqueraient deux clubs différents (décision D21).
 let alea = generateur(GRAINE);
 
 function entre(min: number, max: number): number {
@@ -143,13 +142,11 @@ const NOMS = [
   "Meziane",
   "Taleb",
   "Ferhat",
-  "鬼", // remplacé plus bas, sécurité contre un copier-coller distrait
   "Hamdani",
   "Ouali",
   "Brahimi",
   "Larbi",
   "Saadi",
-  "鬼",
   "Bensalem",
   "Djebbar",
   "Kaci",
@@ -169,7 +166,7 @@ const NOMS = [
   "Madani",
   "Rebbah",
   "Zeghdoud",
-].filter((nom) => nom !== "鬼");
+];
 
 // ---------------------------------------------------------------------------
 // Club et équipes

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
+import { CadreEvaluations } from "@/components/OngletsEvaluations";
 import { lireClubActif } from "@/lib/club/session";
 import {
   formaterDate,
@@ -10,32 +12,21 @@ import {
   libelleTypeJournee,
   libelleVersion,
 } from "@/lib/affichage";
-import {
-  estStaffDuClub,
-  lireJournee,
-  listerAteliers,
-  listerJoueursDeLAtelier,
-  listerMesuresDuProtocole,
-  listerTentatives,
-} from "@/lib/evaluation/depot";
-import {
-  construireRapport,
-  resultatCollectif,
-  trierRapport,
-  type LigneRapport,
-} from "@/lib/evaluation/rapport";
-import { joueurDansLeGroupe, type Atelier, type Journee } from "@/lib/evaluation/types";
-import { formaterMesure, formaterNombre } from "@/lib/metier";
-import { messageErreur } from "@/lib/messages";
+import { estStaffDuClub, lireJournee } from "@/lib/evaluation/depot";
+import { rapportsDeLaJournee, type BlocRapport } from "@/lib/evaluation/fiche";
+import { mesureDeLAtelier, resultatCollectif } from "@/lib/evaluation/rapport";
+import type { Journee } from "@/lib/evaluation/types";
+import { formaterNombre, type LectureProgression } from "@/lib/metier";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreRapport };
 export const dynamic = "force-dynamic";
 
-type Bloc = {
-  atelier: Atelier;
-  lignes: LigneRapport[];
+const COULEUR_PROGRESSION: Record<LectureProgression, string> = {
+  progres: "text-accent",
+  recul: "text-erreur",
+  incertain: "text-incertain",
 };
 
 /**
@@ -52,77 +43,23 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const { clubId, contexte } = await lireClubActif();
 
-  if (contexte.basePasAJour) {
-    return (
-      <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
-      </Cadre>
-    );
-  }
+  if (contexte.basePasAJour) return <Cadre><BasePasAJour /></Cadre>;
   if (clubId === null) redirect("/accueil");
 
   let journee: Journee | null = null;
-  let blocs: Bloc[] = [];
+  let blocs: BlocRapport[] = [];
   let estStaff = false;
   let souci: unknown = null;
 
   try {
     journee = await lireJournee(id, clubId);
     estStaff = await estStaffDuClub(clubId);
-    if (journee !== null) {
-      const lue = journee;
-      const ateliers = await listerAteliers(id);
-      const effectif = await listerJoueursDeLAtelier(clubId);
-
-      blocs = await Promise.all(
-        ateliers.map(async (atelier) => {
-          const tentatives = await listerTentatives(atelier.id);
-          const historique = await listerMesuresDuProtocole(atelier.protocoleId);
-          const concernes = effectif.filter((joueur) =>
-            joueurDansLeGroupe(joueur.postes, atelier.groupe)
-          );
-
-          const lignes = construireRapport(
-            concernes.map((joueur) => ({
-              id: joueur.id,
-              nom: joueur.nom,
-              numero: joueur.numero,
-              equipeId: joueur.equipeId,
-            })),
-            tentatives.map((tentative) => ({
-              joueurId: tentative.joueurId,
-              valeur: tentative.valeurBrute,
-              valide: tentative.valide,
-            })),
-            historique,
-            {
-              sens: atelier.sens,
-              erreurType: atelier.erreurType,
-              journeeId: lue.id,
-              dateJournee: lue.date,
-              erreurTypeMesuree: atelier.erreurTypeMesuree,
-            }
-          );
-
-          return { atelier, lignes: trierRapport(lignes) };
-        })
-      );
-    }
+    if (journee !== null) blocs = await rapportsDeLaJournee(clubId, journee);
   } catch (probleme) {
     souci = probleme;
   }
 
-  if (souci !== null) {
-    return (
-      <Cadre>
-        <p className="message-erreur" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
-      </Cadre>
-    );
-  }
+  if (souci !== null) return <Cadre><MessageErreur souci={souci} /></Cadre>;
   if (journee === null) {
     return (
       <Cadre>
@@ -187,24 +124,14 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
                     {textes.rapport.titreCollectif}
                   </h3>
                   <p className="mesure mt-2 text-2xl" data-test="mediane">
-                    {formaterMesure(
-                      ensemble.mediane,
-                      bloc.atelier.unite,
-                      bloc.atelier.erreurType,
-                      bloc.atelier.decimales
-                    )}
+                    {mesureDeLAtelier(ensemble.mediane, bloc.atelier)}
                   </p>
                   <p className="mt-1 text-xs text-secondaire">{textes.rapport.mediane}</p>
 
                   {ensemble.medianeAvant === null ? null : (
                     <p className="mt-2 text-sm text-secondaire" data-test="mediane-avant">
                       {textes.rapport.medianeAvant} :{" "}
-                      {formaterMesure(
-                        ensemble.medianeAvant,
-                        bloc.atelier.unite,
-                        bloc.atelier.erreurType,
-                        bloc.atelier.decimales
-                      )}
+                      {mesureDeLAtelier(ensemble.medianeAvant, bloc.atelier)}
                     </p>
                   )}
 
@@ -232,12 +159,7 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
                   ) : (
                     <>
                       <p className="mesure mt-2" data-test="valeur-mesure">
-                        {formaterMesure(
-                          ligne.valeur,
-                          bloc.atelier.unite,
-                          bloc.atelier.erreurType,
-                          bloc.atelier.decimales
-                        )}
+                        {mesureDeLAtelier(ligne.valeur, bloc.atelier)}
                       </p>
 
                       {ligne.rang === null ? (
@@ -265,20 +187,10 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
                         </p>
                       ) : (
                         <p
-                          className={`mt-2 text-sm ${
-                            ligne.progression === "progres"
-                              ? "text-accent"
-                              : ligne.progression === "recul"
-                                ? "text-erreur"
-                                : "text-incertain"
-                          }`}
+                          className={`mt-2 text-sm ${COULEUR_PROGRESSION[ligne.progression]}`}
                           data-test="progression"
                         >
-                          {ligne.progression === "progres"
-                            ? textes.rapport.progres
-                            : ligne.progression === "recul"
-                              ? textes.rapport.recul
-                              : textes.rapport.incertain}
+                          {textes.rapport[ligne.progression]}
                           {ligne.ecart === null
                             ? ""
                             : ` · ${formaterNombre(ligne.ecart, bloc.atelier.decimales)} ${
@@ -313,17 +225,11 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
 
 function Cadre({ children, sousTitre }: { children: React.ReactNode; sousTitre?: string }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href="/evaluations" className="text-sm text-secondaire underline">
-          {textes.journees.titre}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.rapport.titre}</h1>
-        <p className="mt-1 text-sm text-secondaire">
-          {sousTitre ?? textes.rapport.sousTitreCollectif}
-        </p>
-      </header>
+    <CadreEvaluations
+      titre={textes.rapport.titre}
+      sousTitre={sousTitre ?? textes.rapport.sousTitreCollectif}
+    >
       {children}
-    </main>
+    </CadreEvaluations>
   );
 }

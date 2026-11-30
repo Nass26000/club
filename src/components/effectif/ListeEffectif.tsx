@@ -16,9 +16,10 @@ import { formaterNombre } from "@/lib/metier";
 import { messageErreurBase } from "@/lib/messages";
 import { textes } from "@/textes/fr";
 
+import { Champ } from "../Champ";
 import { Portrait } from "../PortraitJoueur";
 
-import { IconeDisponibilite } from "./Indicateurs";
+import { IconeDisponibilite, Options } from "./Indicateurs";
 
 const PAR_PAGE = [10, 20, 50] as const;
 
@@ -41,7 +42,6 @@ export function ListeEffectif({
   equipes,
   statuts,
   estResponsable,
-  refonteDisponible,
   demoPermise,
   onOuvrir,
   onCreer,
@@ -51,7 +51,6 @@ export function ListeEffectif({
   /** Le statut de chaque joueur dans la composition de l'équipe affichée. */
   statuts: ReadonlyMap<string, StatutComposition>;
   estResponsable: boolean;
-  refonteDisponible: boolean;
   /** En développement seulement : remplir un club vide de joueurs inventés. Jamais en production. */
   demoPermise: boolean;
   onOuvrir: (joueurId: string) => void;
@@ -197,38 +196,36 @@ export function ListeEffectif({
 
       {filtresOuverts ? (
         <div className="panneau mb-3 grid grid-cols-2 gap-3 p-3 large:grid-cols-3" data-test="panneau-filtres">
-          <Filtre id="f-equipe" libelle={textes.module.filtreEquipe}>
+          <Champ id="f-equipe" libelle={textes.module.filtreEquipe}>
             <select id="f-equipe" className="champ" value={equipe} onChange={(e) => { setEquipe(e.target.value); setPage(1); }} data-test="filtre-equipe">
               <option value="">{textes.module.toutes}</option>
               {equipes.map((element) => <option key={element.id} value={element.id}>{element.nom}</option>)}
             </select>
-          </Filtre>
-          <Filtre id="f-categorie" libelle={textes.module.filtreCategorie}>
+          </Champ>
+          <Champ id="f-categorie" libelle={textes.module.filtreCategorie}>
             <select id="f-categorie" className="champ" value={categorie} onChange={(e) => { setCategorie(e.target.value); setPage(1); }}>
               <option value="">{textes.module.toutes}</option>
               {[...new Set(equipes.map((element) => element.categorie))].map((valeur) => (
-                <option key={valeur} value={valeur}>{textes.categoriesEquipe[valeur]}</option>
+                <option key={valeur} value={valeur}>{textes.categories[valeur]}</option>
               ))}
             </select>
-          </Filtre>
-          <Filtre id="f-poste" libelle={textes.module.filtrePoste}>
+          </Champ>
+          <Champ id="f-poste" libelle={textes.module.filtrePoste}>
             <select id="f-poste" className="champ" value={poste} onChange={(e) => { setPoste(e.target.value as Poste | ""); setPage(1); }} data-test="filtre-poste">
-              <option value="">{textes.module.tous}</option>
-              {POSTES.map((valeur) => <option key={valeur} value={valeur}>{textes.postes[valeur]}</option>)}
+              <Options valeurs={POSTES} libelles={textes.postes} vide={textes.module.tous} />
             </select>
-          </Filtre>
-          <Filtre id="f-dispo" libelle={textes.module.filtreDisponibilite}>
+          </Champ>
+          <Champ id="f-dispo" libelle={textes.module.filtreDisponibilite}>
             <select id="f-dispo" className="champ" value={dispo} onChange={(e) => { setDispo(e.target.value as Disponibilite | ""); setPage(1); }}>
-              <option value="">{textes.module.toutes}</option>
-              {DISPONIBILITES.map((valeur) => <option key={valeur} value={valeur}>{textes.disponibilites[valeur]}</option>)}
+              <Options valeurs={DISPONIBILITES} libelles={textes.disponibilites} vide={textes.module.toutes} />
             </select>
-          </Filtre>
-          <Filtre id="f-age-min" libelle={textes.module.filtreAgeMin}>
+          </Champ>
+          <Champ id="f-age-min" libelle={textes.module.filtreAgeMin}>
             <input id="f-age-min" type="number" inputMode="numeric" min={0} max={99} className="champ" value={ageMin} onChange={(e) => { setAgeMin(e.target.value); setPage(1); }} />
-          </Filtre>
-          <Filtre id="f-age-max" libelle={textes.module.filtreAgeMax}>
+          </Champ>
+          <Champ id="f-age-max" libelle={textes.module.filtreAgeMax}>
             <input id="f-age-max" type="number" inputMode="numeric" min={0} max={99} className="champ" value={ageMax} onChange={(e) => { setAgeMax(e.target.value); setPage(1); }} />
-          </Filtre>
+          </Champ>
           <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm large:col-span-3">
             <input type="checkbox" className="size-5 accent-accent" checked={archives} onChange={(e) => { setArchives(e.target.checked); setPage(1); }} data-test="filtre-archives" />
             {textes.module.afficherArchives}
@@ -326,15 +323,13 @@ export function ListeEffectif({
                       <button type="button" className="bouton-action" onClick={() => onOuvrir(joueur.id)} aria-label={`${textes.module.modifier} ${joueur.prenom} ${joueur.nom}`} data-test="modifier-joueur">
                         <svg viewBox="0 0 16 16" className="size-4" aria-hidden><path d="M11 2.5 13.5 5 6 12.5 3 13l.5-3z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
                       </button>
-                      {refonteDisponible ? (
-                        <button type="button" className="bouton-action" disabled={enCours} onClick={() => archiver(joueur)} aria-label={`${joueur.archiveLe === null ? textes.module.archiver : textes.module.restaurer} ${joueur.prenom} ${joueur.nom}`} data-test={joueur.archiveLe === null ? "archiver-joueur" : "restaurer-joueur"}>
-                          {joueur.archiveLe === null ? (
-                            <svg viewBox="0 0 16 16" className="size-4" aria-hidden><path d="M2 3h12v3H2zM3 6v7h10V6M6.5 9h3" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
-                          ) : (
-                            <svg viewBox="0 0 16 16" className="size-4" aria-hidden><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5V5h2.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
-                          )}
-                        </button>
-                      ) : null}
+                      <button type="button" className="bouton-action" disabled={enCours} onClick={() => archiver(joueur)} aria-label={`${joueur.archiveLe === null ? textes.module.archiver : textes.module.restaurer} ${joueur.prenom} ${joueur.nom}`} data-test={joueur.archiveLe === null ? "archiver-joueur" : "restaurer-joueur"}>
+                        {joueur.archiveLe === null ? (
+                          <svg viewBox="0 0 16 16" className="size-4" aria-hidden><path d="M2 3h12v3H2zM3 6v7h10V6M6.5 9h3" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+                        ) : (
+                          <svg viewBox="0 0 16 16" className="size-4" aria-hidden><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5V5h2.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+                        )}
+                      </button>
                     </>
                   ) : null}
                   {estResponsable ? (
@@ -376,15 +371,6 @@ export function ListeEffectif({
           }}
         />
       )}
-    </div>
-  );
-}
-
-function Filtre({ id, libelle, children }: { id: string; libelle: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <label className="etiquette" htmlFor={id}>{libelle}</label>
-      {children}
     </div>
   );
 }

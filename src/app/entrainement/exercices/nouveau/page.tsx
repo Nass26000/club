@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { Champ } from "@/components/Champ";
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
+import { ErreurDeLAdresse } from "@/components/MessagesEtat";
 import { BoutonEnvoi } from "@/components/entrainement/BoutonEnvoi";
-import { estCodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
-import { estStaff } from "@/lib/exercices/types";
 import { creerUnExercice } from "@/lib/exercices/actions";
-import { BORNES_EXERCICE, CATEGORIES, INTENSITES } from "@/lib/exercices/types";
-import { messageErreurBase } from "@/lib/messages";
+import { BORNES_EXERCICE, CATEGORIES, estStaff, INTENSITES } from "@/lib/exercices/types";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -16,6 +15,15 @@ export const metadata: Metadata = { title: textes.meta.titreNouvelExercice };
 export const dynamic = "force-dynamic";
 
 const T = textes.exercices;
+
+/** « (facultatif) », en petit, après l'étiquette d'un champ qu'on peut laisser vide. */
+function Facultatif({ libelle }: { libelle: string }) {
+  return (
+    <>
+      {libelle} <span className="text-xs">({T.facultatif})</span>
+    </>
+  );
+}
 
 /** Créer un exercice (D75) : il ira dans « Mes exercices ». Staff seulement. */
 export default async function PageNouvelExercice({
@@ -39,21 +47,14 @@ export default async function PageNouvelExercice({
         retour={{ libelle: T.retourExercices, href: "/entrainement/exercices" }}
       />
 
-      {estCodeErreurBase(erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(erreur)}
-        </p>
-      ) : null}
+      <ErreurDeLAdresse code={erreur} />
 
       <form
         action={creerUnExercice}
         className="panneau space-y-4"
         data-test="formulaire-exercice"
       >
-        <div>
-          <label className="etiquette" htmlFor="titre">
-            {T.champTitre}
-          </label>
+        <Champ id="titre" libelle={T.champTitre}>
           <input
             id="titre"
             name="titre"
@@ -62,12 +63,9 @@ export default async function PageNouvelExercice({
             maxLength={BORNES_EXERCICE.titre}
             data-test="champ-titre"
           />
-        </div>
+        </Champ>
 
-        <div>
-          <label className="etiquette" htmlFor="categorie">
-            {T.champCategorie}
-          </label>
+        <Champ id="categorie" libelle={T.champCategorie}>
           <select
             id="categorie"
             name="categorie"
@@ -81,13 +79,10 @@ export default async function PageNouvelExercice({
               </option>
             ))}
           </select>
-        </div>
+        </Champ>
 
         <div className="grid grid-cols-3 gap-3">
-          <div>
-            <label className="etiquette" htmlFor="dureeMin">
-              {T.champDuree}
-            </label>
+          <Champ id="dureeMin" libelle={T.champDuree}>
             <input
               id="dureeMin"
               name="dureeMin"
@@ -100,11 +95,8 @@ export default async function PageNouvelExercice({
               defaultValue={15}
               data-test="champ-duree"
             />
-          </div>
-          <div>
-            <label className="etiquette" htmlFor="joueursMin">
-              {T.champJoueursMin}
-            </label>
+          </Champ>
+          <Champ id="joueursMin" libelle={T.champJoueursMin}>
             <input
               id="joueursMin"
               name="joueursMin"
@@ -117,11 +109,8 @@ export default async function PageNouvelExercice({
               defaultValue={8}
               data-test="champ-joueurs-min"
             />
-          </div>
-          <div>
-            <label className="etiquette" htmlFor="joueursMax">
-              {T.champJoueursMax}
-            </label>
+          </Champ>
+          <Champ id="joueursMax" libelle={T.champJoueursMax}>
             <input
               id="joueursMax"
               name="joueursMax"
@@ -134,7 +123,7 @@ export default async function PageNouvelExercice({
               defaultValue={20}
               data-test="champ-joueurs-max"
             />
-          </div>
+          </Champ>
         </div>
 
         <fieldset>
@@ -156,10 +145,7 @@ export default async function PageNouvelExercice({
           </div>
         </fieldset>
 
-        <div>
-          <label className="etiquette" htmlFor="objectif">
-            {T.champObjectif} <span className="text-xs">({T.facultatif})</span>
-          </label>
+        <Champ id="objectif" libelle={<Facultatif libelle={T.champObjectif} />}>
           <input
             id="objectif"
             name="objectif"
@@ -167,12 +153,9 @@ export default async function PageNouvelExercice({
             maxLength={BORNES_EXERCICE.objectif}
             data-test="champ-objectif"
           />
-        </div>
+        </Champ>
 
-        <div>
-          <label className="etiquette" htmlFor="deroulement">
-            {T.champDeroulement}
-          </label>
+        <Champ id="deroulement" libelle={T.champDeroulement}>
           <textarea
             id="deroulement"
             name="deroulement"
@@ -182,12 +165,9 @@ export default async function PageNouvelExercice({
             maxLength={BORNES_EXERCICE.deroulement}
             data-test="champ-deroulement"
           />
-        </div>
+        </Champ>
 
-        <div>
-          <label className="etiquette" htmlFor="consignes">
-            {T.champConsignes} <span className="text-xs">({T.facultatif})</span>
-          </label>
+        <Champ id="consignes" libelle={<Facultatif libelle={T.champConsignes} />}>
           <textarea
             id="consignes"
             name="consignes"
@@ -196,12 +176,9 @@ export default async function PageNouvelExercice({
             maxLength={BORNES_EXERCICE.consignes}
             data-test="champ-consignes"
           />
-        </div>
+        </Champ>
 
-        <div>
-          <label className="etiquette" htmlFor="materiel">
-            {T.champMateriel} <span className="text-xs">({T.facultatif})</span>
-          </label>
+        <Champ id="materiel" libelle={<Facultatif libelle={T.champMateriel} />}>
           <input
             id="materiel"
             name="materiel"
@@ -209,7 +186,7 @@ export default async function PageNouvelExercice({
             maxLength={BORNES_EXERCICE.materiel}
             data-test="champ-materiel"
           />
-        </div>
+        </Champ>
 
         <BoutonEnvoi
           libelle={T.enregistrer}

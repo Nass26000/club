@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { formaterDate } from "@/lib/affichage";
 import { lireAccueilStaff, type AccueilStaff } from "@/lib/accueil/depot";
+import { BasePasAJour } from "@/components/MessagesEtat";
 import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 
@@ -21,18 +22,32 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
     return null;
   }
 
-  if (accueil.basePasAJour) {
-    return (
-      <p className="message-attention mt-4" data-test="base-pas-a-jour">
-        {textes.erreurs.basePasAJour}
-      </p>
-    );
-  }
+  if (accueil.basePasAJour) return <BasePasAJour className="mt-4" />;
 
-  const alertes =
-    accueil.journeesNonPubliees.length > 0 ||
-    accueil.ateliersSansEvaluateur > 0 ||
-    accueil.joueursJamaisEvalues > 0;
+  // Seules les alertes qui comptent quelque chose s'affichent, dans cet ordre.
+  const alertes = [
+    {
+      test: "alerte-journees",
+      lien: "/evaluations",
+      nombre: accueil.journeesNonPubliees.length,
+      texte: textes.accueil.journeesNonPubliees,
+      aide: textes.accueil.journeesNonPublieesAide,
+    },
+    {
+      test: "alerte-jamais-evalues",
+      lien: "/effectif",
+      nombre: accueil.joueursJamaisEvalues,
+      texte: textes.accueil.joueursJamaisEvalues,
+      aide: textes.accueil.joueursJamaisEvaluesAide,
+    },
+    {
+      test: "alerte-ateliers",
+      lien: "/evaluations",
+      nombre: accueil.ateliersSansEvaluateur,
+      texte: textes.accueil.ateliersSansEvaluateur,
+      aide: textes.accueil.ateliersSansEvaluateurAide,
+    },
+  ].filter((alerte) => alerte.nombre > 0);
 
   return (
     <>
@@ -74,58 +89,21 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
       <section className="panneau mt-4" data-test="alertes">
         <h2 className="text-base">{textes.accueil.titreAlertes}</h2>
 
-        {alertes ? (
+        {alertes.length > 0 ? (
           <ul className="mt-3 space-y-3">
-            {accueil.journeesNonPubliees.length === 0 ? null : (
-              <li data-test="alerte-journees">
+            {alertes.map((alerte) => (
+              <li key={alerte.test} data-test={alerte.test}>
                 <Link
-                  href="/evaluations"
+                  href={alerte.lien}
                   className="block rounded-xl border border-incertain/40 p-3"
                 >
                   <p className="text-sm text-incertain">
-                    {formaterNombre(accueil.journeesNonPubliees.length)}{" "}
-                    {textes.accueil.journeesNonPubliees}
+                    {formaterNombre(alerte.nombre)} {alerte.texte}
                   </p>
-                  <p className="mt-1 text-xs text-secondaire">
-                    {textes.accueil.journeesNonPublieesAide}
-                  </p>
+                  <p className="mt-1 text-xs text-secondaire">{alerte.aide}</p>
                 </Link>
               </li>
-            )}
-
-            {accueil.joueursJamaisEvalues === 0 ? null : (
-              <li data-test="alerte-jamais-evalues">
-                <Link
-                  href="/effectif"
-                  className="block rounded-xl border border-incertain/40 p-3"
-                >
-                  <p className="text-sm text-incertain">
-                    {formaterNombre(accueil.joueursJamaisEvalues)}{" "}
-                    {textes.accueil.joueursJamaisEvalues}
-                  </p>
-                  <p className="mt-1 text-xs text-secondaire">
-                    {textes.accueil.joueursJamaisEvaluesAide}
-                  </p>
-                </Link>
-              </li>
-            )}
-
-            {accueil.ateliersSansEvaluateur === 0 ? null : (
-              <li data-test="alerte-ateliers">
-                <Link
-                  href="/evaluations"
-                  className="block rounded-xl border border-incertain/40 p-3"
-                >
-                  <p className="text-sm text-incertain">
-                    {formaterNombre(accueil.ateliersSansEvaluateur)}{" "}
-                    {textes.accueil.ateliersSansEvaluateur}
-                  </p>
-                  <p className="mt-1 text-xs text-secondaire">
-                    {textes.accueil.ateliersSansEvaluateurAide}
-                  </p>
-                </Link>
-              </li>
-            )}
+            ))}
           </ul>
         ) : (
           <p className="mt-2 text-sm text-secondaire" data-test="aucune-alerte">

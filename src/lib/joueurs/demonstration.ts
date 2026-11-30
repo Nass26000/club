@@ -11,7 +11,7 @@
  */
 
 import { clientServeur } from "@/lib/supabase/serveur";
-import { ErreurBase, lireErreurBase } from "@/lib/club/erreurs";
+import { ErreurBase, leverSiErreur } from "@/lib/club/erreurs";
 import { fabriquerDonneesDemo } from "@/lib/donnees/demo";
 
 import type { PiedFort, Poste } from "./types";
@@ -39,15 +39,13 @@ export async function remplirEffectifFictif(clubId: string): Promise<number> {
     .select("id, categorie")
     .eq("club_id", clubId)
     .returns<EquipeDuClub[]>();
-  if (erreurEquipes !== null) throw new ErreurBase(lireErreurBase(erreurEquipes));
+  leverSiErreur(erreurEquipes);
 
   const parCategorie = new Map((equipes ?? []).map((equipe) => [equipe.categorie, equipe.id]));
   if (parCategorie.size === 0) throw new ErreurBase("AUCUNE_EQUIPE");
 
   const demo = fabriquerDonneesDemo();
-  const categorieDeLEquipeDemo = new Map(
-    demo.equipes.map((equipe) => [equipe.id, equipe.categorie])
-  );
+  const categorieDemo = new Map(demo.equipes.map((equipe) => [equipe.id, equipe.categorie]));
 
   // Des joueurs inventés ne consentent à rien : les dates de consentement
   // restent vides, comme pour une fiche saisie à la main sans rien cocher.
@@ -61,11 +59,11 @@ export async function remplirEffectifFictif(clubId: string): Promise<number> {
     numero: joueur.numero,
   }));
 
-  /** Quelle catégorie d'équipe pour chaque joueur, par « prénom nom ». */
-  const categorieParNom = new Map(
+  /** L'équipe du club, de même catégorie, pour chaque joueur, par « prénom nom ». */
+  const equipeParNom = new Map(
     demo.joueurs.map((joueur) => [
       `${joueur.prenom} ${joueur.nom}`,
-      categorieDeLEquipeDemo.get(joueur.equipeId) ?? "seniors_r3",
+      parCategorie.get(categorieDemo.get(joueur.equipeId) ?? "seniors_r3"),
     ])
   );
 
@@ -75,25 +73,22 @@ export async function remplirEffectifFictif(clubId: string): Promise<number> {
     .select("id, prenom, nom")
     .returns<{ id: string; prenom: string; nom: string }[]>();
 
-  if (error !== null) throw new ErreurBase(lireErreurBase(error));
+  leverSiErreur(error);
   const lignes = crees ?? [];
 
   // On rattache chaque joueur créé à l'équipe de sa catégorie. Les noms sont
   // tirés sans doublon par le générateur de la démonstration.
-  const rattachements = lignes
-    .map((ligne) => {
-      const categorie = categorieParNom.get(`${ligne.prenom} ${ligne.nom}`);
-      const equipeId = categorie === undefined ? undefined : parCategorie.get(categorie);
-      if (equipeId === undefined) return null;
-      return { club_id: clubId, joueur_id: ligne.id, equipe_id: equipeId };
-    })
-    .filter((lien): lien is NonNullable<typeof lien> => lien !== null);
+  const rattachements = lignes.flatMap((ligne) => {
+    const equipeId = equipeParNom.get(`${ligne.prenom} ${ligne.nom}`);
+    if (equipeId === undefined) return [];
+    return [{ club_id: clubId, joueur_id: ligne.id, equipe_id: equipeId }];
+  });
 
   if (rattachements.length > 0) {
     const { error: erreurLiens } = await supabase
       .from("joueurs_equipes")
       .insert(rattachements);
-    if (erreurLiens !== null) throw new ErreurBase(lireErreurBase(erreurLiens));
+    leverSiErreur(erreurLiens);
   }
 
   return lignes.length;

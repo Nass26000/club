@@ -33,13 +33,11 @@ export function OngletConsignes({
   setCourante,
   joueurParCase,
   modifiable,
-  migrationJouee,
 }: {
   courante: Tactique;
   setCourante: (suite: Tactique) => void;
   joueurParCase: ReadonlyMap<number, JoueurEffectif>;
   modifiable: boolean;
-  migrationJouee: boolean;
 }) {
   const [sous, setSous] = useState<"equipe" | "roles">("equipe");
   const positions = positionsTactiques(courante);
@@ -51,7 +49,6 @@ export function OngletConsignes({
 
   return (
     <div data-test="onglet-consignes">
-      {!migrationJouee ? <p className="message-attention mb-3">{textes.tactique.migrationAJouer}</p> : null}
       <div className="mb-3 grid grid-cols-2 gap-2">
         {(["equipe", "roles"] as const).map((valeur) => (
           <button
@@ -152,12 +149,12 @@ export function PanneauRole({
 }: {
   courante: Tactique;
   setCourante: (suite: Tactique) => void;
-  selection: number | null;
+  selection: number;
   joueur: JoueurEffectif | undefined;
   poste: (ReturnType<typeof positionsTactiques>)[number]["poste"] | null;
   modifiable: boolean;
 }) {
-  if (selection === null || poste === null) {
+  if (poste === null) {
     return (
       <p className="panneau self-start text-sm text-secondaire" data-test="panneau-role-vide">
         {textes.tactique.choisirJoueur}

@@ -3,6 +3,8 @@
  * Elles collent aux tables de `supabase/migrations/0002_club_et_roles.sql`.
  */
 
+import { dansLaListe } from "@/lib/forme";
+
 export const ROLES = ["responsable", "entraineur", "joueur"] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -63,11 +65,7 @@ export type Membre = {
   fin: string | null;
 };
 
-export type EtatInvitation =
-  | "en_attente"
-  | "utilisee"
-  | "revoquee"
-  | "perimee";
+export type EtatInvitation = "en_attente" | "utilisee" | "revoquee" | "perimee";
 
 export type Invitation = {
   id: string;
@@ -92,12 +90,7 @@ export type LigneAudit = {
 };
 
 /** Ce que `lire_invitation()` rend à une personne qui détient un jeton. */
-export type EtatLienInvitation =
-  | "valide"
-  | "inconnue"
-  | "perimee"
-  | "utilisee"
-  | "revoquee";
+export type EtatLienInvitation = "valide" | "inconnue" | "perimee" | "utilisee" | "revoquee";
 
 export type LienInvitation = {
   etat: EtatLienInvitation;
@@ -107,23 +100,11 @@ export type LienInvitation = {
   equipeNom: string | null;
 };
 
-/** Ce que `rejoindre_club()` rend. */
+/** Ce que `rejoindre_club()` rend : le résultat de l'adhésion, ou pourquoi le lien échoue. */
 export type ResultatAdhesion =
   | "rejoint"
   | "deja_membre"
-  | "inconnue"
-  | "perimee"
-  | "utilisee"
-  | "revoquee";
+  | Exclude<EtatLienInvitation, "valide">;
 
-export function estRole(valeur: unknown): valeur is Role {
-  return typeof valeur === "string" && (ROLES as readonly string[]).includes(valeur);
-}
-
-export function estPerimetre(valeur: unknown): valeur is Perimetre {
-  return typeof valeur === "string" && (PERIMETRES as readonly string[]).includes(valeur);
-}
-
-export function estCategorie(valeur: unknown): valeur is Categorie {
-  return typeof valeur === "string" && (CATEGORIES as readonly string[]).includes(valeur);
-}
+export const estRole = dansLaListe(ROLES);
+export const estCategorie = dansLaListe(CATEGORIES);

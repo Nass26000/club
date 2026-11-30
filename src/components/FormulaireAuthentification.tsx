@@ -10,10 +10,18 @@ import {
   type CodeErreurCompte,
 } from "@/lib/comptes/erreurs";
 import { messageErreurCompte } from "@/lib/messages";
+import { Champ } from "@/components/Champ";
 import { clientNavigateur } from "@/lib/supabase/navigateur";
 import { textes } from "@/textes/fr";
 
-type Mode = "connexion" | "inscription";
+const ONGLETS = [
+  ["connexion", textes.connexion.ongletConnexion],
+  ["inscription", textes.connexion.ongletInscription],
+] as const;
+
+type Mode = (typeof ONGLETS)[number][0];
+
+const AIDE = "mt-1 text-xs text-secondaire";
 
 export function FormulaireAuthentification({
   baseConfiguree,
@@ -45,11 +53,7 @@ export function FormulaireAuthentification({
     evenement.preventDefault();
     if (enCours) return;
 
-    const probleme = verifierSaisie({
-      email,
-      motDePasse,
-      ...(inscription ? { nom } : {}),
-    });
+    const probleme = verifierSaisie({ email, motDePasse, ...(inscription ? { nom } : {}) });
     if (probleme !== null) {
       setErreur(probleme);
       return;
@@ -59,30 +63,19 @@ export function FormulaireAuthentification({
     setEnCours(true);
     try {
       const supabase = clientNavigateur();
-
-      if (inscription) {
-        const { error } = await supabase.auth.signUp({
-          email: email.trim(),
-          password: motDePasse,
-          options: { data: { nom: nom.trim() } },
-        });
-        if (error !== null) throw error;
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password: motDePasse,
-        });
-        if (error !== null) throw error;
-      }
+      const identifiants = { email: email.trim(), password: motDePasse };
+      const options = { data: { nom: nom.trim() } };
+      const { error } = inscription
+        ? await supabase.auth.signUp({ ...identifiants, options })
+        : await supabase.auth.signInWithPassword(identifiants);
+      if (error !== null) throw error;
 
       router.replace(destination);
       router.refresh();
     } catch (probleme) {
-      if (probleme instanceof ErreurCompte) {
-        setErreur(probleme.code);
-      } else {
-        setErreur(codeDepuisErreurSupabase(probleme));
-      }
+      setErreur(
+        probleme instanceof ErreurCompte ? probleme.code : codeDepuisErreurSupabase(probleme)
+      );
       setEnCours(false);
     }
   }
@@ -90,36 +83,29 @@ export function FormulaireAuthentification({
   return (
     <section className="panneau" data-test="formulaire-authentification">
       <div className="mb-5 flex gap-2 rounded-xl border border-secondaire/20 p-1">
-        <button
-          type="button"
-          onClick={() => changerMode("connexion")}
-          aria-pressed={!inscription}
-          data-test="onglet-connexion"
-          className={
-            inscription ? "bouton-onglet text-secondaire" : "bouton-onglet bg-accent text-fond"
-          }
-        >
-          {textes.connexion.ongletConnexion}
-        </button>
-        <button
-          type="button"
-          onClick={() => changerMode("inscription")}
-          aria-pressed={inscription}
-          data-test="onglet-inscription"
-          className={
-            inscription ? "bouton-onglet bg-accent text-fond" : "bouton-onglet text-secondaire"
-          }
-        >
-          {textes.connexion.ongletInscription}
-        </button>
+        {ONGLETS.map(([valeur, libelle]) => (
+          <button
+            key={valeur}
+            type="button"
+            onClick={() => changerMode(valeur)}
+            aria-pressed={mode === valeur}
+            data-test={`onglet-${valeur}`}
+            className={`bouton-onglet ${
+              mode === valeur ? "bg-accent text-fond" : "text-secondaire"
+            }`}
+          >
+            {libelle}
+          </button>
+        ))}
       </div>
 
       <form onSubmit={envoyer} noValidate className="space-y-4">
         {inscription ? (
-          <div>
-            <label className="etiquette" htmlFor="nom">
-              {textes.connexion.champNom}
-            </label>
+          <Champ
+            id="nom"
+            libelle={textes.connexion.champNom}
+            aide={<p className={AIDE}>{textes.connexion.champNomAide}</p>}
+          >
             <input
               id="nom"
               name="nom"
@@ -129,14 +115,10 @@ export function FormulaireAuthentification({
               value={nom}
               onChange={(evenement) => setNom(evenement.target.value)}
             />
-            <p className="mt-1 text-xs text-secondaire">{textes.connexion.champNomAide}</p>
-          </div>
+          </Champ>
         ) : null}
 
-        <div>
-          <label className="etiquette" htmlFor="email">
-            {textes.connexion.champEmail}
-          </label>
+        <Champ id="email" libelle={textes.connexion.champEmail}>
           <input
             id="email"
             name="email"
@@ -148,12 +130,15 @@ export function FormulaireAuthentification({
             value={email}
             onChange={(evenement) => setEmail(evenement.target.value)}
           />
-        </div>
+        </Champ>
 
-        <div>
-          <label className="etiquette" htmlFor="mot-de-passe">
-            {textes.connexion.champMotDePasse}
-          </label>
+        <Champ
+          id="mot-de-passe"
+          libelle={textes.connexion.champMotDePasse}
+          aide={
+            inscription ? <p className={AIDE}>{textes.connexion.champMotDePasseAide}</p> : null
+          }
+        >
           <input
             id="mot-de-passe"
             name="mot-de-passe"
@@ -163,12 +148,7 @@ export function FormulaireAuthentification({
             value={motDePasse}
             onChange={(evenement) => setMotDePasse(evenement.target.value)}
           />
-          {inscription ? (
-            <p className="mt-1 text-xs text-secondaire">
-              {textes.connexion.champMotDePasseAide}
-            </p>
-          ) : null}
-        </div>
+        </Champ>
 
         {erreur !== null ? (
           <p className="message-erreur" role="alert" data-test="erreur">

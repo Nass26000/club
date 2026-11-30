@@ -9,7 +9,7 @@
 import { tableAbsente } from "@/lib/club/erreurs";
 import { listerEvenements } from "@/lib/evenements/depot";
 import type { Evenement } from "@/lib/evenements/types";
-import { clientServeur } from "@/lib/supabase/serveur";
+import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 
 /** On ne noie personne : trois rendez-vous suffisent pour savoir quoi faire. */
 export const PROCHAINS_AFFICHES = 3;
@@ -36,8 +36,16 @@ export type AccueilJoueur = {
   basePasAJour: boolean;
 };
 
-function aujourdhui(): string {
-  return new Date().toISOString().slice(0, 10);
+/** Les `nombre` prochains rendez-vous non annulés, ou `null` : base pas à jour. */
+async function prochainsRendezVous(clubId: string, nombre: number) {
+  const depuis = new Date().toISOString().slice(0, 10);
+  try {
+    const lu = await listerEvenements(clubId, { depuis });
+    if (lu.basePasAJour) return null;
+    return lu.evenements.filter((evenement) => evenement.annuleLe === null).slice(0, nombre);
+  } catch {
+    return null;
+  }
 }
 
 export async function lireAccueilStaff(clubId: string): Promise<AccueilStaff> {
@@ -49,18 +57,8 @@ export async function lireAccueilStaff(clubId: string): Promise<AccueilStaff> {
     basePasAJour: false,
   };
 
-  let evenements: Evenement[];
-  try {
-    const lu = await listerEvenements(clubId, { depuis: aujourdhui() });
-    if (lu.basePasAJour) return { ...vide, basePasAJour: true };
-    evenements = lu.evenements;
-  } catch {
-    return { ...vide, basePasAJour: true };
-  }
-
-  const prochains = evenements
-    .filter((evenement) => evenement.annuleLe === null)
-    .slice(0, PROCHAINS_AFFICHES);
+  const prochains = await prochainsRendezVous(clubId, PROCHAINS_AFFICHES);
+  if (prochains === null) return { ...vide, basePasAJour: true };
 
   const supabase = await clientServeur();
 
@@ -74,9 +72,7 @@ export async function lireAccueilStaff(clubId: string): Promise<AccueilStaff> {
     .order("date", { ascending: false })
     .returns<{ id: string; libelle: string; date: string; statut: string }[]>();
 
-  if (tableAbsente(erreurJournees)) {
-    return { ...vide, prochains };
-  }
+  if (tableAbsente(erreurJournees)) return { ...vide, prochains };
 
   const { data: ateliers } = await supabase
     .from("ateliers")
@@ -106,19 +102,14 @@ export async function lireAccueilStaff(clubId: string): Promise<AccueilStaff> {
     .returns<{ joueur_id: string }[]>();
 
   const mesures_par_joueur = new Set((mesures ?? []).map((ligne) => ligne.joueur_id));
-  const jamaisEvalues = (joueurs ?? []).filter(
-    (joueur) => !mesures_par_joueur.has(joueur.id)
-  ).length;
+  const jamaisEvalues = (joueurs ?? []).filter((joueur) => !mesures_par_joueur.has(joueur.id));
+  const nonPubliees = (journees ?? []).map(({ id, libelle, date }) => ({ id, libelle, date }));
 
   return {
     prochains,
-    journeesNonPubliees: (journees ?? []).map((ligne) => ({
-      id: ligne.id,
-      libelle: ligne.libelle,
-      date: ligne.date,
-    })),
+    journeesNonPubliees: nonPubliees,
     ateliersSansEvaluateur: (ateliers ?? []).length,
-    joueursJamaisEvalues: jamaisEvalues,
+    joueursJamaisEvalues: jamaisEvalues.length,
     basePasAJour: false,
   };
 }
@@ -131,10 +122,9 @@ export async function lireAccueilJoueur(clubId: string): Promise<AccueilJoueur> 
     basePasAJour: false,
   };
 
-  const supabase = await clientServeur();
-  const { data: utilisateur } = await supabase.auth.getUser();
-  const moi = utilisateur.user?.id;
+  const moi = (await personneConnectee())?.id;
   if (moi === undefined) return vide;
+  const supabase = await clientServeur();
 
   const { data: fiches, error: erreurFiche } = await supabase
     .from("joueurs")
@@ -149,24 +139,8 @@ export async function lireAccueilJoueur(clubId: string): Promise<AccueilJoueur> 
   if (fiche === undefined) return vide;
   const avecFiche = { ...vide, ficheId: fiche.id };
 
-  let evenements: Evenement[];
-  try {
-    const lu = await listerEvenements(clubId, { depuis: aujourdhui() });
-    if (lu.basePasAJour) return { ...avecFiche, basePasAJour: true };
-    evenements = lu.evenements;
-  } catch {
-    return { ...avecFiche, basePasAJour: true };
-  }
-
   // Les événements que la base le laisse voir : ceux de ses équipes.
-  const aVenir = evenements
-    .filter((evenement) => evenement.annuleLe === null)
-    .slice(0, PROCHAINS_AFFICHES + 1);
-
-  return {
-    prochaine: aVenir[0] ?? null,
-    suivantes: aVenir.slice(1),
-    ficheId: fiche.id,
-    basePasAJour: false,
-  };
+  const aVenir = await prochainsRendezVous(clubId, PROCHAINS_AFFICHES + 1);
+  if (aVenir === null) return { ...avecFiche, basePasAJour: true };
+  return { ...avecFiche, prochaine: aVenir[0] ?? null, suivantes: aVenir.slice(1) };
 }

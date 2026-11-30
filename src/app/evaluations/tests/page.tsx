@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { OngletsEvaluations } from "@/components/OngletsEvaluations";
-import { estCodeErreurBase } from "@/lib/club/erreurs";
+import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
+import { CadreEvaluations } from "@/components/OngletsEvaluations";
 import { lireClubActif } from "@/lib/club/session";
 import { formaterNombre } from "@/lib/metier";
 import { libelleMethode, libelleSens, libelleVersion } from "@/lib/affichage";
@@ -18,7 +18,6 @@ import {
   protocolesUtilises,
 } from "@/lib/evaluation/depot";
 import type { Protocole } from "@/lib/evaluation/types";
-import { messageErreur, messageErreurBase } from "@/lib/messages";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -39,15 +38,7 @@ export default async function PageProtocoles({
   const parametres = await searchParams;
   const { clubId, contexte } = await lireClubActif();
 
-  if (contexte.basePasAJour) {
-    return (
-      <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
-      </Cadre>
-    );
-  }
+  if (contexte.basePasAJour) return <Cadre><BasePasAJour /></Cadre>;
   if (clubId === null) redirect("/accueil");
 
   // Écran d'organisation : la base refuserait de toute façon, mais un joueur
@@ -68,24 +59,8 @@ export default async function PageProtocoles({
     souci = probleme;
   }
 
-  if (souci !== null) {
-    return (
-      <Cadre>
-        <p className="message-erreur" data-test="message-erreur">
-          {messageErreur(souci)}
-        </p>
-      </Cadre>
-    );
-  }
-  if (basePasAJour) {
-    return (
-      <Cadre>
-        <p className="message-attention" data-test="base-pas-a-jour">
-          {textes.erreurs.basePasAJour}
-        </p>
-      </Cadre>
-    );
-  }
+  if (souci !== null) return <Cadre><MessageErreur souci={souci} /></Cadre>;
+  if (basePasAJour) return <Cadre><BasePasAJour /></Cadre>;
 
   return (
     <Cadre>
@@ -95,11 +70,7 @@ export default async function PageProtocoles({
         </p>
       ) : null}
 
-      {estCodeErreurBase(parametres.erreur) ? (
-        <p className="message-erreur mb-4" data-test="message-erreur">
-          {messageErreurBase(parametres.erreur)}
-        </p>
-      ) : null}
+      <ErreurDeLAdresse code={parametres.erreur} />
 
       <Link href="/evaluations/tests/nouveau" className="bouton-principal" data-test="nouveau-protocole">
         {textes.protocoles.nouveau}
@@ -233,16 +204,8 @@ export default async function PageProtocoles({
 
 function Cadre({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href="/accueil" className="text-sm text-secondaire underline">
-          {textes.accueil.titre}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.journees.titre}</h1>
-        <p className="mt-1 text-sm text-secondaire">{textes.protocoles.sousTitre}</p>
-      </header>
-      <OngletsEvaluations actif="tests" />
+    <CadreEvaluations onglet="tests" sousTitre={textes.protocoles.sousTitre}>
       {children}
-    </main>
+    </CadreEvaluations>
   );
 }

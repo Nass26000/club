@@ -17,7 +17,7 @@ import {
 } from "@/lib/metier";
 
 import { FIN_DE_PERIODE, fabriquerDonneesDemo } from "./demo";
-import type { Club, DonneesDemo, Equipe, Joueur, PiedFort, Poste, Protocole } from "./types";
+import type { DonneesDemo, Equipe, Joueur, PiedFort, Poste, Protocole } from "./types";
 
 let memoire: DonneesDemo | null = null;
 
@@ -35,25 +35,12 @@ export async function dateDuJour(): Promise<string> {
   return FIN_DE_PERIODE;
 }
 
-/** Remet les données de démonstration à neuf. */
-export async function reinitialiser(): Promise<void> {
-  memoire = null;
-}
-
 // ---------------------------------------------------------------------------
 // Lectures simples
 // ---------------------------------------------------------------------------
 
-export async function lireClub(): Promise<Club> {
-  return donnees().club;
-}
-
 export async function listerEquipes(): Promise<Equipe[]> {
   return donnees().equipes;
-}
-
-export async function listerProtocoles(): Promise<Protocole[]> {
-  return donnees().protocoles;
 }
 
 // ---------------------------------------------------------------------------
