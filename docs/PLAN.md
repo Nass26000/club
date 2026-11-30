@@ -22,7 +22,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Module | Écrans | Ce qui marche | Ce qui manque |
 |---|---|---|---|
 | Comptes et clubs | E01, E05 | inscription, invitation par lien, équipes, saison, rôles, journal ; rôle le plus élevé pris automatiquement (D74) | une issue pour un club sans responsable (question 14) |
-| Effectif et fiches | E06, E07 | onglets **Composition** (formation, terrain, échanges, capitaine, composition enregistrée), **Liste de l'effectif**, **Tactique** (tactiques nommées, présélections, dispositif, style, approche, aperçu) et **Consignes** (consignes d'équipe qui déplacent les joueurs, rôles par case avec zone d'activité) ; pop-up sportive ; fenêtre de fiche à sections (D67 à D72) ; sur ordinateur, mise en page de téléphone dans le cadre, joueur touché en bleu avec sa zone dans Tactique aussi (D73) | **migration 0011 à jouer** ; essai sur un vrai téléphone ; un joueur archivé reste proposé sur la feuille de match |
+| Effectif et fiches | E06, E07 | onglets **Composition** (formation, terrain, échanges, capitaine, composition enregistrée), **Liste de l'effectif**, **Tactique** (tactiques nommées, présélections, dispositif, style, approche, aperçu) et **Consignes** (consignes d'équipe qui déplacent les joueurs, rôles par case avec zone d'activité) ; pop-up sportive ; fenêtre de fiche à sections (D67 à D72) ; sur ordinateur, mise en page de téléphone dans le cadre, joueur touché en bleu avec sa zone dans Tactique aussi (D73) | essai sur un vrai téléphone ; un joueur archivé reste proposé sur la feuille de match |
 | Calendrier et Entraînement | E13, E16 (`/entrainement`) | grille mensuelle ; onglet **Programme** : entraînements à venir et passés, « Programmer un entraînement », lieu, objectif, bilan, annulation (D74) ; onglet **Exercices** : 46 exercices à durée fixe, groupe du jour (joueurs, intensité), entraînement proposé avec durée totale, filtres par catégorie, exercices du coach (D75, migration 0012 jouée) | notifications de rappel (question 25) ; essai avec un vrai entraînement |
 | Feuille de match | E18 | composition sur le terrain, minutes, buts, passes, cartons, score | bandeau « Remplaçants » et « Réservistes », essai sur un match réel |
 | Centre d'évaluation | E09 à E12, E17, E19 | onglets Journées et Tests (D74), tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
@@ -36,15 +36,15 @@ effectif et calendrier, en plusieurs passes à cause de la limite d'inscriptions
 plus bas). Tous passent, sauf « mois vide » du calendrier : il a dépassé son délai
 pendant l'inscription freinée par Supabase, alors que la page affichait bien son
 message. Les tests de permissions tournent pour de vrai contre Supabase « dev » ; ceux
-de la 0012 (9) et le parcours de création d'exercice sont verts depuis qu'elle est jouée,
-ceux de la 0011 attendent.
+de la 0012 (9) et de la 0011 (7) sont verts depuis qu'elles sont jouées, comme le
+parcours de création d'exercice et la fin du parcours « tactique et consignes »
+(enregistrer, recharger, formation reprise par la composition).
 
 ### L'état de la base
 
-Onze migrations sont jouées (`0001` à `0010`, et la `0012` — exercices du coach, D75 —
-le 30 novembre). **La `0011` (tactiques, D72) est écrite et relue, pas encore jouée** :
-à Nassim de la jouer. Ses tests de droits (`tests/rls/tactiques.test.ts`) et la fin du
-parcours « tactique et consignes » attendent d'ici là. Pour
+**Les douze migrations sont jouées** (`0001` à `0012` ; la 0012 le 30 novembre, puis la
+0011 le même jour, une fois corrigée : sa première version avait une sous-requête dans
+une contrainte, refusée par Postgres sans rien créer). Aucune n'attend. Pour
 le vérifier sans ouvrir Supabase : ouvre l'écran concerné. S'il dit « cette partie
 attend une migration », elle manque ; s'il affiche ses données, elle est là. Interroger
 l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
@@ -54,6 +54,13 @@ l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
 - **Jamais `md:` (ni `sm:`, `lg:`, `xl:`) dans un composant : écrire `large:`** (D73).
   Sur ordinateur, l'application tient dans un écran de 390 px ; `md:` suivait la fenêtre
   et écrasait les colonnes. Un test le refuse.
+- **Une migration retouchée est rejouée EN ENTIER sur un Postgres local avant d'être
+  donnée à Nassim**, dans l'ordre réel de la base « dev » (le 30 nov., la 0011 a été
+  refusée par Supabase : une règle ajoutée après la relecture contenait une
+  sous-requête, interdite dans une contrainte, et n'avait pas été rejouée). Postgres.app
+  est installé ; `initdb` dans le dossier de travail, `pg_ctl` sur le port 54331 sans
+  socket Unix (chemin trop long), un faux schéma `auth`, puis les fichiers un par un
+  avec `ON_ERROR_STOP=1`.
 - **Le module Entraînement a de vrais exercices** (D75) : onglet Exercices, catalogue
   dans `src/textes/exercices.ts` (des textes : jamais « séance »). **Un toucher n'attend
   jamais le réseau** : filtrer, régler, composer se fait dans le téléphone. Pour juger la
@@ -86,8 +93,10 @@ proposition ; Nassim décide (D43).
 
 #### 1. À essayer à la main (Nassim, avec un téléphone)
 
-- [ ] **Jouer la migration 0011**, puis régler une tactique, cocher des consignes, choisir
-      des rôles, sauvegarder, et vérifier que la composition a pris le dispositif.
+- [x] Jouer la migration 0011 (fait le 30 nov.).
+- [ ] Sur un vrai téléphone : régler une tactique, cocher des consignes, choisir des
+      rôles, sauvegarder, et vérifier que la composition a pris le dispositif (le
+      parcours automatique le fait déjà).
 
 - [ ] Sur un vrai téléphone : composer une équipe et l'enregistrer, noter un joueur
       (« Rôle et note »), archiver puis restaurer, créer un joueur par la nouvelle fenêtre.

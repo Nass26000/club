@@ -9,10 +9,35 @@
 --   · lecture par qui encadre l'équipe (pas les joueurs) ;
 --   · écriture UNIQUEMENT par des fonctions qui contrôlent chaque valeur.
 --
--- Non destructive : une table et trois fonctions. Retour en arrière :
--- supprimer les fonctions puis la table.
+-- Non destructive : une table et quatre fonctions, et `enregistrer_composition`
+-- (0010) remplacée pour suivre la tactique active. Retour en arrière, dans l'ordre :
+--   1) drop table public.tactiques ;
+--   2) supprimer enregistrer_tactique, supprimer_tactique, verifier_roles_tactique,
+--      consignes_sans_doublon ;
+--   3) rejouer la version 0010 de enregistrer_composition (ne PAS la supprimer :
+--      la version 0011 lit public.tactiques et échouerait sans elle).
+-- Toute retouche de consignes_sans_doublon passe en revue de sécurité : les
+-- lignes déjà en base ne sont pas revérifiées.
 -- Suppose 0001 à 0010 déjà jouées.
 -- =====================================================================
+
+/*
+ * Une liste de consignes plate (une dimension), sans doublon ni valeur vide.
+ * Dans une fonction parce que Postgres refuse une sous-requête directement
+ * dans une contrainte de table (erreur 0A000, rencontrée le 30 nov.).
+ */
+create or replace function public.consignes_sans_doublon(p text[])
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(array_ndims(p), 1) = 1
+     and cardinality(p) = (select count(distinct x) from unnest(p) as x);
+$$;
+
+revoke all on function public.consignes_sans_doublon(text[]) from public, anon;
+grant execute on function public.consignes_sans_doublon(text[]) to authenticated;
 
 create table if not exists public.tactiques (
   id                 uuid primary key default gen_random_uuid(),
@@ -37,9 +62,7 @@ create table if not exists public.tactiques (
 
   -- Une liste plate, sans doublon : le contrôle de longueur ci-dessus compte
   -- mal un tableau à deux dimensions.
-  constraint tactique_consignes_plates_sans_doublon check (
-    coalesce(array_ndims(consignes), 1) = 1
-    and cardinality(consignes) = cardinality(array(select distinct unnest(consignes)))),
+  constraint tactique_consignes_plates_sans_doublon check (public.consignes_sans_doublon(consignes)),
   modifie_le         timestamptz not null default now(),
   modifie_par        uuid references public.profiles (id) on delete set null,
 
