@@ -752,6 +752,7 @@ button.carte-tactique:active {
 }
 
 .puce-filtre[aria-pressed="true"],
+.puce-filtre[aria-current="true"],
 .bouton-reglage[aria-pressed="true"],
 .bouton-reglage:has(input:checked) {
   @apply border-accent bg-accent text-fond;

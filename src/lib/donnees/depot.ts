@@ -16,7 +16,10 @@ import {
   type LectureProgression,
 } from "@/lib/metier";
 
+import type { EspaceJoueur } from "@/lib/evolution/types";
+
 import { FIN_DE_PERIODE, fabriquerDonneesDemo } from "./demo";
+import { fabriquerEspaceDemo } from "./evolution";
 import type { DonneesDemo, Equipe, Joueur, PiedFort, Poste, Protocole } from "./types";
 
 let memoire: DonneesDemo | null = null;
@@ -33,6 +36,11 @@ function donnees(): DonneesDemo {
  */
 export async function dateDuJour(): Promise<string> {
   return FIN_DE_PERIODE;
+}
+
+/** L'espace « XI Évolution » du joueur fictif (D78). */
+export async function lireEspaceJoueurDemo(): Promise<EspaceJoueur> {
+  return fabriquerEspaceDemo();
 }
 
 // ---------------------------------------------------------------------------

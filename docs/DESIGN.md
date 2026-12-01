@@ -90,3 +90,11 @@ contenu.
 
 Maquettes détaillées : **À COMPLÉTER** (une capture ou un croquis par écran peut être
 déposé dans `docs/maquettes/` ; Claude compare son rendu à la capture).
+
+### Espace joueur (D78)
+
+Modèles : `docs/maquettes/D78-modele-*.webp`. En-tête du joueur (portrait, numéro, nom,
+postes, équipe) avec un **bilan des tests** à la place du niveau global ; cinq onglets en
+grille, icône au-dessus du libellé ; courbes SVG en vert (`Courbe`, `MiniCourbe`), barre
+d'erreur grise à chaque point ; postes sur un petit terrain (`TerrainPostes`). Composants
+dans `src/components/evolution/`.

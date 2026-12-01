@@ -99,3 +99,55 @@ test.describe("fiche joueur (E07)", () => {
     await expect(page.locator("header")).toContainText(numeroDOrigine);
   });
 });
+
+/**
+ * La maquette de l'espace joueur « XI Évolution » (D78) : chaque onglet et
+ * chaque rubrique de « Plus » montre quelque chose, et rien ne ressemble à une
+ * note sur 100.
+ */
+test.describe("XI Évolution (maquette D78)", () => {
+  test("chaque onglet a du contenu, sans note ni « séance »", async ({ page }) => {
+    await page.goto("/demo/evolution");
+    await expect(page.getByTestId("bandeau-demo")).toContainText("données fictives");
+    await expect(page.getByTestId("nom-joueur")).toBeVisible();
+    await expect(page.getByTestId("bilan-progres")).toHaveText("3");
+    await expect(page.getByTestId("ligne-mesure")).toHaveCount(5);
+    await expect(page.getByTestId("courbe")).toBeVisible();
+
+    const verifierSansNote = async () => {
+      const texte = await page.locator("main").innerText();
+      expect(texte).not.toMatch(/\/\s*100|séance|niveau global/iu);
+    };
+    await verifierSansNote();
+
+    await page.getByTestId("onglet-evolution-evaluations").click();
+    await expect(page.getByTestId("evaluation-test")).toHaveCount(5);
+    await verifierSansNote();
+
+    await page.getByTestId("onglet-evolution-progression").click();
+    await expect(page.getByTestId("meilleur-rang")).toContainText("2e");
+    await expect(page.getByTestId("points-forts").getByTestId("repere")).toHaveCount(3);
+    await expect(page.getByTestId("axes-travail").getByTestId("repere")).toHaveCount(1);
+    await page.getByTestId("choix-test").first().click();
+    await expect(page).toHaveURL(/test=/u);
+    await expect(page.getByTestId("courbe")).toBeVisible();
+    await verifierSansNote();
+
+    await page.getByTestId("onglet-evolution-entrainement").click();
+    await expect(page.getByTestId("rendez-vous")).not.toHaveCount(0);
+    await expect(page.getByTestId("prochain-match")).toContainText("FC Exemple");
+
+    await page.getByTestId("onglet-evolution-plus").click();
+    await expect(page.getByTestId("defis")).toBeVisible();
+    await expect(page.getByTestId("quete")).toHaveCount(3);
+    await expect(page.getByTestId("avertissement-maquette")).toBeVisible();
+    await page.getByTestId("rubrique-conseils").click();
+    await expect(page.getByTestId("conseil")).toHaveCount(3);
+    await expect(page.getByTestId("pastille-maquette")).toBeVisible();
+    await page.getByTestId("rubrique-recommandations").click();
+    await expect(page.getByTestId("conseil")).toHaveCount(3);
+    await page.getByTestId("rubrique-statistiques").click();
+    await expect(page.getByTestId("stat-buts")).toContainText("4");
+    await verifierSansNote();
+  });
+});

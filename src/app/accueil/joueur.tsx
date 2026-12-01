@@ -1,4 +1,4 @@
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, TrendingUp } from "lucide-react";
 import Link from "next/link";
 
 import { formaterDate } from "@/lib/affichage";
@@ -71,6 +71,16 @@ export async function AccueilDuJoueur({ clubId }: { clubId: string }) {
           </>
         )}
       </section>
+
+      <Link href="/evolution" className="panneau mt-4 block" data-test="lien-accueil-evolution">
+        <span className="flex items-center gap-2 font-semibold text-accent">
+          <TrendingUp className="icone-titre size-5" aria-hidden="true" />
+          {textes.accueil.lienEvolution}
+        </span>
+        <span className="mt-1 block text-sm text-secondaire">
+          {textes.accueil.lienEvolutionAide}
+        </span>
+      </Link>
 
       <Link
         href={`/joueurs/${accueil.ficheId}`}

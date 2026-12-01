@@ -88,15 +88,40 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(pageJoueur.getByTestId("lien-calendrier")).toBeVisible();
     await expect(pageJoueur.getByTestId("lien-effectif")).toHaveCount(0);
     await expect(pageJoueur.getByTestId("lien-parametres")).toHaveCount(0);
+    await expect(pageJoueur.getByTestId("lien-evolution")).toBeVisible();
     await expect(pageJoueur.getByTestId("email-personne")).toHaveText(compte.email);
 
     // L'effectif, pour lui, se réduit à lui-même.
     await pageJoueur.goto("/effectif?onglet=liste");
     await expect(pageJoueur.getByTestId("joueur")).toHaveCount(1);
 
+    // Son espace XI Évolution (D78) : sa fiche, et rien d'inventé.
+    await pageJoueur.goto("/evolution");
+    await expect(pageJoueur.getByTestId("titre-module")).toHaveText("XI Évolution");
+    await expect(pageJoueur.getByTestId("nom-joueur")).toBeVisible();
+    await expect(pageJoueur.getByTestId("bilan-vide")).toBeVisible();
+    await expect(pageJoueur.getByTestId("non-evalue")).toBeVisible();
+    await expect(pageJoueur.getByTestId("onglet-evolution-statistiques")).toBeVisible();
+    await expect(pageJoueur.getByTestId("onglet-evolution-plus")).toHaveCount(0);
+    await expect(pageJoueur.getByTestId("raccourci-evolution")).toBeVisible();
+    await expect(pageJoueur.getByTestId("voir-exemple")).toBeVisible();
+    await pageJoueur.getByTestId("onglet-evolution-statistiques").click();
+    await expect(pageJoueur.getByTestId("statistiques-joueur")).toBeVisible();
+    // Le « Plus » de la maquette n'existe pas dans la vraie page, même forcé.
+    await pageJoueur.goto("/evolution?onglet=plus");
+    await expect(pageJoueur.getByTestId("contenu-profil")).toBeVisible();
+    await expect(pageJoueur.getByTestId("defis")).toHaveCount(0);
+
     // Et il ne peut pas modifier sa propre fiche (la matrice dit « Non »).
     await pageJoueur.goto(lienSienne);
     await expect(pageJoueur.getByTestId("modifier")).toHaveCount(0);
+
+    // Le staff, lui, n'a pas l'espace joueur dans son menu ; sans fiche
+    // reliée, la page le dit au lieu d'inventer.
+    await ouvrirMenu(page);
+    await expect(page.getByTestId("lien-evolution")).toHaveCount(0);
+    await page.goto("/evolution");
+    await expect(page.getByTestId("evolution-sans-fiche")).toBeVisible();
 
     // Côté responsable : SA consultation est journalisée, nommée. Celle du
     // joueur sur sa propre fiche ne l'est pas, et c'est voulu — sinon un

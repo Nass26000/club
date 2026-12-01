@@ -960,3 +960,41 @@ remplacer** (le ☰ reste), et ne change pas la charte D4 (les 8 couleurs).
 - **Piège** : pas de `backdrop-filter` sur un panneau ni sur la barre du haut. Il
   enfermerait dans son cadre les fenêtres `fixed` qu'il contient (voile du menu, fenêtre
   joueur, confirmation).
+
+**D78 · 1er déc. 2026 · L'espace joueur « XI Évolution », d'après cinq maquettes de
+Nassim.** Demande de Nassim, absent pendant le travail, qui a laissé Claude trancher (« valide
+tout seul ce qui te semble le plus adéquat »). Spec : `docs/specs/espace-joueur.md` ;
+maquettes : `docs/maquettes/D78-modele-*.webp`. **Complète D77 (barre du bas) et D63
+(classement), sans les remplacer.**
+
+- **Deux adresses, une mise en page.** `/evolution` : l'espace du joueur connecté, sur la
+  vraie base, avec ses droits (sa fiche, ses mesures publiées, les événements de ses
+  équipes, son temps de jeu) ; l'adresse ne prend aucun identifiant de joueur.
+  `/demo/evolution` : la même page avec un joueur fictif (D19), bandeau « données
+  fictives ». Tant qu'un joueur n'a ni fiche reliée ni mesure, la vraie page propose
+  « Voir un exemple », qui mène à la maquette : c'est le seul lien de l'application vers
+  `/demo` (D76 disait « sans menu qui y mène » ; ce lien n'est pas dans le menu).
+- **Onglets** : Mon profil, Évaluations, Progression, Entraînement, et Statistiques (vraie
+  page) ou Plus (maquette). Le joueur reçoit « XI Évolution » dans le ☰ et « Évolution »
+  dans la barre du bas (Accueil, Calendrier, Entraînement, Évolution). Le staff ne l'a pas.
+- **Ce que nos règles ont changé aux maquettes** (CLAUDE.md : les règles l'emportent sur
+  les captures) : le « Niveau global 78/100 » devient un **bilan des tests** (combien en
+  progrès, incertains, en recul, mesurés) ; les barres « Technique 82 » deviennent la
+  mesure brute ± marge et le rang ; le **radar** devient les postes sur un petit terrain ;
+  les courbes tracent des **mesures brutes** avec leur barre d'erreur, « meilleur en
+  haut », un seul test et une seule version par courbe ; « Points forts » et « Axes
+  d'amélioration » sont **calculés à la volée d'après les rangs** (premier tiers / dernier
+  tiers ou recul) ; la « séance du jour » vidéo devient le prochain entraînement.
+- **Hors V1, seulement dans la maquette** : défis et quêtes avec points et récompenses
+  (M09), conseils « IA » et recommandations (propositions par IA, hors périmètre). Ils ne
+  sont pas codés comme fonctions : données fictives, pastille « Maquette », avertissement
+  « hors de la V1 ». Les conseils de la maquette sont écrits à partir des rangs, pas par
+  une IA ; les recommandations sont prises dans le vrai catalogue d'exercices. Rien ne
+  s'appuie sur la présence (D74), la santé (M08) ou des capteurs (D3). Les couleurs des
+  défis spéciaux (orange, cyan, vert) remplacent le violet de la maquette. **Les faire
+  entrer dans l'application est une décision à prendre par Nassim** (elle élargirait le
+  périmètre : il faudrait retirer une fonction de même taille, PRD §5).
+- **Pas encore fait** : la liste nominative du classement (D63) demande une fonction en
+  base et une relecture de sécurité ; l'espace montre le rang du joueur, test par test.
+- **Droits** : aucune table, migration ni politique ne change ; pas de relecture de
+  sécurité nécessaire. L'accès à la fiche est journalisé comme sur la fiche.

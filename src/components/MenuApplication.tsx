@@ -5,6 +5,7 @@ import {
   ChartColumn,
   House,
   Shirt,
+  TrendingUp,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -30,6 +31,7 @@ const ICONES: Record<string, LucideIcon> = {
   entrainement: Users,
   effectif: Shirt,
   statistiques: ChartColumn,
+  evolution: TrendingUp,
 };
 
 /** En pixels, marge haute d'un iPhone comprise. */

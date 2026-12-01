@@ -26,8 +26,14 @@ describe("le menu selon le rôle actif", () => {
     expect(cles("responsable")).toEqual([...DU_STAFF, "parametres"]);
   });
 
-  it("montre au joueur l'accueil, le calendrier et ses entraînements", () => {
-    expect(cles("joueur")).toEqual(["accueil", "calendrier", "entrainement"]);
+  it("montre au joueur l'accueil, le calendrier, ses entraînements et son espace (D78)", () => {
+    expect(cles("joueur")).toEqual(["accueil", "calendrier", "entrainement", "evolution"]);
+  });
+
+  it("ne donne l'espace XI Évolution qu'au joueur", () => {
+    for (const role of ["responsable", "entraineur", null, "inconnu"] as const) {
+      expect(cles(role)).not.toContain("evolution");
+    }
   });
 
   it("n'a plus ni Présence, ni Bibliothèque de tests, ni changement de rôle (D74)", () => {
@@ -97,6 +103,12 @@ describe("les raccourcis du bas selon le rôle actif", () => {
   it("n'affiche aucune barre sans club, ni quand la base ne répond pas", () => {
     expect(raccourcis(null)).toEqual([]);
     expect(raccourcis("inconnu")).toEqual([]);
+  });
+
+  it("raccourcit le libellé de l'espace joueur dans la barre du bas", () => {
+    const evolution = raccourcisDuBas("joueur").find((e) => e.cle === "evolution");
+    expect(evolution?.libelle).toBe("Évolution");
+    expect(evolution?.href).toBe("/evolution");
   });
 
   it("raccourcit le libellé des statistiques, sans changer l'adresse", () => {

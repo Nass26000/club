@@ -59,6 +59,29 @@ export const MOIS = [
   "décembre",
 ] as const;
 
+/** Les mois abrégés à la française, pour les axes des courbes (D78). */
+export const MOIS_COURTS = [
+  "janv.",
+  "févr.",
+  "mars",
+  "avr.",
+  "mai",
+  "juin",
+  "juil.",
+  "août",
+  "sept.",
+  "oct.",
+  "nov.",
+  "déc.",
+] as const;
+
+/** « 2026-11-16 » devient « 16 nov. ». */
+export function formaterDateCourte(iso: string): string {
+  const [, mois, jour] = iso.split("-");
+  if (mois === undefined || jour === undefined) return iso;
+  return `${Number(jour)} ${MOIS_COURTS[Number(mois) - 1] ?? mois}`;
+}
+
 /** « 1998-03-12 » devient « 12 mars 1998 ». Pas d'Intl : même rendu partout. */
 export function formaterDate(iso: string): string {
   const [annee, mois, jour] = iso.split("-");

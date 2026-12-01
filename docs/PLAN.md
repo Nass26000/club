@@ -28,6 +28,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Centre d'évaluation | E09 à E12, E17, E19 | onglets Journées et Tests (D74), tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
 | Statistiques du club | — | buteurs, passeurs, temps de jeu, cartons, bilan | — (voir les éléments écartés, plus bas) |
 | Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
+| Espace joueur « XI Évolution » | `/evolution`, `/demo/evolution` (D78) | profil, évaluations, progression (courbes, rangs, points forts), entraînement, statistiques ; maquette avec défis, conseils et recommandations (hors V1) | liste nominative du classement (D63) ; essai par un vrai joueur |
 | Navigation | menu ☰ (D64), barre du bas (D77) | menu selon le rôle ; raccourcis en bas (staff 5, joueur 3) ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
 **584 tests (`npm run verify`) et 60 parcours, tous verts** au 1er décembre, après l'audit
@@ -47,6 +48,16 @@ Aucune fonction, donnée ni droit n'a changé. L'image de fond viendra de Nassim
 `docs/maquettes/D77-modele-*.webp` ; rendu : `docs/maquettes/refonte-d77-*.png`.
 **587 tests et 60 parcours verts** après la refonte (fichiers freinés par la limite
 d'inscriptions relancés seuls ; aucun échec ne venait de l'application).
+
+**Espace joueur « XI Évolution » (D78, 1er décembre)**, d'après cinq maquettes de Nassim :
+la vraie page `/evolution` pour le joueur connecté, et sa maquette `/demo/evolution`
+(joueur fictif, avec défis, conseils et recommandations, hors V1). Ni note sur 100 ni
+radar : bilan des tests, mesures brutes, courbes avec barres d'erreur, rangs. Spec :
+`docs/specs/espace-joueur.md`. 383 tests unitaires verts ; parcours démo (7), joueurs (2),
+menu et accès (13) verts. Piège : le serveur `npm run dev` lancé le 29 novembre ne voyait
+plus les nouvelles fonctions du dépôt de démonstration (« is not a function ») ; la page
+a été vérifiée sur la version de production (`next build` puis `next start -p 3002`).
+Le relancer règle la chose.
 
 ### L'état de la base
 

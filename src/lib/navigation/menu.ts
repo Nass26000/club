@@ -30,6 +30,12 @@ const ENTRAINEMENT: EntreeMenu = {
   libelle: textes.menu.entrainement,
   href: "/entrainement",
 };
+/** L'espace du joueur (D78) : son profil, ses courbes, son classement. */
+const EVOLUTION: EntreeMenu = {
+  cle: "evolution",
+  libelle: textes.menu.evolution,
+  href: "/evolution",
+};
 const LABO: EntreeMenu = { cle: "labo", libelle: textes.menu.labo, href: "/labo/video" };
 const PARAMETRES: EntreeMenu = {
   cle: "parametres",
@@ -76,7 +82,7 @@ const MODULES_DU_STAFF: readonly EntreeMenu[] = [
 export function entreesDuMenu(role: Role | null | "inconnu"): EntreeMenu[] {
   if (role === "inconnu") return [ACCUEIL];
   if (role === null) return [ACCUEIL, CREER_CLUB, LABO];
-  if (role === "joueur") return [ACCUEIL, CALENDRIER, ENTRAINEMENT];
+  if (role === "joueur") return [ACCUEIL, CALENDRIER, ENTRAINEMENT, EVOLUTION];
 
   const entrees = [ACCUEIL, ...MODULES_DU_STAFF, LABO];
   return role === "responsable" ? [...entrees, PARAMETRES] : entrees;
@@ -89,7 +95,9 @@ export function entreesDuMenu(role: Role | null | "inconnu"): EntreeMenu[] {
  */
 export function raccourcisDuBas(role: Role | null | "inconnu"): EntreeMenu[] {
   if (role === "inconnu" || role === null) return [];
-  if (role === "joueur") return [ACCUEIL, CALENDRIER, ENTRAINEMENT];
+  if (role === "joueur") {
+    return [ACCUEIL, CALENDRIER, ENTRAINEMENT, { ...EVOLUTION, libelle: textes.menu.evolutionCourt }];
+  }
   return [
     ACCUEIL,
     CALENDRIER,
