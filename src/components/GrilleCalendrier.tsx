@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { RangeeOnglets } from "@/components/EnTeteModule";
+import { Ballon } from "@/components/Icones";
 import {
   grilleDuMois,
   JOURS_COURTS,
@@ -20,8 +21,9 @@ import { textes } from "@/textes/fr";
  *
  *  - sur une capture de télévision, chaque case porte le résultat en toutes
  *    lettres. À 375 pixels de large, une case fait moins de cinquante pixels :
- *    on y met le score d'un match (« 3-0 »), et une pastille pour une séance.
- *    Le détail est juste en dessous, en liste ;
+ *    on y met un ballon pour un match (et son score s'il est joué), une
+ *    pastille verte pour un entraînement (D77). Le détail, domicile ou
+ *    extérieur compris, est juste en dessous, en liste ;
  *  - les cases des mois voisins restent VIDES. Une case grisée du mois d'à
  *    côté se touche par erreur une fois sur trois avec le pouce.
  */
@@ -60,12 +62,12 @@ export function GrilleCalendrier({
         }))}
       />
 
-      <div className="rounded-2xl border border-secondaire/20 bg-carte p-2">
+      <div className="panneau px-2 pt-3 pb-0">
         <div className="grid grid-cols-7 gap-1">
           {JOURS_COURTS.map((jour, index) => (
             <div
               key={`${jour}-${index}`}
-              className="pb-1 text-center text-xs text-secondaire"
+              className="mb-1 border-b border-texte/10 pb-2 text-center text-sm text-texte/80"
               aria-hidden
             >
               {jour}
@@ -85,11 +87,25 @@ export function GrilleCalendrier({
             )
           )}
         </div>
-      </div>
 
-      <p className="mt-2 text-xs text-secondaire" data-test="legende">
-        {textes.evenements.legendeGrille}
-      </p>
+        {/* La légende dessinée, au pied de la grille, comme sur la maquette. */}
+        <div className="mt-2 border-t border-texte/10 py-3" data-test="legende">
+          <p className="flex items-center justify-center gap-4 text-sm text-texte">
+            <span className="flex items-center gap-2">
+              <span className="pastille-entrainement" aria-hidden="true" />
+              {textes.evenements.legendeEntrainement}
+            </span>
+            <span className="h-5 w-px bg-texte/20" aria-hidden="true" />
+            <span className="flex items-center gap-2">
+              <Ballon className="size-5 text-accent" />
+              {textes.evenements.legendeMatch}
+            </span>
+          </p>
+          <p className="mt-1 text-center text-xs text-secondaire">
+            {textes.evenements.legendeScore}
+          </p>
+        </div>
+      </div>
     </section>
   );
 }
@@ -110,13 +126,13 @@ function Case({
   const contenu = (
     <>
       <span
-        className={`block text-center text-xs ${
-          cEstAujourdhui ? "font-semibold text-accent" : "text-texte"
+        className={`block text-center text-sm font-semibold ${
+          cEstAujourdhui ? "text-accent" : "text-texte"
         }`}
       >
         {formaterNombre(numero)}
       </span>
-      <span className="mt-1 flex flex-wrap justify-center gap-0.5">
+      <span className="mt-1 flex flex-wrap items-center justify-center gap-0.5">
         {evenements.map((evenement) => (
           <Marque key={evenement.id} evenement={evenement} />
         ))}
@@ -124,9 +140,9 @@ function Case({
     </>
   );
 
-  const classes = `min-h-12 rounded-lg px-0.5 py-1 ${
-    cEstAujourdhui ? "border border-accent" : "border border-transparent"
-  } ${evenements.length > 0 ? "bg-fond" : ""}`;
+  const classes = `min-h-14 rounded-xl px-0.5 py-1.5 ${
+    cEstAujourdhui ? "case-aujourdhui" : "border-2 border-transparent"
+  }`;
 
   if (premier === undefined) {
     return (
@@ -161,34 +177,35 @@ function Marque({ evenement }: { evenement: Evenement }) {
     const resultat = resultatDuMatch(evenement.scorePour, evenement.scoreContre);
     if (resultat !== null) {
       return (
-        <span
-          className={`text-[10px] font-semibold tabular-nums ${COULEUR_DU_RESULTAT[resultat]}`}
-          data-test="marque-score"
-        >
-          {formaterNombre(evenement.scorePour ?? 0)}-
-          {formaterNombre(evenement.scoreContre ?? 0)}
+        <span className="flex flex-col items-center" data-test="marque-score">
+          <Ballon className="size-4 text-accent" />
+          <span
+            className={`text-[10px] font-semibold tabular-nums ${COULEUR_DU_RESULTAT[resultat]}`}
+          >
+            {formaterNombre(evenement.scorePour ?? 0)}-
+            {formaterNombre(evenement.scoreContre ?? 0)}
+          </span>
         </span>
       );
     }
-    // Match à venir : on dit au moins où il se joue, c'est ce qui change la
-    // préparation. Sans l'information, on ne devine pas.
+    // Match à venir : un ballon. Domicile ou extérieur est écrit dans la liste
+    // du mois, juste en dessous (D77).
     return (
-      <span className="text-[10px] font-semibold text-accent" data-test="marque-match">
-        {evenement.domicile === null
-          ? textes.evenements.matchCourt
-          : evenement.domicile
-            ? textes.evenements.domicileCourt
-            : textes.evenements.exterieurCourt}
+      <span data-test="marque-match" title={textes.evenements.legendeMatch}>
+        <Ballon className="size-4 text-accent" />
+        <span className="sr-only">{textes.evenements.legendeMatch}</span>
       </span>
     );
   }
 
   return (
     <span
-      className="mt-1 block size-1.5 rounded-full bg-cyan"
+      className="pastille-entrainement mt-1"
       data-test="marque-seance"
-      title={textes.evenements.seance}
-    />
+      title={textes.evenements.legendeEntrainement}
+    >
+      <span className="sr-only">{textes.evenements.legendeEntrainement}</span>
+    </span>
   );
 }
 

@@ -1,3 +1,4 @@
+import { Shirt, Sigma } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -19,6 +20,7 @@ import { formaterDate } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
+import { TitrePanneau } from "@/components/TitrePanneau";
 
 export const metadata: Metadata = { title: textes.meta.titreFeuille };
 export const dynamic = "force-dynamic";
@@ -153,7 +155,7 @@ export default async function PageFeuille({
 
       {lignes.length === 0 ? null : (
         <section className="mb-6" data-test="composition">
-          <h2 className="mb-3 text-base">{textes.terrain.titulaires}</h2>
+          <TitrePanneau icone={Shirt} className="mb-3">{textes.terrain.titulaires}</TitrePanneau>
           {lignes.some((ligne) => ligne.titulaire) ? (
             <VueTerrain
               joueurs={lignes
@@ -292,7 +294,7 @@ export default async function PageFeuille({
           <p className="text-xs text-secondaire">{textes.feuille.sortieVideAide}</p>
 
           <section className="panneau" data-test="total-feuille">
-            <h2 className="text-base">{textes.feuille.total}</h2>
+            <TitrePanneau icone={Sigma}>{textes.feuille.total}</TitrePanneau>
             <p className="mt-2 text-sm text-secondaire">
               {formaterNombre(total.titulaires)} {textes.feuille.titulaires} ·{" "}
               {formaterNombre(total.entres)} {textes.feuille.entres} ·{" "}

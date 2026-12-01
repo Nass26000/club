@@ -1,10 +1,13 @@
+import { CalendarDays, ListChecks } from "lucide-react";
 import Link from "next/link";
 
 import { formaterDate } from "@/lib/affichage";
 import { lireAccueilStaff, type AccueilStaff } from "@/lib/accueil/depot";
+import { MarqueEvenement } from "@/components/Icones";
 import { BasePasAJour } from "@/components/MessagesEtat";
 import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
+import { TitrePanneau } from "@/components/TitrePanneau";
 
 /**
  * E03 — l'accueil du staff : prochains rendez-vous, réponses qui manquent,
@@ -52,7 +55,7 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
   return (
     <>
       <section className="panneau mt-4" data-test="prochains-rendez-vous">
-        <h2 className="text-base">{textes.accueil.titreProchains}</h2>
+        <TitrePanneau icone={CalendarDays}>{textes.accueil.titreProchains}</TitrePanneau>
 
         {accueil.prochains.length === 0 ? (
           <p className="mt-2 text-sm text-secondaire" data-test="aucun-prochain">
@@ -64,21 +67,26 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
               <li key={prochain.id} data-test="prochain">
                 <Link
                   href={`/evenements/${prochain.id}`}
-                  className="block rounded-xl border border-secondaire/20 p-3"
+                  className="verre flex gap-3 p-3"
                 >
-                  <p className="text-sm font-semibold text-texte">
-                    {prochain.type === "match" ? textes.evenements.match : textes.evenements.seance}
-                    {" · "}
-                    {formaterDate(prochain.date)}
-                    {prochain.heure === null ? "" : ` · ${prochain.heure}`}
-                  </p>
-                  <p className="mt-1 text-sm text-secondaire">
-                    {prochain.equipeNom}
-                    {prochain.adversaire === null
-                      ? ""
-                      : ` · ${textes.evenements.contre} ${prochain.adversaire}`}
-                    {prochain.lieu === null ? "" : ` · ${prochain.lieu}`}
-                  </p>
+                  <MarqueEvenement type={prochain.type} />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold text-texte">
+                      {prochain.type === "match"
+                        ? textes.evenements.match
+                        : textes.evenements.seance}
+                      {" · "}
+                      {formaterDate(prochain.date)}
+                      {prochain.heure === null ? "" : ` · ${prochain.heure}`}
+                    </span>
+                    <span className="mt-1 block text-sm text-secondaire">
+                      {prochain.equipeNom}
+                      {prochain.adversaire === null
+                        ? ""
+                        : ` · ${textes.evenements.contre} ${prochain.adversaire}`}
+                      {prochain.lieu === null ? "" : ` · ${prochain.lieu}`}
+                    </span>
+                  </span>
                 </Link>
               </li>
             ))}
@@ -87,7 +95,7 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
       </section>
 
       <section className="panneau mt-4" data-test="alertes">
-        <h2 className="text-base">{textes.accueil.titreAlertes}</h2>
+        <TitrePanneau icone={ListChecks}>{textes.accueil.titreAlertes}</TitrePanneau>
 
         {alertes.length > 0 ? (
           <ul className="mt-3 space-y-3">

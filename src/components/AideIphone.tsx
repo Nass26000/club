@@ -1,8 +1,10 @@
 "use client";
 
+import { Smartphone } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
 import { textes } from "@/textes/fr";
+import { TitrePanneau } from "@/components/TitrePanneau";
 
 /** L'appareil est-il un iPhone ou un iPad ? */
 function estAppareilApple(agent: string, pointsDeContact: number): boolean {
@@ -43,7 +45,7 @@ export function AideIphone() {
 
   return (
     <section className="panneau mt-6" data-test="aide-iphone">
-      <h2 className="text-base">{textes.connexion.aideIphoneTitre}</h2>
+      <TitrePanneau icone={Smartphone}>{textes.connexion.aideIphoneTitre}</TitrePanneau>
       <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-secondaire">
         {textes.connexion.aideIphoneEtapes.map((etape) => (
           <li key={etape}>{etape}</li>

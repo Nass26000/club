@@ -1,3 +1,4 @@
+import { ChevronRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 import { textes } from "@/textes/fr";
@@ -7,6 +8,8 @@ export type Onglet = {
   href: string;
   /** L'onglet de l'écran qu'on regarde : il est mis en avant, et n'est pas un lien. */
   actif?: boolean;
+  /** Une icône devant le libellé (D77), facultative. */
+  icone?: LucideIcon;
 };
 
 /**
@@ -34,20 +37,25 @@ export function EnTeteModule({
 }) {
   return (
     <header className="mb-6">
-      <Link
-        href={retour?.href ?? "/accueil"}
-        className="text-sm text-secondaire underline"
-        data-test="retour"
-      >
-        {retour?.libelle ?? textes.accueil.titre}
-      </Link>
+      {/* Le fil d'Ariane : « Accueil › Entraînement » (D77). */}
+      <p className="flex min-w-0 items-center gap-1.5 text-sm">
+        <Link
+          href={retour?.href ?? "/accueil"}
+          className="shrink-0 text-texte/75 underline-offset-4 hover:underline"
+          data-test="retour"
+        >
+          {retour?.libelle ?? textes.accueil.titre}
+        </Link>
+        <ChevronRight className="size-4 shrink-0 text-texte/50" aria-hidden="true" />
+        <span className="truncate font-medium text-texte">{module}</span>
+      </p>
 
       <h1 className="titre-ecran mt-2 text-accent" data-test="titre-module">
         {module}
       </h1>
 
       {sousTitre === undefined ? null : (
-        <p className="mt-1 text-sm text-secondaire">{sousTitre}</p>
+        <p className="mt-1 text-sm text-texte/80">{sousTitre}</p>
       )}
 
       {onglets.length === 0 ? null : (
@@ -80,27 +88,34 @@ export function RangeeOnglets({
       className={`-mx-4 ${marge} flex gap-2 overflow-x-auto px-4 pb-1`}
       data-test={tests.rangee}
     >
-      {onglets.map((onglet) =>
-        onglet.actif === true ? (
+      {onglets.map((onglet) => {
+        const Icone = onglet.icone;
+        const contenu = (
+          <>
+            {Icone === undefined ? null : <Icone className="size-4" aria-hidden="true" />}
+            {onglet.libelle}
+          </>
+        );
+        return onglet.actif === true ? (
           <span
             key={onglet.href}
-            className="shrink-0 rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-fond"
+            className="onglet-module onglet-module-actif shrink-0 px-3.5"
             data-test={tests.actif}
             aria-current="page"
           >
-            {onglet.libelle}
+            {contenu}
           </span>
         ) : (
           <Link
             key={onglet.href}
             href={onglet.href}
-            className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-secondaire"
+            className="onglet-module shrink-0 px-3.5"
             data-test={tests.lien}
           >
-            {onglet.libelle}
+            {contenu}
           </Link>
-        )
-      )}
+        );
+      })}
     </nav>
   );
 }

@@ -1,7 +1,9 @@
 "use client";
 
+import { Clock, UsersRound } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 
+import { VignetteExercice } from "@/components/Icones";
 import { supprimerUnExercice } from "@/lib/exercices/actions";
 import { INTENSITES, type Exercice } from "@/lib/exercices/types";
 import { textes } from "@/textes/fr";
@@ -30,7 +32,7 @@ export function BarresIntensite({ intensite }: { intensite: Exercice["intensite"
   );
 }
 
-function joueursDe({ parGroupes, joueursMin: min, joueursMax: max }: Exercice): string {
+export function joueursDe({ parGroupes, joueursMin: min, joueursMax: max }: Exercice): string {
   // Un exercice qui se fait avec n'importe quel effectif : on le dit simplement.
   if (parGroupes && min <= 2 && max >= 30) return T.toutLeGroupe;
   const nombre = min === max ? `${min}` : `${min}–${max}`;
@@ -102,23 +104,35 @@ export function CarteExercice({
       data-categorie={exercice.categorie}
       data-id={exercice.id}
     >
-      <p className="flex items-center justify-between gap-2 text-xs font-semibold text-secondaire">
-        {/* leading-5 : l'accent du « É » n'est pas rogné par le `truncate`. */}
-        <span className="truncate leading-5">
-          {etiquette}
-          {exercice.perso ? ` · ${T.monExercice}` : ""}
-        </span>
-        <span className="flex shrink-0 items-center gap-2">
-          <BarresIntensite intensite={exercice.intensite} />
-          <span className="font-bold text-accent" data-test="duree-exercice">
-            {exercice.dureeMin} {T.minutes}
-          </span>
-        </span>
-      </p>
+      <div className="flex gap-3">
+        <VignetteExercice categorie={exercice.categorie} className="h-[4.5rem] w-24" />
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center justify-between gap-2 text-xs font-semibold">
+            {/* leading-5 : l'accent du « É » n'est pas rogné par le `truncate`. */}
+            <span className="pastille min-w-0 truncate leading-5">
+              {etiquette}
+              {exercice.perso ? ` · ${T.monExercice}` : ""}
+            </span>
+            <BarresIntensite intensite={exercice.intensite} />
+          </p>
+          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-texte/85">
+            <span className="flex items-center gap-1.5">
+              <Clock className="size-4 text-texte/70" aria-hidden="true" />
+              <span className="font-bold text-accent" data-test="duree-exercice">
+                {exercice.dureeMin} {T.minutes}
+              </span>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <UsersRound className="size-4 text-texte/70" aria-hidden="true" />
+              {joueursDe(exercice)}
+            </span>
+          </p>
+        </div>
+      </div>
 
       <button
         type="button"
-        className="mt-1 block w-full text-left"
+        className="mt-3 block w-full text-left"
         aria-expanded={ouvert}
         aria-controls={idDetail}
         onClick={() => setOuvert((valeur) => !valeur)}
@@ -131,10 +145,9 @@ export function CarteExercice({
         >
           {exercice.titre}
         </span>
-        <span className="mt-0.5 block text-xs text-secondaire">
-          {joueursDe(exercice)}
-          {nonAdapte ? ` · ${T.nonAdapte}` : ""}
-        </span>
+        {nonAdapte ? (
+          <span className="mt-0.5 block text-xs text-secondaire">{T.nonAdapte}</span>
+        ) : null}
         {exercice.objectif.length === 0 ? null : (
           <span className="mt-2 block text-sm text-texte/90">{exercice.objectif}</span>
         )}

@@ -1,3 +1,4 @@
+import { NotebookPen } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -10,6 +11,7 @@ import { lireEvenement } from "@/lib/evenements/depot";
 import { formaterDate, titreEvenement } from "@/lib/affichage";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
+import { TitrePanneau } from "@/components/TitrePanneau";
 
 export const metadata: Metadata = { title: textes.meta.titreEvenement };
 export const dynamic = "force-dynamic";
@@ -123,7 +125,7 @@ export default async function PageEvenement({
       {/* ---------------- Bilan ---------------- */}
       {encadre ? (
         <section className="panneau mb-4" data-test="section-bilan">
-          <h2 className="text-base">{textes.evenements.bilan}</h2>
+          <TitrePanneau icone={NotebookPen}>{textes.evenements.bilan}</TitrePanneau>
           <p className="mt-1 text-xs text-secondaire">{textes.evenements.bilanAide}</p>
 
           <form action={enregistrerLeBilan} className="mt-3 space-y-3">

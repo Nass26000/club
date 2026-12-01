@@ -1,3 +1,4 @@
+import { Activity, Timer } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,6 +21,7 @@ import { formaterMesure, formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 
 import { enregistrerJoueur } from "./actions";
+import { TitrePanneau } from "@/components/TitrePanneau";
 
 export const metadata: Metadata = { title: textes.meta.titreFiche };
 
@@ -285,7 +287,7 @@ export default async function PageFicheJoueur({
       )}
 
       <section className="panneau mb-4">
-        <h2 className="text-base">{textes.fiche.titreResultats}</h2>
+        <TitrePanneau icone={Activity}>{textes.fiche.titreResultats}</TitrePanneau>
         <p className="mt-1 mb-4 text-xs text-secondaire">{textes.fiche.sousTitreResultats}</p>
 
         {aucunResultat ? (
@@ -302,7 +304,7 @@ export default async function PageFicheJoueur({
       </section>
 
       <section className="panneau">
-        <h2 className="text-base">{textes.fiche.titreJeu}</h2>
+        <TitrePanneau icone={Timer}>{textes.fiche.titreJeu}</TitrePanneau>
         <dl className="mt-4 grid grid-cols-2 gap-4">
           <div>
             <dt className="text-xs text-secondaire">{textes.fiche.minutes}</dt>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TraitLogo } from "@/components/Icones";
 import { redirect } from "next/navigation";
 
 import { AideIphone } from "@/components/AideIphone";
@@ -30,7 +31,12 @@ export default async function PageConnexion({
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10">
       <header className="mb-8 text-center">
-        <h1 className="titre-ecran text-accent">{textes.connexion.titre}</h1>
+        {/* Le logo lumineux (D77) : « CLUB » blanc, « XI » vert, le trait de lumière. */}
+        <h1 className="titre-ecran logo-lumineux logo-accueil">
+          <TraitLogo />
+          <span className="relative text-texte">{textes.application.marque}</span>{" "}
+          <span className="relative ml-3 text-accent">{textes.application.marqueAccent}</span>
+        </h1>
         <p className="mt-2 text-sm text-secondaire">{textes.connexion.sousTitre}</p>
       </header>
 

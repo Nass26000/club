@@ -42,8 +42,20 @@ const CREER_CLUB: EntreeMenu = {
   href: "/club/nouveau",
 };
 
+const EFFECTIF: EntreeMenu = {
+  cle: "effectif",
+  libelle: textes.menu.effectif,
+  href: "/effectif",
+  aussi: ["/joueurs"],
+};
+const STATISTIQUES: EntreeMenu = {
+  cle: "statistiques",
+  libelle: textes.menu.statistiques,
+  href: "/statistiques",
+};
+
 const MODULES_DU_STAFF: readonly EntreeMenu[] = [
-  { cle: "effectif", libelle: textes.menu.effectif, href: "/effectif", aussi: ["/joueurs"] },
+  EFFECTIF,
   CALENDRIER,
   ENTRAINEMENT,
   {
@@ -52,7 +64,7 @@ const MODULES_DU_STAFF: readonly EntreeMenu[] = [
     href: "/evaluations",
     aussi: ["/ateliers"],
   },
-  { cle: "statistiques", libelle: textes.menu.statistiques, href: "/statistiques" },
+  STATISTIQUES,
 ];
 
 /**
@@ -68,6 +80,23 @@ export function entreesDuMenu(role: Role | null | "inconnu"): EntreeMenu[] {
 
   const entrees = [ACCUEIL, ...MODULES_DU_STAFF, LABO];
   return role === "responsable" ? [...entrees, PARAMETRES] : entrees;
+}
+
+/**
+ * Les raccourcis de la barre du bas (D77) : les écrans de tous les jours, en
+ * plus du menu ☰ qui garde la liste complète. Sans club, ou si la base ne
+ * répond pas, il n'y a pas de barre : le ☰ suffit.
+ */
+export function raccourcisDuBas(role: Role | null | "inconnu"): EntreeMenu[] {
+  if (role === "inconnu" || role === null) return [];
+  if (role === "joueur") return [ACCUEIL, CALENDRIER, ENTRAINEMENT];
+  return [
+    ACCUEIL,
+    CALENDRIER,
+    ENTRAINEMENT,
+    EFFECTIF,
+    { ...STATISTIQUES, libelle: textes.menu.statistiquesCourt },
+  ];
 }
 
 /** La ligne allumée : l'écran lui-même, ou un écran rangé sous ce module. */

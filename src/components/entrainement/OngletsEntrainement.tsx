@@ -1,3 +1,4 @@
+import { CalendarDays, TrafficCone } from "lucide-react";
 import Link from "next/link";
 
 import { textes } from "@/textes/fr";
@@ -10,11 +11,17 @@ import { textes } from "@/textes/fr";
  */
 export function OngletsEntrainement({ actif }: { actif: "programme" | "exercices" }) {
   const onglets = [
-    { cle: "programme", href: "/entrainement", libelle: textes.entrainement.ongletProgramme },
+    {
+      cle: "programme",
+      href: "/entrainement",
+      libelle: textes.entrainement.ongletProgramme,
+      Icone: CalendarDays,
+    },
     {
       cle: "exercices",
       href: "/entrainement/exercices",
       libelle: textes.entrainement.ongletExercices,
+      Icone: TrafficCone,
     },
   ] as const;
   return (
@@ -24,10 +31,11 @@ export function OngletsEntrainement({ actif }: { actif: "programme" | "exercices
           key={onglet.cle}
           href={onglet.href}
           prefetch
-          className={`onglet-module ${actif === onglet.cle ? "onglet-module-actif" : ""}`}
+          className={`onglet-module py-3 text-base ${actif === onglet.cle ? "onglet-module-actif" : ""}`}
           aria-current={actif === onglet.cle ? "page" : undefined}
           data-test={`onglet-entrainement-${onglet.cle}`}
         >
+          <onglet.Icone className="size-5" aria-hidden="true" />
           {onglet.libelle}
         </Link>
       ))}

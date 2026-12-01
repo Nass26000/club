@@ -1,3 +1,4 @@
+import { ClipboardList } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -42,6 +43,7 @@ import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 import { ChampsJournee } from "../ChampsJournee";
+import { TitrePanneau } from "@/components/TitrePanneau";
 
 export const metadata: Metadata = { title: textes.meta.titreJournee };
 export const dynamic = "force-dynamic";
@@ -200,7 +202,7 @@ export default async function PageJournee({
         </details>
       )}
 
-      <h2 className="mt-6 mb-3 text-base">{textes.journees.titreAteliers}</h2>
+      <TitrePanneau icone={ClipboardList} className="mt-6 mb-3">{textes.journees.titreAteliers}</TitrePanneau>
 
       {ateliers.length === 0 ? (
         <p className="panneau text-sm text-secondaire" data-test="aucun-atelier">

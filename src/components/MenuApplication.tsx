@@ -1,14 +1,36 @@
 "use client";
 
+import {
+  CalendarDays,
+  ChartColumn,
+  House,
+  Shirt,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { BoutonDeconnexion } from "@/components/BoutonDeconnexion";
+import { TraitLogo } from "@/components/Icones";
 import { estActive, type EntreeMenu } from "@/lib/navigation/menu";
 import { textes } from "@/textes/fr";
 
-type Proprietes = { entrees: readonly EntreeMenu[]; email: string | null };
+type Proprietes = {
+  entrees: readonly EntreeMenu[];
+  /** La barre du bas (D77) ; vide : pas de barre. */
+  raccourcis: readonly EntreeMenu[];
+  email: string | null;
+};
+
+const ICONES: Record<string, LucideIcon> = {
+  accueil: House,
+  calendrier: CalendarDays,
+  entrainement: Users,
+  effectif: Shirt,
+  statistiques: ChartColumn,
+};
 
 /** En pixels, marge haute d'un iPhone comprise. */
 const HAUTEUR_MAXIMALE_BARRE = 120;
@@ -34,10 +56,46 @@ export function MenuApplication(proprietes: Proprietes) {
 
   // Changer d'écran — même avec le bouton « retour » du téléphone — repart
   // d'un menu fermé : la clé remet l'état à zéro.
-  return <Barre key={chemin} chemin={chemin} {...proprietes} />;
+  return (
+    <>
+      <Barre key={chemin} chemin={chemin} {...proprietes} />
+      <BarreRaccourcis chemin={chemin} raccourcis={proprietes.raccourcis} />
+    </>
+  );
 }
 
-function Barre({ chemin, entrees, email }: Proprietes & { chemin: string }) {
+/** La barre de raccourcis du bas : une icône et un nom court par écran. */
+function BarreRaccourcis({
+  chemin,
+  raccourcis,
+}: {
+  chemin: string;
+  raccourcis: readonly EntreeMenu[];
+}) {
+  if (raccourcis.length === 0) return null;
+  return (
+    <nav className="barre-raccourcis" aria-label={textes.menu.raccourcis} data-test="raccourcis">
+      {raccourcis.map((entree) => {
+        const Icone = ICONES[entree.cle] ?? House;
+        const active = estActive(entree, chemin);
+        return (
+          <Link
+            key={entree.cle}
+            href={entree.href}
+            className="raccourci"
+            aria-current={active ? "page" : undefined}
+            data-test={`raccourci-${entree.cle}`}
+          >
+            <Icone className="size-6" strokeWidth={1.8} aria-hidden="true" />
+            <span className="max-w-full truncate">{entree.libelle}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function Barre({ chemin, entrees, email }: Omit<Proprietes, "raccourcis"> & { chemin: string }) {
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
 
@@ -72,12 +130,16 @@ function Barre({ chemin, entrees, email }: Proprietes & { chemin: string }) {
         />
       ) : null}
 
-      <div className="relative flex items-center justify-between gap-3 border-b border-secondaire/20 bg-fond px-4 py-1">
+      <div className="relative flex items-center justify-between gap-3 px-4 py-1.5">
         <Link
           href="/accueil"
-          className="flex min-h-11 items-center font-titre text-base font-black italic text-accent"
+          className="logo-lumineux min-h-11 pl-2"
+          aria-label={textes.application.nom}
+          data-test="logo"
         >
-          {textes.application.nom}
+          <TraitLogo />
+          <span className="relative text-texte">{textes.application.marque}</span>
+          <span className="relative ml-1.5 text-accent">{textes.application.marqueAccent}</span>
         </Link>
 
         <button

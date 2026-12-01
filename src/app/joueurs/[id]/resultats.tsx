@@ -1,3 +1,4 @@
+import { Activity } from "lucide-react";
 import { BoutonCopier } from "@/components/BoutonCopier";
 import { accorder, formaterDate, libelleGroupe, libelleVersion } from "@/lib/affichage";
 import { carteEnTexte, lignesDeLaCarte } from "@/lib/evaluation/carte";
@@ -6,6 +7,7 @@ import { lireResultatsDuJoueur, type ResultatJoueur } from "@/lib/evaluation/fic
 import { couverture, profilParDimension, type LigneProfil } from "@/lib/evaluation/profil";
 import { formaterMesure, formaterNombre, type LectureProgression } from "@/lib/metier";
 import { textes } from "@/textes/fr";
+import { TitrePanneau } from "@/components/TitrePanneau";
 
 /** La couleur et le mot de chaque lecture de progression (2 × l'erreur type). */
 const PROGRESSION: Record<LectureProgression, { classe: string; texte: string }> = {
@@ -60,7 +62,7 @@ export async function ResultatsEvaluation({
 
   return (
     <section className="panneau mb-4" data-test="section-resultats">
-      <h2 className="text-base">{textes.fiche.titreResultats}</h2>
+      <TitrePanneau icone={Activity}>{textes.fiche.titreResultats}</TitrePanneau>
       <p className="mt-1 text-xs text-secondaire">{textes.fiche.sousTitreResultats}</p>
 
       {profil.length === 0 ? null : (

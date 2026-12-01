@@ -1,9 +1,12 @@
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { EnTeteModule, CadreEcran } from "@/components/EnTeteModule";
 import { GrilleCalendrier } from "@/components/GrilleCalendrier";
+import { MarqueEvenement } from "@/components/Icones";
+import { TitrePanneau } from "@/components/TitrePanneau";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { listerEquipes } from "@/lib/club/depot";
 import { lireClubActif } from "@/lib/club/session";
@@ -131,22 +134,22 @@ export default async function PageCalendrier({
       <div className="mb-3 flex items-center justify-between gap-2">
         <Link
           href={lienDuMois(moisPrecedent(mois))}
-          className="bouton-secondaire px-3"
+          className="bouton-fleche size-12"
           data-test="mois-precedent"
           aria-label={textes.evenements.moisPrecedent}
         >
-          ‹
+          <ChevronLeft className="size-5" aria-hidden="true" />
         </Link>
-        <span className="text-sm font-semibold text-texte" data-test="mois-affiche">
+        <span className="text-xl font-bold text-texte" data-test="mois-affiche">
           {libelleMois(mois)}
         </span>
         <Link
           href={lienDuMois(moisSuivant(mois))}
-          className="bouton-secondaire px-3"
+          className="bouton-fleche size-12"
           data-test="mois-suivant"
           aria-label={textes.evenements.moisSuivant}
         >
-          ›
+          <ChevronRight className="size-5" aria-hidden="true" />
         </Link>
       </div>
 
@@ -158,9 +161,9 @@ export default async function PageCalendrier({
         lienDuMois={lienDuMois}
       />
 
-      <h2 className="mt-8 text-lg text-texte" id="rendez-vous">
+      <TitrePanneau icone={CalendarDays} className="mt-8" id="rendez-vous">
         {textes.evenements.titreRendezVous}
-      </h2>
+      </TitrePanneau>
       {duMois.length === 0 ? (
         <p className="panneau mt-3 text-sm text-secondaire" data-test="aucun-ce-mois">
           {textes.evenements.aucunCeMois}
@@ -184,18 +187,26 @@ function CarteEvenement({ evenement }: { evenement: Evenement }) {
   const annule = evenement.annuleLe !== null;
 
   return (
-    <li className="panneau" data-test="evenement">
-      <Link href={`/evenements/${evenement.id}`} className="block">
-        <p className="font-semibold text-texte">
-          {titreEvenement(evenement)}
-          {annule ? ` · ${textes.evenements.annule}` : ""}
-        </p>
-        <p className="mt-1 text-sm text-secondaire">
-          {formaterDate(evenement.date)}
-          {evenement.heure === null ? "" : ` ${textes.evenements.a} ${evenement.heure}`}
-          {evenement.lieu === null ? "" : ` · ${evenement.lieu}`}
-        </p>
-        <p className="mt-1 text-xs text-secondaire">{evenement.equipeNom}</p>
+    <li className="panneau p-4" data-test="evenement">
+      <Link href={`/evenements/${evenement.id}`} className="flex items-start gap-3">
+        <MarqueEvenement type={evenement.type} />
+        <span className="min-w-0">
+          <span className="block font-semibold text-texte">
+            {titreEvenement(evenement)}
+            {annule ? ` · ${textes.evenements.annule}` : ""}
+          </span>
+          <span className="mt-1 block text-sm text-texte/75">
+            {formaterDate(evenement.date)}
+            {evenement.heure === null ? "" : ` ${textes.evenements.a} ${evenement.heure}`}
+            {evenement.lieu === null ? "" : ` · ${evenement.lieu}`}
+          </span>
+          <span className="mt-1 block text-xs text-secondaire">
+            {evenement.equipeNom}
+            {evenement.type !== "match" || evenement.domicile === null
+              ? ""
+              : ` · ${evenement.domicile ? textes.evenements.aDomicile : textes.evenements.aLExterieur}`}
+          </span>
+        </span>
       </Link>
     </li>
   );

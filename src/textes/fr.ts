@@ -7,12 +7,14 @@
 export const textes = {
   application: {
     nom: "CLUB XI",
+    /** Le logo, en deux couleurs : « CLUB » blanc, « XI » vert (D77). */
+    marque: "CLUB",
+    marqueAccent: "XI",
     description: "Mesurer, suivre et sélectionner l'effectif d'un club de football.",
     chargement: "Chargement…",
   },
 
   connexion: {
-    titre: "CLUB XI",
     sousTitre: "Mesurer l'effectif, pas le ressenti.",
     ongletConnexion: "Se connecter",
     ongletInscription: "Créer un compte",
@@ -47,6 +49,8 @@ export const textes = {
     entrainement: "Entraînement",
     evaluations: "Évaluations",
     statistiques: "Statistiques du club",
+    statistiquesCourt: "Statistiques",
+    raccourcis: "Raccourcis",
     labo: "Laboratoire vidéo",
     creerClub: "Créer un club",
     parametres: "Réglages du club",
@@ -994,11 +998,9 @@ export const textes = {
   evenements: {
     moisPrecedent: "Mois précédent",
     moisSuivant: "Mois suivant",
-    legendeGrille:
-      "Le score pour un match joué, « D » ou « E » pour un match à venir selon qu'il se joue à domicile ou à l'extérieur, une pastille bleue pour un entraînement.",
-    matchCourt: "M",
-    domicileCourt: "D",
-    exterieurCourt: "E",
+    legendeEntrainement: "Entraînement",
+    legendeMatch: "Match",
+    legendeScore: "Sous le ballon, le score d'un match joué.",
     annuleCourt: "✕",
     titreRendezVous: "Les rendez-vous du mois",
     aucunCeMois: "Rien de prévu ce mois-ci.",

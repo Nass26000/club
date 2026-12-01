@@ -364,7 +364,7 @@ export function GestionComposition({
       {/* Le mode « remplacement » : où poser le joueur en main. */}
       {enMain !== null || caseEnAttente !== null ? (
         <div
-          className="sticky bottom-2 z-10 mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-accent/50 bg-carte/95 p-3 shadow-lg backdrop-blur"
+          className="bandeau-remplacement sticky z-10 mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-accent/50 bg-carte/95 p-3 shadow-lg backdrop-blur"
           role="status"
           data-test="mode-remplacement"
         >

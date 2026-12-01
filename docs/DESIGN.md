@@ -28,13 +28,36 @@ Jetons Tailwind (`tailwind.config`) : `fond`, `carte`, `accent`, `texte`, `secon
 - Aucun logo de ligue, de compétition ou de club tiers, y compris sur la carte partageable.
 - Pas de test validé → « non évalué » en gris. Marge d'erreur > progrès → « incertain » en orange.
 - Mesure affichée : `4,21 s ± 0,05 s` (virgule décimale française, unité, marge).
-- Navigation (D64) : une barre en haut de chaque écran avec le menu **☰**, fermé par
-  défaut ; ses lignes dépendent du rôle actif (D74). Staff : Accueil, Effectif,
+- Navigation (D64, complétée par D77) : une barre en haut de chaque écran avec le menu **☰**, fermé par
+  défaut, et une barre de raccourcis en bas (staff : Accueil, Calendrier, Entraînement,
+  Effectif, Statistiques ; joueur : Accueil, Calendrier, Entraînement) ; ses lignes dépendent du rôle actif (D74). Staff : Accueil, Effectif,
   Calendrier, Entraînement, Évaluations, Statistiques, Labo vidéo, et Réglages du club pour
   le responsable. Joueur : Accueil, Calendrier, Entraînement. Sur un ordinateur, l'application s'affiche
   dans un écran de téléphone au centre ; sur un téléphone, en plein écran.
 - ~~Barre latérale sur ordinateur et tablette ; 4 onglets en bas sur téléphone pour le
   joueur : Accueil, Calendrier, Progression, Profil.~~ Remplacé par D64.
+
+## Style (D77, 1er déc. 2026)
+
+Modèle : deux maquettes de Nassim (Calendrier, Exercices), dans
+`docs/maquettes/D77-modele-calendrier.webp` et `D77-modele-exercices.webp`. Appliqué à tous les écrans par
+les classes communes de `src/app/globals.css`.
+
+- **Fond** : dégradé vert sombre, une lueur en haut à droite, une plus faible en bas à
+  gauche, un faisceau de lumière en biais. Il ne défile pas. Une image de fond (stade)
+  viendra plus tard : la poser dans `public/fond/`, puis remplir `--image-fond`.
+- **Panneaux** (`.panneau`) : verre sombre, bord vert lumineux, légère lueur verte.
+  Petits cadres à l'intérieur : `.verre`. Titre de panneau : `TitrePanneau`, une icône
+  verte devant.
+- **Boutons** : `.bouton-principal` vert qui brille, texte noir ; `.bouton-secondaire`
+  en verre avec un trait vert en bas ; `.bouton-fleche` carré de verre ; onglets
+  (`.onglet-module`) plein vert quand ils sont choisis.
+- **Icônes** : `lucide-react` (trait fin). Le ballon, le trait du logo et les vignettes
+  d'exercice sont dessinés dans `src/components/Icones.tsx`.
+- **Navigation** : barre du haut avec logo lumineux et ☰ ; fil d'Ariane « Accueil ›
+  Module » ; barre de raccourcis en bas (staff : 5, joueur : 3).
+- **Calendrier** : pastille verte pour un entraînement, ballon pour un match, légende
+  dessinée sous la grille.
 
 ## Écrans (numéros E01 à E19, dont E02 supprimé)
 

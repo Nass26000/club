@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { entreesDuMenu, estActive } from "@/lib/navigation/menu";
+import { entreesDuMenu, estActive, raccourcisDuBas } from "@/lib/navigation/menu";
 
 /** Les lignes du menu ☰ selon le rôle actif (D64). */
 
@@ -74,5 +74,34 @@ describe("la ligne allumée", () => {
 
   it("ne confond pas deux adresses qui commencent pareil", () => {
     expect(allumees("/effectifs-bis")).toEqual([]);
+  });
+});
+
+/** La barre de raccourcis du bas (D77). */
+describe("les raccourcis du bas selon le rôle actif", () => {
+  const raccourcis = (role: Parameters<typeof raccourcisDuBas>[0]) =>
+    raccourcisDuBas(role).map((entree) => entree.cle);
+
+  it("donne cinq raccourcis au staff, tous présents dans son menu", () => {
+    for (const role of ["responsable", "entraineur"] as const) {
+      const attendus = ["accueil", "calendrier", "entrainement", "effectif", "statistiques"];
+      expect(raccourcis(role)).toEqual(attendus);
+      for (const cle of attendus) expect(cles(role)).toContain(cle);
+    }
+  });
+
+  it("donne au joueur exactement les lignes de son menu, rien de plus", () => {
+    expect(raccourcis("joueur")).toEqual(cles("joueur"));
+  });
+
+  it("n'affiche aucune barre sans club, ni quand la base ne répond pas", () => {
+    expect(raccourcis(null)).toEqual([]);
+    expect(raccourcis("inconnu")).toEqual([]);
+  });
+
+  it("raccourcit le libellé des statistiques, sans changer l'adresse", () => {
+    const statistiques = raccourcisDuBas("entraineur").find((e) => e.cle === "statistiques");
+    expect(statistiques?.libelle).toBe("Statistiques");
+    expect(statistiques?.href).toBe("/statistiques");
   });
 });

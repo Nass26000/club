@@ -927,3 +927,36 @@ cinq sous-agents ont réduit chacun leur zone, puis un sixième les textes et le
   - fusionner des textes synonymes.
 - **Piège** : presque aucun fichier n'est formaté par Prettier. `npm run format` sur
   tout le projet **ajouterait** environ 1 400 lignes ; on ne le lance pas.
+
+**D77 · 1er déc. 2026 · Un nouveau style pour toute l'application, d'après deux maquettes de
+Nassim.** Nassim a envoyé deux images refaites : le Calendrier et l'onglet Exercices. Il
+demande ce style partout, même dans les modules pas finis. **Complète D64, sans le
+remplacer** (le ☰ reste), et ne change pas la charte D4 (les 8 couleurs).
+
+- **Le style** : un fond en dégradé vert sombre, avec une lueur en haut à droite et un
+  faisceau de lumière ; des panneaux « verre » au bord vert lumineux ; des boutons verts
+  qui brillent (texte toujours noir) ; des boutons secondaires en verre avec un trait vert
+  en bas ; un logo « CLUB » blanc et « XI » vert, entouré d'un trait de lumière ; une
+  ligne verte sous la barre du haut ; un fil d'Ariane « Accueil › Module » ; des icônes
+  (bibliothèque libre `lucide-react`, licence ISC) dans les onglets, les boutons et les
+  titres de panneau. Lueurs et dégradés n'utilisent que les couleurs de la charte, rendues
+  transparentes.
+- **La barre de raccourcis du bas** (Nassim n'avait pas de préférence, choix recommandé) :
+  Accueil, Calendrier, Entraînement, Effectif, Statistiques pour le staff ; Accueil,
+  Calendrier, Entraînement pour le joueur ; pas de barre sans club. Le ☰ garde la liste
+  complète. « Matches » et « Analyse » de la maquette ne sont pas des modules : on a mis
+  Effectif et Statistiques à leur place.
+- **Calendrier** : une pastille verte pour un entraînement (au lieu de la cyan), un ballon
+  pour un match (avec son score dessous s'il est joué), une légende dessinée, et le jour
+  d'aujourd'hui encadré de vert lumineux. Le « D » ou le « E » quitte la case : « À
+  domicile » ou « À l'extérieur » est écrit dans la liste du mois, rien ne se perd.
+- **Vignettes d'exercice** : un dessin de terrain par catégorie (choix de Nassim), pas de
+  photo, et pas de bouton lecture puisqu'aucune vidéo n'est derrière.
+- **Image de fond** : Nassim la fournira plus tard. L'emplacement est prêt (variable
+  `--image-fond` dans `src/app/globals.css`, fichier à poser dans `public/fond/`).
+- **Gardé malgré la maquette** : nos libellés. « Ajouter à la séance » n'est pas repris,
+  car le mot « séance » est interdit à l'écran. On écrit « Matchs », pas « Matches ». La
+  page Exercices reste une seule page qui défile (choix de Nassim).
+- **Piège** : pas de `backdrop-filter` sur un panneau ni sur la barre du haut. Il
+  enfermerait dans son cadre les fenêtres `fixed` qu'il contient (voile du menu, fenêtre
+  joueur, confirmation).

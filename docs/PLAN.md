@@ -28,7 +28,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Centre d'évaluation | E09 à E12, E17, E19 | onglets Journées et Tests (D74), tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
 | Statistiques du club | — | buteurs, passeurs, temps de jeu, cartons, bilan | — (voir les éléments écartés, plus bas) |
 | Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
-| Navigation | menu ☰ (D64) | menu selon le rôle ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
+| Navigation | menu ☰ (D64), barre du bas (D77) | menu selon le rôle ; raccourcis en bas (staff 5, joueur 3) ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
 **584 tests (`npm run verify`) et 60 parcours, tous verts** au 1er décembre, après l'audit
 D76 (le code de `src/` passe de 27 626 à 25 791 lignes, soit −1 835, à fonctions égales).
@@ -38,6 +38,15 @@ exercices 9, photos 10, effectif 7). Les captures de l'Effectif à 320, 390, 768
 et 1440 px sont identiques à celles d'avant, au bandeau « migration 0011 à jouer » près.
 L'audit a trouvé et corrigé un bug : **une mesure vidéo (sprint, détente) était toujours
 refusée** à l'enregistrement.
+
+**Nouveau style partout (D77, 1er décembre)**, d'après deux maquettes de Nassim :
+fond dégradé, panneaux « verre » lumineux, icônes, logo lumineux, fil d'Ariane, barre de
+raccourcis en bas, calendrier à pastilles et ballons, vignettes dessinées des exercices.
+Aucune fonction, donnée ni droit n'a changé. L'image de fond viendra de Nassim
+(emplacement prêt : `--image-fond`, dossier `public/fond/`). Modèles :
+`docs/maquettes/D77-modele-*.webp` ; rendu : `docs/maquettes/refonte-d77-*.png`.
+**587 tests et 60 parcours verts** après la refonte (fichiers freinés par la limite
+d'inscriptions relancés seuls ; aucun échec ne venait de l'application).
 
 ### L'état de la base
 
@@ -63,6 +72,12 @@ l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
   dépassement de délai (pas par une vraie erreur). On relance un fichier freiné seul,
   après quelques minutes.
 
+- **Le style passe par les classes communes** (D77) : `.panneau`, `.verre`,
+  `.bouton-principal`, `.bouton-secondaire`, `.onglet-module`, `.pastille`, et
+  `TitrePanneau` pour un titre avec icône. Pas de `backdrop-filter` sur un panneau ou la
+  barre du haut (il enferme les fenêtres `fixed`). Après un changement visuel, relancer
+  les captures de tous les écrans : `CAPTURES_TOUT=<dossier> npx playwright test
+  tests/e2e/captures.spec.ts` (le parcours est sauté sans cette variable).
 - **Jamais `md:` (ni `sm:`, `lg:`, `xl:`) dans un composant : écrire `large:`** (D73).
   Sur ordinateur, l'application tient dans un écran de 390 px ; `md:` suivait la fenêtre
   et écrasait les colonnes. Un test le refuse.

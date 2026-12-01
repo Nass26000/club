@@ -1,3 +1,4 @@
+import { Activity, Eye, ShieldCheck, Timer, UserRound, Users } from "lucide-react";
 import { Suspense } from "react";
 
 import type { Metadata } from "next";
@@ -45,6 +46,7 @@ import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 import { ResultatsEvaluation } from "./resultats";
+import { TitrePanneau } from "@/components/TitrePanneau";
 
 export const metadata: Metadata = { title: textes.meta.titreFiche };
 export const dynamic = "force-dynamic";
@@ -269,7 +271,7 @@ export default async function PageFicheJoueur({
 
       {/* ---------------- Équipes ---------------- */}
       <section className="panneau mb-4" data-test="section-equipes">
-        <h2 className="text-base">{textes.fiche.equipes}</h2>
+        <TitrePanneau icone={Users}>{textes.fiche.equipes}</TitrePanneau>
 
         {rattachements.length === 0 ? (
           <p className="mt-2 text-sm text-secondaire">{textes.fiche.aucuneEquipe}</p>
@@ -319,7 +321,7 @@ export default async function PageFicheJoueur({
 
       {/* ---------------- Consentements ---------------- */}
       <section className="panneau mb-4" data-test="section-consentements">
-        <h2 className="text-base">{textes.fiche.titreConsentements}</h2>
+        <TitrePanneau icone={ShieldCheck}>{textes.fiche.titreConsentements}</TitrePanneau>
         <ul className="mt-3 space-y-2 text-sm">
           <LigneConsentement
             libelle={textes.fiche.consentementDonnees}
@@ -340,7 +342,7 @@ export default async function PageFicheJoueur({
 
       {/* ---------------- Temps de jeu (XI-08) ---------------- */}
       <section className="panneau mb-4" data-test="section-temps-de-jeu">
-        <h2 className="text-base">{textes.feuille.titreTempsDeJeu}</h2>
+        <TitrePanneau icone={Timer}>{textes.feuille.titreTempsDeJeu}</TitrePanneau>
         {tempsDeJeu === null || tempsDeJeu.matchsJoues === 0 ? (
           <p className="mt-2 text-sm text-secondaire" data-test="aucun-match">
             {textes.feuille.aucunMatch}
@@ -382,7 +384,7 @@ export default async function PageFicheJoueur({
       <Suspense
         fallback={
           <section className="panneau mb-4" data-test="resultats-en-cours">
-            <h2 className="text-base">{textes.fiche.titreResultats}</h2>
+            <TitrePanneau icone={Activity}>{textes.fiche.titreResultats}</TitrePanneau>
             <p className="mt-2 text-sm text-secondaire">{textes.fiche.chargementResultats}</p>
           </section>
         }
@@ -397,7 +399,7 @@ export default async function PageFicheJoueur({
 
       {estLeTitulaire ? (
         <section className="panneau mb-4" data-test="section-mon-consentement">
-          <h2 className="text-base">{textes.fiche.monConsentement}</h2>
+          <TitrePanneau icone={ShieldCheck}>{textes.fiche.monConsentement}</TitrePanneau>
           <p className="mt-1 text-xs text-secondaire">{textes.fiche.monConsentementAide}</p>
           <p className="mt-3 text-sm" data-test="etat-consentement-partage">
             {joueur.consentementPartageLe === null
@@ -421,7 +423,7 @@ export default async function PageFicheJoueur({
       {/* ---------------- Compte du joueur ---------------- */}
       {estResponsable ? (
         <section className="panneau mb-4" data-test="section-compte">
-          <h2 className="text-base">{textes.fiche.titreCompte}</h2>
+          <TitrePanneau icone={UserRound}>{textes.fiche.titreCompte}</TitrePanneau>
           <p className="mt-1 text-xs text-secondaire">{textes.fiche.sousTitreCompte}</p>
 
           {joueur.userId === null ? (
@@ -475,7 +477,7 @@ export default async function PageFicheJoueur({
       {/* ---------------- Journal des accès ---------------- */}
       {estResponsable ? (
         <section className="panneau mb-4" data-test="section-acces">
-          <h2 className="text-base">{textes.fiche.titreAcces}</h2>
+          <TitrePanneau icone={Eye}>{textes.fiche.titreAcces}</TitrePanneau>
           <p className="mt-1 text-xs text-secondaire">{textes.fiche.sousTitreAcces}</p>
 
           {acces.length === 0 ? (

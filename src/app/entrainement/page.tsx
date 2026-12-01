@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { CalendarCheck, CalendarClock } from "lucide-react";
+import { TitrePanneau } from "@/components/TitrePanneau";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -149,9 +151,9 @@ export default async function PageEntrainement({
       ) : null}
 
       <section aria-labelledby="titre-a-venir" data-test="entrainements-a-venir">
-        <h2 id="titre-a-venir" className="text-base">
+        <TitrePanneau icone={CalendarClock} id="titre-a-venir">
           {textes.entrainement.aVenir}
-        </h2>
+        </TitrePanneau>
         {aVenir.length === 0 ? (
           <p className="panneau mt-2 text-sm text-secondaire" data-test="aucun-a-venir">
             {textes.entrainement.aucunAVenir}
@@ -172,9 +174,9 @@ export default async function PageEntrainement({
       </section>
 
       <section className="mt-6" aria-labelledby="titre-passes" data-test="entrainements-passes">
-        <h2 id="titre-passes" className="text-base">
+        <TitrePanneau icone={CalendarCheck} id="titre-passes">
           {textes.entrainement.passes}
-        </h2>
+        </TitrePanneau>
         {passes.length === 0 ? (
           <p className="panneau mt-2 text-sm text-secondaire" data-test="aucun-passe">
             {textes.entrainement.aucunPasse}

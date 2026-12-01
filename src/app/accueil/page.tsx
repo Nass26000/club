@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Shield } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -65,7 +66,10 @@ export default async function PageAccueil() {
         </section>
       ) : (
         <section className="panneau" data-test="club-actif">
-          <p className="text-sm text-secondaire">{textes.accueil.clubActif}</p>
+          <p className="flex items-center gap-2 text-sm text-texte/80">
+            <Shield className="size-5 text-accent" aria-hidden="true" />
+            {textes.accueil.clubActif}
+          </p>
           <p className="mt-1 text-lg font-semibold text-accent" data-test="nom-club-actif">
             {active.clubNom}
           </p>

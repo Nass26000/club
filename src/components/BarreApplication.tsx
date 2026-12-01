@@ -1,7 +1,7 @@
 import { MenuApplication } from "@/components/MenuApplication";
 import { lireClubActif } from "@/lib/club/session";
 import type { Role } from "@/lib/club/types";
-import { entreesDuMenu } from "@/lib/navigation/menu";
+import { entreesDuMenu, raccourcisDuBas } from "@/lib/navigation/menu";
 import { personneConnectee } from "@/lib/supabase/serveur";
 
 /**
@@ -24,5 +24,11 @@ export async function BarreApplication() {
     // L'écran affiché dira lui-même ce qui ne va pas.
   }
 
-  return <MenuApplication entrees={entreesDuMenu(role)} email={personne.email ?? null} />;
+  return (
+    <MenuApplication
+      entrees={entreesDuMenu(role)}
+      raccourcis={raccourcisDuBas(role)}
+      email={personne.email ?? null}
+    />
+  );
 }

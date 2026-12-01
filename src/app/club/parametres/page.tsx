@@ -1,3 +1,4 @@
+import { CalendarRange, MailPlus, ScrollText, Shield, UserCog, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -39,6 +40,7 @@ import {
 } from "@/lib/affichage";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
+import { TitrePanneau } from "@/components/TitrePanneau";
 
 export const metadata: Metadata = { title: textes.meta.titreParametres };
 export const dynamic = "force-dynamic";
@@ -286,7 +288,7 @@ export default async function PageParametres({
 
       {/* ---------------- Le club ---------------- */}
       <section className="panneau mb-4" data-test="section-club">
-        <h2 className="text-lg text-texte">{textes.parametres.sectionClub}</h2>
+        <TitrePanneau icone={Shield}>{textes.parametres.sectionClub}</TitrePanneau>
         <form action={enregistrerClub} className="mt-3 space-y-3">
           <input type="hidden" name="clubId" value={club.id} />
           <Champ id="club-nom" libelle={textes.creationClub.champNom}>
@@ -326,7 +328,7 @@ export default async function PageParametres({
 
       {/* ---------------- Saisons ---------------- */}
       <section className="panneau mb-4" data-test="section-saisons">
-        <h2 className="text-lg text-texte">{textes.parametres.sectionSaisons}</h2>
+        <TitrePanneau icone={CalendarRange}>{textes.parametres.sectionSaisons}</TitrePanneau>
 
         {saisons.length === 0 ? (
           <p className="mt-2 text-sm text-secondaire">{textes.parametres.aucuneSaison}</p>
@@ -388,7 +390,7 @@ export default async function PageParametres({
 
       {/* ---------------- Équipes ---------------- */}
       <section className="panneau mb-4" data-test="section-equipes">
-        <h2 className="text-lg text-texte">{textes.parametres.sectionEquipes}</h2>
+        <TitrePanneau icone={Users}>{textes.parametres.sectionEquipes}</TitrePanneau>
 
         {equipes.length === 0 ? (
           <p className="mt-2 text-sm text-secondaire">{textes.parametres.aucuneEquipe}</p>
@@ -435,7 +437,7 @@ export default async function PageParametres({
 
       {/* ---------------- Membres et rôles ---------------- */}
       <section className="panneau mb-4" data-test="section-membres">
-        <h2 className="text-lg text-texte">{textes.parametres.sectionMembres}</h2>
+        <TitrePanneau icone={UserCog}>{textes.parametres.sectionMembres}</TitrePanneau>
 
         {membres.length === 0 ? (
           <p className="mt-2 text-sm text-secondaire">{textes.parametres.aucunMembre}</p>
@@ -508,7 +510,7 @@ export default async function PageParametres({
 
       {/* ---------------- Invitations ---------------- */}
       <section className="panneau mb-4" data-test="section-invitations">
-        <h2 className="text-lg text-texte">{textes.parametres.sectionInvitations}</h2>
+        <TitrePanneau icone={MailPlus}>{textes.parametres.sectionInvitations}</TitrePanneau>
 
         {invitations.length === 0 ? (
           <p className="mt-2 text-sm text-secondaire">{textes.parametres.aucuneInvitation}</p>
@@ -605,7 +607,7 @@ export default async function PageParametres({
 
       {/* ---------------- Journal d'audit ---------------- */}
       <section className="panneau" data-test="section-audit">
-        <h2 className="text-lg text-texte">{textes.parametres.sectionAudit}</h2>
+        <TitrePanneau icone={ScrollText}>{textes.parametres.sectionAudit}</TitrePanneau>
         <p className="mt-1 text-sm text-secondaire">{textes.parametres.auditAide}</p>
 
         {audit.length === 0 ? (

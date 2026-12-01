@@ -44,35 +44,90 @@
   }
 }
 
-/* Briques d'interface communes. Toutes les couleurs viennent de la charte. */
+/*
+ * Briques d'interface communes. Toutes les couleurs viennent de la charte.
+ *
+ * Style D77 (maquettes de Nassim, 1er déc. 2026) : panneaux « verre » au bord
+ * vert lumineux, boutons qui brillent légèrement. Lueurs et dégradés ne sont
+ * faits que des couleurs de la charte, rendues transparentes (color-mix).
+ */
 @layer components {
   .panneau {
-    @apply rounded-2xl border border-secondaire/20 bg-carte p-5;
+    @apply rounded-[1.25rem] p-5;
+    border: 1px solid color-mix(in srgb, theme("colors.accent") 26%, transparent);
+    background: linear-gradient(
+      165deg,
+      color-mix(in srgb, theme("colors.accent") 9%, color-mix(in srgb, theme("colors.carte") 85%, transparent)),
+      color-mix(in srgb, theme("colors.carte") 72%, transparent) 55%
+    );
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, theme("colors.accent") 22%, transparent),
+      0 0 22px -8px color-mix(in srgb, theme("colors.accent") 45%, transparent),
+      0 12px 28px -14px theme("colors.fond");
+    /* Pas de backdrop-filter ici : il enfermerait les fenêtres `fixed` (fenêtre
+       joueur, confirmation) dans le panneau qui les contient. */
+  }
+
+  /* Le petit cadre de verre : une case dans un panneau, une carte de liste. */
+  .verre {
+    @apply rounded-2xl;
+    border: 1px solid color-mix(in srgb, theme("colors.texte") 14%, transparent);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, theme("colors.texte") 6%, transparent),
+      color-mix(in srgb, theme("colors.fond") 35%, transparent)
+    );
   }
 
   .titre-ecran {
-    @apply text-2xl leading-tight large:text-3xl;
+    @apply text-3xl leading-tight large:text-4xl;
+    text-shadow: 0 0 18px color-mix(in srgb, theme("colors.accent") 35%, transparent);
+  }
+
+  /* Titre de panneau : une icône verte devant, comme « Votre groupe aujourd'hui ». */
+  .titre-panneau {
+    @apply flex items-center gap-3 text-lg leading-tight text-texte;
+  }
+
+  .icone-titre {
+    @apply size-7 shrink-0 text-accent;
+    filter: drop-shadow(0 0 6px color-mix(in srgb, theme("colors.accent") 55%, transparent));
   }
 
   .etiquette {
-    @apply mb-1 block text-sm text-secondaire;
+    @apply mb-1.5 block text-sm text-texte/80;
   }
 
   .champ {
-    @apply w-full rounded-xl border border-secondaire/40 bg-fond px-4 py-3 text-texte outline-none transition;
+    @apply w-full rounded-xl border border-texte/25 px-4 py-3 text-texte outline-none transition;
+    background: color-mix(in srgb, theme("colors.fond") 70%, transparent);
   }
 
   .champ:focus {
     @apply border-accent;
+    box-shadow: 0 0 0 3px color-mix(in srgb, theme("colors.accent") 18%, transparent);
   }
 
   /* Bouton vert → texte noir (règle de la charte). */
   .bouton-principal {
-    @apply flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 font-semibold text-fond transition disabled:opacity-50;
+    @apply flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 font-bold text-fond transition disabled:opacity-50;
+    background-image: linear-gradient(180deg, color-mix(in srgb, theme("colors.texte") 22%, theme("colors.accent")), theme("colors.accent") 60%);
+    box-shadow:
+      0 0 18px -2px color-mix(in srgb, theme("colors.accent") 55%, transparent),
+      inset 0 1px 0 color-mix(in srgb, theme("colors.texte") 45%, transparent);
   }
 
   .bouton-secondaire {
-    @apply flex items-center justify-center gap-2 rounded-xl border border-secondaire/40 bg-transparent px-4 py-3 font-medium text-texte transition disabled:opacity-50;
+    @apply flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold text-texte transition disabled:opacity-50;
+    border: 1px solid color-mix(in srgb, theme("colors.texte") 28%, transparent);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, theme("colors.accent") 10%, color-mix(in srgb, theme("colors.carte") 80%, transparent)),
+      color-mix(in srgb, theme("colors.fond") 60%, transparent)
+    );
+    box-shadow:
+      inset 0 -2px 0 color-mix(in srgb, theme("colors.accent") 45%, transparent),
+      0 6px 16px -10px color-mix(in srgb, theme("colors.accent") 60%, transparent);
   }
 
   .bouton-onglet {
@@ -80,12 +135,14 @@
   }
 
   /*
-   * Les onglets du module Effectif : de vrais boutons, bien visibles, même
-   * quand ils ne sont pas choisis (fond de carte, bord clair, texte blanc).
-   * Le choisi est plein vert, texte noir (charte).
+   * Les onglets d'un module (Effectif, Entraînement…) : de vrais boutons, bien
+   * visibles même quand ils ne sont pas choisis (verre, bord clair). Le choisi
+   * est plein vert qui brille, texte noir (charte).
    */
   .onglet-module {
-    @apply flex items-center justify-center rounded-xl border-2 border-secondaire/60 bg-carte px-2 py-2.5 text-sm font-bold text-texte transition-colors;
+    @apply flex items-center justify-center gap-2 rounded-xl px-2 py-2.5 text-sm font-bold text-texte transition-colors;
+    border: 1px solid color-mix(in srgb, theme("colors.texte") 22%, transparent);
+    background: color-mix(in srgb, theme("colors.carte") 75%, transparent);
   }
 
   .onglet-module:hover {
@@ -95,6 +152,7 @@
   .onglet-module-actif,
   .onglet-module-actif:hover {
     @apply border-accent bg-accent text-fond;
+    box-shadow: 0 0 18px -2px color-mix(in srgb, theme("colors.accent") 60%, transparent);
   }
 
   .onglet-module:focus-visible {
@@ -102,13 +160,28 @@
     outline-offset: 2px;
   }
 
-  /* Flèches ◀ ▶ (présélection, rôle, objectif) : un vrai bouton rond, bien visible. */
+  /* Flèches ‹ › (mois, présélection, rôle, objectif) : un carré de verre arrondi. */
   .bouton-fleche {
-    @apply flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-accent/70 bg-fond text-accent transition-colors disabled:border-secondaire/30 disabled:text-secondaire/40;
+    @apply flex size-11 shrink-0 items-center justify-center rounded-xl text-texte transition-colors disabled:text-secondaire/40;
+    border: 1px solid color-mix(in srgb, theme("colors.texte") 30%, transparent);
+    background: color-mix(in srgb, theme("colors.fond") 55%, transparent);
   }
 
   .bouton-fleche:not(:disabled):hover {
-    @apply bg-accent text-fond;
+    @apply border-accent text-accent;
+  }
+
+  /* Une petite pastille : la durée totale, la catégorie d'un exercice. */
+  .pastille {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold text-texte;
+    border: 1px solid color-mix(in srgb, theme("colors.accent") 35%, transparent);
+    background: color-mix(in srgb, theme("colors.accent") 14%, transparent);
+  }
+
+  .pastille-verte {
+    @apply inline-flex items-center rounded-lg px-2.5 py-1 font-bold text-accent;
+    border: 1px solid color-mix(in srgb, theme("colors.accent") 55%, transparent);
+    background: color-mix(in srgb, theme("colors.fond") 60%, transparent);
   }
 
   .message-erreur {
@@ -135,9 +208,53 @@
  * l'écran et défile normalement, la barre du haut restant collée.
  */
 .appareil {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+}
+
+/*
+ * Le fond (D77) : un dégradé vert sombre, une lueur en haut à droite et une
+ * plus faible en bas à gauche. Il ne défile pas avec la page.
+ *
+ * L'image de fond viendra plus tard (Nassim) : poser le fichier dans
+ * `public/fond/`, puis écrire ici `--image-fond: url("/fond/stade.webp");`.
+ * Elle se place sous un voile sombre, pour que le texte reste lisible.
+ */
+.appareil {
+  --image-fond: none;
+}
+
+.appareil::before,
+.appareil::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.appareil::before {
+  inset: 0;
+  background:
+    radial-gradient(ellipse 75% 38% at 100% 0%, color-mix(in srgb, theme("colors.accent") 20%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 35% at 0% 85%, color-mix(in srgb, theme("colors.accent") 11%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, theme("colors.fond") 55%, transparent), theme("colors.fond") 85%),
+    var(--image-fond) center top / cover no-repeat,
+    linear-gradient(170deg, color-mix(in srgb, theme("colors.cyan") 6%, color-mix(in srgb, theme("colors.accent") 7%, theme("colors.fond"))), theme("colors.fond") 60%);
+}
+
+/* Le faisceau de lumière qui descend en biais depuis le coin haut droit. */
+.appareil::after {
+  top: -6rem;
+  right: -8rem;
+  width: 22rem;
+  height: 2.5rem;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, theme("colors.accent") 45%, transparent), transparent);
+  filter: blur(18px);
+  transform: rotate(-38deg);
+  transform-origin: right center;
 }
 
 .appareil-ecran {
@@ -153,7 +270,20 @@
   /* iPhone : ni sous l'heure, ni sous l'encoche quand on le tient en largeur. */
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
     env(safe-area-inset-left);
-  background: theme("colors.fond");
+  /* Pas de backdrop-filter : le voile `fixed` du menu doit couvrir tout l'écran. */
+  background: linear-gradient(180deg, theme("colors.fond"), color-mix(in srgb, theme("colors.fond") 88%, transparent));
+}
+
+/* Le trait vert sous la barre du haut : plein au centre, effacé aux bords. */
+.barre-application::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, theme("colors.accent") 40%, transparent);
+  box-shadow: 0 0 8px theme("colors.accent");
+  opacity: 0.7;
 }
 
 /* Sous la barre, la grande marge du haut des écrans ne sert plus à rien. */
@@ -170,9 +300,10 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.5rem 0.5rem 1rem;
-  background: theme("colors.carte");
-  border-bottom: 1px solid theme("colors.secondaire");
-  border-radius: 0 0 1rem 1rem;
+  background: color-mix(in srgb, theme("colors.carte") 94%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, theme("colors.accent") 40%, transparent);
+  border-radius: 0 0 1.25rem 1.25rem;
+  box-shadow: 0 18px 30px -12px theme("colors.fond");
 }
 
 /*
@@ -197,6 +328,7 @@
     border-radius: 3rem;
     outline: 1px solid theme("colors.secondaire");
     background: theme("colors.fond");
+    box-shadow: 0 0 60px -10px color-mix(in srgb, theme("colors.accent") 30%, transparent);
     /* Les voiles et la fenêtre joueur restent DANS le faux téléphone : un
        élément `fixed` se place par rapport à l'ancêtre qui porte un transform. */
     transform: translateZ(0);
@@ -381,7 +513,7 @@
    barre d'accueil de l'iPhone. */
 .barre-enregistrement {
   position: sticky;
-  bottom: 0;
+  bottom: var(--hauteur-raccourcis, 0px);
   z-index: 15;
   margin-inline: -1rem;
   padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
@@ -608,12 +740,14 @@ button.carte-tactique:active {
 
 /* Puces de filtre du module Entraînement : une rangée qui défile au pouce. */
 .puce-filtre {
-  @apply shrink-0 rounded-full border-2 border-secondaire/60 bg-carte px-4 py-2 text-sm font-bold text-texte;
+  @apply shrink-0 rounded-full border border-texte/25 px-4 py-2 text-sm font-bold text-texte;
+  background: color-mix(in srgb, theme("colors.carte") 75%, transparent);
 }
 
 /* Boutons du réglage (− / + et intensité) : grosse cible, état choisi en vert. */
 .bouton-reglage {
-  @apply flex items-center justify-center rounded-xl border-2 border-secondaire/60 bg-fond px-3 py-2.5 text-sm font-bold text-texte;
+  @apply flex items-center justify-center rounded-xl border border-texte/30 px-3 py-2.5 text-sm font-bold text-texte;
+  background: color-mix(in srgb, theme("colors.fond") 55%, transparent);
   min-height: 44px;
 }
 
@@ -621,6 +755,7 @@ button.carte-tactique:active {
 .bouton-reglage[aria-pressed="true"],
 .bouton-reglage:has(input:checked) {
   @apply border-accent bg-accent text-fond;
+  box-shadow: 0 0 16px -3px color-mix(in srgb, theme("colors.accent") 60%, transparent);
 }
 
 /* Le bouton radio caché garde l'anneau de focus au clavier. */
@@ -647,4 +782,188 @@ button.carte-tactique:active {
 .carte-exercice {
   content-visibility: auto;
   contain-intrinsic-size: auto 9rem;
+}
+
+/*
+ * La barre de raccourcis du bas (D77). Elle est `fixed` : sur un téléphone, elle
+ * colle au bas de l'écran ; sur un ordinateur, au bas du faux téléphone (qui
+ * porte un transform). L'écran garde en bas la place qu'elle occupe.
+ */
+.appareil:has(.barre-raccourcis) {
+  --hauteur-raccourcis: calc(4.25rem + env(safe-area-inset-bottom));
+}
+
+.appareil:has(.barre-raccourcis) .appareil-ecran {
+  padding-bottom: var(--hauteur-raccourcis);
+}
+
+/* Le bandeau « remplacement » de l'Effectif, collé en bas lui aussi. */
+.bandeau-remplacement {
+  bottom: calc(var(--hauteur-raccourcis, 0px) + 0.5rem);
+}
+
+/* Sur ordinateur, c'est l'écran du faux téléphone qui défile : sa marge du bas
+   compte déjà pour un élément collé en bas. Ne pas l'ajouter deux fois. */
+@media screen and (min-width: 640px) and (min-height: 600px) and (pointer: fine) {
+  .appareil-ecran .barre-enregistrement {
+    bottom: 0;
+  }
+
+  .appareil-ecran .bandeau-remplacement {
+    bottom: 0.5rem;
+  }
+}
+
+/* Menu ☰ ouvert : la barre du bas s'efface, le voile couvre vraiment tout. */
+.appareil:has(#menu-application) .barre-raccourcis {
+  display: none;
+}
+
+.barre-raccourcis {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  padding: 0.4rem 0.25rem max(0.4rem, env(safe-area-inset-bottom));
+  border-top: 1px solid color-mix(in srgb, theme("colors.accent") 30%, transparent);
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, theme("colors.carte") 96%, transparent),
+    theme("colors.fond")
+  );
+  box-shadow: 0 -10px 24px -14px color-mix(in srgb, theme("colors.accent") 45%, transparent);
+}
+
+.raccourci {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 3.25rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  border-radius: 0.9rem;
+  padding-inline: 0.1rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: color-mix(in srgb, theme("colors.texte") 80%, transparent);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 90ms ease-out;
+}
+
+.raccourci:active {
+  transform: scale(0.94);
+}
+
+.raccourci[aria-current="page"] {
+  color: theme("colors.texte");
+  background: radial-gradient(ellipse 80% 90% at 50% 0%, color-mix(in srgb, theme("colors.accent") 28%, transparent), transparent 75%);
+}
+
+.raccourci[aria-current="page"] svg {
+  color: theme("colors.accent");
+  filter: drop-shadow(0 0 6px color-mix(in srgb, theme("colors.accent") 70%, transparent));
+}
+
+/* Le trait lumineux au-dessus du raccourci actif. */
+.raccourci[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: -0.4rem;
+  left: 25%;
+  right: 25%;
+  height: 2px;
+  border-radius: 2px;
+  background: theme("colors.accent");
+  box-shadow: 0 0 10px theme("colors.accent");
+}
+
+.raccourci:focus-visible {
+  outline: 2px solid theme("colors.accent");
+  outline-offset: 2px;
+}
+
+/* Le logo : « CLUB » blanc, « XI » vert, et un trait de lumière qui l'entoure. */
+.logo-lumineux {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--police-titre), sans-serif;
+  font-size: 1.35rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+
+/* Le grand logo de l'écran de connexion. */
+.logo-accueil {
+  justify-content: center;
+  font-size: 2.6rem;
+}
+
+.logo-lumineux.logo-accueil svg {
+  left: -1.4rem;
+  width: 6rem;
+  height: 4.5rem;
+}
+
+.logo-lumineux svg {
+  position: absolute;
+  left: -0.6rem;
+  top: 50%;
+  width: 3.2rem;
+  height: 2.4rem;
+  transform: translateY(-55%);
+  overflow: visible;
+  filter: drop-shadow(0 0 4px theme("colors.accent"));
+}
+
+/* Les vignettes dessinées des exercices : une pelouse sombre, un dessin vert. */
+.vignette-exercice {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.8rem;
+  border: 1px solid color-mix(in srgb, theme("colors.accent") 25%, transparent);
+  background:
+    radial-gradient(ellipse at 50% 20%, color-mix(in srgb, theme("colors.accent") 22%, transparent), transparent 70%),
+    repeating-linear-gradient(
+      100deg,
+      color-mix(in srgb, theme("colors.accent") 14%, theme("colors.fond")) 0 18%,
+      color-mix(in srgb, theme("colors.accent") 9%, theme("colors.fond")) 18% 36%
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raccourci {
+    transition: none;
+  }
+}
+
+/* Calendrier (D77) : la pastille verte d'un entraînement, et le jour d'aujourd'hui. */
+.pastille-entrainement {
+  display: block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: theme("colors.accent");
+  box-shadow: 0 0 6px theme("colors.accent");
+}
+
+.case-aujourdhui {
+  border: 2px solid theme("colors.accent");
+  box-shadow:
+    0 0 12px -2px color-mix(in srgb, theme("colors.accent") 70%, transparent),
+    inset 0 0 10px -4px color-mix(in srgb, theme("colors.accent") 60%, transparent);
+}
+
+/* Un choix en segments (l'intensité) : seul le segment choisi a un cadre. */
+.segments .bouton-reglage:not([aria-pressed="true"]) {
+  border-color: transparent;
+  background: transparent;
 }

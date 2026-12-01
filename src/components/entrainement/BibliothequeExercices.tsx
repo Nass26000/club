@@ -1,7 +1,18 @@
 "use client";
 
+import {
+  ArrowLeftRight,
+  ChartNoAxesColumn,
+  Clock,
+  Plus,
+  TrafficCone,
+  Users,
+  UsersRound,
+} from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
+
+import { VignetteExercice } from "@/components/Icones";
 
 import {
   abonnerMemoire,
@@ -27,7 +38,7 @@ import {
 import { CATALOGUE_EXERCICES } from "@/textes/exercices";
 import { textes } from "@/textes/fr";
 
-import { CarteExercice } from "./CarteExercice";
+import { CarteExercice, joueursDe } from "./CarteExercice";
 
 const T = textes.exercices;
 
@@ -121,13 +132,19 @@ export function BibliothequeExercices({
         aria-labelledby="titre-reglage"
         data-test="reglage-groupe"
       >
-        <h2 id="titre-reglage" className="text-base">
-          {T.reglageTitre}
-        </h2>
-        <p className="mt-1 text-xs text-secondaire">{T.reglageAide}</p>
+        <div className="flex gap-3">
+          <Users className="icone-titre mt-0.5" aria-hidden="true" />
+          <div>
+            <h2 id="titre-reglage" className="text-lg leading-tight">
+              {T.reglageTitre}
+            </h2>
+            <p className="mt-1 text-xs text-texte/75">{T.reglageAide}</p>
+          </div>
+        </div>
 
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <span className="text-sm font-semibold" id="libelle-joueurs">
+        <div className="verre mt-4 flex items-center justify-between gap-3 p-3">
+          <span className="flex items-center gap-2 text-sm font-semibold" id="libelle-joueurs">
+            <UsersRound className="size-5" aria-hidden="true" />
             {T.nombreJoueurs}
           </span>
           <div
@@ -165,88 +182,102 @@ export function BibliothequeExercices({
           </div>
         </div>
 
-        <p className="mt-4 text-sm font-semibold" id="libelle-intensite">
-          {T.intensite}
-        </p>
-        <div
-          className="mt-2 grid grid-cols-3 gap-2"
-          role="group"
-          aria-labelledby="libelle-intensite"
-        >
-          {INTENSITES.map((niveau) => (
-            <button
-              key={niveau}
-              type="button"
-              className="bouton-reglage"
-              aria-pressed={intensite === niveau}
-              onClick={() => ecrireMemoire((actuelle) => ({ ...actuelle, intensite: niveau }))}
-              data-test={`intensite-${niveau}`}
-            >
-              {T.intensites[niveau]}
-            </button>
-          ))}
+        <div className="verre mt-3 p-3">
+          <p className="flex items-center gap-2 text-sm font-semibold" id="libelle-intensite">
+            <ChartNoAxesColumn className="size-5" aria-hidden="true" />
+            {T.intensite}
+          </p>
+          <div
+            className="segments mt-2 grid grid-cols-3 gap-1 rounded-xl border border-texte/20 p-1"
+            role="group"
+            aria-labelledby="libelle-intensite"
+          >
+            {INTENSITES.map((niveau) => (
+              <button
+                key={niveau}
+                type="button"
+                className="bouton-reglage"
+                aria-pressed={intensite === niveau}
+                onClick={() => ecrireMemoire((actuelle) => ({ ...actuelle, intensite: niveau }))}
+                data-test={`intensite-${niveau}`}
+              >
+                {T.intensites[niveau]}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* 2. L'entraînement proposé */}
       <section
-        className="mt-5"
+        className="panneau mt-5 p-4"
         aria-labelledby="titre-propose"
         data-test="entrainement-propose"
       >
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="titre-propose" className="text-base">
-            {T.proposeTitre}
-          </h2>
-          <p className="shrink-0 text-sm">
-            <span className="text-secondaire">{T.dureeTotale} </span>
-            <span className="font-black text-accent" data-test="duree-totale">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 gap-3">
+            <TrafficCone className="icone-titre mt-0.5" aria-hidden="true" />
+            <h2 id="titre-propose" className="text-lg leading-tight">
+              {T.proposeTitre}
+            </h2>
+          </div>
+          <p className="flex shrink-0 flex-col items-end gap-1 text-xs">
+            <span className="text-texte/80">{T.dureeTotale}</span>
+            <span className="pastille-verte text-sm" data-test="duree-totale">
               {total} {T.minutes}
             </span>
           </p>
         </div>
-        <p className="mt-1 text-xs text-secondaire">{T.proposeAide}</p>
+        <p className="mt-2 text-xs text-texte/75">{T.proposeAide}</p>
 
         {proposeOuvert ? null : (
-          <ol className="panneau mt-3 space-y-2 p-4" data-test="resume-propose">
+          <ol className="mt-3 space-y-2" data-test="resume-propose">
             {gardes.map((temps) => (
-              <li
-                key={temps.temps}
-                className="flex items-baseline justify-between gap-3 text-sm"
-              >
-                <span className="min-w-0">
-                  <span className="text-xs font-semibold text-secondaire">
-                    {T.categories[temps.temps]} ·{" "}
-                  </span>
-                  <span className="text-texte">
+              <li key={temps.temps} className="verre flex items-center gap-3 p-2">
+                <VignetteExercice categorie={temps.temps} className="h-14 w-20" />
+                <span className="min-w-0 flex-1">
+                  <span className="pastille">{T.categories[temps.temps]}</span>
+                  <span className="mt-1 block text-sm font-bold leading-snug text-texte">
                     {temps.exercice?.titre ?? T.aucunPourCeTemps}
                   </span>
-                  {temps.intensiteVoisine ? (
-                    <span
-                      className="text-xs text-incertain"
-                      data-test="resume-intensite-voisine"
-                    >
-                      {" "}
-                      · {T.intensiteVoisine}
-                    </span>
-                  ) : null}
-                </span>
-                <span className="shrink-0 font-bold text-accent">
-                  {temps.exercice === null ? "" : `${temps.exercice.dureeMin} ${T.minutes}`}
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-texte/80">
+                    {temps.exercice === null ? null : (
+                      <>
+                        <span className="flex items-center gap-1">
+                          <Clock className="size-3.5" aria-hidden="true" />
+                          <span className="font-bold text-accent">
+                            {temps.exercice.dureeMin} {T.minutes}
+                          </span>
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <UsersRound className="size-3.5" aria-hidden="true" />
+                          {joueursDe(temps.exercice)}
+                        </span>
+                      </>
+                    )}
+                    {temps.intensiteVoisine ? (
+                      <span className="text-incertain" data-test="resume-intensite-voisine">
+                        {T.intensiteVoisine}
+                      </span>
+                    ) : null}
+                  </span>
                 </span>
               </li>
             ))}
             {extras.map((exercice) => (
-              <li
-                key={exercice.id}
-                className="flex items-baseline justify-between gap-3 text-sm"
-              >
-                <span className="min-w-0">
-                  <span className="text-xs font-semibold text-secondaire">{T.enPlus} · </span>
-                  <span className="text-texte">{exercice.titre}</span>
-                </span>
-                <span className="shrink-0 font-bold text-accent">
-                  {exercice.dureeMin} {T.minutes}
+              <li key={exercice.id} className="verre flex items-center gap-3 p-2">
+                <VignetteExercice categorie={exercice.categorie} className="h-14 w-20" />
+                <span className="min-w-0 flex-1">
+                  <span className="pastille">{T.enPlus}</span>
+                  <span className="mt-1 block text-sm font-bold leading-snug text-texte">
+                    {exercice.titre}
+                  </span>
+                  <span className="mt-0.5 flex items-center gap-1 text-xs">
+                    <Clock className="size-3.5 text-texte/80" aria-hidden="true" />
+                    <span className="font-bold text-accent">
+                      {exercice.dureeMin} {T.minutes}
+                    </span>
+                  </span>
                 </span>
               </li>
             ))}
@@ -260,6 +291,7 @@ export function BibliothequeExercices({
           onClick={() => setProposeOuvert((valeur) => !valeur)}
           data-test="ouvrir-propose"
         >
+          <ArrowLeftRight className="size-4" aria-hidden="true" />
           {proposeOuvert ? T.reduirePropose : T.voirPropose}
         </button>
 
@@ -411,7 +443,8 @@ export function BibliothequeExercices({
             className="bouton-principal mb-4"
             data-test="creer-exercice"
           >
-            + {T.creer}
+            <Plus className="size-5" aria-hidden="true" />
+            {T.creer}
           </Link>
         ) : (
           <p className="message-attention mb-4" data-test="exercices-table-pas-prete">

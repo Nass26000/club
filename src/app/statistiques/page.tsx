@@ -1,3 +1,4 @@
+import { Trophy } from "lucide-react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -18,6 +19,7 @@ import { accorder } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
+import { TitrePanneau } from "@/components/TitrePanneau";
 
 export const metadata: Metadata = { title: textes.meta.titreStatistiques };
 export const dynamic = "force-dynamic";
@@ -111,7 +113,7 @@ export default async function PageStatistiques({
         </p>
       ) : (
         <section className="panneau" data-test="bilan-club">
-          <h2 className="text-base">{textes.statistiques.titreBilan}</h2>
+          <TitrePanneau icone={Trophy}>{textes.statistiques.titreBilan}</TitrePanneau>
 
           <dl className="mt-3 grid grid-cols-4 gap-y-3 text-center">
             <Chiffre libelle={textes.statistiques.joues} valeur={bilan.joues} />

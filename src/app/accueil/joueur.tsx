@@ -1,9 +1,11 @@
+import { CalendarDays } from "lucide-react";
 import Link from "next/link";
 
 import { formaterDate } from "@/lib/affichage";
 import { lireAccueilJoueur, type AccueilJoueur } from "@/lib/accueil/depot";
 import { BasePasAJour } from "@/components/MessagesEtat";
 import { textes } from "@/textes/fr";
+import { TitrePanneau } from "@/components/TitrePanneau";
 
 /** E04 — l'accueil du joueur : ses prochains rendez-vous et ses résultats. */
 export async function AccueilDuJoueur({ clubId }: { clubId: string }) {
@@ -28,7 +30,7 @@ export async function AccueilDuJoueur({ clubId }: { clubId: string }) {
   return (
     <>
       <section className="panneau mt-4" data-test="prochain-rendez-vous">
-        <h2 className="text-base">{textes.accueil.titreProchainRendezVous}</h2>
+        <TitrePanneau icone={CalendarDays}>{textes.accueil.titreProchainRendezVous}</TitrePanneau>
 
         {accueil.prochaine === null ? (
           <p className="mt-2 text-sm text-secondaire" data-test="aucun-rendez-vous">
