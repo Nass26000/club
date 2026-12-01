@@ -338,3 +338,20 @@ mais sans sujet.
 **La question** : veux-tu qu'elles annoncent un entraînement programmé ou annulé, la
 publication d'une journée d'évaluation, autre chose — ou les retire-t-on aussi ? Rien
 n'est codé en attendant (elles demandent de toute façon la mise en ligne).
+
+## 26. La mesure vidéo : faut-il la recalculer sur le serveur ?
+
+La revue de sécurité de l'audit D76 a relevé deux points sur le marquage vidéo :
+
+- **La valeur vient du téléphone.** Le serveur enregistre le temps calculé par le
+  téléphone, `(image d'arrivée − image de départ) / cadence`, sans le refaire lui-même.
+  La base vérifie bien la cadence (120 images/s au minimum) et la présence de la vidéo.
+  Mais un appel fabriqué à la main pourrait envoyer un autre temps que celui des images
+  marquées. Ce n'est pas une fuite, seulement une mesure moins sûre. Le recalculer sur
+  le serveur tiendrait en quelques lignes.
+- **L'unité.** Le marquage envoie toujours un **temps en secondes**. C'est juste pour un
+  sprint. Pour une détente mesurée en vidéo et exprimée en **cm**, il faudrait convertir
+  le temps de vol en hauteur, comme le fait déjà le labo.
+
+**La question** : on recalcule sur le serveur, et on convertit pour la détente ? Je le
+recommande, avec un test pour chacun des deux points. Rien n'est changé en attendant.

@@ -60,9 +60,13 @@ const COLONNES_JOUEUR =
 /** Le compartiment privé des photos (migration 0009). */
 export const COMPARTIMENT_PHOTOS = "photos-joueurs";
 
-/** Le seul emplacement possible d'une photo : la base refuse tout autre nom. */
+/**
+ * Le seul emplacement possible d'une photo : la base refuse tout autre nom.
+ * En minuscules : un identifiant envoyé en MAJUSCULES désigne la même fiche,
+ * et sans cela sa suppression laisserait la photo au stockage (RGPD, D65).
+ */
 export function cheminPhoto(clubId: string, joueurId: string): string {
-  return `${clubId}/${joueurId}.webp`;
+  return `${clubId}/${joueurId}.webp`.toLowerCase();
 }
 
 function enJoueur(ligne: LigneJoueur): Joueur {

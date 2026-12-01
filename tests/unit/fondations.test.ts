@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { codeDe, ErreurBase, leverSiErreur } from "@/lib/club/erreurs";
 import { lireValeurMesure } from "@/lib/evaluation/formulaire";
+import { cheminPhoto } from "@/lib/joueurs/depot";
 import { dansLaListe, estIdentifiant } from "@/lib/forme";
 
 function formulaire(champs: Record<string, string>): FormData {
@@ -62,5 +63,14 @@ describe("les erreurs de la base, traduites une seule fois", () => {
   it("donne le code d'un souci attrapé, ou « inattendue »", () => {
     expect(codeDe(new ErreurBase("ACCES_REFUSE"))).toBe("ACCES_REFUSE");
     expect(codeDe(new Error("boum"))).toBe("INATTENDUE");
+  });
+});
+
+describe("le chemin d'une photo (revue de sécurité du 30 nov.)", () => {
+  it("est le même, que l'identifiant arrive en minuscules ou en majuscules", () => {
+    const club = "11111111-2222-4333-8444-555555555555";
+    const joueur = "3f2b8c1e-9a4d-4c3b-8e2f-1a2b3c4d5e6f";
+    expect(cheminPhoto(club, joueur.toUpperCase())).toBe(cheminPhoto(club, joueur));
+    expect(cheminPhoto(club, joueur)).toBe(`${club}/${joueur}.webp`);
   });
 });

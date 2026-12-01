@@ -104,7 +104,7 @@ Contraintes tenues par la base :
 - `src/app/joueurs/[id]/` → **E07** sur la vraie base : identité, équipes, consentements,
   « non évalué », modification de tous les champs, et — pour un responsable — les
   dernières lignes d'audit de cette fiche.
-- `src/app/joueurs/nouveau/` → création d'une fiche.
+- ~~`src/app/joueurs/nouveau/` → création d'une fiche.~~ Retirée par D76 : on crée une fiche par la fenêtre de l'Effectif.
 - Sur E07, pour le responsable seul, un bloc **« Compte du joueur »** : lier la fiche au
   compte d'un membre du club, ou l'en détacher. Sans lui, aucun joueur ne pourrait voir
   sa fiche, et T03 ne serait pas vérifiable (étape 5 de la recette).

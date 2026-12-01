@@ -894,3 +894,36 @@ D72 l'ont fait pour la tactique). Sa taille est compensée par la présence reti
   et l'écran à jour, 113 ms pour changer d'onglet (contre 1 075 ms sur le serveur de
   développement, qui compile chaque écran à sa première ouverture).
 
+
+**D76 · 30 nov. 2026 · Audit du code : moins de lignes, mêmes fonctions.** Demande de
+Nassim : auditer le code ligne par ligne, avec autant de sous-agents qu'il le faut, pour
+réduire le nombre de lignes sans rien casser. Six auditeurs ont lu `src/` en entier, puis
+cinq sous-agents ont réduit chacun leur zone, puis un sixième les textes et les styles.
+
+- **Ce qui ne change pas** : chaque écran, chaque texte affiché, chaque droit vérifié par
+  la base, le journal d'audit et les règles de mesure. Le gain vient des copies (champ de
+  formulaire, message « base pas à jour » recopié 29 fois, `leverSiErreur` en 7
+  exemplaires…), du code mort et de 75 textes jamais lus. Fondations communes :
+  `src/lib/forme.ts`, `src/components/Champ.tsx`, `src/components/MessagesEtat.tsx`,
+  `leverSiErreur` et `codeDe` dans `src/lib/club/erreurs.ts`.
+- **Retiré, décidé par Nassim** :
+  - la page `/joueurs/nouveau`, devenue orpheline : on crée un joueur par la fenêtre de
+    fiche de l'Effectif ;
+  - le second chemin pour envoyer ou retirer une photo, en double avec celui de l'Effectif
+    (mêmes contrôles serveur) ;
+  - les replis pour une base où manqueraient les migrations 0008 à 0011 : elles sont
+    toutes jouées. Le message général « base pas à jour » reste.
+- **Gardé, décidé par Nassim** : la maquette `/demo` (40 joueurs inventés). Elle reste
+  joignable par son adresse, sans menu qui y mène.
+- **Bug trouvé et corrigé** : une mesure de sprint ou de détente faite **en vidéo** était
+  toujours refusée. La page n'envoie que `valeurVideo`, et le serveur ne lisait que
+  `valeur`. Une photo dont l'identifiant arriverait en majuscules restait au stockage
+  après la suppression de la fiche ; son chemin est maintenant toujours en minuscules
+  (revue de sécurité).
+- **Écarté** (risque moyen) :
+  - renommer les colonnes dans les requêtes ;
+  - réunir le marquage vidéo et le labo ;
+  - réduire la feuille de match, qu'aucun parcours ne couvre ;
+  - fusionner des textes synonymes.
+- **Piège** : presque aucun fichier n'est formaté par Prettier. `npm run format` sur
+  tout le projet **ajouterait** environ 1 400 lignes ; on ne le lance pas.

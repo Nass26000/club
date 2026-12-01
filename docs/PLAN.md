@@ -4,7 +4,7 @@ Budget : ~11 h/semaine, ~150 h au total, du 30 novembre 2026 au 28 février 2027
 Chaque palier se termine par une recette validée par Nassim (`/recette-palier`).
 Claude met ce fichier à jour à la fin de chaque session.
 
-## Où on en est — 30 novembre 2026
+## Où on en est — 1er décembre 2026
 
 > **À lire en premier si tu reprends le projet.** Tout est commité sur `main`, rien en
 > cours, la base « dev » est à jour. **La V1 n'est pas terminée.** L'application tourne
@@ -30,15 +30,14 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
 | Navigation | menu ☰ (D64) | menu selon le rôle ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
-**558 tests verts (`npm run verify`) et 58 parcours** au 30 novembre. Après D75, on a
-relancé les parcours Entraînement (3, dont un avec un vrai compte joueur), menu,
-effectif et calendrier, en plusieurs passes à cause de la limite d'inscriptions (voir
-plus bas). Tous passent, sauf « mois vide » du calendrier : il a dépassé son délai
-pendant l'inscription freinée par Supabase, alors que la page affichait bien son
-message. Les tests de permissions tournent pour de vrai contre Supabase « dev » ; ceux
-de la 0012 (9) et de la 0011 (7) sont verts depuis qu'elles sont jouées, comme le
-parcours de création d'exercice et la fin du parcours « tactique et consignes »
-(enregistrer, recharger, formation reprise par la composition).
+**584 tests (`npm run verify`) et 60 parcours, tous verts** au 1er décembre, après l'audit
+D76 (le code de `src/` passe de 27 626 à 25 791 lignes, soit −1 835, à fonctions égales).
+Les tests de permissions tournent pour de vrai contre Supabase « dev » ; quatre fichiers
+freinés par la limite d'inscriptions ont été relancés seuls et passent (tactiques 7,
+exercices 9, photos 10, effectif 7). Les captures de l'Effectif à 320, 390, 768, 1280
+et 1440 px sont identiques à celles d'avant, au bandeau « migration 0011 à jouer » près.
+L'audit a trouvé et corrigé un bug : **une mesure vidéo (sprint, détente) était toujours
+refusée** à l'enregistrement.
 
 ### L'état de la base
 
@@ -50,6 +49,19 @@ attend une migration », elle manque ; s'il affiche ses données, elle est là. 
 l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
 
 ### Les règles ajoutées en cours de route
+
+- **Ne jamais lancer `npm run format` sur tout le projet** (D76). Presque aucun fichier
+  n'est formaté par Prettier ; le faire AJOUTERAIT environ 1 400 lignes. On écrit les
+  lignes nouvelles sous 96 caractères, dans le style des voisines.
+- **Avant de recopier un bloc, chercher la fondation commune** (D76) : `Champ`
+  (`src/components/Champ.tsx`), `BasePasAJour` / `MessageErreur` / `ErreurDeLAdresse`
+  (`src/components/MessagesEtat.tsx`), `leverSiErreur` / `codeDe`
+  (`src/lib/club/erreurs.ts`), `estIdentifiant` / `dansLaListe` (`src/lib/forme.ts`),
+  `CadreEcran` / `EnTeteModule` / `RangeeOnglets` (`src/components/EnTeteModule.tsx`).
+- **Les tests de permissions et les parcours ne tournent jamais en même temps** : chacun
+  crée des comptes, et la limite d'inscriptions de Supabase les fait échouer par
+  dépassement de délai (pas par une vraie erreur). On relance un fichier freiné seul,
+  après quelques minutes.
 
 - **Jamais `md:` (ni `sm:`, `lg:`, `xl:`) dans un composant : écrire `large:`** (D73).
   Sur ordinateur, l'application tient dans un écran de 390 px ; `md:` suivait la fenêtre
