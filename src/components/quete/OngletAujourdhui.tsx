@@ -41,6 +41,9 @@ export function OngletAujourdhui({
         <TitrePanneau icone={Compass}>{T.departTitre}</TitrePanneau>
         <p className="mt-1 text-sm text-texte/85">{T.departAide}</p>
         <p className="mt-2 text-xs text-secondaire">{T.departLecture}</p>
+        <p className="mt-2 text-xs text-texte/80" data-test="depart-classement">
+          {T.departClassement}
+        </p>
         <FormulaireTests
           action={actions.commencer}
           identifiant={randomUUID()}

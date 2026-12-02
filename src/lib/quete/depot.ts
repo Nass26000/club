@@ -7,7 +7,11 @@
  */
 
 import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
-import { clientServeur } from "@/lib/supabase/serveur";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
+import { adressesPhotos } from "@/lib/joueurs/depot";
+import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
+
+import type { LigneBrute } from "./classement";
 
 import {
   DEFIS_BONUS,
@@ -189,4 +193,171 @@ export async function effacerMaQuete(clubId: string): Promise<void> {
     const { error } = await supabase.from(table).delete().eq("club_id", clubId);
     leverSiErreur(error);
   }
+}
+
+// ------------------------------------------------------------------ Classement (D80)
+
+/** Cinq minutes : assez pour regarder le classement, pas plus. */
+const DUREE_ADRESSE_PHOTO_CLASSEMENT = 300;
+
+/** Ce que l'onglet « Classement » reçoit, de la base ou de la maquette. */
+export type DonneesClassement = {
+  equipes: readonly { id: string; nom: string }[];
+  /** L'équipe affichée, ou `null` pour tout le club. */
+  equipe: string | null;
+  lignes: readonly LigneBrute[];
+  /** Les adresses signées des photos visibles, par fiche. */
+  photos: ReadonlyMap<string, string>;
+  /** Mon choix d'apparaître nommé ; `null` pour le staff, ou sans profil de quête. */
+  moiVisible: boolean | null;
+};
+
+export type LectureClassement =
+  | { etat: "base-pas-a-jour" }
+  | { etat: "pret"; donnees: DonneesClassement };
+
+type LigneClassementBase = {
+  est_moi: boolean;
+  visible: boolean;
+  joueur_id: string | null;
+  prenom: string | null;
+  nom: string | null;
+  photo_le: string | null;
+  points: number;
+  points_semaine: number;
+  serie: number;
+  validees: number;
+  palier: number;
+};
+
+function colonneAbsente(erreur: { code?: string } | null): boolean {
+  return erreur?.code === "42703" || erreur?.code === "PGRST204";
+}
+
+/** Les équipes où je suis rattaché aujourd'hui (pour un joueur), la plus récente d'abord. */
+async function mesEquipes(clubId: string): Promise<string[]> {
+  const moi = (await personneConnectee())?.id;
+  if (moi === undefined) return [];
+  const supabase = await clientServeur();
+  const { data: fiches } = await supabase
+    .from("joueurs")
+    .select("id")
+    .eq("club_id", clubId)
+    .eq("user_id", moi)
+    .is("archive_le", null)
+    .returns<{ id: string }[]>();
+  const fiche = fiches?.[0];
+  if (fiche === undefined) return [];
+  const aujourdhui = aujourdhuiAParis();
+  const { data } = await supabase
+    .from("joueurs_equipes")
+    .select("equipe_id, depuis, jusqu")
+    .eq("joueur_id", fiche.id)
+    .lte("depuis", aujourdhui)
+    .order("depuis", { ascending: false })
+    .returns<{ equipe_id: string; depuis: string; jusqu: string | null }[]>();
+  return (data ?? [])
+    .filter((ligne) => ligne.jusqu === null || ligne.jusqu >= aujourdhui)
+    .map((ligne) => ligne.equipe_id);
+}
+
+/** Les équipes que le staff connecté encadre, d'après la base. */
+async function equipesEncadrees(equipes: readonly { id: string }[]): Promise<string[]> {
+  const supabase = await clientServeur();
+  const reponses = await Promise.all(
+    equipes.map((equipe) => supabase.rpc("voit_l_equipe", { p_equipe: equipe.id }))
+  );
+  return equipes.filter((_, index) => reponses[index]?.data === true).map((equipe) => equipe.id);
+}
+
+/**
+ * Le classement d'une équipe (ou du club), lu par la fonction `classement_quete`
+ * (migration 0014) avec les droits de la personne connectée. Les photos sont
+ * signées de même : la base ne signe que celles qu'on a le droit de voir.
+ * `equipeDemandee` : `"club"`, l'identifiant d'une équipe, ou rien (par défaut :
+ * l'équipe du joueur, ou la première du club pour le staff).
+ */
+export async function lireClassement(
+  clubId: string,
+  equipeDemandee: string | undefined,
+  estJoueur: boolean
+): Promise<LectureClassement> {
+  const supabase = await clientServeur();
+  const { data: equipes, error: erreurEquipes } = await supabase
+    .from("equipes")
+    .select("id, nom")
+    .eq("club_id", clubId)
+    // Les seniors avant la réserve : « seniors_r3 » vient après « reserve ».
+    .order("categorie", { ascending: false })
+    .returns<{ id: string; nom: string }[]>();
+  leverSiErreur(erreurEquipes);
+  // Un joueur voit ses équipes ; le staff, celles qu'il encadre (toutes pour le
+  // responsable). La base décide (`voit_l_equipe`), l'écran ne fait que suivre.
+  const miennes = estJoueur ? await mesEquipes(clubId) : await equipesEncadrees(equipes ?? []);
+  const proposees = (equipes ?? []).filter((equipe) => miennes.includes(equipe.id));
+  const parDefaut = miennes.find((id) => proposees.some((equipe) => equipe.id === id)) ?? null;
+  const equipe =
+    equipeDemandee === "club"
+      ? null
+      : proposees.some((choix) => choix.id === equipeDemandee)
+        ? (equipeDemandee ?? null)
+        : parDefaut;
+
+  const { data, error } = await supabase.rpc("classement_quete", { p_club: clubId, p_equipe: equipe });
+  if (tableAbsente(error)) return { etat: "base-pas-a-jour" };
+  leverSiErreur(error);
+
+  let moiVisible: boolean | null = null;
+  if (estJoueur) {
+    const profil = await supabase
+      .from("quete_profils")
+      .select("visible_classement")
+      .eq("club_id", clubId)
+      .returns<{ visible_classement: boolean }[]>();
+    if (tableAbsente(profil.error) || colonneAbsente(profil.error)) return { etat: "base-pas-a-jour" };
+    leverSiErreur(profil.error);
+    moiVisible = profil.data?.[0]?.visible_classement ?? null;
+  }
+
+  const lignes: LigneBrute[] = ((data ?? []) as LigneClassementBase[]).map((ligne) => ({
+    estMoi: ligne.est_moi,
+    visible: ligne.visible,
+    joueurId: ligne.joueur_id,
+    prenom: ligne.prenom,
+    nom: ligne.nom,
+    photoLe: ligne.photo_le,
+    totaux: {
+      points: ligne.points,
+      semaine: ligne.points_semaine,
+      serie: ligne.serie,
+      validees: ligne.validees,
+      palier: ligne.palier,
+    },
+  }));
+  // Des adresses courtes : après un retour à l'anonymat, une adresse déjà donnée
+  // ne sert plus longtemps.
+  const photos = await adressesPhotos(
+    lignes.flatMap((ligne) =>
+      ligne.joueurId === null ? [] : [{ id: ligne.joueurId, clubId, photoLe: ligne.photoLe }]
+    ),
+    DUREE_ADRESSE_PHOTO_CLASSEMENT
+  );
+
+  return {
+    etat: "pret",
+    donnees: { equipes: proposees, equipe, lignes, photos, moiVisible },
+  };
+}
+
+/** Apparaître (ou non) avec mon nom et ma photo dans le classement. */
+export async function changerVisibilite(clubId: string, visible: boolean): Promise<void> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("quete_profils")
+    .update({ visible_classement: visible })
+    .eq("club_id", clubId)
+    .select("club_id");
+  leverSiErreur(error);
+  // Une écriture refusée par la RLS ne lève rien : elle touche zéro ligne (D60).
+  if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
 }

@@ -5,18 +5,19 @@ import { redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
-import { type ParametresQuete, QueteVue } from "@/components/quete/QueteVue";
+import { ongletAffiche, ongletsDisponibles, type ParametresQuete, QueteVue } from "@/components/quete/QueteVue";
 import { lireClubActif } from "@/lib/club/session";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import {
   annulerUneJournee,
+  changerMaVisibilite,
   commencerLaQuete,
   effacerMaQueteAction,
   poserUnRepos,
   refaireLeTest,
   validerLaQuete,
 } from "@/lib/quete/actions";
-import { lireQuete, type LectureQuete } from "@/lib/quete/depot";
+import { type LectureClassement, lireClassement, lireQuete, type LectureQuete } from "@/lib/quete/depot";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -26,8 +27,9 @@ export const dynamic = "force-dynamic";
 /**
  * XI Quête (D79) sur la vraie base.
  * - Le JOUEUR y suit sa quête : ses lignes sont à lui seul (RLS, migration 0013).
- * - Le STAFF n'y voit que les 100 exercices et le guide : la page ne lit même
- *   pas les tables de quête pour lui, et la base ne lui rendrait rien.
+ * - Le STAFF y voit le classement (des totaux, jamais une journée, D80), les
+ *   exercices et le guide : la page ne lit pas les tables de quête pour lui, et
+ *   la base ne lui rendrait rien.
  */
 export default async function PageQuete({
   searchParams,
@@ -48,14 +50,33 @@ export default async function PageQuete({
   }
   if (clubId === null) redirect("/accueil");
 
-  if (contexte.active?.role !== "joueur") {
-    return <QueteVue base="/quete" parametres={parametres} joueur={null} />;
+  const estJoueur = contexte.active?.role === "joueur";
+  // Le classement n'est lu que si son onglet est affiché (D80).
+  const lireLeClassement = async (): Promise<LectureClassement | null> =>
+    ongletAffiche(parametres.onglet, ongletsDisponibles(estJoueur, false)) === "classement"
+      ? lireClassement(clubId, parametres.equipe, estJoueur)
+      : null;
+
+  if (!estJoueur) {
+    let classementStaff: LectureClassement | null;
+    try {
+      classementStaff = await lireLeClassement();
+    } catch (souci) {
+      return (
+        <Cadre>
+          <MessageErreur souci={souci} />
+        </Cadre>
+      );
+    }
+    return <QueteVue base="/quete" parametres={parametres} joueur={null} classement={classementStaff} />;
   }
 
   // On lit TOUT avant de composer : un `try` autour du JSX n'attrape rien.
   let lecture: LectureQuete;
+  let classement: LectureClassement | null = null;
   try {
     lecture = await lireQuete(clubId);
+    if (lecture.etat === "pret") classement = await lireLeClassement();
   } catch (souci) {
     return (
       <Cadre>
@@ -85,6 +106,7 @@ export default async function PageQuete({
     <QueteVue
       base="/quete"
       parametres={parametres}
+      classement={classement}
       avant={lecture.donnees.profil === null ? <LienExemple /> : null}
       joueur={{
         donnees: lecture.donnees,
@@ -96,6 +118,7 @@ export default async function PageQuete({
           commencer: commencerLaQuete,
           refaireTest: refaireLeTest,
           effacer: effacerMaQueteAction,
+          visibilite: changerMaVisibilite,
         },
       }}
     />

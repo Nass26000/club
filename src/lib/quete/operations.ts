@@ -30,6 +30,8 @@ export type MagasinQuete = {
   supprimerJournee(id: string): Promise<void>;
   /** Tout effacer : journées, tests, profil (RGPD). */
   effacerTout(): Promise<void>;
+  /** Apparaître (ou non) avec son nom et sa photo dans le classement (D80). */
+  changerVisibilite(visible: boolean): Promise<void>;
 };
 
 export type IssueQuete =
@@ -39,6 +41,8 @@ export type IssueQuete =
   | "commence"
   | "test"
   | "efface"
+  | "visible"
+  | "masque"
   | "deja-validee"
   | "repos-deja-pris"
   | "repos-hors-fenetre"
@@ -178,4 +182,20 @@ export async function effacerTout(
   if (formulaire.get("confirmation") !== "oui") return "annule";
   await magasin.effacerTout();
   return "efface";
+}
+
+/**
+ * Apparaître dans le classement avec son nom et sa photo, ou redevenir anonyme
+ * (D80). Il faut avoir commencé sa quête : on ne classe pas qui ne joue pas.
+ */
+export async function changerVisibilite(
+  magasin: MagasinQuete,
+  formulaire: FormData
+): Promise<IssueQuete> {
+  const donnees = await magasin.lire();
+  if (donnees === null) return "base-pas-a-jour";
+  if (donnees.profil === null) return "annule";
+  const visible = formulaire.get("visible") === "oui";
+  await magasin.changerVisibilite(visible);
+  return visible ? "visible" : "masque";
 }

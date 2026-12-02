@@ -11,7 +11,8 @@
  * la quête du jour : le visiteur peut la valider (en mémoire, jusqu'au redémarrage).
  */
 
-import { ajouterJours, etatQuete, jourDeSemaine } from "@/lib/quete/calculs";
+import { ajouterJours, etatQuete, type JourResume, jourDeSemaine, resumer } from "@/lib/quete/calculs";
+import { type LigneBrute, totauxDe } from "@/lib/quete/classement";
 import { numerosDeLaQuete, queteDuJour } from "@/lib/quete/generateur";
 import type { DonneesQuete, JourneeQuete, TestQuete } from "@/lib/quete/types";
 
@@ -73,4 +74,75 @@ export function fabriquerQueteDemo(aujourdhui: string): DonneesQuete {
     jour = ajouterJours(jour, segment.trou);
   }
   return { ...donnees, journees };
+}
+
+// ------------------------------------------------------------------ Classement (D80)
+
+/** Un nombre entre 0 et 1, tiré d'un texte : la maquette est la même à chaque visite. */
+function hasard(texte: string): number {
+  let valeur = 2166136261;
+  for (const caractere of texte) {
+    valeur ^= caractere.charCodeAt(0);
+    valeur = Math.imul(valeur, 16777619);
+  }
+  return (valeur >>> 0) / 4294967296;
+}
+
+/**
+ * Les coéquipiers fictifs du classement : chacun a commencé il y a 20 à 70 jours,
+ * à un palier de 1 à 4, et valide entre la moitié et presque tous ses jours.
+ * Un sur six a choisi de ne pas apparaître nommé : il garde sa place, anonyme.
+ */
+export function fabriquerClassementDemo(
+  aujourdhui: string,
+  joueurs: readonly { id: string; prenom: string; nom: string; equipeId: string }[],
+  moi: { donnees: DonneesQuete; visible: boolean; equipeId: string },
+  equipe: string | null
+): LigneBrute[] {
+  const coequipiers = joueurs
+    .filter((joueur) => equipe === null || joueur.equipeId === equipe)
+    .map((joueur, index): LigneBrute => {
+      const anciennete = 20 + Math.floor(hasard(`${joueur.id}-debut`) * 50);
+      const debut = ajouterJours(aujourdhui, -anciennete);
+      const assiduite = 0.5 + hasard(`${joueur.id}-assiduite`) * 0.47;
+      const journees: JourResume[] = [];
+      for (let jour = debut; jour < aujourdhui; jour = ajouterJours(jour, 1)) {
+        if (jourDeSemaine(jour) === 7) {
+          journees.push({ jour, statut: "repos", sommeXp: 0, defis: [] });
+        } else if (hasard(`${joueur.id}-${jour}`) < assiduite) {
+          const somme = 80 + Math.floor(hasard(`${joueur.id}-${jour}-xp`) * 80);
+          journees.push({ jour, statut: "validee", sommeXp: somme, defis: [] });
+        }
+      }
+      const visible = index % 6 !== 2;
+      return {
+        estMoi: false,
+        visible,
+        joueurId: visible ? joueur.id : null,
+        prenom: visible ? joueur.prenom : null,
+        nom: visible ? joueur.nom : null,
+        photoLe: null,
+        totaux: totauxDe(
+          { palierDepart: 1 + Math.floor(hasard(`${joueur.id}-palier`) * 4), commenceLe: debut },
+          journees,
+          aujourdhui
+        ),
+      };
+    });
+
+  if (equipe !== null && equipe !== moi.equipeId) return coequipiers;
+  const profil = moi.donnees.profil;
+  if (profil === null) return coequipiers;
+  return [
+    ...coequipiers,
+    {
+      estMoi: true,
+      visible: moi.visible,
+      joueurId: null,
+      prenom: "Amine",
+      nom: "Kaci",
+      photoLe: null,
+      totaux: totauxDe(profil, moi.donnees.journees.map(resumer), aujourdhui),
+    },
+  ];
 }

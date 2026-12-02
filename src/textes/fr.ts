@@ -1564,11 +1564,13 @@ export const textes = {
     sousTitreStaff: "Les 100 exercices du protocole de montée en niveau, à faire chez soi",
     accroche: "100 exercices sans matériel · 10 paliers · 6 rangs, de E à S · 15 à 40 min par jour",
     navigation: "Rubriques de XI Quête",
-    prive: "Ce que tu fais ici reste à toi : ni le coach ni le club ne le voient.",
+    prive:
+      "Tes journées et tes tests restent à toi. Seuls tes totaux (points, points de la semaine, rang, série, quêtes validées) entrent dans le classement, avec ton nom et ta photo seulement si tu l'acceptes.",
     priveStaff:
-      "Chaque joueur suit sa quête dans son propre espace : ce qu'il fait reste privé, le staff ne le voit pas. Ici, les exercices et le guide du protocole.",
+      "Chaque joueur suit sa quête dans son propre espace : ses journées et ses tests restent privés. Ici, le classement (les totaux de chacun, nommés s'il l'accepte), les exercices et le guide du protocole.",
     onglets: {
       aujourdhui: "Aujourd'hui",
+      classement: "Classement",
       progression: "Progression",
       exercices: "Exercices",
       guide: "Guide",
@@ -1661,7 +1663,7 @@ export const textes = {
     enregistre: "C'est enregistré.",
     effacerTitre: "Effacer toutes mes données de quête",
     effacerAide:
-      "Ton profil, tes tests et toutes tes journées dans ce club sont effacés pour de bon : ta série, ton XP et ton rang repartent de zéro. Personne d'autre n'y a accès, ni ne peut le faire à ta place.",
+      "Ton profil, tes tests et toutes tes journées dans ce club sont effacés pour de bon : ta série, ton XP et ton rang repartent de zéro, et tu quittes le classement. Personne d'autre que toi ne peut le faire.",
     effacerConfirmer: "Oui, tout effacer",
     effaceFait: "Tes données de quête sont effacées.",
     demoNeRienSaisir:
@@ -1720,6 +1722,8 @@ export const textes = {
     departTitre: "Trouver ton palier de départ",
     departAide:
       "Six tests, en une fois, avec un échauffement complet et une récupération complète entre chacun. Commencer trop bas ennuie, commencer trop haut décourage.",
+    departClassement:
+      "En commençant, tu entres dans le classement de ton équipe et du club : tes totaux (points, points de la semaine, rang, série, quêtes validées) y figurent, anonymes tant que tu n'acceptes pas d'y apparaître avec ton nom et ta photo (onglet Classement). Tes journées et tes tests restent à toi.",
     departLecture:
       "Le palier retenu est le palier médian de tes six résultats, moins un cran : mieux vaut démarrer un palier trop bas et enchaîner dix validations propres.",
     departCalculer: "Calculer mon palier et commencer",
@@ -2067,6 +2071,50 @@ export const textes = {
       neRemplacePas:
         "C'est un travail physique à faire chez soi. Il ne remplace ni le travail avec ballon, ni les entraînements collectifs, ni l'avis d'un professionnel de santé. Une douleur qui dure plus de quelques jours, ou qui revient à chaque fois, mérite la visite d'un kinésithérapeute ou d'un médecin du sport. Le travail technique reste la base du football : le protocole construit le corps qui porte cette technique pendant quatre-vingt-dix minutes, il ne la crée pas.",
       fin: "Tout commence par une série de dix. Le reste n'est qu'une suite de journées validées.",
+    },
+    classement: {
+      titre: "Classement",
+      aide: "Les points se recalculent à chaque affichage, à partir des quêtes validées.",
+      perimetre: "Périmètre",
+      toutLeClub: "Tout le club",
+      categorie: "Catégorie",
+      categories: {
+        points: "Points",
+        semaine: "Points de la semaine",
+        serie: "Série",
+        validees: "Quêtes validées",
+      },
+      aidesCategories: {
+        points: "Toute l'XP gagnée depuis le début de la quête.",
+        semaine: "L'XP gagnée depuis lundi : tout le monde repart à zéro chaque semaine.",
+        serie: "Les jours d'affilée en cours : la régularité bat l'intensité.",
+        validees: "Toutes les quêtes validées depuis le début.",
+      },
+      pts: "pts",
+      jour: "jour",
+      jours: "jours",
+      quete: "quête",
+      quetes: "quêtes",
+      exAequo: "ex æquo",
+      masque: "Joueur masqué",
+      toi: "toi",
+      toiAnonyme: "anonyme pour les autres",
+      rang: "Rang",
+      vide: "Personne n'a encore commencé sa quête dans ce groupe.",
+      sansEquipe:
+        "Ta fiche n'est rattachée à aucune équipe aujourd'hui : seul le classement du club est proposé.",
+      visibiliteTitre: "Apparaître avec mon nom et ma photo",
+      visibiliteAide:
+        "Si tu acceptes, ton prénom, ton nom et la photo de ta fiche s'affichent à côté de ton rang et de tes points, pour tous les joueurs et tout le staff de ton club, autres équipes comprises. Sinon, tu restes classé, avec tes totaux (points, rang, série, quêtes validées), mais anonyme. Dans une petite équipe, des totaux peuvent suffire à reconnaître quelqu'un. Tu changes d'avis quand tu veux.",
+      visibiliteOui: "Apparaître avec mon nom",
+      visibiliteNon: "Redevenir anonyme",
+      visibiliteEtatOui: "Tu apparais avec ton nom et ta photo.",
+      visibiliteEtatNon: "Tu apparais anonyme.",
+      commencerAvant: "Commence ta quête (onglet Aujourd'hui) pour entrer dans le classement.",
+      staffAide:
+        "Le classement montre les totaux de chaque joueur : points, points de la semaine, rang, série, quêtes validées. Jamais ses journées, ni ses tests ; son nom et sa photo seulement s'il l'a accepté.",
+      visibleFait: "Tu apparais maintenant avec ton nom et ta photo.",
+      masqueFait: "Tu apparais maintenant anonyme dans le classement.",
     },
     // --- Erreurs
     erreurs: {

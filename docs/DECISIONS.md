@@ -1064,3 +1064,44 @@ missions/XP ») et fait une exception à « aucune note globale », sur demande 
     effet pour le club pilote (seniors), à reprendre si des mineurs arrivent.
   - Un compte à la fois responsable et joueur du même club passe la règle « joueur » mais
     ne lit que ses propres lignes ; l'écran l'ouvre en responsable (D74), donc sans quête.
+
+**D80 · 2 déc. 2026 · XI Quête : un classement, à côté de « Aujourd'hui ».** Demande de
+Nassim : la place, le nom et le prénom, la miniature de la photo de la fiche, le rang et
+les points, avec les catégories les plus pertinentes. **Complète D79** (qui disait « visible
+du joueur seul ») et réalise, pour XI Quête, l'esprit de D63 (classement nominatif).
+Spec : `docs/specs/quete.md`, section Classement.
+
+- **Le coût, dit en deux phrases** : les totaux d'un joueur (points, rang, série, quêtes
+  validées) deviennent visibles de son équipe, de son club et du staff, et son nom et sa
+  photo s'il l'accepte. Il faut une migration de plus (0014), une relecture de sécurité,
+  et l'élargissement de la lecture des photos aux membres du club pour qui a accepté.
+- **Consentement (réponse de Nassim)** : chacun choisit d'apparaître avec son nom et sa
+  photo (non par défaut, révocable à tout moment). Celui qui refuse **reste classé, avec
+  ses points, mais anonyme** (« Joueur masqué », une silhouette) : le premier ne se fait
+  jamais doubler par quelqu'un d'invisible. Aucun nom, photo ni identifiant d'un masqué
+  ne quitte la base.
+- **Périmètre (réponse de Nassim)** : par défaut l'équipe du joueur ; « Tout le club » en
+  option. **Staff** : le coach et le responsable voient le classement, jamais les journées
+  ni les tests.
+- **Catégories (choix de Claude)** : Points (l'XP totale), Points de la semaine (depuis
+  lundi : tout le monde repart à zéro chaque semaine), Série (jours d'affilée, la
+  régularité) et Quêtes validées. Égalité : même place, la suivante saute (1, 2, 2, 4).
+- **Rien n'est stocké de ce qui se calcule, et rien de plus que des totaux ne sort de la
+  base** : `quete_totaux` (0014) rejoue les journées dans la base, avec la règle de
+  `rejouer` écrite à l'identique (calcul en double précision, arrondi de `Math.round`) ;
+  `classement_quete` ne rend que points, points de la semaine, série, quêtes validées et
+  palier. Vérifié : 60 historiques tirés au hasard donnent les mêmes chiffres des deux
+  côtés (`tests/unit/quete-concordance.test.ts`, à relancer sur un Postgres local avec
+  `QUETE_CONCORDANCE_PSQL`), et un test de droits compare la base à l'application. L'XP des 100 exercices
+  est écrite en base et vérifiée contre le catalogue (même règle à deux endroits, D53/D58).
+- **Après la relecture de sécurité** (deux points bloquants, corrigés) : la première
+  version envoyait l'historique jour par jour de chacun (le calcul se faisait dans
+  l'application) ; elle rend désormais des totaux. Les lignes sortent dans un ordre tiré
+  au hasard, et l'écran départage sans s'appuyer sur cet ordre : leur ordre ne trahit
+  plus un joueur masqué. La photo n'est lisible par le club que tant que le joueur
+  figure au classement (joueur actif, rattaché, fiche non archivée) ; le consentement se
+  retire toujours, même après le départ du club ; les adresses de photo du classement
+  durent cinq minutes ; les textes d'information disent ce qui est montré, à qui, et
+  qu'en commençant la quête on entre dans le classement, anonyme.
+- On ne classe que ceux qui ont commencé leur quête, dont la fiche est reliée au compte
+  et rattachée aujourd'hui à une équipe.

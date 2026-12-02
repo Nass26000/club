@@ -49,9 +49,11 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   qualité et une note générale, **saisies** par le staff (datées, signées, historisées),
   jamais calculées depuis les mesures. Note générale : gestion d'équipe et pop-up sportive
   seulement, jamais dans la liste ni la fenêtre de modification.
-  **Module XI Quête (D79), demandé par Nassim** : XP, paliers et rangs E à S y comptent
-  les jours de travail faits (jamais une note du joueur), recalculés à la volée, visibles
-  du joueur seul ; les six axes en barres, jamais en radar.
+  **Module XI Quête (D79, D80), demandé par Nassim** : XP, paliers et rangs E à S y
+  comptent les jours de travail faits (jamais une note du joueur), recalculés à la volée ;
+  le détail (journées, tests) est visible du joueur seul, ses totaux entrent dans le
+  classement de son équipe et de son club, avec son nom et sa photo seulement s'il
+  l'accepte ; les six axes en barres, jamais en radar.
 - Progrès déclaré seulement si l'écart dépasse 2 × l'erreur type du protocole, sinon
   « incertain » (orange). Jamais de comparaison entre deux versions d'un protocole.
 - Rangs : calculés à la volée (vues SQL ou fonctions), jamais stockés.

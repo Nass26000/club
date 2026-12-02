@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 
 import { BandeauDemo } from "@/components/BandeauDemo";
-import { type ParametresQuete, QueteVue } from "@/components/quete/QueteVue";
-import { lireQueteDemo } from "@/lib/donnees/depot";
+import { ongletAffiche, ongletsDisponibles, type ParametresQuete, QueteVue } from "@/components/quete/QueteVue";
+import { lireClassementDemo, lireQueteDemo } from "@/lib/donnees/depot";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { textes } from "@/textes/fr";
 
 import {
   annulerUneJourneeDemo,
+  changerMaVisibiliteDemo,
   commencerLaQueteDemo,
   effacerLaQueteDemo,
   poserUnReposDemo,
@@ -30,10 +31,15 @@ export default async function PageQueteDemo({
 }) {
   const parametres = await searchParams;
   const donnees = await lireQueteDemo();
+  const classement =
+    ongletAffiche(parametres.onglet, ongletsDisponibles(true, false)) === "classement"
+      ? { etat: "pret" as const, donnees: await lireClassementDemo(parametres.equipe) }
+      : null;
   return (
     <QueteVue
       base="/demo/quete"
       parametres={parametres}
+      classement={classement}
       avant={
         <>
           <BandeauDemo />
@@ -52,6 +58,7 @@ export default async function PageQueteDemo({
           commencer: commencerLaQueteDemo,
           refaireTest: refaireLeTestDemo,
           effacer: effacerLaQueteDemo,
+          visibilite: changerMaVisibiliteDemo,
         },
       }}
     />

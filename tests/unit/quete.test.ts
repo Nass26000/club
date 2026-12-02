@@ -370,6 +370,7 @@ describe("les opérations (le serveur ne croit pas le téléphone)", () => {
       effacerTout: async () => {
         donnees = { profil: null, journees: [], tests: [] };
       },
+      changerVisibilite: async () => {},
     };
     return { magasin, lire: () => donnees };
   }

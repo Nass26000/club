@@ -427,7 +427,8 @@ async function daterPhoto(joueurId: string, quand: string | null): Promise<void>
  * l'écran affiche les initiales.
  */
 export async function adressesPhotos(
-  joueurs: readonly Pick<Joueur, "id" | "clubId" | "photoLe">[]
+  joueurs: readonly Pick<Joueur, "id" | "clubId" | "photoLe">[],
+  dureeSecondes = 3600
 ): Promise<Map<string, string>> {
   const avecPhoto = joueurs.filter((joueur) => joueur.photoLe !== null);
   if (avecPhoto.length === 0) return new Map();
@@ -437,7 +438,7 @@ export async function adressesPhotos(
       .from(COMPARTIMENT_PHOTOS)
       .createSignedUrls(
         avecPhoto.map((joueur) => cheminPhoto(joueur.clubId, joueur.id)),
-        3600
+        dureeSecondes
       );
     const adresses = new Map<string, string>();
     for (const [index, ligne] of (data ?? []).entries()) {

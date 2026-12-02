@@ -1,27 +1,51 @@
-import { BookOpen, Dumbbell, Lock, Swords, TrendingUp } from "lucide-react";
+import { BookOpen, Dumbbell, Lock, Swords, TrendingUp, Trophy } from "lucide-react";
 
 import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule";
+import { BasePasAJour } from "@/components/MessagesEtat";
 import { dansLaListe } from "@/lib/forme";
 import { etatQuete } from "@/lib/quete/calculs";
+import { type CategorieClassement, estCategorieClassement } from "@/lib/quete/classement";
+import type { LectureClassement } from "@/lib/quete/depot";
 import type { IssueQuete } from "@/lib/quete/operations";
 import { type DonneesQuete, RANGS_QUETE, type RangQuete, SECTIONS_CLES, type SectionCle } from "@/lib/quete/types";
 import { textes } from "@/textes/fr";
 
 import { CarteRang } from "./CarteRang";
 import { OngletAujourdhui } from "./OngletAujourdhui";
+import { OngletClassement } from "./OngletClassement";
 import { OngletExercices } from "./OngletExercices";
 import { OngletGuide } from "./OngletGuide";
 import { OngletProgression } from "./OngletProgression";
 
 const T = textes.quete;
 
-export const ONGLETS_QUETE = ["aujourdhui", "progression", "exercices", "guide"] as const;
+export const ONGLETS_QUETE = ["aujourdhui", "classement", "progression", "exercices", "guide"] as const;
 export type OngletQuete = (typeof ONGLETS_QUETE)[number];
 export const estOngletQuete = dansLaListe(ONGLETS_QUETE);
 export const estSectionQuete = dansLaListe(SECTIONS_CLES);
 export const estRangQuete = dansLaListe(RANGS_QUETE);
 
-const ICONES = { aujourdhui: Swords, progression: TrendingUp, exercices: Dumbbell, guide: BookOpen };
+const ICONES = {
+  aujourdhui: Swords,
+  classement: Trophy,
+  progression: TrendingUp,
+  exercices: Dumbbell,
+  guide: BookOpen,
+};
+
+/** Les onglets proposés : tous au joueur ; classement, exercices et guide au staff (D80). */
+export function ongletsDisponibles(estJoueur: boolean, attente: boolean): readonly OngletQuete[] {
+  if (estJoueur) return ONGLETS_QUETE;
+  return attente ? ["exercices", "guide"] : ["classement", "exercices", "guide"];
+}
+
+/** L'onglet affiché : celui demandé s'il est proposé, sinon le premier. */
+export function ongletAffiche(
+  demande: string | undefined,
+  disponibles: readonly OngletQuete[]
+): OngletQuete {
+  return estOngletQuete(demande) && disponibles.includes(demande) ? demande : (disponibles[0] ?? "exercices");
+}
 
 export type ActionsQuete = {
   valider: (formulaire: FormData) => Promise<void>;
@@ -31,6 +55,8 @@ export type ActionsQuete = {
   refaireTest: (formulaire: FormData) => Promise<void>;
   /** Tout effacer, sur demande (RGPD). */
   effacer: (formulaire: FormData) => Promise<void>;
+  /** Apparaître (ou non) avec son nom et sa photo dans le classement (D80). */
+  visibilite: (formulaire: FormData) => Promise<void>;
 };
 
 export type ParametresQuete = {
@@ -38,6 +64,8 @@ export type ParametresQuete = {
   section?: string;
   rang?: string;
   reprise?: string;
+  equipe?: string;
+  categorie?: string;
   issue?: string;
   erreur?: string;
 };
@@ -48,6 +76,8 @@ const MESSAGES_ISSUE: Partial<Record<IssueQuete, { texte: string; erreur: boolea
   commence: { texte: T.enregistre, erreur: false },
   test: { texte: T.enregistre, erreur: false },
   efface: { texte: T.effaceFait, erreur: false },
+  visible: { texte: T.classement.visibleFait, erreur: false },
+  masque: { texte: T.classement.masqueFait, erreur: false },
   "deja-validee": { texte: T.erreurs.dejaValidee, erreur: true },
   "repos-deja-pris": { texte: T.erreurs.reposDejaPris, erreur: true },
   "repos-hors-fenetre": { texte: T.erreurs.reposHorsFenetre, erreur: true },
@@ -66,6 +96,7 @@ export function QueteVue({
   base,
   avant,
   attente = false,
+  classement = null,
 }: {
   joueur: {
     donnees: DonneesQuete;
@@ -78,11 +109,14 @@ export function QueteVue({
   avant?: React.ReactNode;
   /** Un joueur dont la quête attend la migration 0013 : exercices et guide seulement. */
   attente?: boolean;
+  /** Le classement, lu seulement quand son onglet est affiché (D80). */
+  classement?: LectureClassement | null;
 }) {
-  const disponibles: readonly OngletQuete[] =
-    joueur === null ? ["exercices", "guide"] : ONGLETS_QUETE;
-  const demande = estOngletQuete(parametres.onglet) ? parametres.onglet : disponibles[0];
-  const actif: OngletQuete = demande !== undefined && disponibles.includes(demande) ? demande : "exercices";
+  const disponibles = ongletsDisponibles(joueur !== null, attente);
+  const actif = ongletAffiche(parametres.onglet, disponibles);
+  const categorie: CategorieClassement = estCategorieClassement(parametres.categorie)
+    ? parametres.categorie
+    : "points";
   const onglets: Onglet[] = disponibles.map((cle) => ({
     libelle: T.onglets[cle],
     href: `${base}?onglet=${cle}`,
@@ -148,6 +182,18 @@ export function QueteVue({
             base={base}
             repriseAcceptee={parametres.reprise === "oui"}
           />
+        ) : null}
+        {actif === "classement" && classement !== null ? (
+          classement.etat === "base-pas-a-jour" ? (
+            <BasePasAJour />
+          ) : (
+            <OngletClassement
+              donnees={classement.donnees}
+              categorie={categorie}
+              base={base}
+              actionVisibilite={joueur === null ? null : joueur.actions.visibilite}
+            />
+          )
         ) : null}
         {actif === "progression" && joueur !== null && etat !== null ? (
           <OngletProgression

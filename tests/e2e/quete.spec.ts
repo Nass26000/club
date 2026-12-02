@@ -84,6 +84,38 @@ test.describe("XI Quête (maquette D79)", () => {
   });
 });
 
+test.describe("XI Quête : le classement (maquette D80)", () => {
+  test("classe l'équipe, garde les masqués à leur place et laisse le joueur choisir", async ({ page }) => {
+    await page.goto("/demo/quete?onglet=classement&equipe=eq-seniors&categorie=points");
+    await expect(page.getByTestId("classement-quete")).toBeVisible();
+    const lignes = page.locator('[data-test="classement-quete"] ol > li');
+    expect(await lignes.count()).toBeGreaterThan(5);
+    await expect(page.getByTestId("ligne-masquee").first()).toContainText("Joueur masqué");
+    await expect(page.getByTestId("ligne-masquee").first().getByTestId("silhouette")).toBeVisible();
+    await expect(page.getByTestId("ligne-moi")).toHaveCount(1);
+    await expect(page.getByTestId("place").first()).toHaveText("1");
+
+    // Les catégories changent la valeur affichée ; tout le club allonge la liste.
+    await page.getByTestId("categorie-serie").click();
+    await expect(page.getByTestId("valeur-classee").first()).toContainText(/jour/u);
+    const dansLEquipe = await lignes.count();
+    await page.getByTestId("perimetre-club").click();
+    await expect(lignes).not.toHaveCount(dansLEquipe);
+
+    // Le joueur fictif choisit d'apparaître avec son nom, puis redevient anonyme.
+    await page.goto("/demo/quete?onglet=classement");
+    if ((await page.getByTestId("etat-visibilite").innerText()).includes("anonyme")) {
+      await page.getByTestId("changer-visibilite").click();
+    }
+    await expect(page.getByTestId("etat-visibilite")).toContainText("ton nom");
+    await expect(page.getByTestId("ligne-moi")).not.toContainText("anonyme");
+    await page.getByTestId("changer-visibilite").click();
+    await expect(page.getByTestId("etat-visibilite")).toContainText("anonyme");
+    await expect(page.getByTestId("ligne-moi")).toContainText("anonyme pour les autres");
+    await expect(page.locator("main")).not.toContainText(/\/\s*100|séance/u);
+  });
+});
+
 /**
  * XI Quête sur la vraie base (migration 0013) : un joueur invité fait son test
  * d'entrée, valide sa première quête, puis efface ses données (RGPD). Le
@@ -142,9 +174,10 @@ test.describe("XI Quête (vraie base, D79)", () => {
     await expect(joueur.getByTestId("xp-gagnee")).toContainText(xpAnnoncee);
     await expect(joueur.getByTestId("serie")).toHaveText("1 jour");
 
-    // Le responsable du club : les exercices et le guide, jamais la quête du joueur.
+    // Le responsable du club : le classement, les exercices et le guide, jamais la quête du joueur.
     await page.goto("/quete?onglet=aujourdhui");
     await expect(page.getByTestId("quete-staff")).toBeVisible();
+    await expect(page.getByTestId("classement-staff").or(page.getByTestId("base-pas-a-jour"))).toBeVisible();
     await expect(page.getByTestId("carte-rang")).toHaveCount(0);
     await expect(page.getByTestId("quete-validee")).toHaveCount(0);
 

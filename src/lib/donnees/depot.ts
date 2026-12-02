@@ -18,11 +18,12 @@ import {
 
 import type { EspaceJoueur } from "@/lib/evolution/types";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
+import type { DonneesClassement } from "@/lib/quete/depot";
 import type { DonneesQuete, JourneeQuete, ResultatsTests } from "@/lib/quete/types";
 
 import { FIN_DE_PERIODE, fabriquerDonneesDemo } from "./demo";
 import { fabriquerEspaceDemo } from "./evolution";
-import { fabriquerQueteDemo } from "./quete";
+import { fabriquerClassementDemo, fabriquerQueteDemo } from "./quete";
 import type { DonneesDemo, Equipe, Joueur, PiedFort, Poste, Protocole } from "./types";
 
 let memoire: DonneesDemo | null = null;
@@ -84,6 +85,30 @@ export async function supprimerJourneeQueteDemo(id: string): Promise<void> {
 
 export async function effacerQueteDemo(): Promise<void> {
   queteDemo = { profil: null, journees: [], tests: [] };
+  visibleDemo = false;
+}
+
+/** Le joueur fictif apparaît-il nommé dans le classement ? Non au départ, comme un vrai. */
+let visibleDemo = false;
+
+export async function changerVisibiliteDemo(visible: boolean): Promise<void> {
+  visibleDemo = visible;
+}
+
+/** Le classement de la maquette : l'équipe Seniors R3 fictive, ou tout le club. */
+export async function lireClassementDemo(equipeDemandee: string | undefined): Promise<DonneesClassement> {
+  const base = donnees();
+  const equipes = base.equipes.map((equipe) => ({ id: equipe.id, nom: equipe.nom }));
+  const sienne = equipes[0]?.id ?? "";
+  const equipe =
+    equipeDemandee === "club" ? null : equipes.some((choix) => choix.id === equipeDemandee) ? (equipeDemandee ?? null) : sienne;
+  const lignes = fabriquerClassementDemo(
+    aujourdhuiAParis(),
+    base.joueurs,
+    { donnees: quete(), visible: visibleDemo, equipeId: sienne },
+    equipe
+  );
+  return { equipes, equipe, lignes, photos: new Map(), moiVisible: quete().profil === null ? null : visibleDemo };
 }
 
 /** L'espace « XI Évolution » du joueur fictif (D78). */

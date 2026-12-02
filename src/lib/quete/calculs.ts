@@ -119,8 +119,7 @@ export function xpDeLaQuete(
   serie: number,
   defis: readonly DefiBonus[] = []
 ): number {
-  const somme = numeros.reduce((total, numero) => total + (exerciceQuete(numero)?.xp ?? 0), 0);
-  return calculerXp(somme, palier, serie, defis);
+  return calculerXp(sommeXpExercices(numeros), palier, serie, defis);
 }
 
 // ------------------------------------------------------------------ Placement
@@ -193,18 +192,51 @@ export type EtatQuete = {
 };
 
 /**
- * Rejoue l'historique jour par jour, du début jusqu'à aujourd'hui :
+ * Une journée réduite à ce qu'il faut pour compter les points : la somme d'XP
+ * de ses exercices suffit. C'est tout ce que le classement reçoit des autres
+ * joueurs (D80) : jamais la liste des exercices faits.
+ */
+export type JourResume = {
+  jour: string;
+  statut: JourneeQuete["statut"];
+  /** Somme des XP des exercices faits ce jour-là (0 pour un repos). */
+  sommeXp: number;
+  defis: readonly DefiBonus[];
+};
+
+export type Rejeu = {
+  palier: number;
+  jetons: number;
+  serie: number;
+  meilleureSerie: number;
+  xpTotal: number;
+  xpParJour: readonly { jour: string; xp: number }[];
+  validees: number;
+  /** Le dernier jour qui a compté pour la série (aujourd'hui compris). */
+  dernierCompte: string | null;
+  /** L'écart (jours sans rien) juste avant la série en cours. */
+  trouAvantSerie: number;
+  debut: string;
+};
+
+/**
+ * Le cœur du calcul (D79, D80), le même pour l'espace du joueur et pour le
+ * classement. Rejoue l'historique jour par jour, du début jusqu'à aujourd'hui :
  * - une quête validée compte pour la série, rapporte un jeton et de l'XP ;
  * - un jour de repos déclaré garde la série, un seul par semaine (§06) ;
  * - un jour passé sans rien casse la série, mais JAMAIS le palier (loi 4) ;
  * - aujourd'hui, tant que rien n'est fait, ne casse rien.
  */
-export function etatQuete(donnees: DonneesQuete, aujourdhui: string): EtatQuete {
-  const palierDepart = bornerPalier(donnees.profil?.palierDepart ?? PALIER_MIN);
-  const parJour = new Map(donnees.journees.map((journee) => [journee.jour, journee]));
-  const jours = [...parJour.keys()].filter((jour) => jour <= aujourdhui).sort();
-  const debut = donnees.profil?.commenceLe ?? jours[0] ?? aujourdhui;
-  const premier = jours[0] !== undefined && jours[0] < debut ? jours[0] : debut;
+export function rejouer(
+  profil: DonneesQuete["profil"],
+  jours: readonly JourResume[],
+  aujourdhui: string
+): Rejeu {
+  const palierDepart = bornerPalier(profil?.palierDepart ?? PALIER_MIN);
+  const parJour = new Map(jours.map((resume) => [resume.jour, resume]));
+  const passes = [...parJour.keys()].filter((jour) => jour <= aujourdhui).sort();
+  const debut = profil?.commenceLe ?? passes[0] ?? aujourdhui;
+  const premier = passes[0] !== undefined && passes[0] < debut ? passes[0] : debut;
 
   let palier = palierDepart;
   let jetons = 0;
@@ -212,21 +244,18 @@ export function etatQuete(donnees: DonneesQuete, aujourdhui: string): EtatQuete 
   let meilleureSerie = 0;
   let xpTotal = 0;
   let validees = 0;
-  const axes = axesVides();
   const xpParJour: { jour: string; xp: number }[] = [];
   const reposParSemaine = new Map<string, number>();
-  /** Le dernier jour qui a compté pour la série (avant aujourd'hui compris). */
   let dernierCompte: string | null = null;
-  /** L'écart (jours sans rien) juste avant la série en cours. */
   let trouAvantSerie = 0;
   let joursSansRien = 0;
 
   for (let jour = premier; jour <= aujourdhui; jour = ajouterJours(jour, 1)) {
-    const journee = parJour.get(jour);
+    const resume = parJour.get(jour);
     let compte = false;
-    if (journee?.statut === "validee") {
+    if (resume?.statut === "validee") {
       compte = true;
-    } else if (journee?.statut === "repos") {
+    } else if (resume?.statut === "repos") {
       const semaine = lundiDe(jour);
       const pris = reposParSemaine.get(semaine) ?? 0;
       if (pris < REPOS_PAR_SEMAINE) {
@@ -249,16 +278,11 @@ export function etatQuete(donnees: DonneesQuete, aujourdhui: string): EtatQuete 
     meilleureSerie = Math.max(meilleureSerie, serie);
     dernierCompte = jour;
 
-    if (journee?.statut === "validee") {
+    if (resume?.statut === "validee") {
       validees += 1;
-      const xp = xpDeLaQuete(journee.exercices, palier, serie, journee.defis);
+      const xp = calculerXp(resume.sommeXp, palier, serie, resume.defis);
       xpTotal += xp;
       xpParJour.push({ jour, xp });
-      for (const numero of journee.exercices) {
-        const exercice = exerciceQuete(numero);
-        if (exercice === undefined) continue;
-        for (const axe of AXES_QUETE) axes[axe] += exercice.axes[axe] ?? 0;
-      }
       jetons += 1;
       const requis = quetesPourMonter(palier);
       if (palier < PALIER_MAX && requis !== null && jetons >= requis) {
@@ -280,33 +304,65 @@ export function etatQuete(donnees: DonneesQuete, aujourdhui: string): EtatQuete 
     }
   }
 
+  return { palier, jetons, serie, meilleureSerie, xpTotal, xpParJour, validees, dernierCompte, trouAvantSerie, debut };
+}
+
+/** La somme d'XP des exercices d'une journée, lue dans le catalogue. */
+export function sommeXpExercices(numeros: readonly number[]): number {
+  return numeros.reduce((total, numero) => total + (exerciceQuete(numero)?.xp ?? 0), 0);
+}
+
+export function resumer(journee: JourneeQuete): JourResume {
+  return {
+    jour: journee.jour,
+    statut: journee.statut,
+    sommeXp: journee.statut === "validee" ? sommeXpExercices(journee.exercices) : 0,
+    defis: journee.defis,
+  };
+}
+
+/** L'état complet du joueur, pour son propre espace : le rejeu, plus ses axes et sa pénalité. */
+export function etatQuete(donnees: DonneesQuete, aujourdhui: string): EtatQuete {
+  const rejeu = rejouer(donnees.profil, donnees.journees.map(resumer), aujourdhui);
+  const parJour = new Map(donnees.journees.map((journee) => [journee.jour, journee]));
+
+  const axes = axesVides();
+  for (const journee of parJour.values()) {
+    if (journee.statut !== "validee" || journee.jour > aujourdhui) continue;
+    for (const numero of journee.exercices) {
+      const exercice = exerciceQuete(numero);
+      if (exercice === undefined) continue;
+      for (const axe of AXES_QUETE) axes[axe] += exercice.axes[axe] ?? 0;
+    }
+  }
+
   const journeeDuJour = parJour.get(aujourdhui) ?? null;
-  const faitAujourdhui = journeeDuJour !== null && dernierCompte === aujourdhui;
+  const faitAujourdhui = journeeDuJour !== null && rejeu.dernierCompte === aujourdhui;
   // Jours manqués : de la veille jusqu'au dernier jour qui a compté (ou la veille du début).
-  const repere = dernierCompte ?? ajouterJours(debut, -1);
+  const repere = rejeu.dernierCompte ?? ajouterJours(rejeu.debut, -1);
   const joursManques = faitAujourdhui ? 0 : Math.max(0, ecartEnJours(repere, aujourdhui) - 1);
 
   return {
-    palier,
-    rang: rangDuPalier(palier),
-    jetons,
-    jetonsRequis: quetesPourMonter(palier),
-    serie,
-    meilleureSerie,
-    xpTotal,
-    xpParJour,
-    titres: TITRES.filter((titre) => meilleureSerie >= titre.jours).map((titre) => titre.cle),
+    palier: rejeu.palier,
+    rang: rangDuPalier(rejeu.palier),
+    jetons: rejeu.jetons,
+    jetonsRequis: quetesPourMonter(rejeu.palier),
+    serie: rejeu.serie,
+    meilleureSerie: rejeu.meilleureSerie,
+    xpTotal: rejeu.xpTotal,
+    xpParJour: rejeu.xpParJour,
+    titres: TITRES.filter((titre) => rejeu.meilleureSerie >= titre.jours).map((titre) => titre.cle),
     axes,
     axeFaible: axeFaible(axes),
-    penalite: penaliteDe(joursManques, serie, trouAvantSerie),
+    penalite: penaliteDe(joursManques, rejeu.serie, rejeu.trouAvantSerie),
     joursManques,
-    validees,
+    validees: rejeu.validees,
     aujourdhui: journeeDuJour,
     reposPrevus: [...parJour.values()]
       .filter((journee) => journee.statut === "repos" && journee.jour > aujourdhui)
       .map((journee) => journee.jour)
       .sort(),
-    semaineAllegee: estSemaineAllegee(debut, aujourdhui),
+    semaineAllegee: estSemaineAllegee(rejeu.debut, aujourdhui),
   };
 }
 

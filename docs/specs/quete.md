@@ -15,12 +15,13 @@ coûte la série, jamais le palier.
 
 | Qui | Ce qu'il voit |
 |---|---|
-| Le joueur (`/quete`) | sa carte de rang, sa quête du jour, sa progression, les 100 exercices, le guide |
-| L'entraîneur, le responsable (`/quete`) | les 100 exercices et le guide, **jamais** la quête d'un joueur |
+| Le joueur (`/quete`) | sa carte de rang, sa quête du jour, le classement, sa progression, les 100 exercices, le guide |
+| L'entraîneur, le responsable (`/quete`) | le classement (des totaux, les équipes qu'il encadre et le club), les 100 exercices et le guide ; **jamais** les journées ni les tests d'un joueur |
 | Tout le monde (`/demo/quete`) | la maquette : un joueur fictif au rang C, bandeau « données fictives » |
 
-Garanti par la base (RLS, migration `0013_quete.sql`) : chaque ligne est à son joueur, et
-à lui seul, tant qu'il est joueur actif du club.
+Garanti par la base (RLS, migrations `0013_quete.sql` et `0014_quete_classement.sql`) :
+chaque journée et chaque test sont à leur joueur, et à lui seul ; seuls ses totaux sortent,
+par le classement (D80), nommés s'il l'accepte.
 
 ## Les onglets
 
@@ -82,10 +83,34 @@ Garanti par la base (RLS, migration `0013_quete.sql`) : chaque ligne est à son 
   douleur → conseil seulement. Les huit variantes sont préparées par le serveur ; les
   réponses ne quittent jamais le téléphone.
 
+## Le classement (D80, migration 0014)
+
+Onglet « Classement », à côté de « Aujourd'hui » (et premier onglet du staff).
+
+| Élément | Règle |
+|---|---|
+| Ligne | place (podium vert 1 à 3, ex æquo si égalité, la suivante saute), miniature de la photo de la fiche (ou initiales), prénom et nom, rang (E à S), valeur de la catégorie |
+| Catégories | Points (XP totale), Points de la semaine (depuis lundi), Série (jours d'affilée en cours), Quêtes validées |
+| Périmètre | l'équipe du joueur par défaut ; « Tout le club » ; le staff choisit parmi les équipes du club |
+| Joueur qui a accepté | nommé, avec sa photo, pour son équipe, son club et le staff |
+| Joueur qui n'a pas accepté | **classé quand même, avec ses points**, en « Joueur masqué » avec une silhouette ; ni nom, ni photo, ni identifiant ne quittent la base |
+| Moi | ma ligne est surlignée et nommée pour moi, avec « anonyme pour les autres » si je n'ai pas accepté |
+| Réglage | « Apparaître avec mon nom et ma photo », non par défaut, révocable ; le texte dit ce qui est montré et à qui |
+| Qui est classé | les joueurs actifs du club, non archivés, dont la fiche est reliée au compte, rattachés aujourd'hui à l'équipe, et qui ont commencé leur quête |
+
+Les totaux se recalculent à chaque lecture, **dans la base** (`quete_totaux`, la règle de
+`rejouer` écrite à l'identique et vérifiée des deux côtés) ; `classement_quete` ne rend
+que points, points de la semaine, série, quêtes validées et palier, dans un ordre tiré au
+hasard. Jamais une journée, un exercice ni un test. Égalité de valeur : même place ; dans
+l'affichage, le palier le plus haut d'abord, puis les nommés par ordre alphabétique, puis
+les masqués. Pas de podium vert pour une valeur nulle. Le staff ne se voit proposer que les
+équipes qu'il encadre (toutes pour le responsable), la sienne par défaut.
+
 ## Ce qui n'est pas fait, exprès
 
 - Pas de douleur ni d'écart droite/gauche enregistrés (santé, question 24).
-- Pas de radar, pas de note sur 100, rien dans l'Effectif ni dans XI Évolution.
+- Pas de radar, pas de note sur 100, rien dans l'Effectif ni dans XI Évolution (le
+  classement vit dans XI Quête seulement).
 - Pas de notification de rappel (question 25).
 
 ## Base de données (migration `0013_quete.sql`, à jouer)
@@ -100,6 +125,12 @@ L'onglet Progression a « Effacer toutes mes données de quête ». Pas de journ
 Retour en arrière : `drop table` des trois tables et des deux fonctions.
 
 ## Critères de recette
+
+- Étant donné deux coéquipiers, l'un qui a accepté d'apparaître et l'autre non, alors
+  chacun voit le nom et la photo du premier, et le second en « Joueur masqué » avec ses
+  points, à sa place.
+- Étant donné un joueur d'une autre équipe, alors le classement de l'équipe lui est
+  fermé, celui du club ouvert ; un autre club et un visiteur ne voient rien.
 
 - Étant donné un joueur sans profil, quand il ouvre `/quete`, alors il voit le test
   d'entrée et « commencer au palier 1 » ; ses six valeurs le placent au palier attendu.
