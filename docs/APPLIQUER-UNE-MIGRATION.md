@@ -79,16 +79,9 @@ Les parcours du palier doivent passer aussi.
 | `0011_tactiques.sql` | onglets Tactique et Consignes : tactiques nommées, consignes, rôles (D72) | **oui**, 30 nov. 2026 (après la 0012 ; un premier essai refusé par Postgres n'avait rien créé) |
 | `0012_exercices.sql` | les exercices créés par le coach, privés à leur auteur (D75) ; ne dépend que de 0001 et 0002 ; son retour en arrière efface les exercices créés | **oui**, 30 nov. 2026 |
 | `0013_quete.sql` | XI Quête (D79) : profil de départ, tests d'entrée, journées validées ou repos, **privés au joueur seul** ; ne dépend que de 0001 et 0002 ; son retour en arrière efface ce que les joueurs ont enregistré | **oui**, 2 déc. 2026 (rejouée d'abord en entier sur un Postgres local) |
-| `0014_quete_classement.sql` | XI Quête, le classement (D80) : le choix d'apparaître nommé, la fonction du classement, l'XP des 100 exercices, la photo lisible par le club pour qui a accepté | **non — à jouer** (rejouée en entier sur un Postgres local le 2 déc. 2026, sans erreur) |
+| `0014_quete_classement.sql` | XI Quête, le classement (D80) : le choix d'apparaître nommé, la fonction du classement, l'XP des 100 exercices, la photo lisible par le club pour qui a accepté | **oui**, 3 déc. 2026 (rejouée d'abord en entier sur un Postgres local) |
 
-**Une migration attend : la 0014** (le classement de XI Quête). Tant qu'elle n'est pas
-jouée, l'onglet Classement affiche le bandeau orange ; le reste de XI Quête marche.
-
-```bash
-pbcopy < supabase/migrations/0014_quete_classement.sql
-```
-
-(La 0012 a été jouée avant la 0011, sans conséquence : elle n'en dépend pas.)
+**Toutes les migrations sont jouées.** (La 0012 a été jouée avant la 0011, sans conséquence : elle n'en dépend pas.)
 
 Pour savoir si une migration est passée sans ouvrir Supabase : **ouvre l'écran
 concerné**. S'il affiche « cette partie attend une migration », elle manque ; s'il
