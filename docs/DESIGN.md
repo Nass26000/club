@@ -54,9 +54,13 @@ les classes communes de `src/app/globals.css`.
 - **Boutons** : `.bouton-principal` vert qui brille, texte noir ; `.bouton-secondaire`
   en verre avec un trait vert en bas ; `.bouton-fleche` carré de verre ; onglets
   (`.onglet-module`) plein vert quand ils sont choisis.
-- **Icônes** : `lucide-react` (trait fin). Le ballon, le trait du logo et les vignettes
+- **Icônes** : `lucide-react` (trait fin). Le ballon, le logo CLUB XI (D82), le cercle XI (D81) et les vignettes
   d'exercice sont dessinés dans `src/components/Icones.tsx`.
-- **Navigation** : barre du haut avec logo lumineux et ☰ ; fil d'Ariane « Accueil ›
+- **Logo** (D82, modèle `docs/maquettes/D82-modele-logo.webp`) : « CLUB XI » tout en blanc,
+  Montserrat Black Italique, deux virgules vertes (fines aux bouts, épaisses au milieu)
+  autour de « XI ». Dans l'application seulement : l'icône du téléphone et celle de
+  l'onglet ne changent pas.
+- **Navigation** : barre du haut avec le logo et ☰ ; fil d'Ariane « Accueil ›
   Module » ; **cercle XI** en bas au centre (D81, modèle `docs/maquettes/D81-modele-cercle.webp`) :
   3,75 rem, anneau argenté et vert, « XI » blanc entre une virgule orange et une verte
   (l'orange de la charte remplace le jaune du modèle). Au repos, seul le cercle ; un toucher

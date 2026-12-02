@@ -15,7 +15,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { BoutonDeconnexion } from "@/components/BoutonDeconnexion";
-import { LogoCercle, TraitLogo } from "@/components/Icones";
+import { LogoCercle, LogoClubXI } from "@/components/Icones";
 import { estActive, type EntreeMenu, positionDansLArc } from "@/lib/navigation/menu";
 import { textes } from "@/textes/fr";
 
@@ -196,13 +196,11 @@ function Barre({ chemin, entrees, email }: Omit<Proprietes, "raccourcis"> & { ch
       <div className="relative flex items-center justify-between gap-3 px-4 py-1.5">
         <Link
           href="/accueil"
-          className="logo-lumineux min-h-11 pl-2"
+          className="logo-barre flex min-h-11 items-center"
           aria-label={textes.application.nom}
           data-test="logo"
         >
-          <TraitLogo />
-          <span className="relative text-texte">{textes.application.marque}</span>
-          <span className="relative ml-1.5 text-accent">{textes.application.marqueAccent}</span>
+          <LogoClubXI />
         </Link>
 
         <button

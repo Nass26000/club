@@ -1133,3 +1133,15 @@ et la déconnexion).
   (`incertain`). Icônes : un plot pour Entraînement, un trophée pour Quête, comme sur le
   modèle.
 - L'arc est calculé pour tenir dans un écran de 320 px (test unitaire).
+
+**D82 · 3 déc. 2026 · Le nouveau logo CLUB XI, dans l'application.** Demande de Nassim, avec
+un modèle (`docs/maquettes/D82-modele-logo.webp`) : « remplace le logo de l'application par
+ce logo, uniquement sur l'application ». **Remplace le logo lumineux de D77** (« CLUB »
+blanc, « XI » vert, trait de lumière).
+
+- « CLUB XI » tout en blanc, Montserrat Black Italique ; deux virgules vertes autour de
+  « XI », dessinées en SVG (`LogoClubXI`, `src/components/Icones.tsx`), le texte venant
+  de `fr.ts`.
+- Dans la barre du haut et sur l'écran de connexion. **Pas** dans l'icône de l'écran
+  d'accueil du téléphone ni dans celle de l'onglet du navigateur (« uniquement sur
+  l'application »).

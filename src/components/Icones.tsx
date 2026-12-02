@@ -41,26 +41,31 @@ export function MarqueEvenement({ type }: { type: "match" | "seance" }) {
   );
 }
 
-/** Le trait de lumière qui entoure le début du logo, comme sur la maquette. */
-export function TraitLogo() {
+/**
+ * Le logo de l'application (D82, d'après le modèle de Nassim) : « CLUB XI » en
+ * blanc, italique très gras, et une virgule verte qui entoure « XI » — un arc
+ * au-dessus à droite, un arc en dessous à gauche. Le texte vient de `fr.ts`.
+ */
+export function LogoClubXI() {
   return (
-    <svg viewBox="0 0 64 48" aria-hidden="true" className="text-accent">
-      <path
-        d="M58 8C38 2 12 8 6 26c-3 9 4 16 16 16"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M52 4C34 0 14 6 9 18"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        opacity="0.6"
-      />
-    </svg>
+    <span className="logo-club-xi">
+      <span>{textes.application.marque}</span>
+      <span className="logo-xi">
+        <svg viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true" className="text-accent">
+          {/* L'arc du haut : fin au-dessus du X, épais en haut à droite, fin le long du I. */}
+          <path
+            d="M32 14C55 2 84-4 95 6c7 7 2 18-9 32 7-13 8-23 3-27-9-7-31-5-57 3z"
+            fill="currentColor"
+          />
+          {/* L'arc du bas : fin à gauche du X, épais dessous, fin vers la droite. */}
+          <path
+            d="M24 27C8 38 6 58 26 64c20 6 48-2 70-14-24 8-50 12-64 8-14-4-16-16-8-31z"
+            fill="currentColor"
+          />
+        </svg>
+        <span className="relative">{textes.application.marqueAccent}</span>
+      </span>
+    </span>
   );
 }
 

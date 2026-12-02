@@ -957,39 +957,48 @@ button.carte-tactique:active {
   }
 }
 
-/* Le logo : « CLUB » blanc, « XI » vert, et un trait de lumière qui l'entoure. */
-.logo-lumineux {
-  position: relative;
+/* Le logo (D82) : « CLUB XI » blanc, italique très gras, la virgule verte autour de « XI ». */
+.logo-club-xi {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
+  gap: 0.28em;
   font-family: var(--police-titre), sans-serif;
-  font-size: 1.35rem;
   font-weight: 900;
   font-style: italic;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: theme("colors.texte");
+}
+
+.logo-xi {
+  position: relative;
+  display: inline-block;
+}
+
+.logo-xi svg {
+  position: absolute;
+  left: -0.42em;
+  right: -0.5em;
+  top: -0.42em;
+  bottom: -0.5em;
+  width: calc(100% + 0.92em);
+  height: calc(100% + 0.92em);
+  overflow: visible;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, theme("colors.accent") 60%, transparent));
+}
+
+/* Dans la barre du haut. */
+.logo-barre {
+  padding-left: 0.25rem;
+  font-size: 1.35rem;
 }
 
 /* Le grand logo de l'écran de connexion. */
 .logo-accueil {
+  display: flex;
   justify-content: center;
+  padding-block: 0.6rem;
   font-size: 2.6rem;
-}
-
-.logo-lumineux.logo-accueil svg {
-  left: -1.4rem;
-  width: 6rem;
-  height: 4.5rem;
-}
-
-.logo-lumineux svg {
-  position: absolute;
-  left: -0.6rem;
-  top: 50%;
-  width: 3.2rem;
-  height: 2.4rem;
-  transform: translateY(-55%);
-  overflow: visible;
-  filter: drop-shadow(0 0 4px theme("colors.accent"));
 }
 
 /* Les vignettes dessinées des exercices : une pelouse sombre, un dessin vert. */
