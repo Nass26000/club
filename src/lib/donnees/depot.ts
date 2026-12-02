@@ -17,9 +17,12 @@ import {
 } from "@/lib/metier";
 
 import type { EspaceJoueur } from "@/lib/evolution/types";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
+import type { DonneesQuete, JourneeQuete, ResultatsTests } from "@/lib/quete/types";
 
 import { FIN_DE_PERIODE, fabriquerDonneesDemo } from "./demo";
 import { fabriquerEspaceDemo } from "./evolution";
+import { fabriquerQueteDemo } from "./quete";
 import type { DonneesDemo, Equipe, Joueur, PiedFort, Poste, Protocole } from "./types";
 
 let memoire: DonneesDemo | null = null;
@@ -36,6 +39,51 @@ function donnees(): DonneesDemo {
  */
 export async function dateDuJour(): Promise<string> {
   return FIN_DE_PERIODE;
+}
+
+// ------------------------------------------------------------------ XI Quête (D79)
+
+let queteDemo: DonneesQuete | null = null;
+
+function quete(): DonneesQuete {
+  queteDemo ??= fabriquerQueteDemo(aujourdhuiAParis());
+  return queteDemo;
+}
+
+/** La quête du joueur fictif, en mémoire : ce qu'on y valide disparaît au redémarrage (D21). */
+export async function lireQueteDemo(): Promise<DonneesQuete> {
+  return quete();
+}
+
+export async function creerProfilQueteDemo(palierDepart: number): Promise<void> {
+  const actuelle = quete();
+  if (actuelle.profil !== null) return;
+  queteDemo = { ...actuelle, profil: { palierDepart, commenceLe: aujourdhuiAParis() } };
+}
+
+export async function ajouterTestQueteDemo(id: string, resultats: ResultatsTests): Promise<void> {
+  const actuelle = quete();
+  if (actuelle.tests.some((test) => test.id === id)) return;
+  queteDemo = { ...actuelle, tests: [...actuelle.tests, { id, jour: aujourdhuiAParis(), resultats }] };
+}
+
+/** Une journée par jour : la nouvelle remplace celle du même jour. */
+export async function enregistrerJourneeQueteDemo(journee: JourneeQuete): Promise<void> {
+  const actuelle = quete();
+  const autres = actuelle.journees.filter((existante) => existante.jour !== journee.jour);
+  queteDemo = {
+    ...actuelle,
+    journees: [...autres, journee].sort((a, b) => a.jour.localeCompare(b.jour)),
+  };
+}
+
+export async function supprimerJourneeQueteDemo(id: string): Promise<void> {
+  const actuelle = quete();
+  queteDemo = { ...actuelle, journees: actuelle.journees.filter((journee) => journee.id !== id) };
+}
+
+export async function effacerQueteDemo(): Promise<void> {
+  queteDemo = { profil: null, journees: [], tests: [] };
 }
 
 /** L'espace « XI Évolution » du joueur fictif (D78). */

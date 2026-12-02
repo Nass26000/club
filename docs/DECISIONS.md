@@ -998,3 +998,69 @@ maquettes : `docs/maquettes/D78-modele-*.webp`. **Complète D77 (barre du bas) e
   base et une relecture de sécurité ; l'espace montre le rang du joueur, test par test.
 - **Droits** : aucune table, migration ni politique ne change ; pas de relecture de
   sécurité nécessaire. L'accès à la fiche est journalisé comme sur la fiche.
+
+**D79 · 2 déc. 2026 · Un nouveau module, « XI Quête » : le protocole de montée en niveau
+du document de Nassim.** Demande de Nassim : « crée un nouveau module et place-y ces
+tests, appelle-les comme tu veux, mets ce qu'il y a dans le PDF »
+(`Le-Systeme-100-exercices-football.pdf`, 66 pages : 100 exercices sans matériel,
+10 paliers, 6 rangs de E à S, quête quotidienne, XP, série de jours, zone de pénalité,
+test d'entrée, annexes cardio et prévention). Nassim, parti dormir, a laissé Claude
+valider seul. Spec : `docs/specs/quete.md`. **Élargit le périmètre du PRD (§5 « M09
+missions/XP ») et fait une exception à « aucune note globale », sur demande expresse.**
+
+- **Le coût, dit en deux phrases** : environ une semaine de travail et une migration à
+  jouer (0013), prises sur ce qui reste avant le 3 mars (mise en ligne, notifications,
+  saisie hors réseau). C'est fait parce que Nassim le demande ; la V1 n'a rien perdu
+  d'autre, mais aucune fonction n'en a été retirée (PRD §5 demandait d'en retirer une de
+  même taille : à trancher par Nassim).
+- **Privé au joueur seul** (réponse de Nassim, 2 déc.) : ce qu'il fait (palier de départ,
+  tests d'entrée, journées) n'est lu par personne d'autre, ni coach, ni responsable, ni
+  autre club. Le staff a « XI Quête » dans son menu ☰, mais n'y voit que les 100
+  exercices et le guide. Garanti par la base (RLS, migration 0013), testé.
+- **XP, rangs E à S, titres : des COMPTES de jours faits, jamais une note.** Ils ne
+  mesurent pas ce que vaut le joueur ; ils ne sont montrés qu'à lui, jamais dans
+  l'Effectif ni dans XI Évolution ; aucune note sur 100. Ils sont **calculés à la volée**
+  à partir des journées enregistrées (règle des rangs) : la base ne garde que les faits.
+- **Ce que nos règles ont changé au document** : le **radar** des six axes devient des
+  **barres** (« volume de travail fait », pas une mesure) ; le mot « séance » est
+  remplacé partout (D74) ; les **douleurs signalées**, l'**écart droite/gauche** et les
+  signaux d'alerte ne sont **pas enregistrés** (santé, question 24) : ils restent des
+  conseils, et la checklist de trente secondes règle la quête dans le téléphone sans
+  rien envoyer ; les **tests d'entrée** sont des valeurs déclarées, sans marge d'erreur
+  connue : montrées brutes et datées, ils servent à placer, jamais à déclarer un
+  « progrès » (règle des 2 × l'erreur type).
+- **Les noms** : « Le Système », « Monarque » et « Monarque de l'Ombre » renvoient à une
+  œuvre existante ; le module s'appelle **XI Quête**, le protocole « Protocole de
+  montée en niveau », le rang S « Légende », le titre des 100 jours « Centenaire ».
+  Le reste (Éveil, Apprenti, Confirmé, Avancé, Élite, Constant, Discipliné, Inébranlable)
+  est gardé.
+- **Lectures du document** (écrites dans la spec et affichées dans le guide) : l'exemple
+  de quête annonce 176 XP, sa propre formule donne 171, on suit la formule ; « exercices
+  par quête » compte les blocs Explosif, Force et Centre ; le vendredi, veille de match,
+  ne garde que pliométrie et vivacité (trois au plus) ; les sorties de course suivent le
+  tableau des rangs (footing dès le rang E) et non le rang de leur fiche, et une deuxième
+  sortie intense ne tient pas dans une semaine avec match ; le Nordic passe le lundi et
+  le jeudi ; une semaine sur quatre est allégée (60 %) ; le palier de reprise vaut pour
+  la quête du retour, le palier acquis ne descend jamais ; les titres restent acquis.
+- **Après la vérification** : le palier du jour n'est plus stocké (il se recalcule) ;
+  l'XP annoncée avant validation et l'XP comptée viennent de la même fonction.
+- **Joueur et maquette** : `/quete` sur la vraie base ; `/demo/quete` avec un joueur
+  fictif au rang C (D19), où cocher et valider marchent en mémoire (D21). Barre du bas du
+  joueur : Accueil, Calendrier, Entraînement, Évolution, Quête (complète D77).
+- **Après la relecture de sécurité (aucun point bloquant)** :
+  - **RGPD (TRD §9)** : chacun **lit et efface toujours ce qui est à lui**, même après
+    avoir quitté le club ; créer ou modifier exige d'être joueur actif. (Une suppression
+    ne touche que les lignes qu'on peut lire : la lecture ne dépend donc pas du rôle.)
+    Le joueur a un bouton « Effacer toutes mes données de quête » (onglet Progression).
+    Un joueur PARTI n'a plus l'écran : la base le lui permet, l'écran viendra avec
+    l'export du joueur (TRD §9), qui devra inclure les trois tables de quête — et
+    l'export du staff jamais.
+  - **Pas de journal d'audit** pour ces tables : ce ne sont ni des fiches, ni des vidéos,
+    ni des modifications sensibles, et personne d'autre que le joueur n'y accède.
+  - Un exercice ou un défi ne peut pas être inscrit deux fois le même jour (contrainte).
+  - La maquette est partagée par tous ses visiteurs : elle prévient de n'y saisir aucun
+    vrai résultat.
+  - Joueurs mineurs (compte en lecture seule, PRD §2) : non imposé par la 0013 ; sans
+    effet pour le club pilote (seniors), à reprendre si des mineurs arrivent.
+  - Un compte à la fois responsable et joueur du même club passe la règle « joueur » mais
+    ne lit que ses propres lignes ; l'écran l'ouvre en responsable (D74), donc sans quête.

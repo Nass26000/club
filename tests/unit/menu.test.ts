@@ -14,6 +14,7 @@ const DU_STAFF = [
   "entrainement",
   "evaluations",
   "statistiques",
+  "quete",
   "labo",
 ];
 
@@ -26,8 +27,16 @@ describe("le menu selon le rôle actif", () => {
     expect(cles("responsable")).toEqual([...DU_STAFF, "parametres"]);
   });
 
-  it("montre au joueur l'accueil, le calendrier, ses entraînements et son espace (D78)", () => {
-    expect(cles("joueur")).toEqual(["accueil", "calendrier", "entrainement", "evolution"]);
+  it("montre au joueur l'accueil, le calendrier, ses entraînements, son espace et sa quête", () => {
+    expect(cles("joueur")).toEqual(["accueil", "calendrier", "entrainement", "evolution", "quete"]);
+  });
+
+  it("donne XI Quête au joueur et au staff, jamais sans club (D79)", () => {
+    for (const role of ["responsable", "entraineur", "joueur"] as const) {
+      expect(cles(role)).toContain("quete");
+    }
+    expect(cles(null)).not.toContain("quete");
+    expect(cles("inconnu")).not.toContain("quete");
   });
 
   it("ne donne l'espace XI Évolution qu'au joueur", () => {
@@ -109,6 +118,9 @@ describe("les raccourcis du bas selon le rôle actif", () => {
     const evolution = raccourcisDuBas("joueur").find((e) => e.cle === "evolution");
     expect(evolution?.libelle).toBe("Évolution");
     expect(evolution?.href).toBe("/evolution");
+    const quete = raccourcisDuBas("joueur").find((e) => e.cle === "quete");
+    expect(quete?.libelle).toBe("Quête");
+    expect(quete?.href).toBe("/quete");
   });
 
   it("raccourcit le libellé des statistiques, sans changer l'adresse", () => {

@@ -36,6 +36,8 @@ const EVOLUTION: EntreeMenu = {
   libelle: textes.menu.evolution,
   href: "/evolution",
 };
+/** Le protocole de montée en niveau (D79) : la quête du jour, à faire chez soi. */
+const QUETE: EntreeMenu = { cle: "quete", libelle: textes.menu.quete, href: "/quete" };
 const LABO: EntreeMenu = { cle: "labo", libelle: textes.menu.labo, href: "/labo/video" };
 const PARAMETRES: EntreeMenu = {
   cle: "parametres",
@@ -71,6 +73,8 @@ const MODULES_DU_STAFF: readonly EntreeMenu[] = [
     aussi: ["/ateliers"],
   },
   STATISTIQUES,
+  // Le staff n'y voit que les exercices et le guide, jamais la quête d'un joueur (D79).
+  QUETE,
 ];
 
 /**
@@ -82,7 +86,7 @@ const MODULES_DU_STAFF: readonly EntreeMenu[] = [
 export function entreesDuMenu(role: Role | null | "inconnu"): EntreeMenu[] {
   if (role === "inconnu") return [ACCUEIL];
   if (role === null) return [ACCUEIL, CREER_CLUB, LABO];
-  if (role === "joueur") return [ACCUEIL, CALENDRIER, ENTRAINEMENT, EVOLUTION];
+  if (role === "joueur") return [ACCUEIL, CALENDRIER, ENTRAINEMENT, EVOLUTION, QUETE];
 
   const entrees = [ACCUEIL, ...MODULES_DU_STAFF, LABO];
   return role === "responsable" ? [...entrees, PARAMETRES] : entrees;
@@ -96,7 +100,13 @@ export function entreesDuMenu(role: Role | null | "inconnu"): EntreeMenu[] {
 export function raccourcisDuBas(role: Role | null | "inconnu"): EntreeMenu[] {
   if (role === "inconnu" || role === null) return [];
   if (role === "joueur") {
-    return [ACCUEIL, CALENDRIER, ENTRAINEMENT, { ...EVOLUTION, libelle: textes.menu.evolutionCourt }];
+    return [
+      ACCUEIL,
+      CALENDRIER,
+      ENTRAINEMENT,
+      { ...EVOLUTION, libelle: textes.menu.evolutionCourt },
+      { ...QUETE, libelle: textes.menu.queteCourt },
+    ];
   }
   return [
     ACCUEIL,

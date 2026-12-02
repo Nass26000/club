@@ -36,6 +36,8 @@ test.describe("effectif et fiches joueurs", () => {
   });
 
   test("un joueur ne voit que sa fiche, et aucune autre (T03)", async ({ page, browser }) => {
+    // Le plus long parcours : deux comptes, l'effectif, XI Évolution et XI Quête.
+    test.setTimeout(120_000);
     const staff = await sInscrire(page, "p3-resp");
     await creerClub(page, "ESSAI CLUB T03");
 
@@ -112,6 +114,16 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(pageJoueur.getByTestId("contenu-profil")).toBeVisible();
     await expect(pageJoueur.getByTestId("defis")).toHaveCount(0);
 
+    // Sa quête XI Quête (D79) : dans la barre du bas ; au premier passage, le
+    // test d'entrée (ou, tant que la 0013 n'est pas jouée, exercices et guide).
+    await expect(pageJoueur.getByTestId("raccourci-quete")).toBeVisible();
+    await pageJoueur.goto("/quete");
+    await expect(pageJoueur.getByTestId("titre-module")).toHaveText("XI Quête");
+    await expect(
+      pageJoueur.getByTestId("premier-pas").or(pageJoueur.getByTestId("base-pas-a-jour"))
+    ).toBeVisible();
+    await expect(pageJoueur.getByTestId("voir-exemple-quete")).toBeVisible();
+
     // Et il ne peut pas modifier sa propre fiche (la matrice dit « Non »).
     await pageJoueur.goto(lienSienne);
     await expect(pageJoueur.getByTestId("modifier")).toHaveCount(0);
@@ -122,6 +134,13 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(page.getByTestId("lien-evolution")).toHaveCount(0);
     await page.goto("/evolution");
     await expect(page.getByTestId("evolution-sans-fiche")).toBeVisible();
+
+    // XI Quête, côté staff : les exercices et le guide, jamais la quête d'un joueur.
+    await page.goto("/quete?onglet=aujourdhui");
+    await expect(page.getByTestId("quete-staff")).toBeVisible();
+    await expect(page.getByTestId("contenu-quete-exercices")).toBeVisible();
+    await expect(page.getByTestId("carte-rang")).toHaveCount(0);
+    await expect(page.getByTestId("quete-du-jour")).toHaveCount(0);
 
     // Côté responsable : SA consultation est journalisée, nommée. Celle du
     // joueur sur sa propre fiche ne l'est pas, et c'est voulu — sinon un

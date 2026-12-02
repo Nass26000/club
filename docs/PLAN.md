@@ -4,7 +4,7 @@ Budget : ~11 h/semaine, ~150 h au total, du 30 novembre 2026 au 28 février 2027
 Chaque palier se termine par une recette validée par Nassim (`/recette-palier`).
 Claude met ce fichier à jour à la fin de chaque session.
 
-## Où on en est — 1er décembre 2026
+## Où on en est — 2 décembre 2026
 
 > **À lire en premier si tu reprends le projet.** Tout est commité sur `main`, rien en
 > cours, la base « dev » est à jour. **La V1 n'est pas terminée.** L'application tourne
@@ -29,7 +29,8 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Statistiques du club | — | buteurs, passeurs, temps de jeu, cartons, bilan | — (voir les éléments écartés, plus bas) |
 | Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
 | Espace joueur « XI Évolution » | `/evolution`, `/demo/evolution` (D78) | profil, évaluations, progression (courbes, rangs, points forts), entraînement, statistiques ; maquette avec défis, conseils et recommandations (hors V1) | liste nominative du classement (D63) ; essai par un vrai joueur |
-| Navigation | menu ☰ (D64), barre du bas (D77) | menu selon le rôle ; raccourcis en bas (staff 5, joueur 3) ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
+| XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; privé au joueur, le staff ne voit que les exercices et le guide | **jouer la migration 0013** ; essai par un vrai joueur |
+| Navigation | menu ☰ (D64), barre du bas (D77) | menu selon le rôle ; raccourcis en bas (staff 5, joueur 5 depuis D79) ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
 **584 tests (`npm run verify`) et 60 parcours, tous verts** au 1er décembre, après l'audit
 D76 (le code de `src/` passe de 27 626 à 25 791 lignes, soit −1 835, à fonctions égales).
@@ -59,9 +60,18 @@ plus les nouvelles fonctions du dépôt de démonstration (« is not a function 
 a été vérifiée sur la version de production (`next build` puis `next start -p 3002`).
 Le relancer règle la chose.
 
+**XI Quête (D79, 2 décembre)**, d'après le document de Nassim
+(`Le-Systeme-100-exercices-football.pdf`) : un nouveau module, demandé expressément, hors
+du périmètre du PRD (M09). Spec : `docs/specs/quete.md`. Ce que fait le joueur est à lui
+seul (RLS, migration 0013 **à jouer**) ; XP et rangs sont des comptes de jours faits,
+recalculés à la volée, jamais une note ; pas de radar (barres), pas de donnée de santé.
+La maquette `/demo/quete` marche sans la migration.
+
 ### L'état de la base
 
-**Les douze migrations sont jouées** (`0001` à `0012` ; la 0012 le 30 novembre, puis la
+**Une migration attend : la 0013 (XI Quête).** Rejouée en entier sur un Postgres local le
+2 décembre (ordre réel de la base « dev », puis 0013 deux fois), avec un harnais de droits.
+Avant elle, **les douze migrations sont jouées** (`0001` à `0012` ; la 0012 le 30 novembre, puis la
 0011 le même jour, une fois corrigée : sa première version avait une sous-requête dans
 une contrainte, refusée par Postgres sans rien créer). Aucune n'attend. Pour
 le vérifier sans ouvrir Supabase : ouvre l'écran concerné. S'il dit « cette partie
@@ -130,6 +140,9 @@ recherche des fonctions : ce n'est pas une recette. L'ordre ci-dessous est une
 proposition ; Nassim décide (D43).
 
 #### 1. À essayer à la main (Nassim, avec un téléphone)
+
+- [ ] **Jouer la migration 0013** (XI Quête) : `docs/APPLIQUER-UNE-MIGRATION.md`. Puis, avec
+      un compte joueur : faire le test d'entrée, valider une quête, poser un repos.
 
 - [x] Jouer la migration 0011 (fait le 30 nov.).
 - [ ] Sur un vrai téléphone : régler une tactique, cocher des consignes, choisir des

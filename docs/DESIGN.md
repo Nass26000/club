@@ -98,3 +98,16 @@ postes, équipe) avec un **bilan des tests** à la place du niveau global ; cinq
 grille, icône au-dessus du libellé ; courbes SVG en vert (`Courbe`, `MiniCourbe`), barre
 d'erreur grise à chaque point ; postes sur un petit terrain (`TerrainPostes`). Composants
 dans `src/components/evolution/`.
+
+### XI Quête (D79)
+
+Module à onglets (`EnTeteModule`, icônes) : Aujourd'hui, Progression, Exercices, Guide
+(Exercices et Guide seulement pour le staff). **Carte de rang** : la lettre du rang dans un
+carré au bord vert, son titre en Montserrat Black Italique, la barre des quêtes validées
+(vert plein sur fond translucide), trois tuiles en verre (série avec une flamme orange, XP,
+titres) et les titres en pastilles vertes. Quête du jour : blocs numérotés en petites
+capitales vertes, une ligne en verre par exercice (case à cocher, numéro gris, nom,
+séries · repos, volume en vert à droite). Checklist en segments Oui / Non ; l'allègement
+s'affiche en orange. Axes de travail en **barres horizontales** (l'axe faible en orange),
+jamais de radar. Fiches d'exercice repliables (`<details>`), échelle P1–P10 en 5 × 2 cases,
+le palier du joueur en vert plein. Composants : `src/components/quete/`.

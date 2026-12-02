@@ -1,0 +1,111 @@
+# XI Quête : le protocole de montée en niveau (D79)
+
+Demande de Nassim du 2 décembre 2026 : un nouveau module avec le contenu du document
+`docs/reference/Le-Systeme-100-exercices-football.pdf` (66 pages). Décision : `docs/DECISIONS.md`, D79.
+
+## Ce que c'est
+
+Un travail physique **à faire chez soi, sans matériel**, 15 à 40 minutes par jour. Chaque
+jour, une **quête** : on la valide, on gagne de l'XP ; assez de quêtes validées font monter
+de **palier** (10 paliers, de × 1,0 à × 4,0 du volume de base) et de **rang** (E, D, C, B,
+A, S). Une série de jours consécutifs multiplie l'XP et donne des titres ; un jour manqué
+coûte la série, jamais le palier.
+
+## Qui voit quoi
+
+| Qui | Ce qu'il voit |
+|---|---|
+| Le joueur (`/quete`) | sa carte de rang, sa quête du jour, sa progression, les 100 exercices, le guide |
+| L'entraîneur, le responsable (`/quete`) | les 100 exercices et le guide, **jamais** la quête d'un joueur |
+| Tout le monde (`/demo/quete`) | la maquette : un joueur fictif au rang C, bandeau « données fictives » |
+
+Garanti par la base (RLS, migration `0013_quete.sql`) : chaque ligne est à son joueur, et
+à lui seul, tant qu'il est joueur actif du club.
+
+## Les onglets
+
+| Onglet | Contenu |
+|---|---|
+| **Aujourd'hui** | premier passage : le test d'entrée (6 valeurs) ou « commencer au palier 1 ». Ensuite : zone de pénalité éventuelle (avec le choix du palier de reprise après 7 jours), la checklist de trente secondes, la quête en six blocs (Activation, Explosif, Force, Centre, Verrou, Retour au calme) avec volume, séries et repos de chaque exercice, à cocher ; les quêtes bonus ; l'XP à gagner ; « Valider la quête » (seulement quand tout est coché) ; poser un jour de repos (aujourd'hui → J+7, un par semaine) ; annuler la journée |
+| **Progression** | les six rangs et leurs paliers, quêtes validées, série et meilleure série, XP totale, titres gagnés et à gagner, XP des 30 derniers jours, les six axes en **barres** avec le point de rupture, les tests d'entrée (bruts, datés) et « Refaire le test » |
+| **Exercices** | les 100 fiches, filtres par section (11) et par rang ; chaque fiche : numéro, nom, rang, XP, exécution, pourquoi au football, débutant / intermédiaire / expert, échelle P1 à P10 (le palier du joueur en vert), à éviter, axes |
+| **Guide** | la règle unique, les quatre lois, l'objectif du rang S, les rangs et leurs paliers, le tableau des quêtes à valider (cumul, durée), le moteur avec ses coefficients P1 à P10 et « ce que ça donne concrètement », les six axes et le point de rupture, l'exemple de quête rang C palier 5 (171 XP), le test d'entrée et sa table de placement, nos lectures du document, séries et repos par rang, le squelette de la quête, exercices et sorties par rang, XP et bonus de série, zone de pénalité, quêtes bonus, semaine type et variante, règles de placement, sorties de course et allures (annexe A), les trois verrous, les signaux, la checklist, ce que le protocole ne remplace pas (annexe B) |
+
+## Les règles (code : `src/lib/quete/`, testé dans `tests/unit/quete.test.ts`)
+
+- **Rien de calculable n'est stocké.** Palier, rang, jetons, série, XP, titres, axes et
+  zone de pénalité se recalculent à chaque affichage en rejouant les journées.
+- **Palier** : palier de départ + montées (10 quêtes du palier 1 au 5, 14 du 5 au 8,
+  18 ensuite) ; à 30 jours de série, palier offert si la barre est à moitié remplie ;
+  jamais de descente.
+- **Série** : une quête validée ou un repos déclaré (un par semaine, du lundi au dimanche)
+  la prolonge ; un jour passé sans rien la remet à zéro ; aujourd'hui ne casse rien tant
+  que la journée n'est pas finie.
+- **XP** = somme des XP des exercices faits × (1 + palier × 0,1) × bonus de série
+  (× 1 ; 1,10 à 3 jours ; 1,25 à 7 ; 1,50 à 14 ; 2 à 30 ; 2,5 à 100), arrondie ; les quêtes
+  bonus s'ajoutent telles quelles. L'exemple du document vaut **171** (il écrit 176).
+- **Zone de pénalité** : 1 jour manqué → volumes − 20 % ; 2 jours → rattrapage, 50 %,
+  10 minutes ; 3 à 6 jours → quête du rang inférieur, et encore trois jours après le
+  retour ; 7 jours et plus → palier de reprise proposé, que le joueur peut refuser.
+- **Axe faible** : le plus bas en part du total, s'il est plus de 20 % sous la moyenne ; la
+  quête y force un exercice.
+- **Placement** : le palier de chaque test (bas de sa tranche : 1, 3, 5, 7 ou 9), le plus
+  bas des deux du milieu, moins un cran, jamais sous 1.
+- **La quête du jour** est déterministe (même date, même quête). Lundi bas du corps
+  (sections IV, V et VI ; Nordic au Verrou), mardi course, mercredi haut du corps, jeudi
+  mobilité + footing (Nordic), **vendredi seulement pliométrie et vivacité** (sections VIII
+  et IX, trois exercices au plus, repos de 120 s : veille de match, on réveille sans
+  charger), samedi Activation + Copenhague, dimanche repos conseillé (footing de
+  récupération facultatif). **Exercices par quête** (E 4, D 5, C 6, B 6, A 7, S 8) = blocs
+  Explosif + Force + Centre (aux rangs A et S, le bloc Force compte donc 5 à 6
+  exercices) ; Activation (marche talons/pointes + deux mobilités), Verrou (Copenhague
+  ou Nordic + équilibre, l'équilibre yeux fermés n° 63 si l'agilité est l'axe faible)
+  et Retour au calme (deux étirements tenus, trois si la mobilité est l'axe faible) s'y
+  ajoutent. Un exercice n'entre que si son rang est atteint, sauf les trois verrous
+  (n° 30, 53, 62) ; à 14 jours de série, un exercice du rang supérieur.
+- **Les sorties de course** suivent le tableau des rangs, pas le rang de leur fiche :
+  mardi footing (E), lignes droites (D), 30/30 (C), 30/30 ou côtes une semaine sur deux
+  (B), rotation sur les quatre sorties intenses (A, S). Les footings du tableau sont ceux
+  du mardi (E, D), du jeudi, et la récupération du dimanche. Une deuxième sortie intense
+  (rangs B à S) ne tient pas dans une semaine avec match : le vendredi est la veille du
+  match, et le jeudi est à 48 h du mardi mais c'est la journée de régénération.
+- **Semaine allégée** (annexe A) : la quatrième semaine de chaque cycle, comptée depuis
+  le début, à 60 % du volume ; le mardi, un footing facile remplace la sortie intense.
+- **Palier de reprise** (7 jours d'arrêt et plus) : s'il l'accepte, le joueur fait sa
+  quête de retour un cran sous son palier acquis ; le palier acquis ne descend jamais
+  (loi 4), il le retrouve le lendemain.
+- **Titres** : gagnés à la meilleure série, ils restent acquis.
+- **XP annoncée = XP gagnée** : le téléphone et le serveur appellent la même fonction
+  (`src/lib/quete/xp.ts`), dans le même ordre de calcul.
+- **Checklist de trente secondes** : mal dormi → sans explosif, rien ajouté ailleurs ;
+  jambes lourdes → mobilité à la place, autant d'exercices ; pas 20 minutes → Activation, un exercice de force, Verrou ;
+  douleur → conseil seulement. Les huit variantes sont préparées par le serveur ; les
+  réponses ne quittent jamais le téléphone.
+
+## Ce qui n'est pas fait, exprès
+
+- Pas de douleur ni d'écart droite/gauche enregistrés (santé, question 24).
+- Pas de radar, pas de note sur 100, rien dans l'Effectif ni dans XI Évolution.
+- Pas de notification de rappel (question 25).
+
+## Base de données (migration `0013_quete.sql`, à jouer)
+
+`quete_profils` (palier de départ), `quete_tests` (six valeurs bornées), `quete_journees`
+(une par jour : validée ou repos, palier, exercices 1 à 100 sans doublon, défis d'une
+liste fermée sans doublon). Une quête validée s'inscrit hier ou aujourd'hui (jour de
+Paris), un repos d'hier à J+7 ; le passé plus ancien ne se modifie plus. Créer et modifier
+exigent d'être joueur actif du club ; **lire et effacer ce qui est à soi est toujours
+permis**, même après le départ du club (RGPD) ; personne d'autre ne lit ni n'efface rien.
+L'onglet Progression a « Effacer toutes mes données de quête ». Pas de journal d'audit.
+Retour en arrière : `drop table` des trois tables et des deux fonctions.
+
+## Critères de recette
+
+- Étant donné un joueur sans profil, quand il ouvre `/quete`, alors il voit le test
+  d'entrée et « commencer au palier 1 » ; ses six valeurs le placent au palier attendu.
+- Étant donné une quête du jour, quand tout est coché et validé, alors la série prend un
+  jour, l'XP gagnée est celle annoncée, et une seconde validation du même jour est refusée.
+- Étant donné un coach, un responsable ou un autre joueur, alors aucune ligne de la quête
+  d'un joueur ne lui est rendue (tests de permissions).
+- Étant donné la maquette, alors chaque onglet a du contenu, aucune note sur 100, aucun
+  radar, jamais « séance ».
