@@ -55,6 +55,8 @@ export const textes = {
     quete: "XI Quête",
     queteCourt: "Quête",
     raccourcis: "Raccourcis",
+    ouvrirRaccourcis: "Ouvrir les raccourcis",
+    fermerRaccourcis: "Fermer les raccourcis",
     labo: "Laboratoire vidéo",
     creerClub: "Créer un club",
     parametres: "Réglages du club",

@@ -5,9 +5,9 @@ import {
   ChartColumn,
   House,
   Shirt,
-  Swords,
+  TrafficCone,
   TrendingUp,
-  Users,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -15,13 +15,13 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { BoutonDeconnexion } from "@/components/BoutonDeconnexion";
-import { TraitLogo } from "@/components/Icones";
-import { estActive, type EntreeMenu } from "@/lib/navigation/menu";
+import { LogoCercle, TraitLogo } from "@/components/Icones";
+import { estActive, type EntreeMenu, positionDansLArc } from "@/lib/navigation/menu";
 import { textes } from "@/textes/fr";
 
 type Proprietes = {
   entrees: readonly EntreeMenu[];
-  /** La barre du bas (D77) ; vide : pas de barre. */
+  /** Les raccourcis du cercle XI (D81) ; vide : pas de cercle. */
   raccourcis: readonly EntreeMenu[];
   email: string | null;
 };
@@ -29,11 +29,11 @@ type Proprietes = {
 const ICONES: Record<string, LucideIcon> = {
   accueil: House,
   calendrier: CalendarDays,
-  entrainement: Users,
+  entrainement: TrafficCone,
   effectif: Shirt,
   statistiques: ChartColumn,
   evolution: TrendingUp,
-  quete: Swords,
+  quete: Trophy,
 };
 
 /** En pixels, marge haute d'un iPhone comprise. */
@@ -63,39 +63,98 @@ export function MenuApplication(proprietes: Proprietes) {
   return (
     <>
       <Barre key={chemin} chemin={chemin} {...proprietes} />
-      <BarreRaccourcis chemin={chemin} raccourcis={proprietes.raccourcis} />
+      <CercleRaccourcis key={`cercle-${chemin}`} chemin={chemin} raccourcis={proprietes.raccourcis} />
     </>
   );
 }
 
-/** La barre de raccourcis du bas : une icône et un nom court par écran. */
-function BarreRaccourcis({
+/**
+ * Le cercle XI, en bas au centre (D81, remplace la barre du bas de D77). Au
+ * repos, seul le petit cercle est visible : il ne cache rien. Un toucher
+ * déploie les raccourcis en arc AUTOUR du cercle ; chacun mène au même écran
+ * que l'ancienne barre. Un toucher à côté, Échap ou un changement d'écran le
+ * referme.
+ */
+function CercleRaccourcis({
   chemin,
   raccourcis,
 }: {
   chemin: string;
   raccourcis: readonly EntreeMenu[];
 }) {
+  const [ouvert, setOuvert] = useState(false);
+  const bouton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!ouvert) return;
+    function surTouche(evenement: KeyboardEvent) {
+      if (evenement.key !== "Escape") return;
+      setOuvert(false);
+      bouton.current?.focus();
+    }
+    document.addEventListener("keydown", surTouche);
+    return () => document.removeEventListener("keydown", surTouche);
+  }, [ouvert]);
+
   if (raccourcis.length === 0) return null;
   return (
-    <nav className="barre-raccourcis" aria-label={textes.menu.raccourcis} data-test="raccourcis">
-      {raccourcis.map((entree) => {
-        const Icone = ICONES[entree.cle] ?? House;
-        const active = estActive(entree, chemin);
-        return (
-          <Link
-            key={entree.cle}
-            href={entree.href}
-            className="raccourci"
-            aria-current={active ? "page" : undefined}
-            data-test={`raccourci-${entree.cle}`}
-          >
-            <Icone className="size-6" strokeWidth={1.8} aria-hidden="true" />
-            <span className="max-w-full truncate">{entree.libelle}</span>
-          </Link>
-        );
-      })}
-    </nav>
+    <>
+      {ouvert ? (
+        <div
+          className="voile-raccourcis"
+          aria-hidden="true"
+          onClick={() => setOuvert(false)}
+          data-test="voile-raccourcis"
+        />
+      ) : null}
+      <div className="cercle-raccourcis" data-ouvert={ouvert ? "oui" : "non"}>
+        {ouvert ? (
+          <nav id="raccourcis-application" aria-label={textes.menu.raccourcis} data-test="raccourcis">
+            <ul>
+              {raccourcis.map((entree, index) => {
+                const Icone = ICONES[entree.cle] ?? House;
+                const active = estActive(entree, chemin);
+                const { x, y } = positionDansLArc(index, raccourcis.length);
+                return (
+                  <li
+                    key={entree.cle}
+                    className="raccourci-arc"
+                    style={{ transform: `translate(calc(${x}rem - 50%), calc(${y}rem - 50%))` }}
+                  >
+                    <Link
+                      href={entree.href}
+                      className="raccourci"
+                      aria-current={active ? "page" : undefined}
+                      // Toucher le raccourci de l'écran où l'on est ne change pas
+                      // d'adresse : on referme à la main.
+                      onClick={() => setOuvert(false)}
+                      data-test={`raccourci-${entree.cle}`}
+                    >
+                      <span className="raccourci-icone">
+                        <Icone className="size-6" strokeWidth={1.8} aria-hidden="true" />
+                      </span>
+                      <span className="raccourci-libelle">{entree.libelle}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        ) : null}
+        <button
+          ref={bouton}
+          type="button"
+          className="bouton-xi"
+          aria-expanded={ouvert}
+          aria-controls={ouvert ? "raccourcis-application" : undefined}
+          aria-label={ouvert ? textes.menu.fermerRaccourcis : textes.menu.ouvrirRaccourcis}
+          onClick={() => setOuvert((etat) => !etat)}
+          data-test="bouton-xi"
+        >
+          <LogoCercle />
+        </button>
+      </div>
+    </>
   );
 }
 

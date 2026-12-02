@@ -1,6 +1,7 @@
 import { useId } from "react";
 
 import type { Categorie } from "@/lib/exercices/types";
+import { textes } from "@/textes/fr";
 
 /**
  * Les dessins propres à CLUB XI (D77) : le ballon, le trait lumineux du logo et
@@ -59,6 +60,45 @@ export function TraitLogo() {
         strokeLinecap="round"
         opacity="0.6"
       />
+    </svg>
+  );
+}
+
+/**
+ * Le cercle XI du bas de l'écran (D81) : un anneau argenté et lumineux, « XI »
+ * en blanc, une virgule orange au-dessus et une verte en dessous — d'après le
+ * modèle de Nassim, avec les couleurs de la charte (l'orange remplace le jaune).
+ */
+export function LogoCercle() {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" className="size-full">
+      <circle cx="50" cy="50" r="47" className="fill-fond stroke-texte/70" strokeWidth="3" />
+      <circle cx="50" cy="50" r="42" className="fill-carte stroke-accent" strokeWidth="2.5" />
+      <path
+        d="M22 44C34 28 58 22 76 28c6 2 8 7 4 13"
+        fill="none"
+        className="stroke-incertain"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M26 60c-4 10 6 17 22 15c14-2 24-8 30-14"
+        fill="none"
+        className="stroke-accent"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+      <text
+        x="51"
+        y="62"
+        textAnchor="middle"
+        className="fill-texte font-titre"
+        fontSize="34"
+        fontWeight="900"
+        fontStyle="italic"
+      >
+        {textes.application.marqueAccent}
+      </text>
     </svg>
   );
 }

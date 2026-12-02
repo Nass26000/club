@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { entreesDuMenu, estActive, raccourcisDuBas } from "@/lib/navigation/menu";
+import { entreesDuMenu, estActive, positionDansLArc, raccourcisDuBas } from "@/lib/navigation/menu";
 
 /** Les lignes du menu ☰ selon le rôle actif (D64). */
 
@@ -127,5 +127,43 @@ describe("les raccourcis du bas selon le rôle actif", () => {
     const statistiques = raccourcisDuBas("entraineur").find((e) => e.cle === "statistiques");
     expect(statistiques?.libelle).toBe("Statistiques");
     expect(statistiques?.href).toBe("/statistiques");
+  });
+});
+
+/** Le cercle XI (D81) : les raccourcis en arc autour du cercle. */
+describe("l'arc des raccourcis autour du cercle XI", () => {
+  it("pose cinq raccourcis de gauche à droite, au-dessus du cercle, symétriques", () => {
+    const positions = Array.from({ length: 5 }, (_, index) => positionDansLArc(index, 5));
+    const xs = positions.map((position) => position.x);
+    expect([...xs].sort((a, b) => a - b)).toEqual(xs);
+    for (const position of positions) expect(position.y).toBeLessThan(0);
+    expect(positions[2]?.x).toBeCloseTo(0, 5);
+    expect(positions[0]?.x).toBeCloseTo(-(positions[4]?.x ?? 0), 5);
+    expect(positions[0]?.y).toBeCloseTo(positions[4]?.y ?? 0, 5);
+  });
+
+  it("tient dans un écran de 320 px de large (rayon et icône compris)", () => {
+    for (const index of [0, 4]) {
+      const { x } = positionDansLArc(index, 5);
+      // x en rem depuis le centre ; une étiquette fait 4,5 rem de large.
+      expect(Math.abs(x) * 16 + 2.25 * 16).toBeLessThanOrEqual(160);
+    }
+  });
+
+  it("donne au joueur et au staff les mêmes raccourcis que l'ancienne barre", () => {
+    expect(raccourcisDuBas("joueur").map((e) => e.href)).toEqual([
+      "/accueil",
+      "/calendrier",
+      "/entrainement",
+      "/evolution",
+      "/quete",
+    ]);
+    expect(raccourcisDuBas("entraineur").map((e) => e.href)).toEqual([
+      "/accueil",
+      "/calendrier",
+      "/entrainement",
+      "/effectif",
+      "/statistiques",
+    ]);
   });
 });

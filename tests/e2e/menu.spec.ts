@@ -143,4 +143,62 @@ test.describe("le menu", () => {
     await expect(page.getByTestId("lien-creer-club")).toHaveCount(0);
     await expect(page.getByTestId("deconnexion")).toBeInViewport();
   });
+
+  test("le cercle XI ouvre les raccourcis, et chacun mène au bon écran (D81)", async ({ page }) => {
+    await sInscrire(page, "cercle");
+    await creerClub(page, "ESSAI PARCOURS CERCLE");
+    await page.goto("/accueil");
+    const cercle = page.getByTestId("bouton-xi");
+    await expect(cercle).toBeInViewport();
+    await expect(page.getByTestId("raccourcis")).toHaveCount(0);
+    await expect(cercle).toHaveAttribute("aria-expanded", "false");
+
+    // Le cercle reste petit, en bas au centre.
+    const boite = await cercle.boundingBox();
+    const taille = page.viewportSize();
+    expect(boite?.width ?? 999).toBeLessThanOrEqual(64);
+    expect(Math.abs((boite?.x ?? 0) + (boite?.width ?? 0) / 2 - (taille?.width ?? 0) / 2)).toBeLessThan(4);
+    expect((boite?.y ?? 0) + (boite?.height ?? 0)).toBeGreaterThan((taille?.height ?? 0) - 40);
+
+    // Les mêmes raccourcis et les mêmes adresses que l'ancienne barre du staff.
+    const attendus = {
+      accueil: "/accueil",
+      calendrier: "/calendrier",
+      entrainement: "/entrainement",
+      effectif: "/effectif",
+      statistiques: "/statistiques",
+    };
+    await cercle.click();
+    await expect(cercle).toHaveAttribute("aria-expanded", "true");
+    for (const [cle, adresse] of Object.entries(attendus)) {
+      const lien = page.getByTestId(`raccourci-${cle}`);
+      await expect(lien).toBeInViewport();
+      await expect(lien).toHaveAttribute("href", adresse);
+    }
+    await expect(page.getByTestId("raccourci-accueil")).toHaveAttribute("aria-current", "page");
+    if (process.env.CAPTURES_CERCLE !== undefined) {
+      await page.screenshot({ path: `${process.env.CAPTURES_CERCLE}/cercle-ouvert.png` });
+    }
+
+    // Chaque raccourci ouvre son écran, et le cercle se referme.
+    await page.keyboard.press("Escape");
+    for (const [cle, adresse] of Object.entries(attendus)) {
+      await page.getByTestId("bouton-xi").click();
+      await page.getByTestId(`raccourci-${cle}`).click();
+      await expect(page).toHaveURL(new RegExp(`${adresse}$`, "u"));
+      await expect(page.getByTestId("raccourcis")).toHaveCount(0);
+    }
+    if (process.env.CAPTURES_CERCLE !== undefined) {
+      await page.screenshot({ path: `${process.env.CAPTURES_CERCLE}/cercle-ferme.png` });
+    }
+
+    // Il se referme aussi avec Échap et en touchant à côté.
+    await page.getByTestId("bouton-xi").click();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("raccourcis")).toHaveCount(0);
+    await expect(page.getByTestId("bouton-xi")).toBeFocused();
+    await page.getByTestId("bouton-xi").click();
+    await page.mouse.click(20, 120);
+    await expect(page.getByTestId("raccourcis")).toHaveCount(0);
+  });
 });

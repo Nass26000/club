@@ -105,7 +105,10 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(pageJoueur.getByTestId("non-evalue")).toBeVisible();
     await expect(pageJoueur.getByTestId("onglet-evolution-statistiques")).toBeVisible();
     await expect(pageJoueur.getByTestId("onglet-evolution-plus")).toHaveCount(0);
+    await pageJoueur.getByTestId("bouton-xi").click();
     await expect(pageJoueur.getByTestId("raccourci-evolution")).toBeVisible();
+    await expect(pageJoueur.getByTestId("raccourci-evolution")).toHaveAttribute("href", "/evolution");
+    await pageJoueur.keyboard.press("Escape");
     await expect(pageJoueur.getByTestId("voir-exemple")).toBeVisible();
     await pageJoueur.getByTestId("onglet-evolution-statistiques").click();
     await expect(pageJoueur.getByTestId("statistiques-joueur")).toBeVisible();
@@ -116,7 +119,10 @@ test.describe("effectif et fiches joueurs", () => {
 
     // Sa quête XI Quête (D79) : dans la barre du bas ; au premier passage, le
     // test d'entrée (ou, tant que la 0013 n'est pas jouée, exercices et guide).
+    await pageJoueur.getByTestId("bouton-xi").click();
     await expect(pageJoueur.getByTestId("raccourci-quete")).toBeVisible();
+    await expect(pageJoueur.getByTestId("raccourci-quete")).toHaveAttribute("href", "/quete");
+    await pageJoueur.keyboard.press("Escape");
     await pageJoueur.goto("/quete");
     await expect(pageJoueur.getByTestId("titre-module")).toHaveText("XI Quête");
     await expect(
@@ -135,12 +141,15 @@ test.describe("effectif et fiches joueurs", () => {
     await page.goto("/evolution");
     await expect(page.getByTestId("evolution-sans-fiche")).toBeVisible();
 
-    // XI Quête, côté staff : les exercices et le guide, jamais la quête d'un joueur.
+    // XI Quête, côté staff : le classement d'abord (D80), puis les exercices et
+    // le guide ; jamais la quête d'un joueur.
     await page.goto("/quete?onglet=aujourdhui");
-    await expect(page.getByTestId("quete-staff")).toBeVisible();
-    await expect(page.getByTestId("contenu-quete-exercices")).toBeVisible();
+    await expect(page.getByTestId("contenu-quete-classement")).toBeVisible();
     await expect(page.getByTestId("carte-rang")).toHaveCount(0);
     await expect(page.getByTestId("quete-du-jour")).toHaveCount(0);
+    await page.goto("/quete?onglet=exercices");
+    await expect(page.getByTestId("quete-staff")).toBeVisible();
+    await expect(page.getByTestId("contenu-quete-exercices")).toBeVisible();
 
     // Côté responsable : SA consultation est journalisée, nommée. Celle du
     // joueur sur sa propre fiche ne l'est pas, et c'est voulu — sinon un

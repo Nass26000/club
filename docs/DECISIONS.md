@@ -1115,3 +1115,21 @@ Spec : `docs/specs/quete.md`, section Classement.
   quand on a le droit de la lire : le staff ; un joueur, la sienne seulement (T03). La
   base calcule toujours les autres totaux (semaine, série, quêtes validées), sans qu'ils
   soient affichés.
+
+**D81 · 3 déc. 2026 · Le cercle XI remplace la barre de raccourcis du bas.** Demande de
+Nassim, avec un modèle (`docs/maquettes/D81-modele-cercle.webp`) : « remplace toutes les
+barres, place le cercle en bas au centre, pas trop gros pour ne pas gêner l'affichage,
+dispose les icônes sur l'extérieur du cercle ; les boutons gardent la même fonction ».
+**Remplace la barre du bas de D77** (le menu ☰ de D64 reste : il porte les autres modules
+et la déconnexion).
+
+- **Au repos, seul le petit cercle XI** (3,75 rem) est visible, en bas au centre : il ne
+  cache rien (choix de Nassim). Un toucher déploie les raccourcis **en arc autour du
+  cercle** ; Échap, un toucher à côté ou le choix d'un raccourci le referment.
+- **Les mêmes raccourcis, les mêmes adresses** que la barre : joueur → Accueil,
+  Calendrier, Entraînement, Évolution, Quête ; staff → Accueil, Calendrier, Entraînement,
+  Effectif, Statistiques. Un parcours touche chaque raccourci et vérifie l'écran ouvert.
+- **Couleurs** : la charte n'a pas de jaune ; la virgule jaune du modèle est orange
+  (`incertain`). Icônes : un plot pour Entraînement, un trophée pour Quête, comme sur le
+  modèle.
+- L'arc est calculé pour tenir dans un écran de 320 px (test unitaire).

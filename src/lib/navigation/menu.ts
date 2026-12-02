@@ -123,3 +123,19 @@ export function estActive(entree: EntreeMenu, chemin: string): boolean {
     (racine) => chemin === racine || chemin.startsWith(`${racine}/`)
   );
 }
+
+/** Les raccourcis s'ouvrent en arc au-dessus du cercle : de gauche (170°) à droite (10°). */
+const ANGLE_DEBUT = 170;
+const ANGLE_FIN = 10;
+/** Rayon de l'arc, en rem, depuis le centre du cercle XI. */
+const RAYON = 7.8;
+
+export function positionDansLArc(index: number, nombre: number): { x: number; y: number } {
+  const angle =
+    nombre <= 1 ? 90 : ANGLE_DEBUT - (index * (ANGLE_DEBUT - ANGLE_FIN)) / (nombre - 1);
+  const radians = (angle * Math.PI) / 180;
+  return {
+    x: Math.round(Math.cos(radians) * RAYON * 100) / 100,
+    y: Math.round(-Math.sin(radians) * RAYON * 100) / 100,
+  };
+}

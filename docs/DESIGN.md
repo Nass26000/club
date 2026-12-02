@@ -28,9 +28,11 @@ Jetons Tailwind (`tailwind.config`) : `fond`, `carte`, `accent`, `texte`, `secon
 - Aucun logo de ligue, de compétition ou de club tiers, y compris sur la carte partageable.
 - Pas de test validé → « non évalué » en gris. Marge d'erreur > progrès → « incertain » en orange.
 - Mesure affichée : `4,21 s ± 0,05 s` (virgule décimale française, unité, marge).
-- Navigation (D64, complétée par D77) : une barre en haut de chaque écran avec le menu **☰**, fermé par
-  défaut, et une barre de raccourcis en bas (staff : Accueil, Calendrier, Entraînement,
-  Effectif, Statistiques ; joueur : Accueil, Calendrier, Entraînement) ; ses lignes dépendent du rôle actif (D74). Staff : Accueil, Effectif,
+- Navigation (D64, complétée par D77 et D81) : une barre en haut de chaque écran avec le menu
+  **☰**, fermé par défaut, et **le cercle XI** en bas au centre (D81) : un toucher déploie
+  les raccourcis en arc autour de lui (staff : Accueil, Calendrier, Entraînement, Effectif,
+  Statistiques ; joueur : Accueil, Calendrier, Entraînement, Évolution, Quête) ; ses lignes
+  dépendent du rôle actif (D74). Staff : Accueil, Effectif,
   Calendrier, Entraînement, Évaluations, Statistiques, Labo vidéo, et Réglages du club pour
   le responsable. Joueur : Accueil, Calendrier, Entraînement. Sur un ordinateur, l'application s'affiche
   dans un écran de téléphone au centre ; sur un téléphone, en plein écran.
@@ -55,7 +57,12 @@ les classes communes de `src/app/globals.css`.
 - **Icônes** : `lucide-react` (trait fin). Le ballon, le trait du logo et les vignettes
   d'exercice sont dessinés dans `src/components/Icones.tsx`.
 - **Navigation** : barre du haut avec logo lumineux et ☰ ; fil d'Ariane « Accueil ›
-  Module » ; barre de raccourcis en bas (staff : 5, joueur : 3).
+  Module » ; **cercle XI** en bas au centre (D81, modèle `docs/maquettes/D81-modele-cercle.webp`) :
+  3,75 rem, anneau argenté et vert, « XI » blanc entre une virgule orange et une verte
+  (l'orange de la charte remplace le jaune du modèle). Au repos, seul le cercle ; un toucher
+  ouvre les 5 raccourcis en arc (de 170° à 10°, rayon 7,8 rem) : carré de verre au bord
+  vert, icône, nom court ; l'écran en cours allumé en vert. Voile sombre derrière ;
+  Échap, un toucher à côté ou un raccourci le referment.
 - **Calendrier** : pastille verte pour un entraînement, ballon pour un match, légende
   dessinée sous la grille.
 

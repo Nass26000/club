@@ -786,15 +786,16 @@ button.carte-tactique:active {
 }
 
 /*
- * La barre de raccourcis du bas (D77). Elle est `fixed` : sur un téléphone, elle
- * colle au bas de l'écran ; sur un ordinateur, au bas du faux téléphone (qui
- * porte un transform). L'écran garde en bas la place qu'elle occupe.
+ * Le cercle XI des raccourcis (D81, remplace la barre du bas de D77). Il est
+ * `fixed`, en bas au centre : sur un téléphone, au bas de l'écran ; sur un
+ * ordinateur, au bas du faux téléphone (qui porte un transform). Au repos, seul
+ * le cercle est là ; l'écran garde en bas juste la place de le contourner.
  */
-.appareil:has(.barre-raccourcis) {
-  --hauteur-raccourcis: calc(4.25rem + env(safe-area-inset-bottom));
+.appareil:has(.cercle-raccourcis) {
+  --hauteur-raccourcis: calc(4.75rem + env(safe-area-inset-bottom));
 }
 
-.appareil:has(.barre-raccourcis) .appareil-ecran {
+.appareil:has(.cercle-raccourcis) .appareil-ecran {
   padding-bottom: var(--hauteur-raccourcis);
 }
 
@@ -815,79 +816,145 @@ button.carte-tactique:active {
   }
 }
 
-/* Menu ☰ ouvert : la barre du bas s'efface, le voile couvre vraiment tout. */
-.appareil:has(#menu-application) .barre-raccourcis {
+/* Menu ☰ ouvert : le cercle s'efface, le voile couvre vraiment tout. */
+.appareil:has(#menu-application) .cercle-raccourcis {
   display: none;
 }
 
-.barre-raccourcis {
+.cercle-raccourcis {
   position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 30;
-  display: flex;
-  padding: 0.4rem 0.25rem max(0.4rem, env(safe-area-inset-bottom));
-  border-top: 1px solid color-mix(in srgb, theme("colors.accent") 30%, transparent);
-  border-radius: 1.25rem 1.25rem 0 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, theme("colors.carte") 96%, transparent),
-    theme("colors.fond")
-  );
-  box-shadow: 0 -10px 24px -14px color-mix(in srgb, theme("colors.accent") 45%, transparent);
+  left: 50%;
+  bottom: max(0.6rem, env(safe-area-inset-bottom));
+  z-index: 31;
+  width: 3.75rem;
+  height: 3.75rem;
+  transform: translateX(-50%);
 }
 
-.raccourci {
-  position: relative;
-  display: flex;
-  flex: 1;
-  min-width: 0;
-  min-height: 3.25rem;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.2rem;
-  border-radius: 0.9rem;
-  padding-inline: 0.1rem;
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: color-mix(in srgb, theme("colors.texte") 80%, transparent);
+.voile-raccourcis {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: radial-gradient(
+    ellipse 90% 60% at 50% 100%,
+    color-mix(in srgb, theme("colors.fond") 70%, transparent),
+    color-mix(in srgb, theme("colors.fond") 88%, transparent)
+  );
+}
+
+.bouton-xi {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: transform 90ms ease-out;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, theme("colors.accent") 55%, transparent));
+  transition: transform 120ms ease-out;
 }
 
-.raccourci:active {
+.bouton-xi:active {
   transform: scale(0.94);
 }
 
-.raccourci[aria-current="page"] {
-  color: theme("colors.texte");
-  background: radial-gradient(ellipse 80% 90% at 50% 0%, color-mix(in srgb, theme("colors.accent") 28%, transparent), transparent 75%);
+.cercle-raccourcis[data-ouvert="oui"] .bouton-xi {
+  filter: drop-shadow(0 0 16px color-mix(in srgb, theme("colors.accent") 80%, transparent));
 }
 
-.raccourci[aria-current="page"] svg {
-  color: theme("colors.accent");
-  filter: drop-shadow(0 0 6px color-mix(in srgb, theme("colors.accent") 70%, transparent));
+.bouton-xi:focus-visible {
+  outline: 2px solid theme("colors.accent");
+  outline-offset: 3px;
 }
 
-/* Le trait lumineux au-dessus du raccourci actif. */
-.raccourci[aria-current="page"]::before {
-  content: "";
+/* Les raccourcis, posés sur l'arc autour du cercle (position calculée). */
+.raccourci-arc {
   position: absolute;
-  top: -0.4rem;
-  left: 25%;
-  right: 25%;
-  height: 2px;
-  border-radius: 2px;
-  background: theme("colors.accent");
-  box-shadow: 0 0 10px theme("colors.accent");
+  left: 50%;
+  top: 50%;
+  animation: apparition-raccourci 160ms ease-out both;
+}
+
+@keyframes apparition-raccourci {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+.raccourci {
+  display: flex;
+  width: 4.5rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: theme("colors.texte");
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.raccourci-icone {
+  display: flex;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, theme("colors.accent") 45%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, theme("colors.carte") 92%, transparent),
+    theme("colors.fond")
+  );
+  box-shadow: 0 0 14px -4px color-mix(in srgb, theme("colors.accent") 60%, transparent);
+  transition: transform 90ms ease-out;
+}
+
+.raccourci:active .raccourci-icone {
+  transform: scale(0.94);
+}
+
+.raccourci-libelle {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px theme("colors.fond");
+}
+
+/* L'écran où l'on est : l'icône allumée en vert. */
+.raccourci[aria-current="page"] .raccourci-icone {
+  border-color: theme("colors.accent");
+  background: color-mix(in srgb, theme("colors.accent") 22%, theme("colors.carte"));
+  color: theme("colors.accent");
+  box-shadow: 0 0 18px -2px color-mix(in srgb, theme("colors.accent") 75%, transparent);
+}
+
+.raccourci[aria-current="page"] .raccourci-libelle {
+  color: theme("colors.accent");
 }
 
 .raccourci:focus-visible {
+  outline: none;
+}
+
+.raccourci:focus-visible .raccourci-icone {
   outline: 2px solid theme("colors.accent");
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raccourci-arc {
+    animation: none;
+  }
+
+  .bouton-xi,
+  .raccourci-icone {
+    transition: none;
+  }
 }
 
 /* Le logo : « CLUB » blanc, « XI » vert, et un trait de lumière qui l'entoure. */
