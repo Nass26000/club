@@ -11,6 +11,7 @@ import { AXES_QUETE, type DonneesQuete, RANGS_QUETE, TESTS_ENTREE } from "@/lib/
 import { textes } from "@/textes/fr";
 
 import { FormulaireTests } from "./FormulaireTests";
+import { VisibiliteClassement } from "./VisibiliteClassement";
 
 const T = textes.quete;
 
@@ -25,12 +26,14 @@ export function OngletProgression({
   aujourdhui,
   actionTest,
   actionEffacer,
+  actionVisibilite,
 }: {
   etat: EtatQuete;
   donnees: DonneesQuete;
   aujourdhui: string;
   actionTest: ((formulaire: FormData) => Promise<void>) | null;
   actionEffacer: (formulaire: FormData) => Promise<void>;
+  actionVisibilite: (formulaire: FormData) => Promise<void>;
 }) {
   const depuis = ajouterJours(aujourdhui, -29);
   const xpRecente = etat.xpParJour.filter((ligne) => ligne.jour >= depuis);
@@ -219,6 +222,11 @@ export function OngletProgression({
           </details>
         )}
       </section>
+
+      {/* D80 : apparaître (ou non) nommé dans le classement. */}
+      {donnees.profil?.visibleClassement === undefined ? null : (
+        <VisibiliteClassement visible={donnees.profil.visibleClassement} action={actionVisibilite} />
+      )}
 
       {/* RGPD : effacer toute sa quête, sur demande. */}
       <section className="panneau" data-test="effacer-quete">

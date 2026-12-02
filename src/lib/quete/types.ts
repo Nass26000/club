@@ -115,7 +115,12 @@ export type ResultatsTests = Record<TestEntree, number>;
 
 export type TestQuete = { id: string; jour: string; resultats: ResultatsTests };
 
-export type ProfilQuete = { palierDepart: number; commenceLe: string };
+export type ProfilQuete = {
+  palierDepart: number;
+  commenceLe: string;
+  /** Apparaître nommé dans le classement (D80) ; absent tant que la 0014 n'est pas jouée. */
+  visibleClassement?: boolean;
+};
 
 /** Ce que l'écran reçoit, de la base ou de la maquette. */
 export type DonneesQuete = {

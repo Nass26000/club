@@ -25,7 +25,7 @@ import {
 
 export type LectureQuete = { etat: "base-pas-a-jour" } | { etat: "pret"; donnees: DonneesQuete };
 
-type LigneProfil = { palier_depart: number; commence_le: string };
+type LigneProfil = { palier_depart: number; commence_le: string; visible_classement?: boolean };
 type LigneTest = {
   id: string;
   fait_le: string;
@@ -72,14 +72,26 @@ function enTest(ligne: LigneTest): TestQuete {
   };
 }
 
+/** Le profil, avec le choix d'apparaître au classement si la 0014 est jouée. */
+async function lireProfil(clubId: string) {
+  const supabase = await clientServeur();
+  const complet = await supabase
+    .from("quete_profils")
+    .select("palier_depart, commence_le, visible_classement")
+    .eq("club_id", clubId)
+    .returns<LigneProfil[]>();
+  if (!colonneAbsente(complet.error)) return complet;
+  return supabase
+    .from("quete_profils")
+    .select("palier_depart, commence_le")
+    .eq("club_id", clubId)
+    .returns<LigneProfil[]>();
+}
+
 export async function lireQuete(clubId: string): Promise<LectureQuete> {
   const supabase = await clientServeur();
   const [profils, tests, journees] = await Promise.all([
-    supabase
-      .from("quete_profils")
-      .select("palier_depart, commence_le")
-      .eq("club_id", clubId)
-      .returns<LigneProfil[]>(),
+    lireProfil(clubId),
     supabase
       .from("quete_tests")
       .select("id, fait_le, pompes, squats, gainage, saut, navette, course")
@@ -104,7 +116,13 @@ export async function lireQuete(clubId: string): Promise<LectureQuete> {
       profil:
         profil === undefined
           ? null
-          : { palierDepart: profil.palier_depart, commenceLe: profil.commence_le },
+          : {
+              palierDepart: profil.palier_depart,
+              commenceLe: profil.commence_le,
+              ...(profil.visible_classement === undefined
+                ? {}
+                : { visibleClassement: profil.visible_classement }),
+            },
       tests: (tests.data ?? []).map(enTest),
       journees: (journees.data ?? []).map(enJournee),
     },
@@ -208,8 +226,6 @@ export type DonneesClassement = {
   lignes: readonly LigneBrute[];
   /** Les adresses signées des photos visibles, par fiche. */
   photos: ReadonlyMap<string, string>;
-  /** Mon choix d'apparaître nommé ; `null` pour le staff, ou sans profil de quête. */
-  moiVisible: boolean | null;
 };
 
 export type LectureClassement =
@@ -307,18 +323,6 @@ export async function lireClassement(
   if (tableAbsente(error)) return { etat: "base-pas-a-jour" };
   leverSiErreur(error);
 
-  let moiVisible: boolean | null = null;
-  if (estJoueur) {
-    const profil = await supabase
-      .from("quete_profils")
-      .select("visible_classement")
-      .eq("club_id", clubId)
-      .returns<{ visible_classement: boolean }[]>();
-    if (tableAbsente(profil.error) || colonneAbsente(profil.error)) return { etat: "base-pas-a-jour" };
-    leverSiErreur(profil.error);
-    moiVisible = profil.data?.[0]?.visible_classement ?? null;
-  }
-
   const lignes: LigneBrute[] = ((data ?? []) as LigneClassementBase[]).map((ligne) => ({
     estMoi: ligne.est_moi,
     visible: ligne.visible,
@@ -345,7 +349,7 @@ export async function lireClassement(
 
   return {
     etat: "pret",
-    donnees: { equipes: proposees, equipe, lignes, photos, moiVisible },
+    donnees: { equipes: proposees, equipe, lignes, photos },
   };
 }
 

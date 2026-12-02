@@ -85,7 +85,9 @@ par le classement (D80), nommés s'il l'accepte.
 
 ## Le classement (D80, migration 0014)
 
-Onglet « Classement », à côté de « Aujourd'hui » (et premier onglet du staff).
+Onglet « Classement », à côté de « Aujourd'hui » (et premier onglet du staff). **Il ne
+montre que le classement** (demande de Nassim, 2 déc.) : ni carte de rang, ni réglage ;
+seulement le choix du périmètre et de la catégorie, puis la liste.
 
 | Élément | Règle |
 |---|---|
@@ -95,7 +97,7 @@ Onglet « Classement », à côté de « Aujourd'hui » (et premier onglet du st
 | Joueur qui a accepté | nommé, avec sa photo, pour son équipe, son club et le staff |
 | Joueur qui n'a pas accepté | **classé quand même, avec ses points**, en « Joueur masqué » avec une silhouette ; ni nom, ni photo, ni identifiant ne quittent la base |
 | Moi | ma ligne est surlignée et nommée pour moi, avec « anonyme pour les autres » si je n'ai pas accepté |
-| Réglage | « Apparaître avec mon nom et ma photo », non par défaut, révocable ; le texte dit ce qui est montré et à qui |
+| Réglage | « Apparaître avec mon nom et ma photo », dans l'onglet **Progression** ; non par défaut, révocable ; le texte dit ce qui est montré et à qui |
 | Qui est classé | les joueurs actifs du club, non archivés, dont la fiche est reliée au compte, rattachés aujourd'hui à l'équipe, et qui ont commencé leur quête |
 
 Les totaux se recalculent à chaque lecture, **dans la base** (`quete_totaux`, la règle de

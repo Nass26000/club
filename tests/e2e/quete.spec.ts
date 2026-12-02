@@ -102,17 +102,24 @@ test.describe("XI Quête : le classement (maquette D80)", () => {
     await page.getByTestId("perimetre-club").click();
     await expect(lignes).not.toHaveCount(dansLEquipe);
 
-    // Le joueur fictif choisit d'apparaître avec son nom, puis redevient anonyme.
-    await page.goto("/demo/quete?onglet=classement");
+    // L'onglet ne montre que le classement : ni carte de rang, ni réglage.
+    await expect(page.getByTestId("carte-rang")).toHaveCount(0);
+    await expect(page.getByTestId("visibilite-classement")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText(/\/\s*100|séance/u);
+
+    // Le réglage vit dans Progression : apparaître avec son nom, puis redevenir anonyme.
+    await page.goto("/demo/quete?onglet=progression");
     if ((await page.getByTestId("etat-visibilite").innerText()).includes("anonyme")) {
       await page.getByTestId("changer-visibilite").click();
     }
     await expect(page.getByTestId("etat-visibilite")).toContainText("ton nom");
+    await page.goto("/demo/quete?onglet=classement");
     await expect(page.getByTestId("ligne-moi")).not.toContainText("anonyme");
+    await page.goto("/demo/quete?onglet=progression");
     await page.getByTestId("changer-visibilite").click();
     await expect(page.getByTestId("etat-visibilite")).toContainText("anonyme");
+    await page.goto("/demo/quete?onglet=classement");
     await expect(page.getByTestId("ligne-moi")).toContainText("anonyme pour les autres");
-    await expect(page.locator("main")).not.toContainText(/\/\s*100|séance/u);
   });
 });
 
@@ -176,8 +183,9 @@ test.describe("XI Quête (vraie base, D79)", () => {
 
     // Le responsable du club : le classement, les exercices et le guide, jamais la quête du joueur.
     await page.goto("/quete?onglet=aujourdhui");
+    await expect(page.getByTestId("classement-quete").or(page.getByTestId("base-pas-a-jour"))).toBeVisible();
+    await page.goto("/quete?onglet=exercices");
     await expect(page.getByTestId("quete-staff")).toBeVisible();
-    await expect(page.getByTestId("classement-staff").or(page.getByTestId("base-pas-a-jour"))).toBeVisible();
     await expect(page.getByTestId("carte-rang")).toHaveCount(0);
     await expect(page.getByTestId("quete-validee")).toHaveCount(0);
 

@@ -53,7 +53,10 @@ function quete(): DonneesQuete {
 
 /** La quête du joueur fictif, en mémoire : ce qu'on y valide disparaît au redémarrage (D21). */
 export async function lireQueteDemo(): Promise<DonneesQuete> {
-  return quete();
+  const actuelle = quete();
+  return actuelle.profil === null
+    ? actuelle
+    : { ...actuelle, profil: { ...actuelle.profil, visibleClassement: visibleDemo } };
 }
 
 export async function creerProfilQueteDemo(palierDepart: number): Promise<void> {
@@ -108,7 +111,7 @@ export async function lireClassementDemo(equipeDemandee: string | undefined): Pr
     { donnees: quete(), visible: visibleDemo, equipeId: sienne },
     equipe
   );
-  return { equipes, equipe, lignes, photos: new Map(), moiVisible: quete().profil === null ? null : visibleDemo };
+  return { equipes, equipe, lignes, photos: new Map() };
 }
 
 /** L'espace « XI Évolution » du joueur fictif (D78). */

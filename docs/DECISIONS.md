@@ -1105,3 +1105,6 @@ Spec : `docs/specs/quete.md`, section Classement.
   qu'en commençant la quête on entre dans le classement, anonyme.
 - On ne classe que ceux qui ont commencé leur quête, dont la fiche est reliée au compte
   et rattachée aujourd'hui à une équipe.
+- **L'onglet Classement ne montre que le classement** (Nassim, le même jour) : la carte de
+  rang et le réglage « Apparaître avec mon nom et ma photo » n'y figurent pas ; le réglage
+  est dans l'onglet Progression.

@@ -2110,9 +2110,6 @@ export const textes = {
       visibiliteNon: "Redevenir anonyme",
       visibiliteEtatOui: "Tu apparais avec ton nom et ta photo.",
       visibiliteEtatNon: "Tu apparais anonyme.",
-      commencerAvant: "Commence ta quête (onglet Aujourd'hui) pour entrer dans le classement.",
-      staffAide:
-        "Le classement montre les totaux de chaque joueur : points, points de la semaine, rang, série, quêtes validées. Jamais ses journées, ni ses tests ; son nom et sa photo seulement s'il l'a accepté.",
       visibleFait: "Tu apparais maintenant avec ton nom et ta photo.",
       masqueFait: "Tu apparais maintenant anonyme dans le classement.",
     },

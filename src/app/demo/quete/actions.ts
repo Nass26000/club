@@ -42,17 +42,6 @@ const MAGASIN: MagasinQuete = {
   changerVisibilite: changerVisibiliteDemo,
 };
 
-/** Le retour sur le classement garde l'équipe et la catégorie choisies. */
-function ongletClassement(formulaire: FormData): string {
-  const parametres = new URLSearchParams();
-  for (const champ of ["equipe", "categorie"]) {
-    const valeur = formulaire.get(champ);
-    if (typeof valeur === "string" && /^[\w-]{1,64}$/u.test(valeur)) parametres.set(champ, valeur);
-  }
-  const suite = parametres.toString();
-  return suite === "" ? "classement" : `classement&${suite}`;
-}
-
 async function executer(
   operation: (magasin: MagasinQuete) => Promise<IssueQuete>,
   onglet: string
@@ -87,5 +76,5 @@ export async function effacerLaQueteDemo(formulaire: FormData): Promise<void> {
 }
 
 export async function changerMaVisibiliteDemo(formulaire: FormData): Promise<void> {
-  await executer((m) => changerVisibilite(m, formulaire), ongletClassement(formulaire));
+  await executer((m) => changerVisibilite(m, formulaire), "progression");
 }

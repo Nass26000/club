@@ -158,7 +158,7 @@ export function QueteVue({
         </p>
       )}
 
-      {joueur === null && attente ? null : joueur === null ? (
+      {actif === "classement" ? null : joueur === null && attente ? null : joueur === null ? (
         <p className="verre mb-4 flex items-start gap-2 p-3 text-xs text-texte/85" data-test="quete-staff">
           <Lock className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
           {T.priveStaff}
@@ -191,7 +191,7 @@ export function QueteVue({
               donnees={classement.donnees}
               categorie={categorie}
               base={base}
-              actionVisibilite={joueur === null ? null : joueur.actions.visibilite}
+              estJoueur={joueur !== null}
             />
           )
         ) : null}
@@ -202,6 +202,7 @@ export function QueteVue({
             aujourdhui={joueur.aujourdhui}
             actionTest={joueur.donnees.profil === null ? null : joueur.actions.refaireTest}
             actionEffacer={joueur.actions.effacer}
+            actionVisibilite={joueur.actions.visibilite}
           />
         ) : null}
         {actif === "exercices" ? (
