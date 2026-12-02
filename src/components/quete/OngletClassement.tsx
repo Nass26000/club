@@ -1,150 +1,135 @@
-import { Trophy, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 
-import { TitrePanneau } from "@/components/TitrePanneau";
-import { accorder } from "@/lib/affichage";
 import { initiales } from "@/lib/joueurs/composition";
 import { formaterNombre } from "@/lib/metier";
-import {
-  CATEGORIES_CLASSEMENT,
-  type CategorieClassement,
-  classer,
-  type LigneClassee,
-} from "@/lib/quete/classement";
+import { classer, type LigneClassee } from "@/lib/quete/classement";
 import type { DonneesClassement } from "@/lib/quete/depot";
 import { textes } from "@/textes/fr";
 
 const T = textes.quete.classement;
 
 /**
- * Onglet « Classement » de XI Quête (D80) : le classement, et rien d'autre
- * (demande de Nassim). La place, la miniature de la fiche,
- * le nom, le rang et la valeur de la catégorie. Un joueur qui n'a pas accepté
- * d'apparaître garde sa place et ses points, sans nom ni photo : personne ne
- * passe devant le premier sans qu'on le voie arriver.
+ * Onglet « Classement » de XI Quête (D80) : une seule liste, et rien d'autre
+ * (demande de Nassim) — la place, la miniature de la photo de la fiche, le
+ * prénom et le nom, le rang et les points.
+ *
+ * Le nom et la photo viennent de la fiche joueur ; un nom ouvre la fiche quand
+ * on a le droit de la lire (le staff ; un joueur, la sienne seulement, T03).
+ * Un joueur qui n'a pas accepté d'apparaître garde sa place et ses points, sans
+ * nom ni photo : personne ne passe devant le premier sans qu'on le voie arriver.
  */
 export function OngletClassement({
   donnees,
-  categorie,
-  base,
+  lienFiches,
   estJoueur,
 }: {
   donnees: DonneesClassement;
-  categorie: CategorieClassement;
-  base: string;
-  /** Un joueur sans équipe aujourd'hui reçoit une explication. */
+  /** `/joueurs` ou `/demo/joueurs` ; `null` : aucun lien. */
+  lienFiches: string | null;
+  /** Un joueur n'ouvre que sa propre fiche ; le staff, toutes celles du classement. */
   estJoueur: boolean;
 }) {
-  const lignes = classer(donnees.lignes, categorie);
-  const adresse = (cible: { equipe?: string | null; categorie?: CategorieClassement }) => {
-    const parametres = new URLSearchParams({ onglet: "classement" });
-    const equipe = cible.equipe === undefined ? donnees.equipe : cible.equipe;
-    parametres.set("equipe", equipe ?? "club");
-    parametres.set("categorie", cible.categorie ?? categorie);
-    return `${base}?${parametres.toString()}`;
-  };
+  const lignes = classer(donnees.lignes, "points");
+  const lien = (ligne: LigneClassee): string | null =>
+    lienFiches === null || ligne.joueurId === null || (estJoueur && !ligne.estMoi)
+      ? null
+      : `${lienFiches}/${ligne.joueurId}`;
 
   return (
-    <section className="panneau" data-test="classement-quete">
-      <TitrePanneau icone={Trophy}>{T.titre}</TitrePanneau>
-
-      <p className="mt-3 text-xs font-semibold text-texte/80">{T.perimetre}</p>
-      <div className="rangee-defilante mt-1 flex gap-2 overflow-x-auto pb-1" data-test="perimetres">
-        {donnees.equipes.map((equipe) => (
-          <Link
-            key={equipe.id}
-            href={adresse({ equipe: equipe.id })}
-            className="puce-filtre"
-            aria-current={donnees.equipe === equipe.id ? "true" : undefined}
-            data-test="perimetre-equipe"
-          >
-            {equipe.nom}
-          </Link>
-        ))}
-        <Link
-          href={adresse({ equipe: null })}
-          className="puce-filtre"
-          aria-current={donnees.equipe === null ? "true" : undefined}
-          data-test="perimetre-club"
-        >
-          {T.toutLeClub}
-        </Link>
-      </div>
-      {estJoueur && donnees.equipes.length === 0 ? (
-        <p className="mt-2 text-xs text-secondaire">{T.sansEquipe}</p>
-      ) : null}
-
-      <p className="mt-3 text-xs font-semibold text-texte/80">{T.categorie}</p>
-      <div className="rangee-defilante mt-1 flex gap-2 overflow-x-auto pb-1" data-test="categories">
-        {CATEGORIES_CLASSEMENT.map((choix) => (
-          <Link
-            key={choix}
-            href={adresse({ categorie: choix })}
-            className="puce-filtre"
-            aria-current={categorie === choix ? "true" : undefined}
-            data-test={`categorie-${choix}`}
-          >
-            {T.categories[choix]}
-          </Link>
-        ))}
-      </div>
-      <p className="mt-2 text-xs text-secondaire">{T.aidesCategories[categorie]}</p>
-
+    <section className="panneau p-3" data-test="classement-quete">
       {lignes.length === 0 ? (
-        <p className="mt-4 text-sm text-secondaire" data-test="classement-vide">
+        <p className="p-2 text-sm text-secondaire" data-test="classement-vide">
           {T.vide}
         </p>
       ) : (
-        <ol className="mt-4 space-y-1.5">
-          {lignes.map((ligne, index) => (
-            <LigneDuClassement
-              key={`${ligne.place}-${index}`}
-              ligne={ligne}
-              categorie={categorie}
-              photo={ligne.joueurId === null ? null : (donnees.photos.get(ligne.joueurId) ?? null)}
-            />
-          ))}
-        </ol>
+        <>
+          <p
+            className="grid grid-cols-[2rem_1fr_2.5rem_4.5rem] items-center gap-2 px-2 pb-2 text-[0.65rem] font-bold tracking-wide text-texte/60 uppercase"
+            aria-hidden="true"
+          >
+            <span className="text-center">{T.colonnes.place}</span>
+            <span className="pl-12">{T.colonnes.joueur}</span>
+            <span className="text-center">{T.colonnes.rang}</span>
+            <span className="text-right">{T.colonnes.points}</span>
+          </p>
+          <ol className="space-y-1.5">
+            {lignes.map((ligne, index) => (
+              <LigneDuClassement
+                key={`${ligne.place}-${index}`}
+                ligne={ligne}
+                photo={ligne.joueurId === null ? null : (donnees.photos.get(ligne.joueurId) ?? null)}
+                lien={lien(ligne)}
+              />
+            ))}
+          </ol>
+        </>
       )}
-      <p className="mt-3 text-[0.7rem] text-secondaire">{T.aide}</p>
     </section>
   );
 }
 
-/** « ex æquo · toi · anonyme pour les autres » : ce qui s'applique, rien de plus. */
-function sousTitre(ligne: LigneClassee): string {
-  const parties: (string | null)[] = [
-    ligne.exAequo ? T.exAequo : null,
-    ligne.estMoi ? T.toi : null,
-    ligne.estMoi && !ligne.visible ? T.toiAnonyme : null,
-  ];
-  return parties.filter((partie): partie is string => partie !== null).join(" · ");
-}
-
-function valeurLisible(ligne: LigneClassee, categorie: CategorieClassement): string {
-  if (categorie === "serie") return accorder(ligne.valeur, T.jour, T.jours);
-  if (categorie === "validees") return accorder(ligne.valeur, T.quete, T.quetes);
-  return `${formaterNombre(ligne.valeur)} ${T.pts}`;
+function Miniature({ ligne, photo }: { ligne: LigneClassee; photo: string | null }) {
+  if (ligne.nomme && photo !== null) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- adresse signée, à ne pas mettre en cache côté serveur
+      <img src={photo} alt="" className="size-10 shrink-0 rounded-full object-cover" data-test="miniature" />
+    );
+  }
+  if (ligne.nomme) {
+    return (
+      <span
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-carte text-sm font-bold text-texte"
+        aria-hidden="true"
+        data-test="miniature"
+      >
+        {initiales(ligne.prenom ?? "", ligne.nom ?? "")}
+      </span>
+    );
+  }
+  return (
+    <span
+      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-carte text-texte/50"
+      aria-hidden="true"
+      data-test="silhouette"
+    >
+      <UserRound className="size-5" />
+    </span>
+  );
 }
 
 function LigneDuClassement({
   ligne,
-  categorie,
   photo,
+  lien,
 }: {
   ligne: LigneClassee;
-  categorie: CategorieClassement;
   photo: string | null;
+  lien: string | null;
 }) {
-  // Pas de podium pour un zéro : un lundi matin, personne n'a encore de points de la semaine.
+  // Pas de podium pour qui n'a encore aucun point.
   const podium = ligne.place <= 3 && ligne.valeur > 0;
+  const nom = ligne.nomme ? `${ligne.prenom ?? ""} ${ligne.nom ?? ""}` : T.masque;
+  const joueur = (
+    <>
+      <Miniature ligne={ligne} photo={photo} />
+      <span
+        className={`min-w-0 text-sm leading-tight font-semibold break-words ${lien === null ? "text-texte" : "text-texte underline-offset-4 group-hover:underline"}`}
+        data-test="nom-classe"
+      >
+        {nom}
+        {ligne.estMoi ? <span className="block text-[0.65rem] font-normal text-accent">{T.toi}</span> : null}
+      </span>
+    </>
+  );
+
   return (
     <li
-      className={`verre flex items-center gap-3 px-3 py-2 ${ligne.estMoi ? "border-accent" : ""}`}
+      className={`verre grid grid-cols-[2rem_1fr_2.5rem_4.5rem] items-center gap-2 px-2 py-2 ${ligne.estMoi ? "border-accent" : ""}`}
       data-test={ligne.estMoi ? "ligne-moi" : ligne.nomme ? "ligne-nommee" : "ligne-masquee"}
     >
       <span
-        className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-black ${
+        className={`flex size-8 items-center justify-center rounded-full text-sm font-black ${
           podium ? "bg-accent text-fond" : "border border-texte/25 text-texte"
         }`}
         data-test="place"
@@ -152,44 +137,24 @@ function LigneDuClassement({
         {formaterNombre(ligne.place)}
       </span>
 
-      {ligne.nomme && photo !== null ? (
-        // eslint-disable-next-line @next/next/no-img-element -- adresse signée, à ne pas mettre en cache côté serveur
-        <img src={photo} alt="" className="size-10 shrink-0 rounded-full object-cover" data-test="miniature" />
-      ) : ligne.nomme ? (
-        <span
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-carte text-sm font-bold text-texte"
-          aria-hidden="true"
-          data-test="miniature"
-        >
-          {initiales(ligne.prenom ?? "", ligne.nom ?? "")}
-        </span>
+      {lien === null ? (
+        <span className="flex min-w-0 items-center gap-2">{joueur}</span>
       ) : (
-        <span
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-carte text-texte/50"
-          aria-hidden="true"
-          data-test="silhouette"
-        >
-          <UserRound className="size-5" />
-        </span>
+        <Link href={lien} className="group flex min-w-0 items-center gap-2" data-test="lien-fiche">
+          {joueur}
+        </Link>
       )}
 
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm leading-tight font-semibold break-words text-texte" data-test="nom-classe">
-          {ligne.nomme ? `${ligne.prenom ?? ""} ${ligne.nom ?? ""}` : T.masque}
-        </span>
-        {sousTitre(ligne) === "" ? null : (
-          <span className="block text-[0.7rem] text-texte/70">{sousTitre(ligne)}</span>
-        )}
+      <span
+        className="font-titre text-center text-xl font-black italic text-accent"
+        aria-label={`${T.colonnes.rang} ${ligne.rang}`}
+        data-test="rang-classe"
+      >
+        {ligne.rang}
       </span>
-
-      <span className="flex shrink-0 flex-col items-end">
-        <span className="text-sm font-bold text-texte tabular-nums" data-test="valeur-classee">
-          {valeurLisible(ligne, categorie)}
-        </span>
-        <span className="text-[0.7rem] text-texte/70" data-test="rang-classe">
-          {T.rang}{" "}
-          <span className="font-titre text-sm font-black italic text-accent">{ligne.rang}</span>
-        </span>
+      <span className="text-right text-sm font-bold text-texte tabular-nums" data-test="valeur-classee">
+        {formaterNombre(ligne.valeur)}
+        <span className="block text-[0.65rem] font-normal text-texte/60">{T.pts}</span>
       </span>
     </li>
   );

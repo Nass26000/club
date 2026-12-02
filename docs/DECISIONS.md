@@ -1108,3 +1108,10 @@ Spec : `docs/specs/quete.md`, section Classement.
 - **L'onglet Classement ne montre que le classement** (Nassim, le même jour) : la carte de
   rang et le réglage « Apparaître avec mon nom et ma photo » n'y figurent pas ; le réglage
   est dans l'onglet Progression.
+- **Une seule liste, simple** (Nassim, le même jour, remplace les catégories et le choix
+  du périmètre ci-dessus) : Place · Joueur (miniature de la photo de la fiche, prénom et
+  nom) · Rang · Points (l'XP totale). Le joueur voit son équipe (le club s'il n'en a
+  pas) ; l'entraîneur, son équipe ; le responsable, tout le club. Un nom ouvre la fiche
+  quand on a le droit de la lire : le staff ; un joueur, la sienne seulement (T03). La
+  base calcule toujours les autres totaux (semaine, série, quêtes validées), sans qu'ils
+  soient affichés.

@@ -86,14 +86,15 @@ par le classement (D80), nommés s'il l'accepte.
 ## Le classement (D80, migration 0014)
 
 Onglet « Classement », à côté de « Aujourd'hui » (et premier onglet du staff). **Il ne
-montre que le classement** (demande de Nassim, 2 déc.) : ni carte de rang, ni réglage ;
-seulement le choix du périmètre et de la catégorie, puis la liste.
+montre que le classement** (demande de Nassim, 2 déc.) : une seule liste, avec quatre
+colonnes — Place · Joueur (miniature de la photo de la fiche, prénom et nom) · Rang ·
+Points. Ni carte de rang, ni réglage, ni catégorie, ni choix d'équipe.
 
 | Élément | Règle |
 |---|---|
-| Ligne | place (podium vert 1 à 3, ex æquo si égalité, la suivante saute), miniature de la photo de la fiche (ou initiales), prénom et nom, rang (E à S), valeur de la catégorie |
-| Catégories | Points (XP totale), Points de la semaine (depuis lundi), Série (jours d'affilée en cours), Quêtes validées |
-| Périmètre | l'équipe du joueur par défaut ; « Tout le club » ; le staff choisit parmi les équipes du club |
+| Ligne | place (podium vert 1 à 3, ex æquo si égalité, la suivante saute), miniature de la photo de la fiche (ou initiales), prénom et nom, rang (E à S), points (XP totale) |
+| Lien | le nom ouvre la fiche joueur quand on a le droit de la lire : le staff ; un joueur, la sienne seulement (T03) |
+| Qui figure | le joueur voit son équipe (le club s'il n'en a pas) ; l'entraîneur, son équipe ; le responsable, tout le club |
 | Joueur qui a accepté | nommé, avec sa photo, pour son équipe, son club et le staff |
 | Joueur qui n'a pas accepté | **classé quand même, avec ses points**, en « Joueur masqué » avec une silhouette ; ni nom, ni photo, ni identifiant ne quittent la base |
 | Moi | ma ligne est surlignée et nommée pour moi, avec « anonyme pour les autres » si je n'ai pas accepté |

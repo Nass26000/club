@@ -86,7 +86,7 @@ test.describe("XI Quête (maquette D79)", () => {
 
 test.describe("XI Quête : le classement (maquette D80)", () => {
   test("classe l'équipe, garde les masqués à leur place et laisse le joueur choisir", async ({ page }) => {
-    await page.goto("/demo/quete?onglet=classement&equipe=eq-seniors&categorie=points");
+    await page.goto("/demo/quete?onglet=classement");
     await expect(page.getByTestId("classement-quete")).toBeVisible();
     const lignes = page.locator('[data-test="classement-quete"] ol > li');
     expect(await lignes.count()).toBeGreaterThan(5);
@@ -95,12 +95,11 @@ test.describe("XI Quête : le classement (maquette D80)", () => {
     await expect(page.getByTestId("ligne-moi")).toHaveCount(1);
     await expect(page.getByTestId("place").first()).toHaveText("1");
 
-    // Les catégories changent la valeur affichée ; tout le club allonge la liste.
-    await page.getByTestId("categorie-serie").click();
-    await expect(page.getByTestId("valeur-classee").first()).toContainText(/jour/u);
-    const dansLEquipe = await lignes.count();
-    await page.getByTestId("perimetre-club").click();
-    await expect(lignes).not.toHaveCount(dansLEquipe);
+    // Une seule liste : ni périmètre, ni catégorie ; la place, le joueur, le rang, les points.
+    await expect(page.getByTestId("perimetres")).toHaveCount(0);
+    await expect(page.getByTestId("categories")).toHaveCount(0);
+    await expect(page.getByTestId("rang-classe").first()).toHaveText(/^[EDCBAS]$/u);
+    await expect(page.getByTestId("valeur-classee").first()).toContainText("pts");
 
     // L'onglet ne montre que le classement : ni carte de rang, ni réglage.
     await expect(page.getByTestId("carte-rang")).toHaveCount(0);
@@ -119,7 +118,7 @@ test.describe("XI Quête : le classement (maquette D80)", () => {
     await page.getByTestId("changer-visibilite").click();
     await expect(page.getByTestId("etat-visibilite")).toContainText("anonyme");
     await page.goto("/demo/quete?onglet=classement");
-    await expect(page.getByTestId("ligne-moi")).toContainText("anonyme pour les autres");
+    await expect(page.getByTestId("ligne-moi")).toContainText("toi");
   });
 });
 

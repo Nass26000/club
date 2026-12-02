@@ -311,7 +311,13 @@ export async function lireClassement(
   // responsable). La base décide (`voit_l_equipe`), l'écran ne fait que suivre.
   const miennes = estJoueur ? await mesEquipes(clubId) : await equipesEncadrees(equipes ?? []);
   const proposees = (equipes ?? []).filter((equipe) => miennes.includes(equipe.id));
-  const parDefaut = miennes.find((id) => proposees.some((equipe) => equipe.id === id)) ?? null;
+  // Une seule liste (demande de Nassim) : l'équipe du joueur, ou celle de
+  // l'entraîneur ; le club entier pour qui encadre plusieurs équipes (le
+  // responsable) ou pour un joueur rattaché à aucune.
+  const parDefaut =
+    !estJoueur && proposees.length > 1
+      ? null
+      : (miennes.find((id) => proposees.some((equipe) => equipe.id === id)) ?? null);
   const equipe =
     equipeDemandee === "club"
       ? null

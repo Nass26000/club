@@ -4,7 +4,6 @@ import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule
 import { BasePasAJour } from "@/components/MessagesEtat";
 import { dansLaListe } from "@/lib/forme";
 import { etatQuete } from "@/lib/quete/calculs";
-import { type CategorieClassement, estCategorieClassement } from "@/lib/quete/classement";
 import type { LectureClassement } from "@/lib/quete/depot";
 import type { IssueQuete } from "@/lib/quete/operations";
 import { type DonneesQuete, RANGS_QUETE, type RangQuete, SECTIONS_CLES, type SectionCle } from "@/lib/quete/types";
@@ -114,9 +113,6 @@ export function QueteVue({
 }) {
   const disponibles = ongletsDisponibles(joueur !== null, attente);
   const actif = ongletAffiche(parametres.onglet, disponibles);
-  const categorie: CategorieClassement = estCategorieClassement(parametres.categorie)
-    ? parametres.categorie
-    : "points";
   const onglets: Onglet[] = disponibles.map((cle) => ({
     libelle: T.onglets[cle],
     href: `${base}?onglet=${cle}`,
@@ -189,8 +185,7 @@ export function QueteVue({
           ) : (
             <OngletClassement
               donnees={classement.donnees}
-              categorie={categorie}
-              base={base}
+              lienFiches={base.startsWith("/demo") ? "/demo/joueurs" : "/joueurs"}
               estJoueur={joueur !== null}
             />
           )
