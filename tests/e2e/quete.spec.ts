@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+import { tableExiste } from "../rls/aide";
+import { CONFIGURE, compteJetable, creerClub, sInscrire } from "./aide";
+
 /**
  * La maquette de XI Quête (D79) : un joueur fictif au rang C, palier 5, avec
  * 12 jours de série. Chaque onglet montre quelque chose ; cocher et valider
@@ -78,5 +81,78 @@ test.describe("XI Quête (maquette D79)", () => {
     // Annuler rouvre la journée.
     await page.getByTestId("annuler-journee").click();
     await expect(page.getByTestId("quete-du-jour")).toBeVisible();
+  });
+});
+
+/**
+ * XI Quête sur la vraie base (migration 0013) : un joueur invité fait son test
+ * d'entrée, valide sa première quête, puis efface ses données (RGPD). Le
+ * responsable, lui, ne voit que les exercices et le guide.
+ */
+test.describe("XI Quête (vraie base, D79)", () => {
+  test.skip(!CONFIGURE, "projet Supabase « dev » pas encore configuré (.env.local)");
+
+  test("un joueur commence, valide sa quête et efface tout ; le staff ne voit rien", async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    test.skip(
+      !(await tableExiste("quete_journees")),
+      "migration 0013_quete.sql pas encore jouée (docs/APPLIQUER-UNE-MIGRATION.md)"
+    );
+
+    await sInscrire(page, "q-resp");
+    await creerClub(page, "ESSAI CLUB QUETE");
+    await page.getByTestId("invitation-role").selectOption("joueur");
+    await page.getByTestId("creer-invitation").click();
+    const lienInvitation = await page.getByTestId("lien-invitation").first().textContent();
+
+    const contexte = await browser.newContext();
+    const joueur = await contexte.newPage();
+    await joueur.goto(lienInvitation ?? "");
+    await joueur.getByTestId("lien-connexion").click();
+    const compte = compteJetable("q-joueur");
+    await joueur.getByTestId("onglet-inscription").click();
+    await joueur.getByLabel("Nom et prénom").fill(compte.nom);
+    await joueur.getByLabel("Adresse e-mail").fill(compte.email);
+    await joueur.getByLabel("Mot de passe").fill(compte.motDePasse);
+    await joueur.getByTestId("envoyer").click();
+    await joueur.getByTestId("bouton-rejoindre").click();
+    await joueur.getByRole("link", { name: "Continuer" }).click();
+
+    // Premier passage : le test d'entrée (valeurs de l'annexe C → palier 4).
+    await joueur.goto("/quete");
+    await expect(joueur.getByTestId("premier-pas")).toBeVisible({ timeout: 30_000 });
+    const valeurs = { pompes: "24", squats: "41", gainage: "72", saut: "198", navette: "12", course: "2480" };
+    for (const [test, valeur] of Object.entries(valeurs)) {
+      await joueur.getByTestId(`test-${test}`).fill(valeur);
+    }
+    await joueur.getByTestId("calculer-palier").click();
+    await expect(joueur.getByTestId("carte-rang")).toBeVisible({ timeout: 30_000 });
+    await expect(joueur.getByTestId("lettre-rang")).toHaveText("D");
+    await expect(joueur.getByTestId("carte-rang")).toContainText("Palier 4");
+
+    // La quête du jour, cochée en entier puis validée.
+    await expect(joueur.getByTestId("quete-du-jour")).toBeVisible();
+    for (const boite of await joueur.locator('input[name="exercice"]').all()) await boite.check();
+    const xpAnnoncee = (await joueur.getByTestId("xp-a-gagner").innerText()).replace(/\D/gu, "");
+    await joueur.getByTestId("valider-quete").click();
+    await expect(joueur.getByTestId("quete-validee")).toBeVisible({ timeout: 30_000 });
+    await expect(joueur.getByTestId("xp-gagnee")).toContainText(xpAnnoncee);
+    await expect(joueur.getByTestId("serie")).toHaveText("1 jour");
+
+    // Le responsable du club : les exercices et le guide, jamais la quête du joueur.
+    await page.goto("/quete?onglet=aujourdhui");
+    await expect(page.getByTestId("quete-staff")).toBeVisible();
+    await expect(page.getByTestId("carte-rang")).toHaveCount(0);
+    await expect(page.getByTestId("quete-validee")).toHaveCount(0);
+
+    // Le joueur efface tout (RGPD) : il revient au premier pas.
+    await joueur.goto("/quete?onglet=progression");
+    await joueur.getByTestId("effacer-quete").locator("summary").click();
+    await joueur.getByTestId("confirmer-effacer").click();
+    await expect(joueur.getByTestId("premier-pas")).toBeVisible({ timeout: 30_000 });
+    await contexte.close();
   });
 });

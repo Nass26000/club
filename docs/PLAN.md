@@ -29,7 +29,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Statistiques du club | — | buteurs, passeurs, temps de jeu, cartons, bilan | — (voir les éléments écartés, plus bas) |
 | Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
 | Espace joueur « XI Évolution » | `/evolution`, `/demo/evolution` (D78) | profil, évaluations, progression (courbes, rangs, points forts), entraînement, statistiques ; maquette avec défis, conseils et recommandations (hors V1) | liste nominative du classement (D63) ; essai par un vrai joueur |
-| XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; privé au joueur, le staff ne voit que les exercices et le guide | **jouer la migration 0013** ; essai par un vrai joueur |
+| XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; privé au joueur, le staff ne voit que les exercices et le guide ; migration 0013 jouée, droits testés | essai par un vrai joueur sur son téléphone |
 | Navigation | menu ☰ (D64), barre du bas (D77) | menu selon le rôle ; raccourcis en bas (staff 5, joueur 5 depuis D79) ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
 **584 tests (`npm run verify`) et 60 parcours, tous verts** au 1er décembre, après l'audit
@@ -63,15 +63,15 @@ Le relancer règle la chose.
 **XI Quête (D79, 2 décembre)**, d'après le document de Nassim
 (`Le-Systeme-100-exercices-football.pdf`) : un nouveau module, demandé expressément, hors
 du périmètre du PRD (M09). Spec : `docs/specs/quete.md`. Ce que fait le joueur est à lui
-seul (RLS, migration 0013 **à jouer**) ; XP et rangs sont des comptes de jours faits,
+seul (RLS, migration 0013 jouée le 2 décembre) ; XP et rangs sont des comptes de jours faits,
 recalculés à la volée, jamais une note ; pas de radar (barres), pas de donnée de santé.
 La maquette `/demo/quete` marche sans la migration.
 
 ### L'état de la base
 
-**Une migration attend : la 0013 (XI Quête).** Rejouée en entier sur un Postgres local le
-2 décembre (ordre réel de la base « dev », puis 0013 deux fois), avec un harnais de droits.
-Avant elle, **les douze migrations sont jouées** (`0001` à `0012` ; la 0012 le 30 novembre, puis la
+**Les treize migrations sont jouées.** La 0013 (XI Quête) l'a été le 2 décembre, après
+avoir été rejouée en entier sur un Postgres local avec un harnais de droits ; avant elle,
+**les douze premières migrations étaient jouées** (`0001` à `0012` ; la 0012 le 30 novembre, puis la
 0011 le même jour, une fois corrigée : sa première version avait une sous-requête dans
 une contrainte, refusée par Postgres sans rien créer). Aucune n'attend. Pour
 le vérifier sans ouvrir Supabase : ouvre l'écran concerné. S'il dit « cette partie
@@ -141,8 +141,10 @@ proposition ; Nassim décide (D43).
 
 #### 1. À essayer à la main (Nassim, avec un téléphone)
 
-- [ ] **Jouer la migration 0013** (XI Quête) : `docs/APPLIQUER-UNE-MIGRATION.md`. Puis, avec
-      un compte joueur : faire le test d'entrée, valider une quête, poser un repos.
+- [x] Jouer la migration 0013 (XI Quête) : fait le 2 déc. ; 16 tests de droits et le
+      parcours « vrai joueur » (test d'entrée, quête validée, tout effacé) verts.
+- [ ] Sur un vrai téléphone, avec un compte joueur : faire le test d'entrée, valider une
+      quête, poser un repos.
 
 - [x] Jouer la migration 0011 (fait le 30 nov.).
 - [ ] Sur un vrai téléphone : régler une tactique, cocher des consignes, choisir des
