@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { BoutonCopier } from "@/components/BoutonCopier";
+import { FicheClub } from "@/components/club/FicheClub";
 import { Champ } from "@/components/Champ";
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
@@ -24,6 +25,7 @@ import {
 import {
   lireAudit,
   lireClub,
+  lireFicheClub,
   listerEquipes,
   listerInvitations,
   listerMembres,
@@ -253,6 +255,7 @@ export default async function PageParametres({
   try {
     contenu = {
       club: await lireClub(clubId),
+      fiche: await lireFicheClub(clubId),
       saisons: await listerSaisons(clubId),
       equipes: await listerEquipes(clubId),
       membres: await listerMembres(clubId),
@@ -268,8 +271,8 @@ export default async function PageParametres({
     );
   }
 
-  const { club, saisons, equipes, membres, invitations, audit } = contenu;
-  if (club === null) redirect("/accueil");
+  const { club, fiche, saisons, equipes, membres, invitations, audit } = contenu;
+  if (club === null || fiche === null) redirect("/accueil");
 
   const entetes = await headers();
   const hote = entetes.get("x-forwarded-host") ?? entetes.get("host") ?? "";
@@ -325,6 +328,9 @@ export default async function PageParametres({
           </button>
         </form>
       </section>
+
+      {/* ---------------- Fiche, stades et bureau (D85) ---------------- */}
+      <FicheClub clubId={club.id} fiche={fiche} />
 
       {/* ---------------- Saisons ---------------- */}
       <section className="panneau mb-4" data-test="section-saisons">

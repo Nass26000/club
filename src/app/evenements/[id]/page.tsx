@@ -86,7 +86,7 @@ export default async function PageEvenement({
       titre={titreEvenement(evenement)}
       sousTitre={`${formaterDate(evenement.date)}${
         evenement.heure === null ? "" : ` ${textes.evenements.a} ${evenement.heure}`
-      } · ${evenement.equipeNom}`}
+      } · ${evenement.equipeNom}${evenement.competition === null ? "" : ` · ${evenement.competition}`}`}
     >
       {parametres.enregistre === "1" ? (
         <p className="panneau mb-4 text-sm text-accent" data-test="enregistre">

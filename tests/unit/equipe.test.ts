@@ -25,6 +25,7 @@ function match(partiel: Partial<Evenement>): Evenement {
     objectif: null,
     bilan: null,
     adversaire: null,
+    competition: null,
     domicile: null,
     scorePour: null,
     scoreContre: null,

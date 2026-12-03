@@ -21,6 +21,27 @@ export type Club = {
   pays: string;
 };
 
+/** Un stade du club (D85). */
+export type Stade = { id: string; nom: string; adresse: string };
+
+/** Un dirigeant du bureau : son nom et son rôle, JAMAIS ses coordonnées (D85). */
+export type MembreBureau = { id: string; nom: string; role: string };
+
+/** La fiche du club, au-delà du nom, de la ville et du pays (D85, migration 0016). */
+export type FicheClub = {
+  numeroAffiliation: string | null;
+  ligue: string | null;
+  district: string | null;
+  /** Le siège, sur plusieurs lignes. */
+  siege: string | null;
+  couleurs: string | null;
+  /** L'adresse OFFICIELLE du club, jamais celle d'un dirigeant. */
+  emailOfficiel: string | null;
+  nombreEquipes: number | null;
+  stades: Stade[];
+  bureau: MembreBureau[];
+};
+
 export type Saison = {
   id: string;
   clubId: string;

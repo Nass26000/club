@@ -145,7 +145,14 @@ Palier 2 pour ne pas construire deux fois ?
 
 # Palier 2 (26 novembre, après-midi)
 
-## 12. Le nom, la ville et l'effectif du club pilote — toujours attendus
+## 12. Le nom, la ville et l'effectif du club pilote — répondue en partie (D85, 3 déc.)
+
+> **Réponse** : le club pilote est le **Football Club Montélimar** (FCM, affiliation
+> 528941), Seniors 1 en Régional 3 poule G et réserve en District 3 poule C. Sa fiche,
+> ses stades, son bureau, ses 50 matchs de la saison et ses classements sont dans
+> `supabase/donnees/fcm-2026-2027.sql`, à jouer après la migration 0016. **L'effectif
+> (les joueurs) reste à saisir** : la FFF ne le publie pas.
+
 
 C'est la question n° 2, qui revient parce qu'elle bloque maintenant quelque chose de
 concret. Le formulaire de création d'un club est **prérempli de valeurs inventées**

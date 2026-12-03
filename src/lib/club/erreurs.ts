@@ -91,6 +91,11 @@ export const CODES_ERREUR_BASE = [
   "MESURE_INVALIDE",
   /** Un joueur ne se mesure pas contre lui-même. */
   "DUEL_CONTRE_SOI",
+  /* --- Fiche du club et classement (D85) --- */
+  /** Fiche du club refusée : affiliation, e-mail, nombre ou texte hors bornes. */
+  "FICHE_CLUB_INVALIDE",
+  /** Classement refusé : ligne incomplète, bilan plus grand que les matchs joués, deux lignes « nous ». */
+  "CLASSEMENT_INVALIDE",
   "TROP_DE_CLUBS",
   "NOM_DE_CLUB_INVALIDE",
   "NOM_DE_SAISON_INVALIDE",
@@ -164,6 +169,23 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("DATE_DE_NAISSANCE_DANS_LE_FUTUR")) return "DATE_DANS_LE_FUTUR";
   if (texte.includes("DATE_DE_NAISSANCE_TROP_ANCIENNE")) return "DATE_TROP_ANCIENNE";
   if (texte.includes("PAS_UN_MATCH")) return "PAS_UN_MATCH";
+  if (texte.includes("classement_refuse")) return "ACCES_REFUSE";
+  if (
+    /classement_ligne_bilan|classement_une_ligne_nous|classement_lignes_invalides|classement_ligne_ordre_unique|classement_lignes_\w+_check|classements_\w+_check/u.test(
+      texte
+    )
+  ) {
+    return "CLASSEMENT_INVALIDE";
+  }
+  if (/clubs_\w+_check|club_stades_\w+_check|club_bureau_\w+_check/u.test(texte)) {
+    return "FICHE_CLUB_INVALIDE";
+  }
+  if (
+    texte.includes("evenement_competition_seulement_pour_un_match") ||
+    texte.includes("evenements_competition_check")
+  ) {
+    return "EVENEMENT_INVALIDE";
+  }
   if (texte.includes("evenement_match_seulement")) return "EVENEMENT_INVALIDE";
   if (texte.includes("CONSENTEMENT_DATE_DANS_LE_FUTUR"))
     return "CONSENTEMENT_DATE_DANS_LE_FUTUR";

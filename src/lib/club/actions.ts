@@ -20,6 +20,7 @@ import { redirect } from "next/navigation";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 
 import { rejoindreClub } from "./depot";
+import { lireDeuxTextes, lireFiche } from "./fiche";
 import { lireErreurBase, type CodeErreurBase } from "./erreurs";
 import { estCategorie, estRole, type Perimetre, type Role } from "./types";
 
@@ -153,6 +154,77 @@ export async function enregistrerClub(donnees: FormData): Promise<void> {
       .eq("id", clubId)
       .select("id")
   );
+}
+
+// ---------------------------------------------------------------------------
+// E05 — la fiche du club, ses stades et son bureau (D85)
+// ---------------------------------------------------------------------------
+
+export async function enregistrerFicheClub(donnees: FormData): Promise<void> {
+  const clubId = texte(donnees, "clubId", 40);
+  const valeurs = lireFiche(donnees);
+  if (valeurs === null) retour(PARAMETRES, "FICHE_CLUB_INVALIDE");
+
+  const supabase = await clientServeur();
+  conclure(await supabase.from("clubs").update(valeurs).eq("id", clubId).select("id"));
+}
+
+/** La place d'une nouvelle ligne : après les autres (99 au plus, comme la base). */
+async function ordreSuivant(table: "club_stades" | "club_bureau", clubId: string): Promise<number> {
+  const supabase = await clientServeur();
+  const { count } = await supabase
+    .from(table)
+    .select("id", { count: "exact", head: true })
+    // `match` plutôt que `eq` : la table est une variable ici, et le test des
+    // colonnes (`tests/unit/colonnes.test.ts`) lit les requêtes à la suite.
+    .match({ club_id: clubId });
+  return Math.min(99, (count ?? 0) + 1);
+}
+
+export async function ajouterStade(donnees: FormData): Promise<void> {
+  const clubId = texte(donnees, "clubId", 40);
+  const lu = lireDeuxTextes(
+    donnees,
+    { nom: "nom", max: 80 },
+    { nom: "adresse", max: 200, obligatoire: false }
+  );
+  if (lu === null) retour(PARAMETRES, "FICHE_CLUB_INVALIDE");
+  const [nom, adresse] = lu;
+  const ordre = await ordreSuivant("club_stades", clubId);
+
+  const supabase = await clientServeur();
+  conclure(
+    await supabase.from("club_stades").insert({ club_id: clubId, nom, adresse, ordre }).select("id")
+  );
+}
+
+export async function supprimerStade(donnees: FormData): Promise<void> {
+  const stadeId = texte(donnees, "stadeId", 40);
+  const supabase = await clientServeur();
+  conclure(await supabase.from("club_stades").delete().eq("id", stadeId).select("id"));
+}
+
+export async function ajouterMembreBureau(donnees: FormData): Promise<void> {
+  const clubId = texte(donnees, "clubId", 40);
+  const lu = lireDeuxTextes(
+    donnees,
+    { nom: "nom", max: 80 },
+    { nom: "role", max: 80, obligatoire: true }
+  );
+  if (lu === null) retour(PARAMETRES, "FICHE_CLUB_INVALIDE");
+  const [nom, fonction] = lu;
+  const ordre = await ordreSuivant("club_bureau", clubId);
+
+  const supabase = await clientServeur();
+  conclure(
+    await supabase.from("club_bureau").insert({ club_id: clubId, nom, role: fonction, ordre }).select("id")
+  );
+}
+
+export async function supprimerMembreBureau(donnees: FormData): Promise<void> {
+  const membreId = texte(donnees, "membreId", 40);
+  const supabase = await clientServeur();
+  conclure(await supabase.from("club_bureau").delete().eq("id", membreId).select("id"));
 }
 
 // ---------------------------------------------------------------------------

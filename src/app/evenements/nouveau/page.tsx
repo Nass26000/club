@@ -130,6 +130,22 @@ export default async function PageNouvelEvenement({
         </Champ>
 
         <Champ
+          id="competition"
+          libelle={textes.evenements.champCompetition}
+          aide={
+            <p className="mt-1 text-xs text-secondaire">{textes.evenements.champCompetitionAide}</p>
+          }
+        >
+          <input
+            id="competition"
+            name="competition"
+            className="champ"
+            maxLength={80}
+            data-test="champ-competition"
+          />
+        </Champ>
+
+        <Champ
           id="domicile"
           libelle={textes.evenements.champDomicile}
           aide={

@@ -11,6 +11,7 @@ const DU_STAFF = [
   "accueil",
   "effectif",
   "calendrier",
+  "classement",
   "entrainement",
   "evaluations",
   "statistiques",
@@ -27,8 +28,23 @@ describe("le menu selon le rôle actif", () => {
     expect(cles("responsable")).toEqual([...DU_STAFF, "parametres"]);
   });
 
-  it("montre au joueur l'accueil, le calendrier, ses entraînements, son espace et sa quête", () => {
-    expect(cles("joueur")).toEqual(["accueil", "calendrier", "entrainement", "evolution", "quete"]);
+  it("montre au joueur l'accueil, le calendrier, le classement, ses entraînements, son espace et sa quête", () => {
+    expect(cles("joueur")).toEqual([
+      "accueil",
+      "calendrier",
+      "classement",
+      "entrainement",
+      "evolution",
+      "quete",
+    ]);
+  });
+
+  it("donne le classement à tout le club, jamais sans club (D85)", () => {
+    for (const role of ["responsable", "entraineur", "joueur"] as const) {
+      expect(cles(role)).toContain("classement");
+    }
+    expect(cles(null)).not.toContain("classement");
+    expect(cles("inconnu")).not.toContain("classement");
   });
 
   it("donne XI Quête au joueur et au staff, jamais sans club (D79)", () => {
@@ -105,8 +121,8 @@ describe("les raccourcis du bas selon le rôle actif", () => {
     }
   });
 
-  it("donne au joueur exactement les lignes de son menu, rien de plus", () => {
-    expect(raccourcis("joueur")).toEqual(cles("joueur"));
+  it("donne au joueur les lignes de son menu, sauf le classement qui reste dans le ☰ (D85)", () => {
+    expect(raccourcis("joueur")).toEqual(cles("joueur").filter((cle) => cle !== "classement"));
   });
 
   it("n'affiche aucune barre sans club, ni quand la base ne répond pas", () => {

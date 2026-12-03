@@ -54,6 +54,7 @@ export const textes = {
     evolutionCourt: "Évolution",
     quete: "XI Quête",
     queteCourt: "Quête",
+    classement: "Classement",
     raccourcis: "Raccourcis",
     ouvrirRaccourcis: "Ouvrir les raccourcis",
     fermerRaccourcis: "Fermer les raccourcis",
@@ -133,6 +134,10 @@ export const textes = {
   },
 
   erreurs: {
+    ficheClubInvalide:
+      "Cette fiche ne peut pas être enregistrée : vérifiez le numéro d'affiliation (chiffres seulement), l'adresse e-mail, le nombre d'équipes (0 à 99) et la longueur des textes.",
+    classementInvalide:
+      "Ce classement ne peut pas être enregistré : chaque ligne a un nom d'équipe, des nombres dans les bornes, des victoires, nuls et défaites qui ne dépassent pas les matchs joués, et une seule ligne est celle du club.",
     exerciceInvalide:
       "Cet exercice ne peut pas être enregistré : vérifiez le titre, le déroulement, la durée (1 à 120 min) et le nombre de joueurs (le minimum ne dépasse pas le maximum).",
     tactiqueInvalide: "Cette tactique ne peut pas être enregistrée : un réglage est manquant ou inconnu.",
@@ -915,6 +920,36 @@ export const textes = {
     sectionMembres: "Membres et rôles",
     sectionInvitations: "Invitations",
     sectionAudit: "Journal des modifications",
+    sectionFiche: "Fiche du club",
+    sectionStades: "Stades",
+    sectionBureau: "Bureau",
+
+    ficheAide:
+      "Les informations officielles du club. Elles se saisissent ici : l'application ne lit pas le site de la FFF.",
+    ficheAffiliation: "Numéro d'affiliation",
+    ficheLigue: "Ligue",
+    ficheDistrict: "District",
+    ficheSiege: "Siège",
+    ficheSiegeAide: "Une information par ligne : boîte postale, rue, stade, code postal et ville.",
+    ficheCouleurs: "Couleurs",
+    ficheEmail: "E-mail officiel du club",
+    ficheEmailAide:
+      "L'adresse officielle du club seulement, jamais l'adresse personnelle d'un dirigeant.",
+    ficheNombreEquipes: "Nombre d'équipes engagées",
+    fichePasAJour:
+      "La fiche du club, ses stades et son bureau arrivent avec la migration 0016, pas encore jouée.",
+
+    stadeNom: "Nom du stade",
+    stadeAdresse: "Adresse",
+    nouveauStade: "Ajouter un stade",
+    aucunStade: "Aucun stade.",
+
+    bureauAide:
+      "Le nom et le rôle de chaque dirigeant. Jamais de téléphone ni d'e-mail personnel.",
+    bureauNom: "Nom",
+    bureauRole: "Rôle",
+    nouveauMembreBureau: "Ajouter un dirigeant",
+    aucunMembreBureau: "Personne au bureau.",
 
     enregistrer: "Enregistrer",
     ajouter: "Ajouter",
@@ -978,6 +1013,10 @@ export const textes = {
       invitations: "une invitation",
       joueurs: "une fiche joueur",
       joueurs_equipes: "le rattachement d'un joueur à une équipe",
+      club_stades: "un stade",
+      club_bureau: "le bureau",
+      classements: "un classement",
+      evenements: "un match ou un entraînement",
       autre: "une donnée du club",
     },
     auditAide:
@@ -1038,6 +1077,8 @@ export const textes = {
     champLieu: "Lieu",
     champObjectif: "Objectif",
     champAdversaire: "Adversaire",
+    champCompetition: "Compétition (pour un match)",
+    champCompetitionAide: "Facultatif. Par exemple : « Régional 3 · Journée 9 » ou « Coupe de France · 3e tour ».",
     creer: "Créer",
 
     bilan: "Bilan",
@@ -2237,7 +2278,55 @@ export const textes = {
     },
   },
 
+  // D85 — le classement de la poule de chaque équipe, recopié de la FFF
+  classement: {
+    titre: "Classement",
+    sousTitre: "La poule de chaque équipe du club.",
+    aucuneEquipe: "Le club n'a pas encore d'équipe.",
+    pasEncore: "Le classement de cette équipe n'a pas encore été saisi.",
+    pasEncoreResponsable: "Saisissez-le à partir du site de la FFF : « Mettre à jour le classement ».",
+    pasAJour: "Le classement arrive avec la migration 0016, pas encore jouée.",
+    apresJournee: (journee: number) =>
+      journee === 0
+        ? "Avant la première journée"
+        : `Après la ${journee}${journee === 1 ? "re" : "e"} journée`,
+    releveLe: (date: string) => `relevé le ${date}`,
+    source:
+      "Source : site de la FFF, recopié à la main. En cas d'écart, le classement officiel de la FFF fait foi.",
+    enregistre: "Classement enregistré.",
+    mettreAJour: "Mettre à jour le classement",
+    nous: "Notre club",
+    colonnes: {
+      place: { court: "Pl.", long: "Place" },
+      equipe: { court: "Équipe", long: "Équipe" },
+      points: { court: "Pts", long: "Points" },
+      joues: { court: "J", long: "Matchs joués" },
+      gagnes: { court: "G", long: "Victoires" },
+      nuls: { court: "N", long: "Matchs nuls" },
+      perdus: { court: "P", long: "Défaites" },
+      butsPour: { court: "Bp", long: "Buts pour" },
+      butsContre: { court: "Bc", long: "Buts contre" },
+      difference: { court: "Diff.", long: "Différence de buts" },
+    },
+    prochainsMatchs: "Prochains matchs",
+    aucunMatchAVenir: "Aucun match à venir que tu peux voir dans le calendrier (chaque joueur voit ceux de son équipe).",
+    // --- Mise à jour (responsable)
+    modifierTitre: "Mettre à jour le classement",
+    modifierAide:
+      "Recopiez le classement depuis le site de la FFF. Pour chaque équipe : sa place, puis ses chiffres. Videz le nom d'une équipe pour la retirer.",
+    reserveResponsable: "La mise à jour du classement est réservée au responsable du club.",
+    champCompetition: "Compétition et poule",
+    champJournee: "Après la journée n°",
+    champArreteLe: "Relevé le",
+    rangee: (numero: number) => `Équipe ${numero}`,
+    champNous: "C'est notre club",
+    enregistrer: "Enregistrer le classement",
+    annuler: "Annuler",
+  },
+
   meta: {
+    titreClassement: "Classement · CLUB XI",
+    titreClassementModifier: "Mettre à jour le classement · CLUB XI",
     titreEffectif: "Effectif · CLUB XI",
     titreFiche: "Fiche joueur · CLUB XI",
     titreConnexion: "Connexion · CLUB XI",

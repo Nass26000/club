@@ -22,6 +22,8 @@ export type Evenement = {
   objectif: string | null;
   bilan: string | null;
   adversaire: string | null;
+  /** La compétition et le tour d'un match (« Régional 3 · Journée 9 », D85). `null` = non précisé. */
+  competition: string | null;
   /** Match à domicile (`true`) ou à l'extérieur (`false`). `null` = non précisé. */
   domicile: boolean | null;
   scorePour: number | null;

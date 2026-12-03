@@ -51,6 +51,10 @@ export function messageErreurBase(code: CodeErreurBase): string {
   switch (code) {
     case "EXERCICE_INVALIDE":
       return textes.erreurs.exerciceInvalide;
+    case "FICHE_CLUB_INVALIDE":
+      return textes.erreurs.ficheClubInvalide;
+    case "CLASSEMENT_INVALIDE":
+      return textes.erreurs.classementInvalide;
     case "TACTIQUE_INVALIDE":
       return textes.erreurs.tactiqueInvalide;
     case "TACTIQUE_NOM_EN_DOUBLE":

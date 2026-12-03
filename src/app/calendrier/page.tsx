@@ -200,7 +200,8 @@ function CarteEvenement({ evenement }: { evenement: Evenement }) {
             {evenement.heure === null ? "" : ` ${textes.evenements.a} ${evenement.heure}`}
             {evenement.lieu === null ? "" : ` · ${evenement.lieu}`}
           </span>
-          <span className="mt-1 block text-xs text-secondaire">
+          <span className="mt-1 block text-xs text-secondaire" data-test="evenement-equipe">
+            {evenement.competition === null ? "" : `${evenement.competition} · `}
             {evenement.equipeNom}
             {evenement.type !== "match" || evenement.domicile === null
               ? ""

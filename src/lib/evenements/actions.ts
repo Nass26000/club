@@ -64,6 +64,7 @@ export async function creerUnEvenement(donnees: FormData): Promise<void> {
   const lieu = texte(donnees, "lieu", 120);
   const objectif = texte(donnees, "objectif", 500);
   const adversaire = texte(donnees, "adversaire", 80);
+  const competition = texte(donnees, "competition", 80).replace(/\s+/gu, " ");
 
   // « domicile » / « exterieur » / rien. Pas de valeur par défaut : un match
   // dont on n'a pas dit où il se joue n'est pas « à domicile », il est non
@@ -82,6 +83,7 @@ export async function creerUnEvenement(donnees: FormData): Promise<void> {
       lieu: lieu.length > 0 ? lieu : null,
       objectif: objectif.length > 0 ? objectif : null,
       adversaire: adversaire.length > 0 ? adversaire : null,
+      competition: competition.length > 0 ? competition : null,
       domicile,
     });
   } catch (souci) {

@@ -62,7 +62,8 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   sans catégorie.
 - Progrès déclaré seulement si l'écart dépasse 2 × l'erreur type du protocole, sinon
   « incertain » (orange). Jamais de comparaison entre deux versions d'un protocole.
-- Rangs : calculés à la volée (vues SQL ou fonctions), jamais stockés.
+- Rangs : calculés à la volée (vues SQL ou fonctions), jamais stockés. (La place d'une
+  équipe dans sa poule, module Classement D85, est recopiée de la FFF : une donnée saisie.)
 - Charte figée : fond #050A09, accent #5AF502, bouton vert = texte noir. Violet et
   magenta interdits dans l'app. Aucun logo de ligue, compétition ou club tiers.
   Style des écrans (D77) : fond dégradé, panneaux « verre » au bord vert lumineux,

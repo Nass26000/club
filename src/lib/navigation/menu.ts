@@ -36,6 +36,12 @@ const EVOLUTION: EntreeMenu = {
   libelle: textes.menu.evolution,
   href: "/evolution",
 };
+/** Le classement de la poule de chaque équipe (D85) : tout le club le voit. */
+const CLASSEMENT: EntreeMenu = {
+  cle: "classement",
+  libelle: textes.menu.classement,
+  href: "/classement",
+};
 /** Le protocole de montée en niveau (D79) : la quête du jour, à faire chez soi. */
 const QUETE: EntreeMenu = { cle: "quete", libelle: textes.menu.quete, href: "/quete" };
 const LABO: EntreeMenu = { cle: "labo", libelle: textes.menu.labo, href: "/labo/video" };
@@ -65,6 +71,7 @@ const STATISTIQUES: EntreeMenu = {
 const MODULES_DU_STAFF: readonly EntreeMenu[] = [
   EFFECTIF,
   CALENDRIER,
+  CLASSEMENT,
   ENTRAINEMENT,
   {
     cle: "evaluations",
@@ -86,7 +93,7 @@ const MODULES_DU_STAFF: readonly EntreeMenu[] = [
 export function entreesDuMenu(role: Role | null | "inconnu"): EntreeMenu[] {
   if (role === "inconnu") return [ACCUEIL];
   if (role === null) return [ACCUEIL, CREER_CLUB, LABO];
-  if (role === "joueur") return [ACCUEIL, CALENDRIER, ENTRAINEMENT, EVOLUTION, QUETE];
+  if (role === "joueur") return [ACCUEIL, CALENDRIER, CLASSEMENT, ENTRAINEMENT, EVOLUTION, QUETE];
 
   const entrees = [ACCUEIL, ...MODULES_DU_STAFF, LABO];
   return role === "responsable" ? [...entrees, PARAMETRES] : entrees;

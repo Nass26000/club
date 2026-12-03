@@ -7,7 +7,8 @@ Claude met ce fichier à jour à la fin de chaque session.
 ## Où on en est — 3 décembre 2026
 
 > **À lire en premier si tu reprends le projet.** Tout est commité sur `main`, rien en
-> cours, la base « dev » est à jour. **La V1 n'est pas terminée.** L'application tourne
+> cours. La base « dev » attend la 0015 (après l'avis HDS) et la 0016 (puis le fichier
+> des données du FCM). **La V1 n'est pas terminée.** L'application tourne
 > seulement en local : rien n'est en ligne, rien n'est poussé, aucune recette n'est
 > validée.
 
@@ -30,6 +31,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
 | Espace joueur « XI Évolution » | `/evolution`, `/demo/evolution` (D78) | profil, évaluations, progression (courbes, rangs, points forts), entraînement, statistiques ; maquette avec défis, conseils et recommandations (hors V1) | liste nominative du classement (D63) ; essai par un vrai joueur |
 | XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; journées et tests privés au joueur ; **classement** (D80) par équipe ou club, nommé seulement pour qui l'accepte, les autres anonymes mais classés ; le staff voit le classement, les exercices et le guide ; 0013 et 0014 jouées, droits testés ; **onglet Santé** (D83, D84) : repas et total du jour, kcal estimées par photo (second accord, 8 par jour), historique, poids et courbe avec l'IMC, nombre de pas, au joueur seul après son accord, fermé aux moins de 15 ans, effacé après 12 mois et au départ | l'avis sur l'hébergement (question 27, A.2), **puis** jouer la 0015 ; la clé Anthropic dans `.env.local` ; essai par de vrais joueurs sur leur téléphone |
+| Fiche du club et Classement (D85) | Paramètres, `/classement` | fiche du FCM (affiliation, ligue, district, siège, couleurs, e-mail officiel), stades, bureau (noms et rôles seulement) ; compétition d'un match ; classement de la poule de chaque équipe, visible de tout le club, mis à jour à la main par le responsable ; données réelles du FCM relevées le 3 déc. (50 matchs, deux classements) dans `supabase/donnees/fcm-2026-2027.sql` | **jouer la 0016, taper 528941 dans la fiche, puis le fichier de données** ; ensuite seulement, les tests de droits `tests/rls/classement.test.ts` et le 2e parcours de `tests/e2e/classement.spec.ts` tournent (sautés avant) ; captures du classement rempli ; l'effectif du FCM à saisir ; essai au club |
 | Navigation | menu ☰ (D64), cercle XI (D81) | menu selon le rôle ; cercle XI en bas au centre qui ouvre 5 raccourcis en arc (staff et joueur) ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
 **584 tests (`npm run verify`) et 60 parcours, tous verts** au 1er décembre, après l'audit
@@ -93,15 +95,36 @@ types et lint verts, 487 tests unitaires verts, tests de droits verts (les quatr
 freinés par la limite d'inscriptions de Supabase passent relancés seuls), parcours Santé et
 XI Quête verts ; les tests de droits et le parcours Santé sur la vraie base attendent la 0015.
 
+**Le FCM, son calendrier et le Classement (D85, 3 décembre)** : le club pilote est le
+Football Club Montélimar. Le site de la FFF refuse les programmes (403 anti-robots) : le
+bouton « Mettre à jour depuis la FFF » est abandonné ; Claude a relevé les pages à la main
+(captures supprimées ensuite) dans `supabase/donnees/fcm-2026-2027.sql` : fiche, 5 stades,
+bureau (noms et rôles seulement), 50 matchs de la saison avec les 22 scores déjà connus,
+classements R3 poule G et D3 poule C après la 8e journée (recoupés : les bilans du club
+sortent de ses scores). Migration `0016_club_fff.sql` : colonnes de la fiche, stades, bureau,
+`evenements.competition`, `classements` et `classement_lignes`, `enregistrer_classement`.
+Écrans : fiche, stades et bureau dans Paramètres ; compétition sur les cartes du calendrier
+et dans « Nouvel événement » ; module `/classement` (menu ☰, tout le club), mise à jour par
+le responsable (`/classement/modifier`). Le calendrier reste lisible sans la 0016 (relecture
+sans la colonne). Spec : `docs/specs/classement.md`. **Reste : jouer la 0016, taper 528941 dans
+la fiche, puis le fichier de données**, faire les captures du classement rempli, saisir l'effectif du FCM. Vérifié le 3 décembre : `npm run verify`, 763 tests verts et 28
+sautés (0016 pas jouée) ; trois fichiers de droits freinés par la base « dev » (temps
+dépassé) passent relancés seuls (107/107). Rejoué sur un Postgres local : migration et
+fichier de données deux fois, fichier refusé sans le numéro 528941 ou s'il est porté par
+deux clubs, rien d'écrasé au second passage (classement à la journée 9 gardé). Relectures
+`revue-securite` et `verificateur` faites, leurs points corrigés.
+
 ### L'état de la base
 
-**La 0015 (onglet Santé, D83, D84) attend l'avis sur l'hébergement (question 27, A.2), puis d'être jouée** (et, ce jour-là, vérifier la tâche de nuit : `docs/APPLIQUER-UNE-MIGRATION.md`). Les quatorze premières sont jouées. La 0014 (classement de XI Quête, D80) l'a été le
+**La 0016 (fiche du club et Classement, D85) est à jouer, suivie du fichier
+`supabase/donnees/fcm-2026-2027.sql`** (rejouée en entier sur un Postgres local avec un
+harnais de droits le 3 décembre). **La 0015 (onglet Santé, D83, D84) attend l'avis sur l'hébergement (question 27, A.2), puis d'être jouée** (et, ce jour-là, vérifier la tâche de nuit : `docs/APPLIQUER-UNE-MIGRATION.md`). Les quatorze premières sont jouées. La 0014 (classement de XI Quête, D80) l'a été le
 3 décembre, après avoir été rejouée en entier sur un Postgres local avec un harnais de
 droits. La 0013 (XI Quête) l'a été le 2 décembre, après
 avoir été rejouée en entier sur un Postgres local avec un harnais de droits ; avant elle,
 **les douze premières migrations étaient jouées** (`0001` à `0012` ; la 0012 le 30 novembre, puis la
 0011 le même jour, une fois corrigée : sa première version avait une sous-requête dans
-une contrainte, refusée par Postgres sans rien créer). Aucune n'attend. Pour
+une contrainte, refusée par Postgres sans rien créer). Pour
 le vérifier sans ouvrir Supabase : ouvre l'écran concerné. S'il dit « cette partie
 attend une migration », elle manque ; s'il affiche ses données, elle est là. Interroger
 l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.

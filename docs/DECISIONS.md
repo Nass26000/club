@@ -1249,3 +1249,58 @@ un profil reste en base quand la fiche est archivée ou sa date de naissance cor
 connexion, état partagé entre visiteurs), l'estimation ne marche **qu'en local**, jamais
 en production.
 
+
+**D85 · 3 déc. 2026 · Les informations du FCM, le calendrier de l'année et un module
+« Classement ».** Demande de Nassim : « mets les informations du FCM que tu peux mettre
+dans la fiche du club, remplis le calendrier de l'année dans le module calendrier et crée
+un nouveau module classement ». Hors du périmètre du PRD : décidé ici. Le club pilote est
+le **Football Club Montélimar** (FCM, affiliation 528941) : Seniors 1 en Régional 3 poule
+G, réserve (Senior 2) en District 3 poule C. Cela répond à la question 12.
+
+- **La FFF refuse les programmes.** Son site répond « accès refusé » (403, protection
+  anti-robots) à toute demande qui ne vient pas d'un navigateur, et la contourner est
+  exclu. Le bouton « Mettre à jour depuis la FFF » choisi d'abord par Nassim est donc
+  **abandonné**. Nassim a tranché : **Claude relève les pages à la main** (captures et
+  texte de la page dans le navigateur intégré), remplit, puis **supprime les captures**.
+  Ensuite, **le responsable met le classement à jour dans l'application** après chaque
+  journée (environ 2 minutes), et ajoute les scores dans la page du match comme avant.
+- **Fiche du club** (Paramètres, responsable) : numéro d'affiliation, ligue, district,
+  siège, couleurs, **e-mail officiel du club seulement**, nombre d'équipes ; les
+  **stades** (nom, adresse) ; le **bureau : nom et rôle seulement**. Aucune colonne pour
+  un téléphone ou un e-mail personnel : la FFF les publie, l'application ne les reprend
+  pas (choix de Nassim). Lecture : membres du club ; écriture : responsable. Journalisé.
+- **Calendrier** : les 50 matchs de la saison 2026-2027 (26 des Seniors 1 dont 4 de
+  coupe, 24 de la réserve dont 2 de coupe), avec heure, domicile ou extérieur, score des
+  22 matchs déjà joués, et une nouvelle colonne facultative **« compétition »**
+  (« Régional 3 · Journée 9 »), aussi proposée quand on crée un match.
+- **Module Classement** (`/classement`, menu ☰, **tout le club** : joueurs et staff) :
+  une puce par équipe, le tableau de la poule (place, points, J, G, N, P, Bp, Bc,
+  différence), la ligne du club en vert, « après la 8e journée, relevé le … », la source
+  (« recopié à la main, le classement officiel de la FFF fait foi »), et les 3 prochains
+  matchs de l'équipe. Le responsable seul a « Mettre à jour le classement » : une carte
+  par équipe (place, nom, sept chiffres), contrôlée par l'écran et par la base. Pas dans
+  le cercle XI des raccourcis (D81) : il reste à 5.
+- **La règle « rangs calculés à la volée, jamais stockés » n'est pas touchée** : elle vise
+  les rangs des joueurs. La place d'une équipe dans sa poule est **recopiée de la FFF**
+  (document officiel, départagé aux confrontations directes, que l'application ne peut
+  pas recalculer : Chaponnay est 11e devant Eybens, à points égaux et avec une moins
+  bonne différence). C'est une donnée saisie, comme un score. Le différentiel, lui, est calculé
+  à l'affichage, jamais stocké.
+- **Construit** : migration `0016_club_fff.sql` (non destructive : des colonnes, quatre
+  tables, une fonction `enregistrer_classement` qui tourne avec les droits de l'appelant)
+  et fichier de données `supabase/donnees/fcm-2026-2027.sql`, rejouable sans doublon, qui
+  s'arrête avec un message clair s'il ne trouve pas exactement un club « Montélimar »
+  avec ses équipes Seniors R3 et Réserve.
+
+Ce que ça coûte : un écran et une migration de plus, et une saisie à la main après chaque
+journée tant que la FFF ne donne pas d'accès officiel aux données (une demande à la Ligue
+AURA reste possible, c'est à Nassim de la faire). Les données relevées le 3 décembre ont
+été recoupées : les bilans du FCM (6-0-2, 24 buts pour, 9 contre) et du FCM 2 (5-2-1,
+24/10) sortent exactement des scores de leurs matchs ; dans chaque poule, buts marqués =
+buts encaissés et victoires = défaites.
+
+**Limites connues** : un nom d'équipe tronqué par la FFF (« Union Sportive Beauf ») est
+repris tel quel ; les noms des dirigeants sont écrits comme la FFF les publie (NOM Prénom,
+sans savoir où finit le nom) ; le lieu des matchs à domicile n'est pas renseigné (la FFF
+ne le donne pas match par match) ; un joueur ne voit les prochains matchs que de son
+équipe (les droits du calendrier ne changent pas).

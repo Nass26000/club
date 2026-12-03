@@ -22,15 +22,27 @@ type LigneEvenement = {
   objectif: string | null;
   bilan: string | null;
   adversaire: string | null;
+  /** Absente tant que la migration 0016 n'est pas jouée. */
+  competition?: string | null;
   domicile: boolean | null;
   score_pour: number | null;
   score_contre: number | null;
   annule_le: string | null;
 };
 
-const COLONNES_EVENEMENT =
+const COLONNES_SANS_COMPETITION =
   "id, club_id, equipe_id, type, date, heure, lieu, objectif, bilan, " +
   "adversaire, domicile, score_pour, score_contre, annule_le";
+const COLONNES_EVENEMENT = `${COLONNES_SANS_COMPETITION}, competition`;
+
+/**
+ * La colonne `competition` arrive avec la migration 0016 (D85). Tant qu'elle
+ * n'est pas jouée, le calendrier doit rester lisible : on relit alors sans elle,
+ * au lieu d'afficher « base pas à jour » pour tout le module.
+ */
+function sansCompetition(erreur: { message?: string } | null): boolean {
+  return erreur !== null && /competition/u.test(erreur.message ?? "");
+}
 
 async function nomsDesEquipes(clubId: string): Promise<Map<string, string>> {
   const supabase = await clientServeur();
@@ -55,6 +67,7 @@ function enEvenement(ligne: LigneEvenement, equipeNom: string): Evenement {
     objectif: ligne.objectif,
     bilan: ligne.bilan,
     adversaire: ligne.adversaire,
+    competition: ligne.competition ?? null,
     domicile: ligne.domicile,
     scorePour: ligne.score_pour,
     scoreContre: ligne.score_contre,
@@ -72,14 +85,18 @@ export async function listerEvenements(
 ): Promise<{ evenements: Evenement[]; basePasAJour: boolean }> {
   const supabase = await clientServeur();
 
-  let requete = supabase.from("evenements").select(COLONNES_EVENEMENT).eq("club_id", clubId);
-  if (filtres.equipeId !== undefined) requete = requete.eq("equipe_id", filtres.equipeId);
-  if (filtres.depuis !== undefined) requete = requete.gte("date", filtres.depuis);
+  const lire = async (colonnes: string) => {
+    let requete = supabase.from("evenements").select(colonnes).eq("club_id", clubId);
+    if (filtres.equipeId !== undefined) requete = requete.eq("equipe_id", filtres.equipeId);
+    if (filtres.depuis !== undefined) requete = requete.gte("date", filtres.depuis);
+    return requete
+      .order("date", { ascending: true })
+      .order("heure", { ascending: true, nullsFirst: true })
+      .returns<LigneEvenement[]>();
+  };
 
-  const { data, error } = await requete
-    .order("date", { ascending: true })
-    .order("heure", { ascending: true, nullsFirst: true })
-    .returns<LigneEvenement[]>();
+  let { data, error } = await lire(COLONNES_EVENEMENT);
+  if (sansCompetition(error)) ({ data, error } = await lire(COLONNES_SANS_COMPETITION));
 
   if (tableAbsente(error)) return { evenements: [], basePasAJour: true };
   leverSiErreur(error);
@@ -96,12 +113,16 @@ export async function lireEvenement(
   clubId: string
 ): Promise<Evenement | null> {
   const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("evenements")
-    .select(COLONNES_EVENEMENT)
-    .eq("id", evenementId)
-    .eq("club_id", clubId)
-    .maybeSingle<LigneEvenement>();
+  const lire = async (colonnes: string) =>
+    supabase
+      .from("evenements")
+      .select(colonnes)
+      .eq("id", evenementId)
+      .eq("club_id", clubId)
+      .maybeSingle<LigneEvenement>();
+
+  let { data, error } = await lire(COLONNES_EVENEMENT);
+  if (sansCompetition(error)) ({ data, error } = await lire(COLONNES_SANS_COMPETITION));
 
   if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
   if (error !== null || data === null) return null;
@@ -138,6 +159,11 @@ export async function creerEvenement(
       adversaire: champs.type === "match" ? champs.adversaire : null,
       // La base refuse « domicile » sur une séance : on ne lui envoie même pas.
       domicile: champs.type === "match" ? champs.domicile : null,
+      // Envoyée seulement quand on l'a saisie. Ainsi, avant la migration 0016,
+      // un match sans compétition se crée encore.
+      ...(champs.type === "match" && champs.competition !== null
+        ? { competition: champs.competition }
+        : {}),
     })
     .select("id")
     .returns<{ id: string }[]>();

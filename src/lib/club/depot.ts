@@ -23,6 +23,7 @@ import type {
   Categorie,
   Club,
   Equipe,
+  FicheClub,
   Invitation,
   LienInvitation,
   LigneAudit,
@@ -191,6 +192,62 @@ export async function lireClub(clubId: string): Promise<Club | null> {
     .maybeSingle<Club>();
   leverSiErreur(error);
   return data ?? null;
+}
+
+type LigneFicheClub = {
+  numero_affiliation: string | null;
+  ligue: string | null;
+  district: string | null;
+  siege: string | null;
+  couleurs: string | null;
+  email_officiel: string | null;
+  nombre_equipes: number | null;
+};
+
+/**
+ * La fiche du club (D85). `"pas-a-jour"` tant que la migration 0016 n'est pas
+ * jouée : les colonnes et les tables n'existent pas encore.
+ */
+export async function lireFicheClub(clubId: string): Promise<FicheClub | "pas-a-jour" | null> {
+  const supabase = await clientServeur();
+  const { data: club, error } = await supabase
+    .from("clubs")
+    .select("numero_affiliation, ligue, district, siege, couleurs, email_officiel, nombre_equipes")
+    .eq("id", clubId)
+    .maybeSingle<LigneFicheClub>();
+  if (tableAbsente(error)) return "pas-a-jour";
+  leverSiErreur(error);
+  if (club === null) return null;
+
+  const { data: stades, error: erreurStades } = await supabase
+    .from("club_stades")
+    .select("id, nom, adresse")
+    .eq("club_id", clubId)
+    .order("ordre", { ascending: true })
+    .returns<{ id: string; nom: string; adresse: string }[]>();
+  if (tableAbsente(erreurStades)) return "pas-a-jour";
+  leverSiErreur(erreurStades);
+
+  const { data: bureau, error: erreurBureau } = await supabase
+    .from("club_bureau")
+    .select("id, nom, role")
+    .eq("club_id", clubId)
+    .order("ordre", { ascending: true })
+    .returns<{ id: string; nom: string; role: string }[]>();
+  if (tableAbsente(erreurBureau)) return "pas-a-jour";
+  leverSiErreur(erreurBureau);
+
+  return {
+    numeroAffiliation: club.numero_affiliation,
+    ligue: club.ligue,
+    district: club.district,
+    siege: club.siege,
+    couleurs: club.couleurs,
+    emailOfficiel: club.email_officiel,
+    nombreEquipes: club.nombre_equipes,
+    stades: stades ?? [],
+    bureau: bureau ?? [],
+  };
 }
 
 export async function listerSaisons(clubId: string): Promise<Saison[]> {

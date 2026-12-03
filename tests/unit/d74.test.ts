@@ -68,6 +68,7 @@ function evenement(partiel: Partial<Evenement> & { id: string; date: string }): 
     objectif: null,
     bilan: null,
     adversaire: null,
+    competition: null,
     domicile: null,
     scorePour: null,
     scoreContre: null,
