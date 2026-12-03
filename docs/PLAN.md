@@ -32,7 +32,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Espace joueur « XI Évolution » | `/evolution`, `/demo/evolution` (D78) | profil, évaluations, progression (courbes, rangs, points forts), entraînement, statistiques ; maquette avec défis, conseils et recommandations (hors V1) | liste nominative du classement (D63) ; essai par un vrai joueur |
 | XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; journées et tests privés au joueur ; **classement** (D80) par équipe ou club, nommé seulement pour qui l'accepte, les autres anonymes mais classés ; le staff voit le classement, les exercices et le guide ; 0013 et 0014 jouées, droits testés ; **onglet Santé** (D83, D84) : repas et total du jour, kcal estimées par photo (second accord, 8 par jour), historique, poids et courbe avec l'IMC, nombre de pas, au joueur seul après son accord, fermé aux moins de 15 ans, effacé après 12 mois et au départ | l'avis sur l'hébergement (question 27, A.2), **puis** jouer la 0015 ; la clé Anthropic dans `.env.local` ; essai par de vrais joueurs sur leur téléphone |
 | Fiche du club et Classement (D85) | Paramètres, `/classement` | fiche du FCM (affiliation, ligue, district, siège, couleurs, e-mail officiel), stades, bureau (noms et rôles seulement) ; compétition d'un match ; classement de la poule de chaque équipe, visible de tout le club, mis à jour à la main par le responsable ; données réelles du FCM relevées le 3 déc. (50 matchs, deux classements) dans `supabase/donnees/fcm-2026-2027.sql` | **jouer la 0016, taper 528941 dans la fiche, puis le fichier de données** ; ensuite seulement, les tests de droits `tests/rls/classement.test.ts` et le 2e parcours de `tests/e2e/classement.spec.ts` tournent (sautés avant) ; captures du classement rempli ; l'effectif du FCM à saisir ; essai au club |
-| Espace supporter (D86) | `/supporter`, `/supporter/[club]` | lisible **sans compte** si le responsable publie (Paramètres) : dernier et prochain match, résultats, calendrier, classement, fiche publique, effectif public ; nom d'un joueur seulement avec son accord (XI Évolution → Profil), jamais avant 15 ans ; aucune table ouverte sans compte | **jouer la 0017 après la 0016** ; ensuite les tests `tests/rls/supporter.test.ts` et le 2e parcours de `tests/e2e/supporter.spec.ts` tournent ; publier le FCM ; essai par des supporters |
+| Espace supporter (D86) | `/supporter`, `/supporter/[club]` | lisible **sans compte** si le responsable publie (Paramètres) : dernier et prochain match, résultats, calendrier, classement, fiche publique, effectif public ; nom d'un joueur seulement avec son accord (XI Évolution → Profil), jamais avant 15 ans ; aucune table ouverte sans compte | 0017 jouée (droits 6/6 et parcours 2/2 verts sur la base) ; renommer le club (« CLUB DÉMO »), publier dans Paramètres ; essai par des supporters |
 | Navigation | menu ☰ (D64), cercle XI (D81) | menu selon le rôle ; cercle XI en bas au centre qui ouvre 5 raccourcis en arc (staff et joueur) ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
 **584 tests (`npm run verify`) et 60 parcours, tous verts** au 1er décembre, après l'audit
@@ -120,8 +120,8 @@ permis (vidéos et logos des grands championnats, droits des diffuseurs et chart
 lisibles sans compte, si le club publie ; matchs, classement, fiche publique ; noms des
 joueurs avec leur accord, jamais avant 15 ans. Migration `0017_espace_supporter.sql` :
 aucune table ouverte sans compte, six fonctions de lecture. Spec :
-`docs/specs/espace-supporter.md`. **Reste : jouer la 0017 (après la 0016), publier le FCM (numéro d'affiliation saisi avant)
-dans Paramètres.** Vérifié le 3 décembre : `npm run verify`, typecheck et lint verts, 775 tests
+`docs/specs/espace-supporter.md`. **0016, données du FCM et 0017 jouées le 3 décembre. Reste : renommer le club
+(« CLUB DÉMO ») puis publier l'espace dans Paramètres.** Vérifié le 3 décembre : `npm run verify`, typecheck et lint verts, 775 tests
 verts et 36 sautés (0016 et 0017 pas jouées) ; deux fichiers de droits freinés par la limite
 d'inscriptions de Supabase (`club.test.ts`, `exercices.test.ts`) relancés seuls : 63 sur 63 verts. Parcours
 `supporter.spec.ts` : 2 verts, 2 en attente de la 0017. Rejoué sur un Postgres local (0001 →
@@ -131,10 +131,11 @@ du FCM, page provisoire supprimée.
 
 ### L'état de la base
 
-**La 0017 (espace supporter, D86) est à jouer après la 0016** (rejouée en entier sur un
-Postgres local avec un harnais de droits le 3 décembre). **La 0016 (fiche du club et Classement, D85) est jouée (3 décembre, tests de droits verts sur la base) ; reste le fichier
-`supabase/donnees/fcm-2026-2027.sql`** (rejouée en entier sur un Postgres local avec un
-harnais de droits le 3 décembre). **La 0015 (onglet Santé, D83, D84) attend l'avis sur l'hébergement (question 27, A.2), puis d'être jouée** (et, ce jour-là, vérifier la tâche de nuit : `docs/APPLIQUER-UNE-MIGRATION.md`). Les quatorze premières sont jouées. La 0014 (classement de XI Quête, D80) l'a été le
+**La 0017 (espace supporter, D86) est jouée** le 3 décembre (tests de droits
+`supporter.test.ts` 6 sur 6 et parcours `supporter.spec.ts` 2 sur 2 verts sur la base).
+**La 0016 (fiche du club et Classement, D85) est jouée** le 3 décembre, **suivie du fichier
+`supabase/donnees/fcm-2026-2027.sql`** : 5 stades, 7 lignes de bureau, 50 matchs,
+2 classements, dans le club de Nassim (encore nommé « CLUB DÉMO » : à renommer). **La 0015 (onglet Santé, D83, D84) attend l'avis sur l'hébergement (question 27, A.2), puis d'être jouée** (et, ce jour-là, vérifier la tâche de nuit : `docs/APPLIQUER-UNE-MIGRATION.md`). Les quatorze premières sont jouées. La 0014 (classement de XI Quête, D80) l'a été le
 3 décembre, après avoir été rejouée en entier sur un Postgres local avec un harnais de
 droits. La 0013 (XI Quête) l'a été le 2 décembre, après
 avoir été rejouée en entier sur un Postgres local avec un harnais de droits ; avant elle,

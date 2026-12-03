@@ -81,10 +81,10 @@ Les parcours du palier doivent passer aussi.
 | `0013_quete.sql` | XI Quête (D79) : profil de départ, tests d'entrée, journées validées ou repos, **privés au joueur seul** ; ne dépend que de 0001 et 0002 ; son retour en arrière efface ce que les joueurs ont enregistré | **oui**, 2 déc. 2026 (rejouée d'abord en entier sur un Postgres local) |
 | `0014_quete_classement.sql` | XI Quête, le classement (D80) : le choix d'apparaître nommé, la fonction du classement, l'XP des 100 exercices, la photo lisible par le club pour qui a accepté | **oui**, 3 déc. 2026 (rejouée d'abord en entier sur un Postgres local) |
 | `0015_sante.sql` | XI Quête, l'onglet Santé (D83, D84) : l'accord du joueur, ses repas (kcal, jamais la photo), son poids, ses pas, **privés au joueur seul** ; fermé aux moins de 15 ans ; effacé après 12 mois (tâche de nuit pg_cron) et au départ du club ; accord photo et plafond de 8 estimations par jour ; suppose 0003, 0010 et 0013 ; son retour en arrière efface ce que les joueurs ont enregistré | **non — à NE PAS jouer avant l'avis demandé sur l'hébergement** (question 27, A.2 ; rejouée en entier sur un Postgres local le 3 déc., droits vérifiés) |
-| `0016_club_fff.sql` | La fiche du club (affiliation, ligue, district, siège, couleurs, e-mail officiel), ses stades, son bureau (noms et rôles seulement), la compétition d'un match, le classement de la poule de chaque équipe (D85) ; lecture : membres du club ; écriture : responsable ; **puis joue le fichier de données `supabase/donnees/fcm-2026-2027.sql`** | **jouée le 3 déc.** (tests de droits `classement.test.ts` verts sur la base, 7 sur 7) ; **le fichier de données reste à jouer** |
-| `0017_espace_supporter.sql` | L'espace supporter, lisible sans compte si le club le publie (D86) : deux colonnes (date de publication du club, accord du joueur pour son nom) et des fonctions de lecture ; aucune table ouverte sans compte. **À jouer après la 0016**, dont elle lit les tables | **non — à jouer** (rejouée en entier sur un Postgres local le 3 déc., droits vérifiés) |
+| `0016_club_fff.sql` | La fiche du club (affiliation, ligue, district, siège, couleurs, e-mail officiel), ses stades, son bureau (noms et rôles seulement), la compétition d'un match, le classement de la poule de chaque équipe (D85) ; lecture : membres du club ; écriture : responsable ; **puis joue le fichier de données `supabase/donnees/fcm-2026-2027.sql`** | **jouée le 3 déc.** (tests de droits `classement.test.ts` verts sur la base, 7 sur 7) ; fichier de données joué le 3 déc. (5 stades, 7 lignes de bureau, 50 matchs, 2 classements) |
+| `0017_espace_supporter.sql` | L'espace supporter, lisible sans compte si le club le publie (D86) : deux colonnes (date de publication du club, accord du joueur pour son nom) et des fonctions de lecture ; aucune table ouverte sans compte. **À jouer après la 0016**, dont elle lit les tables | **jouée le 3 déc.** (tests de droits `supporter.test.ts` 6 sur 6 et parcours 2 sur 2 verts sur la base) |
 
-**Toutes les migrations sont jouées, sauf la 0015 et la 0017.** (La 0012 a été jouée avant la 0011, sans conséquence : elle n'en dépend pas.)
+**Toutes les migrations sont jouées, sauf la 0015.** (La 0012 a été jouée avant la 0011, sans conséquence : elle n'en dépend pas.)
 
 **Le jour où tu joues la 0015**, une vérification de plus : dans l'éditeur SQL de
 Supabase, lance `select jobname, schedule from cron.job;`. Tu dois voir la ligne
@@ -97,6 +97,11 @@ Vercel le jour de la mise en ligne) : `ANTHROPIC_API_KEY=…`.
 
 **Pour copier un fichier, Claude utilise toujours `LANG=en_US.UTF-8 pbcopy`** : sans
 cela, les accents arrivent abîmés (« √© ») dans Supabase.
+
+**Si Supabase affiche « Potential issue detected… destructive operation »**, rien ne
+s'exécute tant qu'on ne confirme pas (« Run this query »). Le 3 décembre, la 0017 a
+semblé jouée alors qu'elle ne l'était pas. Après chaque migration, Claude vérifie sur la
+base (tests de droits du fichier) au lieu de se fier à l'écran.
 
 **Le jour où tu joues la 0016** : ouvre d'abord l'application, Paramètres → Fiche du
 club, tape le numéro d'affiliation **528941** et enregistre. Puis joue, de la même façon

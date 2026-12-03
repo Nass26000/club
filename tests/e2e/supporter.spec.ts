@@ -21,7 +21,8 @@ test.describe("espace supporter (D86)", () => {
   test("sans compte, la connexion mène à l'espace supporter", async ({ page }) => {
     await page.goto("/connexion");
     await page.getByTestId("lien-supporter").click();
-    await expect(page).toHaveURL(/\/supporter/u);
+    // Au premier passage, le serveur de développement compile la page : plus de 5 s.
+    await expect(page).toHaveURL(/\/supporter/u, { timeout: 20_000 });
     await expect(page.getByTestId("titre-module")).toHaveText("Espace supporter");
     if (migration17 === true) {
       await expect(page.getByTestId("recherche-club")).toBeVisible();

@@ -102,11 +102,14 @@ describe.skipIf(!PRET)("espace supporter (RLS, 0017)", () => {
 
     const { data: evenement, error } = await resp.client
       .from("evenements")
-      .insert({ club_id: club, equipe_id: seniors, type: "match", date: "2026-11-29", adversaire: "Adversaire", domicile: true, score_pour: 3, score_contre: 0 })
+      .insert({ club_id: club, equipe_id: seniors, type: "match", date: "2026-11-29", adversaire: "Adversaire", domicile: true })
       .select("id")
       .single<{ id: string }>();
     if (error !== null) throw new Error(error.message);
     match = evenement.id;
+    // Le score ne se donne pas à la création (droits de la 0005) : il se saisit ensuite.
+    const score = await resp.client.from("evenements").update({ score_pour: 3, score_contre: 0 }).eq("id", match);
+    if (score.error !== null) throw new Error(score.error.message);
     const feuille = await resp.client.from("feuille_match").insert(
       [ficheAdulte, ficheSansAccord, ficheJeune].map((joueur) => ({
         club_id: club,
