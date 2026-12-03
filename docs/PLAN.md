@@ -29,7 +29,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Statistiques du club | — | buteurs, passeurs, temps de jeu, cartons, bilan | — (voir les éléments écartés, plus bas) |
 | Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
 | Espace joueur « XI Évolution » | `/evolution`, `/demo/evolution` (D78) | profil, évaluations, progression (courbes, rangs, points forts), entraînement, statistiques ; maquette avec défis, conseils et recommandations (hors V1) | liste nominative du classement (D63) ; essai par un vrai joueur |
-| XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; journées et tests privés au joueur ; **classement** (D80) par équipe ou club, nommé seulement pour qui l'accepte, les autres anonymes mais classés ; le staff voit le classement, les exercices et le guide ; 0013 et 0014 jouées, droits testés ; **onglet Santé** (D83) : repas et total du jour, historique, poids et courbe avec l'IMC, nombre de pas, au joueur seul après son accord | la question 27 (conservation, hébergement, mineurs, kcal par photo), **puis** jouer la 0015 ; essai par de vrais joueurs sur leur téléphone |
+| XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; journées et tests privés au joueur ; **classement** (D80) par équipe ou club, nommé seulement pour qui l'accepte, les autres anonymes mais classés ; le staff voit le classement, les exercices et le guide ; 0013 et 0014 jouées, droits testés ; **onglet Santé** (D83, D84) : repas et total du jour, kcal estimées par photo (second accord, 8 par jour), historique, poids et courbe avec l'IMC, nombre de pas, au joueur seul après son accord, fermé aux moins de 15 ans, effacé après 12 mois et au départ | l'avis sur l'hébergement (question 27, A.2), **puis** jouer la 0015 ; la clé Anthropic dans `.env.local` ; essai par de vrais joueurs sur leur téléphone |
 | Navigation | menu ☰ (D64), cercle XI (D81) | menu selon le rôle ; cercle XI en bas au centre qui ouvre 5 raccourcis en arc (staff et joueur) ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
 **584 tests (`npm run verify`) et 60 parcours, tous verts** au 1er décembre, après l'audit
@@ -76,9 +76,26 @@ photo n'est pas branché** (question 27 : service d'IA hors UE, clé, kit à ins
 Migration 0015 rejouée en entier sur le Postgres local avec un harnais de droits, **mais
 à ne jouer qu'après la question 27** (règle D70 : conservation, hébergement, mineurs). 722 tests verts (`npm run verify`) ; parcours Santé (maquette) et XI Quête verts.
 
+**Réponses de Nassim à la question 27 (D84, 3 décembre)** : conservation 12 mois (tâche de
+nuit `sante_menage` par pg_cron) et effacement de tout le suivi au départ du club
+(déclencheur sur `adhesions`) ; onglet fermé aux moins de 15 ans (date de naissance de la
+fiche reliée) ; **kcal par photo branchées** : second accord du joueur, photo réduite et
+ré-encodée dans le téléphone, envoyée à Anthropic (Claude Opus 5.5, `src/lib/sante/estimation.ts`),
+jamais gardée, 8 estimations par jour comptées par la base, libellé et kcal préremplis
+que le joueur corrige, marge ± 30 % affichée. Kit `@anthropic-ai/sdk` installé ; sans clé
+`ANTHROPIC_API_KEY`, rien ne part et l'écran le dit. **Reste : l'avis sur l'hébergement
+(HDS) que Nassim demande ; la 0015 l'attend.** Parcours complet essayé avec une fausse IA
+locale (aucune photo envoyée) : estimation préremplie, 9e photo refusée sans appel. Relectures
+de sécurité et du vérificateur : rien de bloquant ; corrigé depuis : plafond qui repartait
+à zéro en effaçant son suivi (compteur détaché du profil), coupe-circuit de 400 estimations
+par jour pour toute la base, maquette jamais branchée sur l'IA en production. Vérification :
+types et lint verts, 487 tests unitaires verts, tests de droits verts (les quatre fichiers
+freinés par la limite d'inscriptions de Supabase passent relancés seuls), parcours Santé et
+XI Quête verts ; les tests de droits et le parcours Santé sur la vraie base attendent la 0015.
+
 ### L'état de la base
 
-**La 0015 (onglet Santé, D83) attend la réponse à la question 27, puis d'être jouée.** Les quatorze premières sont jouées. La 0014 (classement de XI Quête, D80) l'a été le
+**La 0015 (onglet Santé, D83, D84) attend l'avis sur l'hébergement (question 27, A.2), puis d'être jouée** (et, ce jour-là, vérifier la tâche de nuit : `docs/APPLIQUER-UNE-MIGRATION.md`). Les quatorze premières sont jouées. La 0014 (classement de XI Quête, D80) l'a été le
 3 décembre, après avoir été rejouée en entier sur un Postgres local avec un harnais de
 droits. La 0013 (XI Quête) l'a été le 2 décembre, après
 avoir été rejouée en entier sur un Postgres local avec un harnais de droits ; avant elle,

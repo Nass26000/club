@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ONGLETS_QUETE, ongletsDisponibles } from "@/components/quete/QueteVue";
 import { fabriquerSanteDemo } from "@/lib/donnees/sante";
 import { ajouterJours } from "@/lib/quete/calculs";
 import {
+  accesSante,
   courbePoids,
+  fourchetteKcal,
   dernierPoids,
   geometriePoids,
   historiqueRepas,
@@ -17,16 +19,36 @@ import {
   totalDuJour,
 } from "@/lib/sante/calculs";
 import {
+  type Estimateur,
+  estimationDansLaMaquette,
+  lireImageJpeg,
+  lireReponse,
+  TAILLE_MAX_BASE64,
+} from "@/lib/sante/estimation";
+import {
   activerSante,
   ajouterRepas,
+  changerAccordPhoto,
   changerTaille,
   effacerSante,
   enregistrerPas,
   enregistrerPoids,
+  estimerKcal,
   type MagasinSante,
   supprimerRepas,
 } from "@/lib/sante/operations";
-import { BORNES_SANTE, type DonneesSante, FENETRE_SANTE, LIBELLE_MAX, type RepasSante } from "@/lib/sante/types";
+import {
+  type AccesSante,
+  AGE_MIN_SANTE,
+  BORNES_SANTE,
+  CONSERVATION_MOIS,
+  type DonneesSante,
+  FENETRE_SANTE,
+  LIBELLE_MAX,
+  QUOTA_ESTIMATIONS,
+  QUOTA_GLOBAL_ESTIMATIONS,
+  type RepasSante,
+} from "@/lib/sante/types";
 
 /** L'onglet Santé de XI Quête (D83) : calculs, opérations, et accord avec la base. */
 
@@ -44,12 +66,25 @@ function formulaire(valeurs: Record<string, string>): FormData {
 }
 
 /** Un magasin en mémoire, comme la maquette. */
-function magasinEnMemoire(depart: DonneesSante | null = { profil: null, repas: [], poids: [], pas: [] }) {
+function magasinEnMemoire(
+  depart: DonneesSante | null = { profil: null, repas: [], poids: [], pas: [] },
+  acces: AccesSante = "ouvert"
+) {
   let donnees = depart;
+  let estimations = 0;
   const magasin: MagasinSante = {
     lire: async () => donnees,
+    acces: async () => acces,
+    accordPhoto: async (accepte) => {
+      if (donnees?.profil) donnees = { ...donnees, profil: { ...donnees.profil, photoIaLe: accepte ? "t" : null } };
+    },
+    reserverEstimation: async () => {
+      if (estimations >= QUOTA_ESTIMATIONS) return false;
+      estimations += 1;
+      return true;
+    },
     activer: async (tailleCm) => {
-      if (donnees !== null) donnees = { ...donnees, profil: { tailleCm, activeLe: AUJOURDHUI } };
+      if (donnees !== null) donnees = { ...donnees, profil: { tailleCm, activeLe: AUJOURDHUI, photoIaLe: null } };
     },
     changerTaille: async (tailleCm) => {
       if (donnees?.profil) donnees = { ...donnees, profil: { ...donnees.profil, tailleCm } };
@@ -363,5 +398,176 @@ describe("un repas envoyé deux fois", () => {
     expect(vus).toEqual([id, id]);
     await ajouterRepas(magasin, formulaire({ id: "n'importe quoi", kcal: "300" }), AUJOURDHUI);
     expect(vus[2]).not.toBe("n'importe quoi");
+  });
+});
+
+// ------------------------------------------------------------------ D84
+
+/** Un vrai début de JPEG (FF D8 FF E0), en base64. */
+const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, 1]).toString("base64");
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]).toString("base64");
+
+describe("l'onglet est fermé aux moins de 15 ans (D84)", () => {
+  it("lit l'âge sur la fiche : 15 ans le jour de l'anniversaire, pas la veille ; sans fiche, fermé", () => {
+    expect(AGE_MIN_SANTE).toBe(15);
+    expect(accesSante({ dateNaissance: "2011-12-03" }, AUJOURDHUI)).toBe("ouvert");
+    expect(accesSante({ dateNaissance: "2011-12-04" }, AUJOURDHUI)).toBe("moins-de-15");
+    expect(accesSante({ dateNaissance: "1998-04-20" }, AUJOURDHUI)).toBe("ouvert");
+    expect(accesSante(null, AUJOURDHUI)).toBe("sans-fiche");
+  });
+
+  it("refuse l'activation, même accord coché", async () => {
+    for (const acces of ["moins-de-15", "sans-fiche"] as const) {
+      const { magasin, lire } = magasinEnMemoire(undefined, acces);
+      const issue = await activerSante(magasin, formulaire({ accord: "oui" }));
+      expect(issue).toBe(acces === "moins-de-15" ? "sante-moins-de-15" : "sante-sans-fiche");
+      expect(lire()?.profil).toBeNull();
+    }
+  });
+});
+
+describe("l'accord pour l'estimation par photo (D84)", () => {
+  it("se donne en cochant, se retire d'un toucher, et exige un suivi activé", async () => {
+    const { magasin, lire } = magasinEnMemoire();
+    expect(await changerAccordPhoto(magasin, formulaire({ photo: "accepter", accord: "oui" }))).toBe("sante-pas-active");
+    await activerSante(magasin, formulaire({ accord: "oui" }));
+    expect(await changerAccordPhoto(magasin, formulaire({ photo: "accepter" }))).toBe("sante-accord-manquant");
+    expect(lire()?.profil?.photoIaLe).toBeNull();
+    expect(await changerAccordPhoto(magasin, formulaire({ photo: "accepter", accord: "oui" }))).toBe(
+      "sante-photo-acceptee"
+    );
+    expect(lire()?.profil?.photoIaLe).not.toBeNull();
+    expect(await changerAccordPhoto(magasin, formulaire({ photo: "retirer" }))).toBe("sante-photo-retiree");
+    expect(lire()?.profil?.photoIaLe).toBeNull();
+  });
+});
+
+describe("estimer les kcal d'une photo (D84)", () => {
+  async function pret(acces: AccesSante = "ouvert") {
+    const memoire = magasinEnMemoire(undefined, acces);
+    await memoire.magasin.activer(181);
+    await memoire.magasin.accordPhoto(true);
+    return memoire;
+  }
+  const appels: string[] = [];
+  const estimateur: Estimateur = async (image) => {
+    appels.push(image);
+    return { kcal: 650, libelle: "riz, poulet" };
+  };
+
+  it("rend les kcal et le libellé, sans rien enregistrer", async () => {
+    const { magasin, lire } = await pret();
+    expect(await estimerKcal(magasin, JPEG, estimateur)).toEqual({ etat: "estime", kcal: 650, libelle: "riz, poulet" });
+    expect(lire()?.repas).toHaveLength(0);
+  });
+
+  it("n'appelle pas l'IA sans clé, sans JPEG, sans accord, sans accès, ni au-delà du plafond", async () => {
+    appels.length = 0;
+    const { magasin } = await pret();
+    expect(await estimerKcal(magasin, JPEG, null)).toEqual({ etat: "non-branchee" });
+    expect(await estimerKcal(magasin, PNG, estimateur)).toEqual({ etat: "image-invalide" });
+    expect(await estimerKcal(magasin, 42, estimateur)).toEqual({ etat: "image-invalide" });
+    const ferme = await pret("moins-de-15");
+    expect(await estimerKcal(ferme.magasin, JPEG, estimateur)).toEqual({ etat: "ferme" });
+    const sansAccord = magasinEnMemoire();
+    await sansAccord.magasin.activer(181);
+    expect(await estimerKcal(sansAccord.magasin, JPEG, estimateur)).toEqual({ etat: "sans-accord" });
+    expect(appels).toHaveLength(0);
+
+    for (let i = 0; i < QUOTA_ESTIMATIONS; i += 1) {
+      expect((await estimerKcal(magasin, JPEG, estimateur)).etat).toBe("estime");
+    }
+    expect(await estimerKcal(magasin, JPEG, estimateur)).toEqual({ etat: "plafond" });
+    expect(appels).toHaveLength(QUOTA_ESTIMATIONS);
+  });
+
+  it("une IA qui tombe en panne ou ne voit pas de repas : le joueur saisit lui-même", async () => {
+    const { magasin } = await pret();
+    expect(await estimerKcal(magasin, JPEG, async () => Promise.reject(new Error("coupure")))).toEqual({
+      etat: "indisponible",
+    });
+    expect(await estimerKcal(magasin, JPEG, async () => null)).toEqual({ etat: "illisible" });
+  });
+});
+
+describe("la photo et la réponse de l'IA sont relues (D84)", () => {
+  it("n'accepte qu'un JPEG en base64, pas trop lourd", () => {
+    expect(lireImageJpeg(JPEG)).toBe(JPEG);
+    expect(lireImageJpeg(PNG)).toBeNull();
+    expect(lireImageJpeg("pas du base64 !")).toBeNull();
+    expect(lireImageJpeg("")).toBeNull();
+    expect(lireImageJpeg(JPEG + "A".repeat(TAILLE_MAX_BASE64))).toBeNull();
+  });
+
+  it("borne les kcal, nettoie le libellé, refuse ce qui n'est pas un repas", () => {
+    expect(lireReponse('{"lisible":true,"libelle":"  riz,   poulet ","kcal":649.6}')).toEqual({
+      kcal: 650,
+      libelle: "riz, poulet",
+    });
+    expect(lireReponse('{"lisible":false,"libelle":"","kcal":0}')).toBeNull();
+    expect(lireReponse('{"lisible":true,"libelle":"x","kcal":9000}')).toBeNull();
+    expect(lireReponse('{"lisible":true,"libelle":"x","kcal":0}')).toBeNull();
+    expect(lireReponse('{"lisible":true,"libelle":"x","kcal":"650"}')).toBeNull();
+    expect(lireReponse("du texte")).toBeNull();
+    expect(lireReponse(`{"lisible":true,"libelle":"${"a".repeat(300)}","kcal":500}`)?.libelle).toHaveLength(
+      LIBELLE_MAX
+    );
+  });
+
+  it("montre la marge : ± 30 %, à la dizaine", () => {
+    expect(fourchetteKcal(650)).toEqual({ bas: 460, haut: 850 });
+    expect(fourchetteKcal(4900).haut).toBe(BORNES_SANTE.kcal[1]);
+  });
+});
+
+describe("la base dit la même chose que le code (D84)", () => {
+  const sql = readFileSync("supabase/migrations/0015_sante.sql", "utf8");
+
+  it("même âge, même plafond, même durée de conservation", () => {
+    expect(sql).toContain(`interval '${AGE_MIN_SANTE} years'`);
+    expect(sql).toContain(`nombre between 1 and ${QUOTA_ESTIMATIONS}`);
+    expect(sql).toContain(`where e.nombre < ${QUOTA_ESTIMATIONS}`);
+    expect(sql).toContain(`where e.jour = public.jour_paris()) >= ${QUOTA_GLOBAL_ESTIMATIONS}`);
+    // Le compteur ne dépend pas du profil : effacer puis réactiver ne le remet pas à zéro.
+    expect(sql).toContain("primary key (user_id, jour)");
+    expect(sql).toContain(`interval '${CONSERVATION_MOIS} months'`);
+  });
+
+  it("vérifie l'âge à chaque création, et efface au départ du club", () => {
+    expect(sql.match(/and public\.sante_age_autorise\(club_id\)/g)).toHaveLength(4);
+    expect(sql).toContain("after delete or update on public.adhesions");
+    expect(sql).toContain("revoke all on function public.sante_menage() from public, anon, authenticated;");
+    expect(sql).toContain("revoke all on table public.sante_estimations from public, anon, authenticated;");
+  });
+
+  it("n'envoie jamais la photo dans le formulaire du repas", () => {
+    const composant = readFileSync("src/components/sante/PhotoRepas.tsx", "utf8");
+    const champ = composant.slice(composant.indexOf('id="photo-repas"') - 40, composant.indexOf('data-test="champ-photo"'));
+    expect(champ).not.toMatch(/\bname=/);
+  });
+});
+
+describe("la maquette n'appelle jamais l'IA en production (D84)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("en local avec une clé : oui ; en production, même avec une clé : non ; sans clé : non", () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "cle-factice");
+    vi.stubEnv("NODE_ENV", "development");
+    expect(estimationDansLaMaquette()).toBe(true);
+    vi.stubEnv("NODE_ENV", "production");
+    expect(estimationDansLaMaquette()).toBe(false);
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    expect(estimationDansLaMaquette()).toBe(false);
+  });
+
+  it("une panne du compteur se dit « ne répond pas », pas « plafond atteint »", async () => {
+    const { magasin } = magasinEnMemoire();
+    await magasin.activer(181);
+    await magasin.accordPhoto(true);
+    magasin.reserverEstimation = async () => Promise.reject(new Error("base injoignable"));
+    expect(await estimerKcal(magasin, JPEG, async () => ({ kcal: 500, libelle: "x" }))).toEqual({
+      etat: "indisponible",
+    });
   });
 });

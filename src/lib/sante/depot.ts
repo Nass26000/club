@@ -14,7 +14,7 @@ import type { DonneesSante, PasSante, PoidsSante, RepasSante, SourceRepas } from
 
 export type LectureSante = { etat: "base-pas-a-jour" } | { etat: "pret"; donnees: DonneesSante };
 
-type LigneProfil = { taille_cm: number | null; active_le: string };
+type LigneProfil = { taille_cm: number | null; active_le: string; photo_ia_le: string | null };
 type LigneRepas = {
   id: string;
   jour: string;
@@ -30,7 +30,7 @@ type LignePas = { id: string; jour: string; pas: number };
 export async function lireSante(clubId: string): Promise<LectureSante> {
   const supabase = await clientServeur();
   const [profils, repas, poids, pas] = await Promise.all([
-    supabase.from("sante_profils").select("taille_cm, active_le").eq("club_id", clubId).returns<LigneProfil[]>(),
+    supabase.from("sante_profils").select("taille_cm, active_le, photo_ia_le").eq("club_id", clubId).returns<LigneProfil[]>(),
     supabase
       .from("sante_repas")
       .select("id, jour, libelle, kcal, source, cree_le")
@@ -62,7 +62,11 @@ export async function lireSante(clubId: string): Promise<LectureSante> {
       profil:
         profil === undefined
           ? null
-          : { tailleCm: profil.taille_cm, activeLe: profil.active_le.slice(0, 10) },
+          : {
+              tailleCm: profil.taille_cm,
+              activeLe: profil.active_le.slice(0, 10),
+              photoIaLe: profil.photo_ia_le,
+            },
       repas: (repas.data ?? []).map(
         (ligne): RepasSante => ({
           id: ligne.id,
@@ -81,23 +85,28 @@ export async function lireSante(clubId: string): Promise<LectureSante> {
   };
 }
 
+/** Ce que l'onglet lit sur MA fiche joueur : la taille (IMC) et la date de naissance (D84). */
+export type MaFiche = { tailleCm: number | null; dateNaissance: string };
+
 /**
- * La taille notée sur MA fiche joueur, pour préremplir l'activation. Le joueur
- * lit sa propre fiche (T03) ; sans fiche reliée, ou sans taille, `null`.
+ * MA fiche joueur dans ce club, reliée à mon compte et non archivée : sa
+ * taille préremplit l'activation, sa date de naissance ouvre ou ferme l'onglet
+ * (15 ans, D84). Le joueur lit sa propre fiche (T03) ; sans fiche, `null`.
  */
-export async function tailleDeMaFiche(clubId: string): Promise<number | null> {
+export async function maFiche(clubId: string): Promise<MaFiche | null> {
   const moi = (await personneConnectee())?.id;
   if (moi === undefined) return null;
   const supabase = await clientServeur();
   const { data, error } = await supabase
     .from("joueurs")
-    .select("taille_cm")
+    .select("taille_cm, date_naissance")
     .eq("club_id", clubId)
     .eq("user_id", moi)
     .is("archive_le", null)
-    .returns<{ taille_cm: number | null }[]>();
+    .returns<{ taille_cm: number | null; date_naissance: string }[]>();
   if (error !== null) return null;
-  return data?.[0]?.taille_cm ?? null;
+  const fiche = data?.[0];
+  return fiche === undefined ? null : { tailleCm: fiche.taille_cm, dateNaissance: fiche.date_naissance };
 }
 
 export async function activerSante(clubId: string, tailleCm: number | null): Promise<void> {
@@ -196,4 +205,25 @@ export async function effacerMaSante(clubId: string): Promise<void> {
     const { error } = await supabase.from(table).delete().eq("club_id", clubId);
     leverSiErreur(error);
   }
+}
+
+/** L'accord photo (D84) : la date est posée par la base, quelle que soit celle envoyée. */
+export async function changerAccordPhoto(clubId: string, accepte: boolean): Promise<void> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("sante_profils")
+    .update({ photo_ia_le: accepte ? new Date().toISOString() : null })
+    .eq("club_id", clubId)
+    .select("club_id");
+  leverSiErreur(error);
+  if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
+}
+
+/** Compter une estimation (D84) : la base vérifie rôle, âge, accord et plafond du jour. */
+export async function reserverEstimation(clubId: string): Promise<boolean> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase.rpc("sante_reserver_estimation", { p_club: clubId });
+  // Une panne lève : le joueur lit « ne répond pas », pas « plafond atteint ».
+  leverSiErreur(error);
+  return data === true;
 }

@@ -22,6 +22,9 @@ import {
   enregistrerJourneeQueteDemo,
   lireQueteDemo,
   lireSanteDemo,
+  accesSanteDemo,
+  accordPhotoDemo,
+  reserverEstimationDemo,
   supprimerJourneeQueteDemo,
   supprimerRepasDemo,
 } from "@/lib/donnees/depot";
@@ -47,7 +50,11 @@ import {
   type IssueSante,
   type MagasinSante,
   supprimerRepas,
+  changerAccordPhoto,
+  estimerKcal,
+  type ResultatEstimation,
 } from "@/lib/sante/operations";
+import { estimateurAnthropic, estimationDansLaMaquette } from "@/lib/sante/estimation";
 
 const PAGE = "/demo/quete";
 
@@ -102,6 +109,9 @@ export async function changerMaVisibiliteDemo(formulaire: FormData): Promise<voi
 
 const MAGASIN_SANTE: MagasinSante = {
   lire: lireSanteDemo,
+  acces: accesSanteDemo,
+  accordPhoto: accordPhotoDemo,
+  reserverEstimation: reserverEstimationDemo,
   activer: activerSanteDemo,
   changerTaille: changerTailleDemo,
   ajouterRepas: ajouterRepasDemo,
@@ -143,4 +153,22 @@ export async function enregistrerMesPasDemo(formulaire: FormData): Promise<void>
 
 export async function effacerMaSanteDemo(formulaire: FormData): Promise<void> {
   await executerSante((m) => effacerSante(m, formulaire));
+}
+
+export async function changerMonAccordPhotoDemo(formulaire: FormData): Promise<void> {
+  await executerSante((m) => changerAccordPhoto(m, formulaire));
+}
+
+/**
+ * Dans la maquette, la photo peut être estimée EN LOCAL seulement (clé posée,
+ * hors production) : c'est le moyen d'essayer avant la migration 0015. Même
+ * accord, plafond de 8 par jour pour toute la maquette, rien de gardé. En
+ * production, l'action refuse aussi un appel direct.
+ */
+export async function estimerMesKcalDemo(image: string): Promise<ResultatEstimation> {
+  try {
+    return await estimerKcal(MAGASIN_SANTE, image, estimationDansLaMaquette() ? estimateurAnthropic : null);
+  } catch {
+    return { etat: "indisponible" };
+  }
 }

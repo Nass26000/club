@@ -118,24 +118,28 @@ et sa courbe avec l'IMC, un petit bouton « Nombre de pas » à côté, avec le 
 
 | Élément | Règle |
 |---|---|
-| Accès | le joueur seul ; le staff n'a pas l'onglet et la base ne lui rend rien ; rien n'entre dans le classement |
+| Accès | le joueur seul, **15 ans ou plus** d'après sa fiche reliée (D84 ; sinon un message dit pourquoi) ; le staff n'a pas l'onglet et la base ne lui rend rien ; rien n'entre dans le classement |
 | Activation | rien ne s'enregistre avant que le joueur coche l'accord (données de santé) ; la taille est reprise de la fiche, modifiable |
-| Repas | photo (aperçu seulement, **jamais envoyée ni gardée**), libellé (120 caractères), kcal (0 à 5 000), aujourd'hui ou hier ; supprimable |
-| Kcal depuis la photo | **pas branché** (question 27) : le joueur saisit les kcal, l'écran le dit |
+| Repas | photo (aperçu ; **jamais gardée**, envoyée seulement pour l'estimation, avec l'accord photo), libellé (120 caractères), kcal (0 à 5 000), aujourd'hui ou hier ; supprimable |
+| Kcal depuis la photo | **D84** : après un second accord (« envoyée à Anthropic, États-Unis »), retirable ; la photo, réduite à 1 024 px et ré-encodée en JPEG dans le téléphone (sans position), part une fois vers l'IA ; libellé et kcal préremplis, corrigeables ; marge ± 30 % affichée ; 8 par jour et par personne, 400 pour toute la base ; jamais dans la maquette en production ; sans clé, saisie à la main et l'écran le dit |
 | Total du jour | la somme des kcal des repas du jour (Paris) |
 | Historique | un jour par carte, le plus récent en haut (14 jours), total et repas |
 | Poids | un par jour (30 à 200 kg), saisi pour aujourd'hui ; une nouvelle saisie le même jour remplace la première ; dernière pesée |
 | IMC | poids ÷ taille² à un chiffre, en kg/m², sans catégorie ni couleur de jugement ; absent sans taille |
 | Courbe | les 10 dernières pesées, l'IMC écrit au-dessus de chaque point |
 | Pas | le bouton porte le nombre du jour (ou « — ») ; un toucher ouvre la saisie du jour (0 à 100 000) ; saisis à la main, une page web ne lit pas le podomètre |
-| Effacer | « Effacer toutes mes données santé » : profil, repas, pesées, pas (parti du club, la base le permet, l'écran pas encore : question 27) |
-| Mise en service | **la 0015 attend la réponse à la question 27** (conservation, hébergement, mineurs : règle D70) |
+| Effacer | « Effacer toutes mes données santé » : profil, accords, repas, pesées, pas |
+| Conservation | **D84** : effacé après 12 mois (tâche de nuit), et tout le suivi au départ du club |
+| Mise en service | **la 0015 attend l'avis sur l'hébergement** (question 27, A.2 : règle D70) ; la clé `ANTHROPIC_API_KEY` pour l'estimation |
 
 Base (`0015_sante.sql`, les fenêtres de la base — poids 30 jours, pas 7 jours — laissent
 la place à une correction a posteriori que l'écran ne propose pas encore) : `sante_profils` (accord daté, taille), `sante_repas`,
-`sante_poids`, `sante_pas`, chacune liée au profil (effacer le profil efface tout). Lecture
-et suppression : soi-même, toujours ; création et correction : joueur actif du club, dans
-les fenêtres ci-dessus. Code : `src/lib/sante/`, `src/components/sante/` ; tests :
+`sante_poids`, `sante_pas`, chacune liée au profil (effacer le profil efface tout), et
+`sante_estimations` (le compteur du jour par personne, sans droit direct, **pas** lié au
+profil pour qu'effacer puis réactiver ne le remette pas à zéro). Lecture et suppression : soi-même ;
+création et correction : joueur actif du club, de 15 ans ou plus (`sante_age_autorise`),
+dans les fenêtres ci-dessus. `sante_reserver_estimation` compte une estimation avant
+l'appel à l'IA ; `sante_menage` (nuit) et le déclencheur sur `adhesions` effacent (D84). Code : `src/lib/sante/`, `src/components/sante/` ; tests :
 `tests/unit/sante.test.ts`, `tests/rls/sante.test.ts`, `tests/e2e/sante.spec.ts`.
 
 ## Ce qui n'est pas fait, exprès

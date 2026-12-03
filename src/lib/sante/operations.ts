@@ -11,7 +11,9 @@ import { randomUUID } from "node:crypto";
 import { estIdentifiant } from "@/lib/forme";
 
 import { jourDansLaFenetre, lireNombre } from "./calculs";
+import { type EstimationBrute, type Estimateur, lireImageJpeg } from "./estimation";
 import {
+  type AccesSante,
   BORNES_SANTE,
   type DonneesSante,
   FENETRE_SANTE,
@@ -24,6 +26,12 @@ import {
 export type MagasinSante = {
   /** `null` : la base n'est pas à jour (migration 0015 non jouée). */
   lire(): Promise<DonneesSante | null>;
+  /** L'onglet est-il ouvert à cette personne (15 ans ou plus, fiche reliée) ? D84. */
+  acces(): Promise<AccesSante>;
+  /** Donner (`true`) ou retirer (`false`) l'accord pour l'estimation par photo. */
+  accordPhoto(accepte: boolean): Promise<void>;
+  /** Compter une estimation ; `false` : plafond du jour atteint, ou pas le droit. */
+  reserverEstimation(): Promise<boolean>;
   activer(tailleCm: number | null): Promise<void>;
   changerTaille(tailleCm: number | null): Promise<void>;
   ajouterRepas(repas: Omit<RepasSante, "creeLe">): Promise<void>;
@@ -49,7 +57,31 @@ export type IssueSante =
   | "sante-pas-active"
   | "sante-valeur-invalide"
   | "sante-hors-fenetre"
+  | "sante-moins-de-15"
+  | "sante-sans-fiche"
+  | "sante-photo-acceptee"
+  | "sante-photo-retiree"
   | "base-pas-a-jour";
+
+/** Ce que reçoit le téléphone après l'envoi d'une photo (D84). */
+export type ResultatEstimation =
+  | ({ etat: "estime" } & EstimationBrute)
+  | {
+      etat:
+        | "non-branchee"
+        | "image-invalide"
+        | "sans-accord"
+        | "plafond"
+        | "illisible"
+        | "indisponible"
+        | "ferme";
+    };
+
+function refusAcces(acces: AccesSante): IssueSante | null {
+  if (acces === "moins-de-15") return "sante-moins-de-15";
+  if (acces === "sans-fiche") return "sante-sans-fiche";
+  return null;
+}
 
 /** La taille, facultative : vide → `null` ; hors bornes → `undefined` (refus). */
 function lireTaille(formulaire: FormData): number | null | undefined {
@@ -71,6 +103,8 @@ export async function activerSante(magasin: MagasinSante, formulaire: FormData):
   if (formulaire.get("accord") !== "oui") return "sante-accord-manquant";
   const taille = lireTaille(formulaire);
   if (taille === undefined) return "sante-valeur-invalide";
+  const ferme = refusAcces(await magasin.acces());
+  if (ferme !== null) return ferme;
   const donnees = await magasin.lire();
   if (donnees === null) return "base-pas-a-jour";
   if (donnees.profil !== null) return "sante-active";
@@ -153,4 +187,47 @@ export async function effacerSante(magasin: MagasinSante, formulaire: FormData):
   if (formulaire.get("confirmation") !== "oui") return "sante-annule";
   await magasin.effacerTout();
   return "sante-efface";
+}
+
+/**
+ * L'accord pour l'estimation des kcal par photo (D84) : la photo part chez
+ * Anthropic, hors Union européenne. Il faut cocher pour le donner ; on le
+ * retire d'un toucher.
+ */
+export async function changerAccordPhoto(magasin: MagasinSante, formulaire: FormData): Promise<IssueSante> {
+  const choix = formulaire.get("photo");
+  if (choix !== "accepter" && choix !== "retirer") return "sante-annule";
+  if (choix === "accepter" && formulaire.get("accord") !== "oui") return "sante-accord-manquant";
+  const refus = await suiviActive(magasin);
+  if (refus !== null) return refus;
+  await magasin.accordPhoto(choix === "accepter");
+  return choix === "accepter" ? "sante-photo-acceptee" : "sante-photo-retiree";
+}
+
+/**
+ * Estimer les kcal d'une photo (D84). Dans l'ordre : l'estimation est-elle
+ * branchée, la photo est-elle un JPEG raisonnable, l'onglet est-il ouvert, le
+ * suivi et l'accord photo sont-ils donnés, reste-t-il une estimation
+ * aujourd'hui. L'IA n'est appelée qu'à la fin. Rien n'est enregistré : le
+ * joueur relit, corrige, puis ajoute son repas.
+ */
+export async function estimerKcal(
+  magasin: MagasinSante,
+  brut: unknown,
+  estimateur: Estimateur | null
+): Promise<ResultatEstimation> {
+  if (estimateur === null) return { etat: "non-branchee" };
+  const image = lireImageJpeg(brut);
+  if (image === null) return { etat: "image-invalide" };
+  if ((await magasin.acces()) !== "ouvert") return { etat: "ferme" };
+  const donnees = await magasin.lire();
+  if (donnees?.profil == null || donnees.profil.photoIaLe === null) return { etat: "sans-accord" };
+  let estimation: EstimationBrute | null;
+  try {
+    if (!(await magasin.reserverEstimation())) return { etat: "plafond" };
+    estimation = await estimateur(image);
+  } catch {
+    return { etat: "indisponible" };
+  }
+  return estimation === null ? { etat: "illisible" } : { etat: "estime", ...estimation };
 }

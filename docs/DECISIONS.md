@@ -1196,3 +1196,56 @@ n'enregistre rien.
 - Rien de calculable n'est stocké (total du jour, IMC, courbe). Un repas porte un
   identifiant créé à l'affichage du formulaire : un double envoi ne le compte pas deux fois.
 
+**D84 · 3 déc. 2026 · Onglet Santé : les réponses de Nassim à la question 27.** Complète
+D83 (et en remplace trois points, signalés ci-dessous). Nassim a choisi :
+
+- **Conservation : 12 mois.** Ce qui a plus de 12 mois (repas, pesées, pas) est effacé
+  chaque nuit par la base (`sante_menage`, planifiée par pg_cron à 3 h 17). **Tout le
+  suivi d'un joueur est effacé dès qu'il n'est plus joueur du club** (adhésion supprimée,
+  terminée, ou rôle changé : déclencheur sur `adhesions` ; un départ daté à l'avance est
+  rattrapé par le ménage de la nuit). *Remplace* « parti du club, la base lui permet
+  encore de relire et d'effacer » (D83) : il n'y a plus rien à relire.
+- **Mineurs : l'onglet est fermé aux moins de 15 ans.** L'âge se lit sur la date de
+  naissance de la fiche joueur reliée au compte (saisie par le club). Sans fiche reliée,
+  l'onglet reste fermé, avec un message qui dit quoi faire. La base le vérifie à chaque
+  création (`sante_age_autorise`), l'écran le dit.
+- **Kcal par photo : branché.** Avec un **second accord**, daté et retirable à tout
+  moment (« J'accepte que mes photos de repas soient envoyées à Anthropic (États-Unis)
+  pour estimer les kcal »), la photo, **réduite à 1 024 px et ré-encodée dans le
+  téléphone (donc sans sa position GPS)**, part chez Anthropic (modèle Claude Opus 5.5,
+  effort faible). L'IA rend un libellé et un total ; **le joueur corrige avant
+  d'enregistrer**. L'écran montre la marge : « entre 460 et 850 (± 30 %), ce n'est pas une
+  mesure ». **L'application ne garde jamais la photo** : ni base, ni stockage, ni journal
+  (Anthropic la traite selon ses propres conditions, à vérifier et citer dans la notice).
+  **8 estimations par jour et par personne** au plus, tous clubs confondus, et **400 par
+  jour pour toute la base** (coupe-circuit de coût), comptées par la base
+  (`sante_reserver_estimation`) avant tout appel ; le compteur ne dépend pas du profil,
+  donc effacer puis réactiver son suivi ne le remet pas à zéro. **Exception à « chaque
+  table porte club_id »** : ce compteur (`sante_estimations`) n'en a pas, exprès, pour
+  compter tous clubs confondus ; il ne contient qu'un nombre par personne et par jour, RLS
+  active, aucun droit direct. *Remplace* « la photo n'est ni envoyée
+  ni gardée » (D83) : elle est envoyée, seulement avec cet accord, et jamais gardée.
+  Sans clé `ANTHROPIC_API_KEY` dans `.env.local`, rien ne part et la saisie à la main
+  reste (l'écran le dit). Le kit officiel `@anthropic-ai/sdk` est installé.
+- **Hébergement certifié santé (HDS) : Nassim demande d'abord l'avis** de quelqu'un de
+  compétent (ligue, juriste, CNIL). **La migration 0015 reste donc à ne pas jouer** tant
+  que cet avis n'est pas arrivé (règle D70).
+
+Pourquoi ces choix tiennent : 12 mois suffisent pour voir une saison et la suivante ;
+effacer au départ règle le joueur parti qui n'avait plus de bouton (question 27, C) ; 15
+ans, c'est l'âge où un mineur peut consentir seul en France pour ce type de service (sinon
+il faudrait l'accord d'un parent, plus lourd) ; un second accord pour la photo, parce
+qu'elle part hors de l'UE, ce que le premier accord ne disait pas.
+
+**Limites connues** : la date de naissance est celle que le club a saisie, l'application
+ne la vérifie pas ; l'estimation peut se tromper (d'où la marge affichée et la
+correction) ; Anthropic traite la photo selon ses propres conditions, à citer dans la
+notice de confidentialité avant l'ouverture aux joueurs ; un responsable peut se donner
+un rôle de joueur et une fiche à la date de naissance qu'il veut (l'âge est déclaratif) :
+le coupe-circuit de 400 par jour borne le coût (environ 4 à 8 € par jour au pire) ; un
+changement de rôle par erreur (joueur → entraîneur) efface tout le suivi, sans retour ;
+un profil reste en base quand la fiche est archivée ou sa date de naissance corrigée sous
+15 ans (il ne peut plus rien écrire ni estimer). Dans la **maquette** (ouverte sans
+connexion, état partagé entre visiteurs), l'estimation ne marche **qu'en local**, jamais
+en production.
+

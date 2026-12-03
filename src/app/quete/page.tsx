@@ -23,11 +23,16 @@ import {
   ajouterUnRepas,
   changerMaTaille,
   effacerMaSanteAction,
+  changerMonAccordPhoto,
+  estimerMesKcal,
   enregistrerMesPas,
   enregistrerMonPoids,
   supprimerUnRepas,
 } from "@/lib/sante/actions";
-import { type LectureSante, lireSante, tailleDeMaFiche } from "@/lib/sante/depot";
+import { accesSante } from "@/lib/sante/calculs";
+import { type LectureSante, lireSante, maFiche } from "@/lib/sante/depot";
+import { estimationBranchee } from "@/lib/sante/estimation";
+import type { AccesSante } from "@/lib/sante/types";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -85,14 +90,24 @@ export default async function PageQuete({
   // On lit TOUT avant de composer : un `try` autour du JSX n'attrape rien.
   let lecture: LectureQuete;
   let classement: LectureClassement | null = null;
-  let sante: { lecture: LectureSante; tailleFiche: number | null } | null = null;
+  let sante: {
+    lecture: LectureSante;
+    tailleFiche: number | null;
+    acces: AccesSante;
+    estimationBranchee: boolean;
+  } | null = null;
   try {
     lecture = await lireQuete(clubId);
     if (lecture.etat === "pret") classement = await lireLeClassement();
     // Le suivi santé n'est lu que si son onglet est affiché (D83).
     if (lecture.etat === "pret" && ongletAffiche(parametres.onglet, ongletsDisponibles(true, false)) === "sante") {
-      const [lectureSante, tailleFiche] = await Promise.all([lireSante(clubId), tailleDeMaFiche(clubId)]);
-      sante = { lecture: lectureSante, tailleFiche };
+      const [lectureSante, fiche] = await Promise.all([lireSante(clubId), maFiche(clubId)]);
+      sante = {
+        lecture: lectureSante,
+        tailleFiche: fiche?.tailleCm ?? null,
+        acces: accesSante(fiche, aujourdhuiAParis()),
+        estimationBranchee: estimationBranchee(),
+      };
     }
   } catch (souci) {
     return (
@@ -137,6 +152,8 @@ export default async function PageQuete({
                 poids: enregistrerMonPoids,
                 pas: enregistrerMesPas,
                 effacer: effacerMaSanteAction,
+                accordPhoto: changerMonAccordPhoto,
+                estimer: estimerMesKcal,
               },
             }
       }

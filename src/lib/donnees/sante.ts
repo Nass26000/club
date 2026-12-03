@@ -44,5 +44,5 @@ export function fabriquerSanteDemo(aujourdhui: string): DonneesSante {
     jour: ajouterJours(aujourdhui, -(PAS.length - 1 - index)),
     pas: nombre,
   }));
-  return { profil: { tailleCm: 181, activeLe: ajouterJours(aujourdhui, -42) }, repas, poids, pas };
+  return { profil: { tailleCm: 181, activeLe: ajouterJours(aujourdhui, -42), photoIaLe: null }, repas, poids, pas };
 }

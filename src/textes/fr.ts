@@ -2114,11 +2114,18 @@ export const textes = {
     activer: {
       titre: "Activer mon suivi santé",
       texte:
-        "Tes repas (kcal), ton poids et tes pas sont des données de santé. Rien n'est enregistré tant que tu n'as pas activé ce suivi ; ensuite, tu peux tout effacer quand tu veux, en bas de cet onglet.",
+        "Tes repas (kcal), ton poids et tes pas sont des données de santé. Rien n'est enregistré tant que tu n'as pas activé ce suivi. Ce qui a plus de 12 mois est effacé chaque nuit, et tout ton suivi est effacé si tu quittes le club. Tu peux aussi tout effacer quand tu veux, en bas de cet onglet.",
       accord: "J'accepte que mes repas, mon poids et mes pas soient enregistrés, visibles de moi seul.",
       taille: "Ma taille (cm), pour l'IMC",
       tailleAide: "Facultatif. Reprise de ta fiche joueur quand elle y est notée.",
       bouton: "Activer mon suivi",
+    },
+    ferme: {
+      titre: "Suivi santé fermé",
+      "moins-de-15":
+        "Le suivi santé est ouvert à partir de 15 ans. Il s'ouvrira de lui-même le jour de tes 15 ans.",
+      "sans-fiche":
+        "Ta fiche joueur n'est pas encore reliée à ton compte. Le suivi santé s'ouvre à partir de 15 ans : demande à ton responsable de relier ta fiche, avec ta date de naissance.",
     },
     nutrition: {
       titre: "Nutrition",
@@ -2131,8 +2138,36 @@ export const textes = {
       reprendrePhoto: "Reprendre la photo",
       retirerPhoto: "Retirer la photo",
       photoAide: "La photo reste sur ton téléphone : elle n'est envoyée nulle part, ni gardée.",
-      estimationAVenir:
-        "Le calcul automatique des kcal à partir de la photo n'est pas encore branché. En attendant, saisis le total (emballage, étiquette, application de ton choix).",
+      photoAideIa:
+        "La photo, réduite et sans sa position, part chez Anthropic (États-Unis) pour l'estimation. Elle n'est gardée ni par le club ni par l'application.",
+      estimationNonBranchee:
+        "L'estimation des kcal par photo n'est pas encore active. En attendant, saisis le total (emballage, étiquette, application de ton choix).",
+      estimationSansAccord:
+        "Pour que la photo donne les kcal, active l'estimation ci-dessus. Sinon, saisis le total toi-même.",
+      estimationEnCours: "Estimation des kcal…",
+      estime: (kcal: string, bas: string, haut: string) =>
+        `Estimation : ${kcal} kcal, entre ${bas} et ${haut} (± 30 %). Ce n'est pas une mesure : corrige si tu sais mieux.`,
+      reessayer: "Relancer l'estimation",
+      refus: {
+        "non-branchee":
+          "L'estimation des kcal par photo n'est pas encore active. Saisis le total toi-même.",
+        "image-invalide": "Cette photo n'a pas pu être lue. Essaie une autre photo, ou saisis les kcal.",
+        "sans-accord": "Active d'abord l'estimation par photo.",
+        plafond: "Tu as utilisé tes 8 estimations du jour. Saisis les kcal toi-même.",
+        illisible: "Aucun repas reconnu sur cette photo. Reprends-la, ou saisis les kcal toi-même.",
+        indisponible: "L'estimation ne répond pas pour le moment. Saisis les kcal toi-même.",
+        ferme: "L'estimation n'est pas disponible pour ton compte.",
+      },
+      accordPhoto: {
+        titre: "Estimer les kcal avec la photo",
+        texte:
+          "Une intelligence artificielle (Claude, d'Anthropic) regarde l'assiette et propose un total de kcal, que tu corriges si besoin. C'est une estimation, pas une mesure : elle peut se tromper de 20 à 30 %.",
+        envoi:
+          "Pour ça, la photo, réduite et sans sa position, est envoyée chez Anthropic, aux États-Unis, hors de l'Union européenne. Elle n'est gardée ni par le club ni par l'application. 8 estimations par jour au plus.",
+        case: "J'accepte que mes photos de repas soient envoyées à Anthropic (États-Unis) pour estimer les kcal.",
+        bouton: "Activer l'estimation",
+        retirer: "Ne plus envoyer mes photos",
+      },
       libelle: "Ce que tu as mangé",
       libelleExemple: "Ex. : riz, poulet, légumes",
       kcalChamp: "Calories (kcal)",
@@ -2180,7 +2215,7 @@ export const textes = {
     },
     effacer: {
       titre: "Effacer toutes mes données santé",
-      aide: "Tes repas, tes pesées, tes pas et ton accord sont effacés pour de bon. Tu pourras réactiver le suivi plus tard.",
+      aide: "Tes repas, tes pesées, tes pas et tes accords sont effacés pour de bon. Tu pourras réactiver le suivi plus tard.",
       confirmer: "Oui, tout effacer",
     },
     issues: {
@@ -2195,6 +2230,10 @@ export const textes = {
       "sante-pas-active": "Active d'abord ton suivi santé.",
       "sante-valeur-invalide": "Une valeur manque ou sort des bornes : vérifie ta saisie.",
       "sante-hors-fenetre": "Ce jour est trop ancien pour être modifié.",
+      "sante-moins-de-15": "Le suivi santé est ouvert à partir de 15 ans.",
+      "sante-sans-fiche": "Ta fiche joueur doit d'abord être reliée à ton compte.",
+      "sante-photo-acceptee": "Estimation par photo activée.",
+      "sante-photo-retiree": "Tes photos ne seront plus envoyées.",
     },
   },
 

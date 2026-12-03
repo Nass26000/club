@@ -13,16 +13,21 @@ import { codeDe, type CodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 
+import { accesSante } from "./calculs";
 import * as depot from "./depot";
+import { estimateurAnthropic, estimationBranchee } from "./estimation";
 import {
   activerSante,
   ajouterRepas,
+  changerAccordPhoto,
   changerTaille,
   effacerSante,
   enregistrerPas,
   enregistrerPoids,
+  estimerKcal,
   type IssueSante,
   type MagasinSante,
+  type ResultatEstimation,
   supprimerRepas,
 } from "./operations";
 
@@ -34,6 +39,9 @@ function magasin(clubId: string): MagasinSante {
       const lecture = await depot.lireSante(clubId);
       return lecture.etat === "pret" ? lecture.donnees : null;
     },
+    acces: async () => accesSante(await depot.maFiche(clubId), aujourdhuiAParis()),
+    accordPhoto: (accepte) => depot.changerAccordPhoto(clubId, accepte),
+    reserverEstimation: () => depot.reserverEstimation(clubId),
     activer: (taille) => depot.activerSante(clubId, taille),
     changerTaille: (taille) => depot.changerTaille(clubId, taille),
     ajouterRepas: (repas) => depot.ajouterRepas(clubId, repas),
@@ -88,4 +96,23 @@ export async function enregistrerMesPas(formulaire: FormData): Promise<void> {
 
 export async function effacerMaSanteAction(formulaire: FormData): Promise<void> {
   await executer((m) => effacerSante(m, formulaire));
+}
+
+export async function changerMonAccordPhoto(formulaire: FormData): Promise<void> {
+  await executer((m) => changerAccordPhoto(m, formulaire));
+}
+
+/**
+ * Estimer les kcal d'une photo (D84). Appelée par le téléphone, elle rend un
+ * résultat au lieu de rediriger : le joueur reste sur son formulaire. La
+ * photo n'est ni enregistrée ni journalisée ; seule l'IA la voit.
+ */
+export async function estimerMesKcal(image: string): Promise<ResultatEstimation> {
+  const { clubId, contexte } = await lireClubActif();
+  if (clubId === null || contexte.active?.role !== "joueur") return { etat: "ferme" };
+  try {
+    return await estimerKcal(magasin(clubId), image, estimationBranchee() ? estimateurAnthropic : null);
+  } catch {
+    return { etat: "indisponible" };
+  }
 }

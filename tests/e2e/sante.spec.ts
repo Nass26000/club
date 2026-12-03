@@ -22,6 +22,18 @@ test.describe("XI Quête, onglet Santé (maquette D83)", () => {
     await expect(page.getByTestId("imc-point")).not.toHaveCount(0);
     await expect(page.locator("polygon")).toHaveCount(0);
 
+    // L'estimation par photo (D84) : jamais sans l'accord du joueur. On repart sans accord
+    // (la maquette garde tout en mémoire), pour qu'aucune photo de test ne parte chez l'IA.
+    if ((await page.getByTestId("retirer-accord-photo").count()) > 0) {
+      await page.getByTestId("retirer-accord-photo").click();
+      await expect(page.getByTestId("issue-sante")).toHaveText("Tes photos ne seront plus envoyées.");
+    }
+    if ((await page.getByTestId("estimation-a-venir").count()) === 0) {
+      // Clé posée sur ce serveur : l'accord est demandé, à part de celui du suivi.
+      await expect(page.getByTestId("accord-photo")).toContainText("États-Unis");
+      await expect(page.getByTestId("estimation-sans-accord")).toBeVisible();
+    }
+
     // La photo reste dans le téléphone : son champ n'a pas de nom, le formulaire ne l'envoie pas.
     await expect(page.getByTestId("champ-photo")).not.toHaveAttribute("name");
     await page.getByTestId("champ-photo").setInputFiles({
@@ -77,7 +89,7 @@ test.describe("XI Quête, onglet Santé (maquette D83)", () => {
   });
 });
 
-test.describe("XI Quête, onglet Santé (vraie base, D83)", () => {
+test.describe("XI Quête, onglet Santé (vraie base, D83, D84)", () => {
   test.skip(!CONFIGURE, "projet Supabase « dev » pas encore configuré (.env.local)");
 
   test("le joueur active son suivi et enregistre ; le staff n'a pas l'onglet", async ({ page, browser }) => {
@@ -105,6 +117,22 @@ test.describe("XI Quête, onglet Santé (vraie base, D83)", () => {
     await joueur.getByTestId("envoyer").click();
     await joueur.getByTestId("bouton-rejoindre").click();
     await joueur.getByRole("link", { name: "Continuer" }).click();
+
+    // Sans fiche reliée à son compte, l'onglet reste fermé : l'âge s'y lit (D84).
+    await joueur.goto("/quete?onglet=sante");
+    await expect(joueur.getByTestId("sante-fermee")).toContainText("15 ans", { timeout: 30_000 });
+    await expect(joueur.getByTestId("activer-sante")).toHaveCount(0);
+
+    // Le responsable relie une fiche (née entre 1991 et 2007) au compte du joueur.
+    await page.goto("/effectif?onglet=liste");
+    await page.getByTestId("remplir-demo").click();
+    await expect(page.getByTestId("joueur")).not.toHaveCount(0, { timeout: 30_000 });
+    const fiche = await page.getByTestId("ouvrir-joueur").first().getAttribute("data-joueur");
+    await page.goto(`/joueurs/${fiche}`);
+    await expect(page.getByTestId("compte-non-lie")).toBeVisible({ timeout: 30_000 });
+    await page.getByLabel("Lier à un compte").selectOption({ label: compte.nom });
+    await page.getByTestId("lier-compte").click();
+    await expect(page.getByTestId("compte-lie")).toContainText(compte.nom);
 
     // Rien avant l'accord.
     await joueur.goto("/quete?onglet=sante");

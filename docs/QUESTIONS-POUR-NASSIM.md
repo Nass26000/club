@@ -356,7 +356,17 @@ La revue de sécurité de l'audit D76 a relevé deux points sur le marquage vid�
 **La question** : on recalcule sur le serveur, et on convertit pour la détente ? Je le
 recommande, avec un test pour chacun des deux points. Rien n'est changé en attendant.
 
-## 27. L'onglet Santé (D83) : trois choses à trancher avant de l'ouvrir aux joueurs
+## 27. L'onglet Santé (D83) : trois choses à trancher avant de l'ouvrir aux joueurs — répondue (D84), sauf l'hébergement
+
+**Tes réponses du 3 décembre (D84)** : conservation **12 mois**, et tout est effacé au
+départ du club (ce qui règle C) ; onglet **fermé aux moins de 15 ans** ; **oui** pour
+l'estimation des kcal par photo (second accord du joueur, 8 par jour, photo jamais
+gardée). **Reste ouvert : l'hébergement (A.2).** Tu demandes d'abord l'avis de quelqu'un
+de compétent (ligue, juriste, CNIL) ; **la migration 0015 attend cet avis.** Il te restera
+aussi à créer la clé API Anthropic et à la poser toi-même dans `.env.local`
+(`ANTHROPIC_API_KEY=…`), puis à citer Anthropic dans la notice de confidentialité.
+
+*Le texte de la question, tel qu'il était posé :*
 
 L'onglet Santé de XI Quête est construit et se voit dans la maquette
 (`/demo/quete?onglet=sante`). **La migration 0015 n'est pas à jouer tout de suite** : repas,

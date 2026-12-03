@@ -1,4 +1,4 @@
-import { Camera, Footprints, HeartPulse, Lock, Scale, Trash2, Utensils } from "lucide-react";
+import { Camera, Footprints, HeartPulse, Lock, Scale, Sparkles, Trash2, Utensils } from "lucide-react";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 
@@ -15,8 +15,8 @@ import {
   pasDuJour,
   totalDuJour,
 } from "@/lib/sante/calculs";
-import type { IssueSante } from "@/lib/sante/operations";
-import { BORNES_SANTE, type DonneesSante, LIBELLE_MAX } from "@/lib/sante/types";
+import type { IssueSante, ResultatEstimation } from "@/lib/sante/operations";
+import { type AccesSante, BORNES_SANTE, type DonneesSante } from "@/lib/sante/types";
 import { textes } from "@/textes/fr";
 
 import { CourbePoids } from "./CourbePoids";
@@ -34,6 +34,10 @@ export type ActionsSante = {
   poids: Action;
   pas: Action;
   effacer: Action;
+  /** Donner ou retirer l'accord pour l'estimation par photo (D84). */
+  accordPhoto: Action;
+  /** Estimer les kcal d'une photo réduite (D84) : rend un résultat, sans rediriger. */
+  estimer: (image: string) => Promise<ResultatEstimation>;
 };
 
 const ISSUES_EN_ERREUR: readonly string[] = [
@@ -41,6 +45,8 @@ const ISSUES_EN_ERREUR: readonly string[] = [
   "sante-pas-active",
   "sante-valeur-invalide",
   "sante-hors-fenetre",
+  "sante-moins-de-15",
+  "sante-sans-fiche",
 ];
 
 function messageIssue(issue: string | undefined): { texte: string; erreur: boolean } | null {
@@ -59,6 +65,8 @@ export function OngletSante({
   actions,
   base,
   tailleFiche,
+  acces,
+  estimationBranchee,
   saisirPas,
   issue,
 }: {
@@ -68,6 +76,10 @@ export function OngletSante({
   base: string;
   /** La taille notée sur la fiche joueur, pour préremplir l'activation. */
   tailleFiche: number | null;
+  /** 15 ans ou plus, fiche reliée (D84) ; sinon l'onglet est fermé. */
+  acces: AccesSante;
+  /** La clé de l'IA est posée : la photo peut donner les kcal (D84). */
+  estimationBranchee: boolean;
   /** Le petit formulaire des pas est ouvert. */
   saisirPas: boolean;
   issue: IssueSante | string | undefined;
@@ -89,11 +101,21 @@ export function OngletSante({
         {T.prive}
       </p>
 
-      {donnees.profil === null ? (
+      {acces !== "ouvert" ? (
+        <>
+          <Ferme acces={acces} />
+          {donnees.profil === null ? null : <Effacer action={actions.effacer} />}
+        </>
+      ) : donnees.profil === null ? (
         <Activation action={actions.activer} tailleFiche={tailleFiche} />
       ) : (
         <>
-          <Nutrition donnees={donnees} aujourdhui={aujourdhui} actions={actions} />
+          <Nutrition
+            donnees={donnees}
+            aujourdhui={aujourdhui}
+            actions={actions}
+            estimationBranchee={estimationBranchee}
+          />
           <Poids
             donnees={donnees}
             tailleCm={donnees.profil.tailleCm}
@@ -105,6 +127,49 @@ export function OngletSante({
           <Effacer action={actions.effacer} />
         </>
       )}
+    </div>
+  );
+}
+
+/** L'onglet fermé (D84) : moins de 15 ans, ou fiche joueur pas reliée au compte. */
+function Ferme({ acces }: { acces: Exclude<AccesSante, "ouvert"> }) {
+  return (
+    <section className="panneau" data-test="sante-fermee">
+      <TitrePanneau icone={Lock}>{T.ferme.titre}</TitrePanneau>
+      <p className="mt-2 text-sm text-texte/85">{T.ferme[acces]}</p>
+    </section>
+  );
+}
+
+/**
+ * L'accord pour l'estimation par photo (D84) : la photo part chez Anthropic,
+ * hors Union européenne. Un second accord, à part de celui du suivi.
+ */
+function AccordPhoto({ action }: { action: Action }) {
+  const A = T.nutrition.accordPhoto;
+  return (
+    <div className="verre mt-4 p-3" data-test="accord-photo">
+      <p className="flex items-center gap-2 text-sm font-bold text-texte">
+        <Sparkles className="size-4 text-accent" aria-hidden="true" />
+        {A.titre}
+      </p>
+      <p className="mt-2 text-xs text-texte/85">{A.texte}</p>
+      <p className="mt-2 text-xs text-texte/85">{A.envoi}</p>
+      <form action={action} className="mt-3 space-y-3">
+        <input type="hidden" name="photo" value="accepter" />
+        <label className="flex items-start gap-3 text-xs text-texte">
+          <input
+            type="checkbox"
+            name="accord"
+            value="oui"
+            required
+            className="mt-0.5 size-5 shrink-0 accent-accent"
+            data-test="case-accord-photo"
+          />
+          <span>{A.case}</span>
+        </label>
+        <BoutonEnvoi libelle={A.bouton} libelleEnCours={T.enCours} dataTest="activer-estimation" />
+      </form>
     </div>
   );
 }
@@ -160,16 +225,19 @@ function Nutrition({
   donnees,
   aujourdhui,
   actions,
+  estimationBranchee,
 }: {
   donnees: DonneesSante;
   aujourdhui: string;
   actions: ActionsSante;
+  estimationBranchee: boolean;
 }) {
+  const accordPhoto = donnees.profil?.photoIaLe != null;
+  const mode = !estimationBranchee ? "non-branchee" : accordPhoto ? "estimation" : "sans-accord";
   const N = T.nutrition;
   const total = totalDuJour(donnees.repas, aujourdhui);
   const nombre = donnees.repas.filter((repas) => repas.jour === aujourdhui).length;
   const historique = historiqueRepas(donnees.repas).slice(0, 14);
-  const [min, max] = BORNES_SANTE.kcal;
 
   return (
     <section className="panneau" data-test="nutrition">
@@ -186,6 +254,8 @@ function Nutrition({
         </span>
       </div>
 
+      {mode === "sans-accord" ? <AccordPhoto action={actions.accordPhoto} /> : null}
+
       <h3 className="mt-5 text-sm font-bold text-texte">{N.ajouterTitre}</h3>
       {/* Un formulaire neuf après chaque repas (la clé change) : photo, champs et identifiant
           repartent de zéro. L'identifiant, créé ici, rend un double envoi inoffensif (TRD §5). */}
@@ -196,52 +266,30 @@ function Nutrition({
         data-test="formulaire-repas"
       >
         <input type="hidden" name="id" value={randomUUID()} />
-        <PhotoRepas />
-        <p className="message-attention text-xs" data-test="estimation-a-venir">
-          {N.estimationAVenir}
-        </p>
+        <PhotoRepas estimer={mode === "estimation" ? actions.estimer : null} mode={mode} />
         <div>
-          <label className="etiquette" htmlFor="libelle-repas">
-            {N.libelle}
+          <label className="etiquette" htmlFor="jour-repas">
+            {N.jour}
           </label>
-          <input
-            id="libelle-repas"
-            name="libelle"
-            maxLength={LIBELLE_MAX}
-            placeholder={N.libelleExemple}
-            className="champ"
-            data-test="libelle-repas"
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="etiquette" htmlFor="kcal-repas">
-              {N.kcalChamp}
-            </label>
-            <input
-              id="kcal-repas"
-              name="kcal"
-              type="number"
-              inputMode="numeric"
-              min={min}
-              max={max}
-              required
-              className="champ"
-              data-test="kcal-repas"
-            />
-          </div>
-          <div>
-            <label className="etiquette" htmlFor="jour-repas">
-              {N.jour}
-            </label>
-            <select id="jour-repas" name="jour" className="champ" defaultValue={aujourdhui} data-test="jour-repas">
-              <option value={aujourdhui}>{N.aujourdhuiOption}</option>
-              <option value={ajouterJours(aujourdhui, -1)}>{N.hierOption}</option>
-            </select>
-          </div>
+          <select id="jour-repas" name="jour" className="champ" defaultValue={aujourdhui} data-test="jour-repas">
+            <option value={aujourdhui}>{N.aujourdhuiOption}</option>
+            <option value={ajouterJours(aujourdhui, -1)}>{N.hierOption}</option>
+          </select>
         </div>
         <BoutonEnvoi libelle={N.ajouter} libelleEnCours={T.enCours} dataTest="ajouter-repas" />
       </form>
+      {accordPhoto ? (
+        <form action={actions.accordPhoto} className="mt-2 text-right">
+          <input type="hidden" name="photo" value="retirer" />
+          <button
+            type="submit"
+            className="text-[0.7rem] text-secondaire underline underline-offset-4"
+            data-test="retirer-accord-photo"
+          >
+            {N.accordPhoto.retirer}
+          </button>
+        </form>
+      ) : null}
 
       <h3 className="mt-6 text-sm font-bold text-texte">{N.historique}</h3>
       {historique.length === 0 ? (

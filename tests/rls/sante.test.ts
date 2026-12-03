@@ -20,7 +20,7 @@ import {
 } from "./aide";
 
 /**
- * Permissions de la migration 0015 (D83) : l'onglet Santé de XI Quête. Repas,
+ * Permissions de la migration 0015 (D83, D84) : l'onglet Santé de XI Quête. Repas,
  * poids et pas sont des DONNÉES DE SANTÉ, PRIVÉES AU JOUEUR : ni un coéquipier,
  * ni l'entraîneur, ni le responsable, ni un autre club n'en voient une ligne
  * (consigne de Nassim : jamais le suivi calorique au staff). Positif ET
@@ -54,9 +54,28 @@ describe.skipIf(!PRET)("XI Quête, onglet Santé (RLS, 0015)", () => {
   let joueur: Compte;
   let joueur2: Compte;
   let partant: Compte;
+  let mineur: Compte;
   let resp2: Compte;
   let club: string;
   let club2: string;
+  let seniors: string;
+
+  /** Une fiche joueur reliée au compte : l'âge s'y lit (D84, 15 ans au moins). */
+  async function fiche(compte: Compte, dateNaissance: string): Promise<void> {
+    const { data, error } = await resp.client.rpc("creer_joueur", {
+      p_club: club,
+      p_prenom: "Essai",
+      p_nom: compte.identifiant.slice(0, 8),
+      p_date_naissance: dateNaissance,
+      p_postes: ["milieu"],
+      p_pied_fort: "droit",
+      p_numero: null,
+      p_equipe: seniors,
+    });
+    if (error !== null || typeof data !== "string") throw new Error(`fiche : ${error?.message}`);
+    const lien = await resp.client.rpc("rattacher_compte_au_joueur", { p_joueur: data, p_compte: compte.identifiant });
+    if (lien.error !== null) throw new Error(lien.error.message);
+  }
 
   beforeAll(async () => {
     resp = await creerCompte("p15-resp");
@@ -64,14 +83,20 @@ describe.skipIf(!PRET)("XI Quête, onglet Santé (RLS, 0015)", () => {
     joueur = await creerCompte("p15-joueur");
     joueur2 = await creerCompte("p15-joueur2");
     partant = await creerCompte("p15-partant");
+    mineur = await creerCompte("p15-mineur");
     resp2 = await creerCompte("p15-resp2");
     club = await creerClub(resp, `${PREFIXE_ESSAI} CLUB SANTE`);
     club2 = await creerClub(resp2, `${PREFIXE_ESSAI} CLUB SANTE BIS`);
-    const seniors = await equipeDeCategorie(resp, club, "seniors_r3");
+    seniors = await equipeDeCategorie(resp, club, "seniors_r3");
     await rejoindre(entr, await inviter(resp, club, "entraineur", seniors));
     await rejoindre(joueur, await inviter(resp, club, "joueur", seniors));
     await rejoindre(joueur2, await inviter(resp, club, "joueur", seniors));
     await rejoindre(partant, await inviter(resp, club, "joueur", seniors));
+    await rejoindre(mineur, await inviter(resp, club, "joueur", seniors));
+    for (const compte of [joueur, joueur2, partant]) await fiche(compte, "1999-05-05");
+    // 15 ans dans deux jours : l'onglet lui est encore fermé (deux jours, pour éviter un 29 février).
+    const dansDeuxJours = ajouterJours(AUJOURDHUI, 2);
+    await fiche(mineur, `${Number(dansDeuxJours.slice(0, 4)) - 15}${dansDeuxJours.slice(4)}`);
   }, 180_000);
 
   it("rien ne s'enregistre avant l'activation du suivi (son accord)", async () => {
@@ -194,9 +219,48 @@ describe.skipIf(!PRET)("XI Quête, onglet Santé (RLS, 0015)", () => {
     expect(ailleurs.error).not.toBeNull();
   });
 
-  it("parti du club, le joueur n'écrit plus, mais relit et efface tout (RGPD)", async () => {
+  it("moins de 15 ans : le suivi ne s'active pas (D84)", async () => {
+    const { data } = await mineur.client.rpc("sante_age_autorise", { p_club: club });
+    expect(data).toBe(false);
+    expect((await mineur.client.from("sante_profils").insert({ club_id: club })).error).not.toBeNull();
+  });
+
+  it("estimation par photo : accord daté par la base, 8 par jour, compteur invisible (D84)", async () => {
+    const reserver = (compte: Compte) => compte.client.rpc("sante_reserver_estimation", { p_club: club });
+    expect((await reserver(joueur)).data).toBe(false); // pas encore d'accord photo
+    const accord = await joueur.client
+      .from("sante_profils")
+      .update({ photo_ia_le: "2001-01-01T00:00:00Z" })
+      .eq("club_id", club)
+      .select("photo_ia_le")
+      .single<{ photo_ia_le: string }>();
+    expect(accord.error).toBeNull();
+    expect(accord.data?.photo_ia_le.slice(0, 4)).not.toBe("2001");
+    const reponses: unknown[] = [];
+    for (let i = 0; i < 9; i += 1) reponses.push((await reserver(joueur)).data);
+    expect(reponses).toEqual([true, true, true, true, true, true, true, true, false]);
+    expect((await joueur.client.from("sante_estimations").select("*")).error).not.toBeNull();
+    for (const compte of [entr, resp, joueur2, resp2]) expect((await reserver(compte)).data).toBe(false);
+  });
+
+  it("effacer son suivi puis le réactiver ne remet pas le plafond à zéro (D84)", async () => {
+    const reserver = () => joueur.client.rpc("sante_reserver_estimation", { p_club: club });
+    expect((await reserver()).data).toBe(false);
+    const sauvegarde = await joueur.client.from("sante_repas").select("id, jour, libelle, kcal, source");
+    expect((await joueur.client.from("sante_profils").delete().eq("club_id", club).select("club_id")).data).toHaveLength(1);
+    expect((await joueur.client.from("sante_profils").insert({ club_id: club, taille_cm: 180 })).error).toBeNull();
+    await joueur.client.from("sante_profils").update({ photo_ia_le: new Date().toISOString() }).eq("club_id", club);
+    expect((await reserver()).data).toBe(false);
+    // On remet ses repas pour les tests suivants.
+    for (const ligne of (sauvegarde.data ?? []) as Record<string, unknown>[]) {
+      await joueur.client.from("sante_repas").insert({ ...ligne, club_id: club });
+    }
+  });
+
+  it("parti du club, TOUT son suivi est effacé aussitôt, et il n'écrit plus (D84)", async () => {
     expect((await partant.client.from("sante_profils").insert({ club_id: club })).error).toBeNull();
     expect((await partant.client.from("sante_repas").insert(repas(club))).error).toBeNull();
+    expect(await compter(partant, "sante_repas")).toBe(1);
 
     const { data: adhesions } = await partant.client
       .from("adhesions")
@@ -207,13 +271,7 @@ describe.skipIf(!PRET)("XI Quête, onglet Santé (RLS, 0015)", () => {
     const depart = await resp.client.from("adhesions").delete().eq("id", adhesions?.[0]?.id ?? "").select("id");
     expect(depart.data ?? []).toHaveLength(1);
 
-    expect((await partant.client.from("sante_repas").insert(repas(club))).error).not.toBeNull();
-    const corrige = await partant.client.from("sante_profils").update({ taille_cm: 170 }).eq("club_id", club).select("club_id");
-    expect(corrige.data ?? []).toEqual([]);
-    expect(await compter(partant, "sante_repas")).toBe(1);
-    const efface = await partant.client.from("sante_profils").delete().eq("club_id", club).select("club_id");
-    expect(efface.data ?? []).toHaveLength(1);
-    // Effacer le profil efface le reste (clé étrangère en cascade).
     for (const table of TABLES) expect(await compter(partant, table)).toBe(0);
+    expect((await partant.client.from("sante_profils").insert({ club_id: club })).error).not.toBeNull();
   });
 });

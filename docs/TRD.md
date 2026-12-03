@@ -157,6 +157,10 @@ image et marque départ et arrivée ; l'app calcule et garde la vidéo liée à 
 - Données minimales, aucune donnée de santé (les motifs d'absence des anciennes
   convocations, conservées en base sans usage depuis D74, n'avaient aucun détail).
   **Exception D83** : l'onglet Santé de XI Quête (repas, poids, pas), au joueur seul,
-  après son accord daté, effaçable ; sa migration (0015) n'est jouée qu'une fois la
-  conservation, l'hébergement et les mineurs tranchés (D70, question 27).
+  après son accord daté, effaçable ; fermé aux moins de 15 ans, effacé après 12 mois et
+  au départ du club (D84) ; sa migration (0015) attend l'avis sur l'hébergement certifié
+  santé (D70, question 27).
+- **Exception D84 à « hébergement UE »** : avec un second accord du joueur, la photo d'un
+  repas (réduite, sans position) part chez Anthropic, aux États-Unis, pour estimer les
+  kcal ; elle n'est jamais gardée par l'application. Clé `ANTHROPIC_API_KEY` dans `.env.local`.
 - Export des données personnelles par le joueur. Suppression sur demande.

@@ -4,6 +4,7 @@ import { BandeauDemo } from "@/components/BandeauDemo";
 import { ongletAffiche, ongletsDisponibles, type ParametresQuete, QueteVue } from "@/components/quete/QueteVue";
 import { lireClassementDemo, lireQueteDemo, lireSanteDemo } from "@/lib/donnees/depot";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
+import { estimationDansLaMaquette } from "@/lib/sante/estimation";
 import { textes } from "@/textes/fr";
 
 import {
@@ -12,6 +13,8 @@ import {
   ajouterUnRepasDemo,
   changerMaTailleDemo,
   changerMaVisibiliteDemo,
+  changerMonAccordPhotoDemo,
+  estimerMesKcalDemo,
   commencerLaQueteDemo,
   effacerMaSanteDemo,
   enregistrerMesPasDemo,
@@ -44,7 +47,12 @@ export default async function PageQueteDemo({
       : null;
   const sante =
     ongletAffiche(parametres.onglet, ongletsDisponibles(true, false)) === "sante"
-      ? { lecture: { etat: "pret" as const, donnees: await lireSanteDemo() }, tailleFiche: null }
+      ? {
+          lecture: { etat: "pret" as const, donnees: await lireSanteDemo() },
+          tailleFiche: null,
+          acces: "ouvert" as const,
+          estimationBranchee: estimationDansLaMaquette(),
+        }
       : null;
   return (
     <QueteVue
@@ -64,6 +72,8 @@ export default async function PageQueteDemo({
                 poids: enregistrerMonPoidsDemo,
                 pas: enregistrerMesPasDemo,
                 effacer: effacerMaSanteDemo,
+                accordPhoto: changerMonAccordPhotoDemo,
+                estimer: estimerMesKcalDemo,
               },
             }
       }

@@ -8,6 +8,7 @@ import { etatQuete } from "@/lib/quete/calculs";
 import type { LectureClassement } from "@/lib/quete/depot";
 import type { IssueQuete } from "@/lib/quete/operations";
 import type { LectureSante } from "@/lib/sante/depot";
+import type { AccesSante } from "@/lib/sante/types";
 import { type DonneesQuete, RANGS_QUETE, type RangQuete, SECTIONS_CLES, type SectionCle } from "@/lib/quete/types";
 import { textes } from "@/textes/fr";
 
@@ -127,7 +128,15 @@ export function QueteVue({
   /** Le classement, lu seulement quand son onglet est affiché (D80). */
   classement?: LectureClassement | null;
   /** Le suivi santé du joueur, lu seulement quand son onglet est affiché (D83). */
-  sante?: { lecture: LectureSante; actions: ActionsSante; tailleFiche: number | null } | null;
+  sante?: {
+    lecture: LectureSante;
+    actions: ActionsSante;
+    tailleFiche: number | null;
+    /** Ouvert à 15 ans et plus, avec une fiche reliée (D84). */
+    acces: AccesSante;
+    /** La clé de l'IA est posée sur ce serveur : la photo peut être estimée (D84). */
+    estimationBranchee: boolean;
+  } | null;
 }) {
   const disponibles = ongletsDisponibles(joueur !== null, attente);
   const actif = ongletAffiche(parametres.onglet, disponibles);
@@ -218,6 +227,8 @@ export function QueteVue({
               actions={sante.actions}
               base={base}
               tailleFiche={sante.tailleFiche}
+              acces={sante.acces}
+              estimationBranchee={sante.estimationBranchee}
               saisirPas={parametres.saisir === "pas"}
               issue={parametres.issue}
             />

@@ -80,9 +80,18 @@ Les parcours du palier doivent passer aussi.
 | `0012_exercices.sql` | les exercices créés par le coach, privés à leur auteur (D75) ; ne dépend que de 0001 et 0002 ; son retour en arrière efface les exercices créés | **oui**, 30 nov. 2026 |
 | `0013_quete.sql` | XI Quête (D79) : profil de départ, tests d'entrée, journées validées ou repos, **privés au joueur seul** ; ne dépend que de 0001 et 0002 ; son retour en arrière efface ce que les joueurs ont enregistré | **oui**, 2 déc. 2026 (rejouée d'abord en entier sur un Postgres local) |
 | `0014_quete_classement.sql` | XI Quête, le classement (D80) : le choix d'apparaître nommé, la fonction du classement, l'XP des 100 exercices, la photo lisible par le club pour qui a accepté | **oui**, 3 déc. 2026 (rejouée d'abord en entier sur un Postgres local) |
-| `0015_sante.sql` | XI Quête, l'onglet Santé (D83) : l'accord du joueur, ses repas (kcal, jamais la photo), son poids, ses pas, **privés au joueur seul** ; suppose 0013 ; son retour en arrière efface ce que les joueurs ont enregistré | **non — à NE PAS jouer avant ta réponse à la question 27** (conservation, hébergement, mineurs ; rejouée en entier sur un Postgres local le 3 déc., droits vérifiés) |
+| `0015_sante.sql` | XI Quête, l'onglet Santé (D83, D84) : l'accord du joueur, ses repas (kcal, jamais la photo), son poids, ses pas, **privés au joueur seul** ; fermé aux moins de 15 ans ; effacé après 12 mois (tâche de nuit pg_cron) et au départ du club ; accord photo et plafond de 8 estimations par jour ; suppose 0003, 0010 et 0013 ; son retour en arrière efface ce que les joueurs ont enregistré | **non — à NE PAS jouer avant l'avis demandé sur l'hébergement** (question 27, A.2 ; rejouée en entier sur un Postgres local le 3 déc., droits vérifiés) |
 
 **Toutes les migrations sont jouées, sauf la 0015.** (La 0012 a été jouée avant la 0011, sans conséquence : elle n'en dépend pas.)
+
+**Le jour où tu joues la 0015**, une vérification de plus : dans l'éditeur SQL de
+Supabase, lance `select jobname, schedule from cron.job;`. Tu dois voir la ligne
+`sante-menage` (`17 3 * * *`) : c'est la tâche de nuit qui efface ce qui a plus de 12 mois.
+Si elle manque (le message « Tâche de nuit sante-menage NON planifiée » s'affiche en
+jouant la migration), active l'extension **pg_cron** (Database → Extensions), puis lance
+`select cron.schedule('sante-menage', '17 3 * * *', 'select public.sante_menage()');`.
+Pour l'estimation des kcal par photo, ajoute aussi ta clé dans `.env.local` (et dans
+Vercel le jour de la mise en ligne) : `ANTHROPIC_API_KEY=…`.
 
 Pour savoir si une migration est passée sans ouvrir Supabase : **ouvre l'écran
 concerné**. S'il affiche « cette partie attend une migration », elle manque ; s'il

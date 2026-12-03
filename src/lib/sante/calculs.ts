@@ -3,9 +3,31 @@
  * total du jour, l'historique, la courbe et l'IMC se refont à chaque affichage.
  */
 
+import { ageALaDate } from "@/lib/joueurs/types";
 import { ajouterJours } from "@/lib/quete/calculs";
 
-import type { PasSante, PoidsSante, RepasSante } from "./types";
+import { type AccesSante, AGE_MIN_SANTE, BORNES_SANTE, MARGE_ESTIMATION, type PasSante, type PoidsSante, type RepasSante } from "./types";
+
+/**
+ * L'onglet est-il ouvert à ce joueur (D84) ? D'après la date de naissance de
+ * sa fiche reliée à son compte : 15 ans révolus, le jour de l'anniversaire
+ * compris. La base fait le même calcul (`sante_age_autorise`).
+ */
+export function accesSante(fiche: { dateNaissance: string } | null, aujourdhui: string): AccesSante {
+  if (fiche === null) return "sans-fiche";
+  return ageALaDate(fiche.dateNaissance, aujourdhui) >= AGE_MIN_SANTE ? "ouvert" : "moins-de-15";
+}
+
+/**
+ * La fourchette d'une estimation par photo : la valeur ± 30 %, arrondie à la
+ * dizaine, dans les bornes des kcal. Ce n'est pas une mesure.
+ */
+export function fourchetteKcal(kcal: number): { bas: number; haut: number } {
+  const [min, max] = BORNES_SANTE.kcal;
+  // `toFixed` d'abord : 650 × 0,7 vaut 454,999… en virgule flottante, et doit donner 460.
+  const arrondi = (valeur: number) => Math.min(max, Math.max(min, Math.round(Number((valeur / 10).toFixed(6))) * 10));
+  return { bas: arrondi(kcal * (1 - MARGE_ESTIMATION)), haut: arrondi(kcal * (1 + MARGE_ESTIMATION)) };
+}
 
 /**
  * Un nombre saisi au téléphone (« 74,5 » ou « 74.5 », espaces tolérés), dans
