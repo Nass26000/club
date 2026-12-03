@@ -18,6 +18,16 @@ import {
   validerLaQuete,
 } from "@/lib/quete/actions";
 import { type LectureClassement, lireClassement, lireQuete, type LectureQuete } from "@/lib/quete/depot";
+import {
+  activerMaSante,
+  ajouterUnRepas,
+  changerMaTaille,
+  effacerMaSanteAction,
+  enregistrerMesPas,
+  enregistrerMonPoids,
+  supprimerUnRepas,
+} from "@/lib/sante/actions";
+import { type LectureSante, lireSante, tailleDeMaFiche } from "@/lib/sante/depot";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
@@ -27,6 +37,7 @@ export const dynamic = "force-dynamic";
 /**
  * XI Quête (D79) sur la vraie base.
  * - Le JOUEUR y suit sa quête : ses lignes sont à lui seul (RLS, migration 0013).
+ * - Son onglet Santé (D83) : repas, poids, pas, à lui seul (RLS, migration 0015).
  * - Le STAFF y voit le classement (des totaux, jamais une journée, D80), les
  *   exercices et le guide : la page ne lit pas les tables de quête pour lui, et
  *   la base ne lui rendrait rien.
@@ -74,9 +85,15 @@ export default async function PageQuete({
   // On lit TOUT avant de composer : un `try` autour du JSX n'attrape rien.
   let lecture: LectureQuete;
   let classement: LectureClassement | null = null;
+  let sante: { lecture: LectureSante; tailleFiche: number | null } | null = null;
   try {
     lecture = await lireQuete(clubId);
     if (lecture.etat === "pret") classement = await lireLeClassement();
+    // Le suivi santé n'est lu que si son onglet est affiché (D83).
+    if (lecture.etat === "pret" && ongletAffiche(parametres.onglet, ongletsDisponibles(true, false)) === "sante") {
+      const [lectureSante, tailleFiche] = await Promise.all([lireSante(clubId), tailleDeMaFiche(clubId)]);
+      sante = { lecture: lectureSante, tailleFiche };
+    }
   } catch (souci) {
     return (
       <Cadre>
@@ -107,6 +124,22 @@ export default async function PageQuete({
       base="/quete"
       parametres={parametres}
       classement={classement}
+      sante={
+        sante === null
+          ? null
+          : {
+              ...sante,
+              actions: {
+                activer: activerMaSante,
+                taille: changerMaTaille,
+                repas: ajouterUnRepas,
+                supprimerRepas: supprimerUnRepas,
+                poids: enregistrerMonPoids,
+                pas: enregistrerMesPas,
+                effacer: effacerMaSanteAction,
+              },
+            }
+      }
       avant={lecture.donnees.profil === null ? <LienExemple /> : null}
       joueur={{
         donnees: lecture.donnees,

@@ -4,7 +4,7 @@ Budget : ~11 h/semaine, ~150 h au total, du 30 novembre 2026 au 28 février 2027
 Chaque palier se termine par une recette validée par Nassim (`/recette-palier`).
 Claude met ce fichier à jour à la fin de chaque session.
 
-## Où on en est — 2 décembre 2026
+## Où on en est — 3 décembre 2026
 
 > **À lire en premier si tu reprends le projet.** Tout est commité sur `main`, rien en
 > cours, la base « dev » est à jour. **La V1 n'est pas terminée.** L'application tourne
@@ -29,7 +29,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Statistiques du club | — | buteurs, passeurs, temps de jeu, cartons, bilan | — (voir les éléments écartés, plus bas) |
 | Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
 | Espace joueur « XI Évolution » | `/evolution`, `/demo/evolution` (D78) | profil, évaluations, progression (courbes, rangs, points forts), entraînement, statistiques ; maquette avec défis, conseils et recommandations (hors V1) | liste nominative du classement (D63) ; essai par un vrai joueur |
-| XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; journées et tests privés au joueur ; **classement** (D80) par équipe ou club, nommé seulement pour qui l'accepte, les autres anonymes mais classés ; le staff voit le classement, les exercices et le guide ; 0013 et 0014 jouées, droits testés | essai par de vrais joueurs sur leur téléphone |
+| XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; journées et tests privés au joueur ; **classement** (D80) par équipe ou club, nommé seulement pour qui l'accepte, les autres anonymes mais classés ; le staff voit le classement, les exercices et le guide ; 0013 et 0014 jouées, droits testés ; **onglet Santé** (D83) : repas et total du jour, historique, poids et courbe avec l'IMC, nombre de pas, au joueur seul après son accord | la question 27 (conservation, hébergement, mineurs, kcal par photo), **puis** jouer la 0015 ; essai par de vrais joueurs sur leur téléphone |
 | Navigation | menu ☰ (D64), cercle XI (D81) | menu selon le rôle ; cercle XI en bas au centre qui ouvre 5 raccourcis en arc (staff et joueur) ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
 **584 tests (`npm run verify`) et 60 parcours, tous verts** au 1er décembre, après l'audit
@@ -64,12 +64,21 @@ Le relancer règle la chose.
 (`Le-Systeme-100-exercices-football.pdf`) : un nouveau module, demandé expressément, hors
 du périmètre du PRD (M09). Spec : `docs/specs/quete.md`. Ce que fait le joueur est à lui
 seul (RLS, migration 0013 jouée le 2 décembre) ; XP et rangs sont des comptes de jours faits,
-recalculés à la volée, jamais une note ; pas de radar (barres), pas de donnée de santé.
+recalculés à la volée, jamais une note ; pas de radar (barres), pas de donnée de santé
+(sauf l'onglet Santé, D83, plus bas).
 La maquette `/demo/quete` marche sans la migration.
+
+**Onglet Santé de XI Quête (D83, 3 décembre)**, demandé par Nassim : nutrition (photo du
+repas en aperçu, kcal saisis, total du jour, historique), poids saisi avec sa courbe et
+l'IMC de chaque pesée, petit bouton « Nombre de pas » avec le nombre du jour. Données de
+santé : au joueur seul, après son accord, effaçables. **Le calcul des kcal à partir de la
+photo n'est pas branché** (question 27 : service d'IA hors UE, clé, kit à installer).
+Migration 0015 rejouée en entier sur le Postgres local avec un harnais de droits, **mais
+à ne jouer qu'après la question 27** (règle D70 : conservation, hébergement, mineurs). 722 tests verts (`npm run verify`) ; parcours Santé (maquette) et XI Quête verts.
 
 ### L'état de la base
 
-**Les quatorze migrations sont jouées.** La 0014 (classement de XI Quête, D80) l'a été le
+**La 0015 (onglet Santé, D83) attend la réponse à la question 27, puis d'être jouée.** Les quatorze premières sont jouées. La 0014 (classement de XI Quête, D80) l'a été le
 3 décembre, après avoir été rejouée en entier sur un Postgres local avec un harnais de
 droits. La 0013 (XI Quête) l'a été le 2 décembre, après
 avoir été rejouée en entier sur un Postgres local avec un harnais de droits ; avant elle,

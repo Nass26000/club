@@ -1,0 +1,199 @@
+/**
+ * L'onglet Santé sur la vraie base (D83, migration 0015).
+ *
+ * Tout est lu et écrit AVEC LES DROITS DE LA PERSONNE CONNECTÉE : les quatre
+ * tables sont privées au joueur (RLS). Aucune fonction ne prend l'identifiant
+ * d'une personne : on ne lit que « mes » lignes. Jamais de photo : la base ne
+ * reçoit que des nombres et un court libellé.
+ */
+
+import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
+import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
+
+import type { DonneesSante, PasSante, PoidsSante, RepasSante, SourceRepas } from "./types";
+
+export type LectureSante = { etat: "base-pas-a-jour" } | { etat: "pret"; donnees: DonneesSante };
+
+type LigneProfil = { taille_cm: number | null; active_le: string };
+type LigneRepas = {
+  id: string;
+  jour: string;
+  libelle: string;
+  kcal: number;
+  source: SourceRepas;
+  cree_le: string;
+};
+// `numeric` arrive en texte ou en nombre selon le pilote : on relit.
+type LignePoids = { id: string; jour: string; poids_kg: number | string };
+type LignePas = { id: string; jour: string; pas: number };
+
+export async function lireSante(clubId: string): Promise<LectureSante> {
+  const supabase = await clientServeur();
+  const [profils, repas, poids, pas] = await Promise.all([
+    supabase.from("sante_profils").select("taille_cm, active_le").eq("club_id", clubId).returns<LigneProfil[]>(),
+    supabase
+      .from("sante_repas")
+      .select("id, jour, libelle, kcal, source, cree_le")
+      .eq("club_id", clubId)
+      .order("jour", { ascending: false })
+      .limit(400)
+      .returns<LigneRepas[]>(),
+    supabase
+      .from("sante_poids")
+      .select("id, jour, poids_kg")
+      .eq("club_id", clubId)
+      .order("jour", { ascending: true })
+      .returns<LignePoids[]>(),
+    supabase
+      .from("sante_pas")
+      .select("id, jour, pas")
+      .eq("club_id", clubId)
+      .order("jour", { ascending: true })
+      .returns<LignePas[]>(),
+  ]);
+  for (const reponse of [profils, repas, poids, pas]) {
+    if (tableAbsente(reponse.error)) return { etat: "base-pas-a-jour" };
+    leverSiErreur(reponse.error);
+  }
+  const profil = profils.data?.[0];
+  return {
+    etat: "pret",
+    donnees: {
+      profil:
+        profil === undefined
+          ? null
+          : { tailleCm: profil.taille_cm, activeLe: profil.active_le.slice(0, 10) },
+      repas: (repas.data ?? []).map(
+        (ligne): RepasSante => ({
+          id: ligne.id,
+          jour: ligne.jour,
+          libelle: ligne.libelle,
+          kcal: ligne.kcal,
+          source: ligne.source,
+          creeLe: ligne.cree_le,
+        })
+      ),
+      poids: (poids.data ?? []).map(
+        (ligne): PoidsSante => ({ id: ligne.id, jour: ligne.jour, poidsKg: Number(ligne.poids_kg) })
+      ),
+      pas: (pas.data ?? []).map((ligne): PasSante => ({ id: ligne.id, jour: ligne.jour, pas: ligne.pas })),
+    },
+  };
+}
+
+/**
+ * La taille notée sur MA fiche joueur, pour préremplir l'activation. Le joueur
+ * lit sa propre fiche (T03) ; sans fiche reliée, ou sans taille, `null`.
+ */
+export async function tailleDeMaFiche(clubId: string): Promise<number | null> {
+  const moi = (await personneConnectee())?.id;
+  if (moi === undefined) return null;
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("joueurs")
+    .select("taille_cm")
+    .eq("club_id", clubId)
+    .eq("user_id", moi)
+    .is("archive_le", null)
+    .returns<{ taille_cm: number | null }[]>();
+  if (error !== null) return null;
+  return data?.[0]?.taille_cm ?? null;
+}
+
+export async function activerSante(clubId: string, tailleCm: number | null): Promise<void> {
+  const supabase = await clientServeur();
+  const { error } = await supabase.from("sante_profils").insert({ club_id: clubId, taille_cm: tailleCm });
+  // Un suivi déjà activé (double toucher) n'est pas une erreur.
+  if (error?.code === "23505") return;
+  leverSiErreur(error);
+}
+
+export async function changerTaille(clubId: string, tailleCm: number | null): Promise<void> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("sante_profils")
+    .update({ taille_cm: tailleCm })
+    .eq("club_id", clubId)
+    .select("club_id");
+  leverSiErreur(error);
+  // Une écriture refusée par la RLS ne lève rien : elle touche zéro ligne (D60).
+  if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
+}
+
+export async function ajouterRepas(clubId: string, repas: Omit<RepasSante, "creeLe">): Promise<void> {
+  const supabase = await clientServeur();
+  const { error } = await supabase.from("sante_repas").insert({
+    id: repas.id,
+    club_id: clubId,
+    jour: repas.jour,
+    libelle: repas.libelle,
+    kcal: repas.kcal,
+    source: repas.source,
+  });
+  // Le même repas envoyé deux fois (même identifiant) : déjà enregistré, rien à faire.
+  if (error?.code === "23505") return;
+  leverSiErreur(error);
+}
+
+export async function supprimerRepas(clubId: string, id: string): Promise<void> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("sante_repas")
+    .delete()
+    .eq("club_id", clubId)
+    .eq("id", id)
+    .select("id");
+  leverSiErreur(error);
+  if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
+}
+
+/**
+ * Une valeur par jour (poids, pas) : si ce jour existe déjà, on la corrige au
+ * lieu d'en créer une seconde (deuxième toucher, autre téléphone).
+ */
+async function uneParJour(
+  table: "sante_poids" | "sante_pas",
+  clubId: string,
+  id: string,
+  jour: string,
+  valeurs: { poids_kg: number } | { pas: number }
+): Promise<void> {
+  const supabase = await clientServeur();
+  const { data: existantes, error: lecture } = await supabase
+    .from(table)
+    .select("id")
+    .eq("club_id", clubId)
+    .eq("jour", jour)
+    .returns<{ id: string }[]>();
+  leverSiErreur(lecture);
+  const existante = existantes?.[0];
+  if (existante !== undefined) {
+    const { data, error } = await supabase.from(table).update(valeurs).eq("id", existante.id).select("id");
+    leverSiErreur(error);
+    if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
+    return;
+  }
+  const { error } = await supabase.from(table).insert({ id, club_id: clubId, jour, ...valeurs });
+  if (error?.code === "23505") return;
+  leverSiErreur(error);
+}
+
+export async function enregistrerPoids(clubId: string, poids: PoidsSante): Promise<void> {
+  await uneParJour("sante_poids", clubId, poids.id, poids.jour, { poids_kg: poids.poidsKg });
+}
+
+export async function enregistrerPas(clubId: string, pas: PasSante): Promise<void> {
+  await uneParJour("sante_pas", clubId, pas.id, pas.jour, { pas: pas.pas });
+}
+
+/**
+ * Effacer tout MON suivi dans ce club (RGPD) : supprimer le profil efface le
+ * reste en cascade. On efface d'abord les lignes une à une, au cas où.
+ */
+export async function effacerMaSante(clubId: string): Promise<void> {
+  const supabase = await clientServeur();
+  for (const table of ["sante_repas", "sante_poids", "sante_pas", "sante_profils"] as const) {
+    const { error } = await supabase.from(table).delete().eq("club_id", clubId);
+    leverSiErreur(error);
+  }
+}

@@ -1573,6 +1573,7 @@ export const textes = {
     onglets: {
       aujourdhui: "Aujourd'hui",
       classement: "Classement",
+      sante: "Santé",
       progression: "Progression",
       exercices: "Exercices",
       guide: "Guide",
@@ -2103,6 +2104,98 @@ export const textes = {
     // --- Maquette
     voirExemple: "Voir un exemple rempli",
     voirExempleAide: "Un joueur fictif au rang C, avec sa série et sa progression.",
+  },
+
+  // XI Quête, onglet Santé (D83) : des données de santé, privées au joueur.
+  sante: {
+    enCours: "Enregistrement…",
+    prive:
+      "Ton suivi santé est à toi seul : ni tes coéquipiers, ni ton entraîneur, ni le club n'y ont accès. Rien n'entre dans le classement.",
+    activer: {
+      titre: "Activer mon suivi santé",
+      texte:
+        "Tes repas (kcal), ton poids et tes pas sont des données de santé. Rien n'est enregistré tant que tu n'as pas activé ce suivi ; ensuite, tu peux tout effacer quand tu veux, en bas de cet onglet.",
+      accord: "J'accepte que mes repas, mon poids et mes pas soient enregistrés, visibles de moi seul.",
+      taille: "Ma taille (cm), pour l'IMC",
+      tailleAide: "Facultatif. Reprise de ta fiche joueur quand elle y est notée.",
+      bouton: "Activer mon suivi",
+    },
+    nutrition: {
+      titre: "Nutrition",
+      aujourdhui: "Aujourd'hui",
+      kcal: "kcal",
+      repasDuJour: (nombre: number) =>
+        nombre === 0 ? "aucun repas" : nombre === 1 ? "1 repas" : `${nombre} repas`,
+      ajouterTitre: "Ajouter un repas",
+      prendrePhoto: "Prendre le repas en photo",
+      reprendrePhoto: "Reprendre la photo",
+      retirerPhoto: "Retirer la photo",
+      photoAide: "La photo reste sur ton téléphone : elle n'est envoyée nulle part, ni gardée.",
+      estimationAVenir:
+        "Le calcul automatique des kcal à partir de la photo n'est pas encore branché. En attendant, saisis le total (emballage, étiquette, application de ton choix).",
+      libelle: "Ce que tu as mangé",
+      libelleExemple: "Ex. : riz, poulet, légumes",
+      kcalChamp: "Calories (kcal)",
+      jour: "Jour",
+      aujourdhuiOption: "Aujourd'hui",
+      hierOption: "Hier",
+      ajouter: "Ajouter le repas",
+      historique: "Historique",
+      historiqueVide: "Aucun repas enregistré pour l'instant.",
+      supprimer: "Supprimer",
+      supprimerRepas: (libelle: string) => `Supprimer le repas « ${libelle} »`,
+      sansLibelle: "Repas",
+      avecPhoto: "pris en photo",
+      total: "Total",
+    },
+    poids: {
+      titre: "Poids et IMC",
+      monPoids: "Mon poids du jour (kg)",
+      exemple: "Ex. : 74,5",
+      enregistrer: "Enregistrer",
+      dernier: "Dernière pesée",
+      kg: "kg",
+      imc: "IMC",
+      uniteImc: "kg/m²",
+      imcAide:
+        "L'IMC, c'est le poids divisé par la taille au carré. Chez un sportif, il ne sépare pas le muscle de la graisse : c'est une mesure brute, pas un jugement.",
+      sansTaille: "Indique ta taille pour voir ton IMC sur la courbe.",
+      courbe: "Courbe de poids, avec l'IMC de chaque pesée",
+      courbeVide: "Ta première pesée lancera la courbe.",
+      taille: "Ma taille (cm)",
+      changerTaille: (taille: string) => `Taille : ${taille}. Changer`,
+      donnerTaille: "Donner ma taille",
+      enregistrerTaille: "Enregistrer la taille",
+      cm: "cm",
+    },
+    pas: {
+      titre: "Nombre de pas",
+      aujourdhui: "aujourd'hui",
+      nonSaisi: "—",
+      saisir: "Mes pas d'aujourd'hui",
+      aide:
+        "Une page web ne peut pas lire le podomètre du téléphone : recopie le nombre de l'app Santé (iPhone) ou de Google Fit (Android).",
+      enregistrer: "Enregistrer mes pas",
+      fermer: "Fermer",
+    },
+    effacer: {
+      titre: "Effacer toutes mes données santé",
+      aide: "Tes repas, tes pesées, tes pas et ton accord sont effacés pour de bon. Tu pourras réactiver le suivi plus tard.",
+      confirmer: "Oui, tout effacer",
+    },
+    issues: {
+      "sante-active": "Ton suivi santé est activé.",
+      "sante-repas": "Repas ajouté.",
+      "sante-repas-supprime": "Repas supprimé.",
+      "sante-poids": "Poids enregistré.",
+      "sante-pas": "Pas enregistrés.",
+      "sante-taille": "Taille enregistrée.",
+      "sante-efface": "Ton suivi santé est effacé.",
+      "sante-accord-manquant": "Coche la case d'accord pour activer ton suivi.",
+      "sante-pas-active": "Active d'abord ton suivi santé.",
+      "sante-valeur-invalide": "Une valeur manque ou sort des bornes : vérifie ta saisie.",
+      "sante-hors-fenetre": "Ce jour est trop ancien pour être modifié.",
+    },
   },
 
   meta: {

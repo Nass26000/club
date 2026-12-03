@@ -156,4 +156,7 @@ image et marque départ et arrivée ; l'app calcule et garde la vidéo liée à 
 - Hébergement UE. Consentements enregistrés avec date.
 - Données minimales, aucune donnée de santé (les motifs d'absence des anciennes
   convocations, conservées en base sans usage depuis D74, n'avaient aucun détail).
+  **Exception D83** : l'onglet Santé de XI Quête (repas, poids, pas), au joueur seul,
+  après son accord daté, effaçable ; sa migration (0015) n'est jouée qu'une fois la
+  conservation, l'hébergement et les mineurs tranchés (D70, question 27).
 - Export des données personnelles par le joueur. Suppression sur demande.

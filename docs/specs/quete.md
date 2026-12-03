@@ -15,8 +15,8 @@ coûte la série, jamais le palier.
 
 | Qui | Ce qu'il voit |
 |---|---|
-| Le joueur (`/quete`) | sa carte de rang, sa quête du jour, le classement, sa progression, les 100 exercices, le guide |
-| L'entraîneur, le responsable (`/quete`) | le classement (des totaux, les équipes qu'il encadre et le club), les 100 exercices et le guide ; **jamais** les journées ni les tests d'un joueur |
+| Le joueur (`/quete`) | sa carte de rang, sa quête du jour, le classement, **son suivi santé (D83)**, sa progression, les 100 exercices, le guide |
+| L'entraîneur, le responsable (`/quete`) | le classement (des totaux, les équipes qu'il encadre et le club), les 100 exercices et le guide ; **jamais** les journées, les tests ni le suivi santé d'un joueur |
 | Tout le monde (`/demo/quete`) | la maquette : un joueur fictif au rang C, bandeau « données fictives » |
 
 Garanti par la base (RLS, migrations `0013_quete.sql` et `0014_quete_classement.sql`) :
@@ -28,6 +28,7 @@ par le classement (D80), nommés s'il l'accepte.
 | Onglet | Contenu |
 |---|---|
 | **Aujourd'hui** | premier passage : le test d'entrée (6 valeurs) ou « commencer au palier 1 ». Ensuite : zone de pénalité éventuelle (avec le choix du palier de reprise après 7 jours), la checklist de trente secondes, la quête en six blocs (Activation, Explosif, Force, Centre, Verrou, Retour au calme) avec volume, séries et repos de chaque exercice, à cocher ; les quêtes bonus ; l'XP à gagner ; « Valider la quête » (seulement quand tout est coché) ; poser un jour de repos (aujourd'hui → J+7, un par semaine) ; annuler la journée |
+| **Santé** (D83) | voir plus bas : nutrition (photo, kcal, total du jour, historique), poids et IMC, nombre de pas |
 | **Progression** | les six rangs et leurs paliers, quêtes validées, série et meilleure série, XP totale, titres gagnés et à gagner, XP des 30 derniers jours, les six axes en **barres** avec le point de rupture, les tests d'entrée (bruts, datés) et « Refaire le test » |
 | **Exercices** | les 100 fiches, filtres par section (11) et par rang ; chaque fiche : numéro, nom, rang, XP, exécution, pourquoi au football, débutant / intermédiaire / expert, échelle P1 à P10 (le palier du joueur en vert), à éviter, axes |
 | **Guide** | la règle unique, les quatre lois, l'objectif du rang S, les rangs et leurs paliers, le tableau des quêtes à valider (cumul, durée), le moteur avec ses coefficients P1 à P10 et « ce que ça donne concrètement », les six axes et le point de rupture, l'exemple de quête rang C palier 5 (171 XP), le test d'entrée et sa table de placement, nos lectures du document, séries et repos par rang, le squelette de la quête, exercices et sorties par rang, XP et bonus de série, zone de pénalité, quêtes bonus, semaine type et variante, règles de placement, sorties de course et allures (annexe A), les trois verrous, les signaux, la checklist, ce que le protocole ne remplace pas (annexe B) |
@@ -109,9 +110,38 @@ l'affichage, le palier le plus haut d'abord, puis les nommés par ordre alphabé
 les masqués. Pas de podium vert pour une valeur nulle. Le staff ne se voit proposer que les
 équipes qu'il encadre (toutes pour le responsable), la sienne par défaut.
 
+## L'onglet Santé (D83, migration 0015)
+
+Demande de Nassim du 3 décembre : la nutrition avec la photo du repas et ses kcal, le
+total quand les repas sont du même jour, l'historique en dessous, le poids saisi à la main
+et sa courbe avec l'IMC, un petit bouton « Nombre de pas » à côté, avec le nombre du jour.
+
+| Élément | Règle |
+|---|---|
+| Accès | le joueur seul ; le staff n'a pas l'onglet et la base ne lui rend rien ; rien n'entre dans le classement |
+| Activation | rien ne s'enregistre avant que le joueur coche l'accord (données de santé) ; la taille est reprise de la fiche, modifiable |
+| Repas | photo (aperçu seulement, **jamais envoyée ni gardée**), libellé (120 caractères), kcal (0 à 5 000), aujourd'hui ou hier ; supprimable |
+| Kcal depuis la photo | **pas branché** (question 27) : le joueur saisit les kcal, l'écran le dit |
+| Total du jour | la somme des kcal des repas du jour (Paris) |
+| Historique | un jour par carte, le plus récent en haut (14 jours), total et repas |
+| Poids | un par jour (30 à 200 kg), saisi pour aujourd'hui ; une nouvelle saisie le même jour remplace la première ; dernière pesée |
+| IMC | poids ÷ taille² à un chiffre, en kg/m², sans catégorie ni couleur de jugement ; absent sans taille |
+| Courbe | les 10 dernières pesées, l'IMC écrit au-dessus de chaque point |
+| Pas | le bouton porte le nombre du jour (ou « — ») ; un toucher ouvre la saisie du jour (0 à 100 000) ; saisis à la main, une page web ne lit pas le podomètre |
+| Effacer | « Effacer toutes mes données santé » : profil, repas, pesées, pas (parti du club, la base le permet, l'écran pas encore : question 27) |
+| Mise en service | **la 0015 attend la réponse à la question 27** (conservation, hébergement, mineurs : règle D70) |
+
+Base (`0015_sante.sql`, les fenêtres de la base — poids 30 jours, pas 7 jours — laissent
+la place à une correction a posteriori que l'écran ne propose pas encore) : `sante_profils` (accord daté, taille), `sante_repas`,
+`sante_poids`, `sante_pas`, chacune liée au profil (effacer le profil efface tout). Lecture
+et suppression : soi-même, toujours ; création et correction : joueur actif du club, dans
+les fenêtres ci-dessus. Code : `src/lib/sante/`, `src/components/sante/` ; tests :
+`tests/unit/sante.test.ts`, `tests/rls/sante.test.ts`, `tests/e2e/sante.spec.ts`.
+
 ## Ce qui n'est pas fait, exprès
 
-- Pas de douleur ni d'écart droite/gauche enregistrés (santé, question 24).
+- Pas de douleur ni d'écart droite/gauche enregistrés (dossier médical, question 24) ;
+  l'onglet Santé (D83) se limite aux repas, au poids et aux pas.
 - Pas de radar, pas de note sur 100, rien dans l'Effectif ni dans XI Évolution (le
   classement vit dans XI Quête seulement).
 - Pas de notification de rappel (question 25).

@@ -355,3 +355,53 @@ La revue de sécurité de l'audit D76 a relevé deux points sur le marquage vid�
 
 **La question** : on recalcule sur le serveur, et on convertit pour la détente ? Je le
 recommande, avec un test pour chacun des deux points. Rien n'est changé en attendant.
+
+## 27. L'onglet Santé (D83) : trois choses à trancher avant de l'ouvrir aux joueurs
+
+L'onglet Santé de XI Quête est construit et se voit dans la maquette
+(`/demo/quete?onglet=sante`). **La migration 0015 n'est pas à jouer tout de suite** : repas,
+poids et pas sont des données de santé, et la règle D70 (question 24) dit qu'on ne les
+stocke pas avant d'avoir tranché ce qui suit. Je ne peux pas le décider à ta place : c'est
+du droit.
+
+**A. Le cadre légal (bloque la migration 0015)**
+
+1. **Combien de temps on garde** repas, pesées et pas. Je propose : 12 mois glissants, et
+   tout est effacé quand le joueur quitte le club. (Aujourd'hui : sans limite.)
+2. **L'hébergement** : Supabase n'est pas certifié « hébergeur de données de santé »
+   (HDS). Pour un suivi que le joueur tient lui-même, pour son sport, ce n'est
+   probablement pas exigé, mais il faut l'avis de quelqu'un de compétent (ligue, juriste,
+   CNIL).
+3. **Les mineurs** : la réserve compte-t-elle des moins de 15 ans ? Leur accord ne suffit
+   pas, il faut celui d'un parent. Aujourd'hui, l'onglet ne vérifie pas l'âge.
+
+**Une autre route**, si tu veux l'onglet tout de suite : tout garder **sur le téléphone
+seulement** (rien sur le serveur). Plus rien à trancher pour l'hébergement ni la
+conservation, mais les données sont perdues si le joueur change de téléphone ou vide son
+navigateur.
+
+**B. Lire les kcal sur la photo** Pour
+ça, il faut envoyer chaque photo de repas à une intelligence artificielle qui regarde
+l'assiette et estime les calories. Ce n'est pas une mesure : c'est une estimation, qui
+peut se tromper de 20 à 30 %.
+
+Trois choses dépendent de toi :
+
+- **Les données partent hors de l'Union européenne.** La photo irait chez Anthropic
+  (États-Unis). Une photo de repas dit peu de choses, mais elle part quand même : il
+  faut l'écrire dans la notice de confidentialité, et le joueur doit l'accepter.
+- **Une clé et un coût.** Il faut une clé API Anthropic (un compte à ton nom), que tu
+  mets toi-même dans `.env.local`. Compter de l'ordre d'un centime par photo avec le
+  modèle le plus précis, beaucoup moins avec un modèle plus léger.
+- **Le kit officiel d'Anthropic** à installer dans le projet (`npm install
+  @anthropic-ai/sdk`). Je ne l'ai pas installé sans ton accord.
+
+**La question** : on branche ? Si oui, dis-moi « oui pour le calcul des kcal par photo » :
+j'installe le kit, j'écris l'appel (photo réduite, sans ses données de position), je
+préremplis les kcal que le joueur peut corriger, et je limite à quelques photos par
+jour et par joueur. Tu n'auras qu'à créer la clé. Sinon, on garde la saisie à la main.
+
+**C. Le joueur qui quitte le club** n'a plus accès à l'onglet, donc plus de bouton pour
+effacer ses données (la base le lui permet, l'écran non). Avec l'effacement automatique au
+départ proposé en A.1, le problème disparaît.
+

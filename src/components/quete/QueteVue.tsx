@@ -1,11 +1,13 @@
-import { BookOpen, Dumbbell, Lock, Swords, TrendingUp, Trophy } from "lucide-react";
+import { BookOpen, Dumbbell, HeartPulse, Lock, Swords, TrendingUp, Trophy } from "lucide-react";
 
 import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule";
 import { BasePasAJour } from "@/components/MessagesEtat";
+import { type ActionsSante, OngletSante } from "@/components/sante/OngletSante";
 import { dansLaListe } from "@/lib/forme";
 import { etatQuete } from "@/lib/quete/calculs";
 import type { LectureClassement } from "@/lib/quete/depot";
 import type { IssueQuete } from "@/lib/quete/operations";
+import type { LectureSante } from "@/lib/sante/depot";
 import { type DonneesQuete, RANGS_QUETE, type RangQuete, SECTIONS_CLES, type SectionCle } from "@/lib/quete/types";
 import { textes } from "@/textes/fr";
 
@@ -18,7 +20,14 @@ import { OngletProgression } from "./OngletProgression";
 
 const T = textes.quete;
 
-export const ONGLETS_QUETE = ["aujourdhui", "classement", "progression", "exercices", "guide"] as const;
+export const ONGLETS_QUETE = [
+  "aujourdhui",
+  "classement",
+  "sante",
+  "progression",
+  "exercices",
+  "guide",
+] as const;
 export type OngletQuete = (typeof ONGLETS_QUETE)[number];
 export const estOngletQuete = dansLaListe(ONGLETS_QUETE);
 export const estSectionQuete = dansLaListe(SECTIONS_CLES);
@@ -27,12 +36,16 @@ export const estRangQuete = dansLaListe(RANGS_QUETE);
 const ICONES = {
   aujourdhui: Swords,
   classement: Trophy,
+  sante: HeartPulse,
   progression: TrendingUp,
   exercices: Dumbbell,
   guide: BookOpen,
 };
 
-/** Les onglets proposés : tous au joueur ; classement, exercices et guide au staff (D80). */
+/**
+ * Les onglets proposés : tous au joueur ; classement, exercices et guide au
+ * staff (D80) — jamais l'onglet Santé, qui est au joueur seul (D83).
+ */
 export function ongletsDisponibles(estJoueur: boolean, attente: boolean): readonly OngletQuete[] {
   if (estJoueur) return ONGLETS_QUETE;
   return attente ? ["exercices", "guide"] : ["classement", "exercices", "guide"];
@@ -65,6 +78,8 @@ export type ParametresQuete = {
   reprise?: string;
   equipe?: string;
   categorie?: string;
+  /** Onglet Santé : « pas » ouvre la saisie des pas du jour (D83). */
+  saisir?: string;
   issue?: string;
   erreur?: string;
 };
@@ -96,6 +111,7 @@ export function QueteVue({
   avant,
   attente = false,
   classement = null,
+  sante = null,
 }: {
   joueur: {
     donnees: DonneesQuete;
@@ -110,6 +126,8 @@ export function QueteVue({
   attente?: boolean;
   /** Le classement, lu seulement quand son onglet est affiché (D80). */
   classement?: LectureClassement | null;
+  /** Le suivi santé du joueur, lu seulement quand son onglet est affiché (D83). */
+  sante?: { lecture: LectureSante; actions: ActionsSante; tailleFiche: number | null } | null;
 }) {
   const disponibles = ongletsDisponibles(joueur !== null, attente);
   const actif = ongletAffiche(parametres.onglet, disponibles);
@@ -154,7 +172,7 @@ export function QueteVue({
         </p>
       )}
 
-      {actif === "classement" ? null : joueur === null && attente ? null : joueur === null ? (
+      {actif === "classement" || actif === "sante" ? null : joueur === null && attente ? null : joueur === null ? (
         <p className="verre mb-4 flex items-start gap-2 p-3 text-xs text-texte/85" data-test="quete-staff">
           <Lock className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
           {T.priveStaff}
@@ -187,6 +205,21 @@ export function QueteVue({
               donnees={classement.donnees}
               lienFiches={base.startsWith("/demo") ? "/demo/joueurs" : "/joueurs"}
               estJoueur={joueur !== null}
+            />
+          )
+        ) : null}
+        {actif === "sante" && joueur !== null && sante !== null ? (
+          sante.lecture.etat === "base-pas-a-jour" ? (
+            <BasePasAJour />
+          ) : (
+            <OngletSante
+              donnees={sante.lecture.donnees}
+              aujourdhui={joueur.aujourdhui}
+              actions={sante.actions}
+              base={base}
+              tailleFiche={sante.tailleFiche}
+              saisirPas={parametres.saisir === "pas"}
+              issue={parametres.issue}
             />
           )
         ) : null}

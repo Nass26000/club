@@ -2,14 +2,21 @@ import type { Metadata } from "next";
 
 import { BandeauDemo } from "@/components/BandeauDemo";
 import { ongletAffiche, ongletsDisponibles, type ParametresQuete, QueteVue } from "@/components/quete/QueteVue";
-import { lireClassementDemo, lireQueteDemo } from "@/lib/donnees/depot";
+import { lireClassementDemo, lireQueteDemo, lireSanteDemo } from "@/lib/donnees/depot";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { textes } from "@/textes/fr";
 
 import {
   annulerUneJourneeDemo,
+  activerMaSanteDemo,
+  ajouterUnRepasDemo,
+  changerMaTailleDemo,
   changerMaVisibiliteDemo,
   commencerLaQueteDemo,
+  effacerMaSanteDemo,
+  enregistrerMesPasDemo,
+  enregistrerMonPoidsDemo,
+  supprimerUnRepasDemo,
   effacerLaQueteDemo,
   poserUnReposDemo,
   refaireLeTestDemo,
@@ -35,11 +42,31 @@ export default async function PageQueteDemo({
     ongletAffiche(parametres.onglet, ongletsDisponibles(true, false)) === "classement"
       ? { etat: "pret" as const, donnees: await lireClassementDemo(parametres.equipe) }
       : null;
+  const sante =
+    ongletAffiche(parametres.onglet, ongletsDisponibles(true, false)) === "sante"
+      ? { lecture: { etat: "pret" as const, donnees: await lireSanteDemo() }, tailleFiche: null }
+      : null;
   return (
     <QueteVue
       base="/demo/quete"
       parametres={parametres}
       classement={classement}
+      sante={
+        sante === null
+          ? null
+          : {
+              ...sante,
+              actions: {
+                activer: activerMaSanteDemo,
+                taille: changerMaTailleDemo,
+                repas: ajouterUnRepasDemo,
+                supprimerRepas: supprimerUnRepasDemo,
+                poids: enregistrerMonPoidsDemo,
+                pas: enregistrerMesPasDemo,
+                effacer: effacerMaSanteDemo,
+              },
+            }
+      }
       avant={
         <>
           <BandeauDemo />

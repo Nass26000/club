@@ -1145,3 +1145,54 @@ blanc, « XI » vert, trait de lumière).
 - Dans la barre du haut et sur l'écran de connexion. **Pas** dans l'icône de l'écran
   d'accueil du téléphone ni dans celle de l'onglet du navigateur (« uniquement sur
   l'application »).
+
+**D83 · 3 déc. 2026 · XI Quête a un onglet Santé : repas, poids et IMC, pas.** Demande de
+Nassim : « un onglet santé avec la nutrition et la prise de photo, le nombre de kcal présent
+sur la photo, additionné quand les photos sont du jour même, un historique en dessous, une
+saisie du poids manuelle et une courbe avec l'IMC dessus, et un petit bouton à côté
+"nombre de pas" avec le nombre de pas fait ». **Élargit le périmètre** (le PRD met « M08
+santé/nutrition » hors V1) et **remplace, pour ce seul onglet, « pas de donnée de santé »**
+(TRD §9, D79). Coût : une migration de plus (0015) et des données de santé à protéger
+(RGPD, art. 9). L'ajout ne retire rien d'autre (règle « aucun ajout sans retrait de même
+taille », PRD §5) : à trancher par Nassim, comme pour D79.
+
+**La règle D70 tient toujours** : des données de santé ne se stockent pas avant que la
+durée de conservation, l'accord des mineurs et la question de l'hébergement certifié (HDS)
+soient tranchés (question 24). L'onglet est donc **construit et visible dans la
+maquette**, mais **la migration 0015 ne se joue qu'après la réponse de Nassim à la
+question 27** ; d'ici là, la vraie page dit « cette partie attend une migration » et
+n'enregistre rien.
+
+- **Où** : un onglet « Santé » dans XI Quête, juste après « Classement ». **Le joueur
+  seul** : le staff n'a pas l'onglet, et la base ne lui rendrait rien (consigne de
+  Nassim : jamais le suivi calorique au staff). Rien n'entre dans le classement. (La consigne vient des contraintes
+  permanentes de Nassim : « ne jamais exposer au staff […] les données privées de suivi
+  calorique ».)
+- **Accord d'abord** : rien ne s'enregistre avant que le joueur coche « J'accepte… » et
+  active son suivi (accord daté). Il efface tout quand il veut depuis l'onglet. Parti du
+  club, la base le lui permet encore, mais l'écran ne lui est plus ouvert (question 27).
+- **Nutrition** : un repas = un libellé court et ses kcal, aujourd'hui ou hier. Le total du
+  jour additionne les repas du jour ; l'historique, en dessous, un jour par carte.
+- **La photo** : l'appareil photo s'ouvre, l'aperçu s'affiche ; **la photo n'est ni envoyée
+  ni gardée** (minimisation). **Le calcul automatique des kcal à partir de la photo n'est
+  pas branché** : il faut envoyer la photo à un service d'IA (Anthropic, hors de l'UE),
+  une clé, et installer son kit officiel. C'est la question 27. En attendant, le joueur
+  saisit les kcal ; l'écran le dit.
+- **Poids** : un par jour, saisi à la main pour aujourd'hui (une nouvelle saisie le même
+  jour remplace la première). **IMC** = poids ÷ taille²,
+  une mesure brute, **sans catégorie** (ni « surpoids » ni couleur) : chez un sportif il ne
+  sépare pas le muscle de la graisse. La taille vient de la fiche à l'activation, le joueur
+  peut la changer. La courbe montre les dix dernières pesées avec l'IMC de chacune.
+- **Pas** : le petit bouton « Nombre de pas », à côté du poids, porte le nombre du jour ; un
+  toucher ouvre la saisie du jour. **Saisie à la main** : une page web ne peut pas lire le
+  podomètre du téléphone (il faudrait une application installée, hors V1).
+- **Pas de journal d'audit**, exprès : écrire « a activé son suivi » dans un journal que
+  le responsable lit révélerait au staff que le joueur s'en sert.
+- **Limites connues** (relecture de sécurité) : le joueur parti du club, ou qui a aussi
+  un rôle de staff (rôle le plus élevé, D74), n'a pas l'onglet, donc pas de bouton pour
+  effacer (la base le lui permet) ; l'administrateur du projet Supabase peut
+  techniquement tout lire ; l'écran ne dit encore ni la durée de conservation ni le lieu
+  d'hébergement. Tout cela se règle avec la question 27.
+- Rien de calculable n'est stocké (total du jour, IMC, courbe). Un repas porte un
+  identifiant créé à l'affichage du formulaire : un double envoi ne le compte pas deux fois.
+

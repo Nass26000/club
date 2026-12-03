@@ -54,6 +54,10 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   le détail (journées, tests) est visible du joueur seul, ses totaux entrent dans le
   classement de son équipe et de son club, avec son nom et sa photo seulement s'il
   l'accepte ; les six axes en barres, jamais en radar.
+  **Onglet Santé de XI Quête (D83), demandé par Nassim** : repas (kcal), poids, IMC et pas
+  sont des données de santé, au joueur seul, après son accord coché, effaçables ; jamais
+  au staff ni au classement ; la photo du repas n'est ni envoyée ni gardée ; IMC brut,
+  sans catégorie.
 - Progrès déclaré seulement si l'écart dépasse 2 × l'erreur type du protocole, sinon
   « incertain » (orange). Jamais de comparaison entre deux versions d'un protocole.
 - Rangs : calculés à la volée (vues SQL ou fonctions), jamais stockés.

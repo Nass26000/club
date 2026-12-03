@@ -20,10 +20,12 @@ import type { EspaceJoueur } from "@/lib/evolution/types";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import type { DonneesClassement } from "@/lib/quete/depot";
 import type { DonneesQuete, JourneeQuete, ResultatsTests } from "@/lib/quete/types";
+import type { DonneesSante, PasSante, PoidsSante, RepasSante } from "@/lib/sante/types";
 
 import { FIN_DE_PERIODE, fabriquerDonneesDemo } from "./demo";
 import { fabriquerEspaceDemo } from "./evolution";
 import { fabriquerClassementDemo, fabriquerQueteDemo } from "./quete";
+import { fabriquerSanteDemo } from "./sante";
 import type { DonneesDemo, Equipe, Joueur, PiedFort, Poste, Protocole } from "./types";
 
 let memoire: DonneesDemo | null = null;
@@ -353,4 +355,58 @@ export async function modifierJoueur(
     postes: champs.postes.length > 0 ? champs.postes : existant.postes,
     equipeId: equipeConnue ? champs.equipeId : existant.equipeId,
   };
+}
+
+// ------------------------------------------------------------------ Santé (D83)
+
+let santeDemo: DonneesSante | null = null;
+const REPAS_DEMO_MAX = 60;
+
+function sante(): DonneesSante {
+  santeDemo ??= fabriquerSanteDemo(aujourdhuiAParis());
+  return santeDemo;
+}
+
+/** Le suivi santé du joueur fictif, en mémoire : ce qu'on y ajoute disparaît au redémarrage (D21). */
+export async function lireSanteDemo(): Promise<DonneesSante> {
+  return sante();
+}
+
+export async function activerSanteDemo(tailleCm: number | null): Promise<void> {
+  const actuelle = sante();
+  if (actuelle.profil !== null) return;
+  santeDemo = { ...actuelle, profil: { tailleCm, activeLe: aujourdhuiAParis() } };
+}
+
+export async function changerTailleDemo(tailleCm: number | null): Promise<void> {
+  const actuelle = sante();
+  if (actuelle.profil === null) return;
+  santeDemo = { ...actuelle, profil: { ...actuelle.profil, tailleCm } };
+}
+
+export async function ajouterRepasDemo(repas: Omit<RepasSante, "creeLe">): Promise<void> {
+  const actuelle = sante();
+  if (actuelle.repas.some((existant) => existant.id === repas.id)) return;
+  // Maquette partagée entre visiteurs : la mémoire ne grossit pas sans fin.
+  const repasGardes = [...actuelle.repas, { ...repas, creeLe: new Date().toISOString() }].slice(-REPAS_DEMO_MAX);
+  santeDemo = { ...actuelle, repas: repasGardes };
+}
+
+export async function supprimerRepasDemo(id: string): Promise<void> {
+  const actuelle = sante();
+  santeDemo = { ...actuelle, repas: actuelle.repas.filter((repas) => repas.id !== id) };
+}
+
+export async function enregistrerPoidsDemo(poids: PoidsSante): Promise<void> {
+  const actuelle = sante();
+  santeDemo = { ...actuelle, poids: [...actuelle.poids.filter((p) => p.jour !== poids.jour), poids] };
+}
+
+export async function enregistrerPasDemo(pas: PasSante): Promise<void> {
+  const actuelle = sante();
+  santeDemo = { ...actuelle, pas: [...actuelle.pas.filter((p) => p.jour !== pas.jour), pas] };
+}
+
+export async function effacerSanteDemo(): Promise<void> {
+  santeDemo = { profil: null, repas: [], poids: [], pas: [] };
 }
