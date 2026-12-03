@@ -1,10 +1,10 @@
-# Espace supporter (D86, D87, D88)
+# Espace supporter (D86, D87, D88, D89)
 
 Demandes de Nassim du 3 décembre 2026, avec une maquette. Décisions : `docs/DECISIONS.md`,
 D86 (contenu, accord des joueurs), D87 (compte obligatoire, interface à lui, vidéos,
-notifications) et D88 (actus qui se font toutes seules). Migrations :
-`0017_espace_supporter.sql` (après la 0016), `0018_supporter_compte.sql`, puis
-`0019_actus_automatiques.sql`.
+notifications), D88 (actus qui se font toutes seules) et D89 (Shorts du club).
+Migrations : `0017_espace_supporter.sql` (après la 0016), `0018_supporter_compte.sql`,
+`0019_actus_automatiques.sql`, puis `0020_shorts_du_club.sql`.
 
 ## Le compte supporter (D87)
 
@@ -41,15 +41,14 @@ En haut, la carte « Mon club » avec « Changer ». Puis les onglets :
 | Onglet | Contenu |
 |---|---|
 | Accueil | dernier match (score, buteurs), prochain match (date, heure, compétition, lieu), le classement autour du club |
-| Actus | deux parties : **Actu club** et **Actu football** (voir plus bas) ; Shorts viendra avec les vidéos du club |
+| Actus | trois parties : **Actu club**, **Actu football** et **Shorts** (voir plus bas) |
 | Résultats | les matchs joués, du plus récent au plus ancien |
 | Calendrier | les matchs à venir |
 | Classement | la poule de chaque équipe (une puce par équipe), recopiée de la FFF par le club |
 | Club | ville, ligue, district, couleurs, équipes engagées, stades ; l'effectif public |
 
-À venir (D87) : les **Shorts** du club dans Actus (étape 2) et les **notifications** de match
-(étape 3 : une cloche dans l'application, puis le push sur téléphone après accord de
-Nassim sur les clés).
+À venir (D87) : les **notifications** de match (étape 3 : une cloche dans l'application,
+puis le push sur téléphone après accord de Nassim sur les clés).
 
 ## Les actus (D88)
 
@@ -67,6 +66,19 @@ Personne n'écrit d'actu : il n'y a plus de module pour ça.
   quand la fiche du club en nomme un que l'on connaît. Les sites de la FFF refusent la
   lecture automatique (vérifié le 3 décembre 2026) : on ne la contourne pas.
 
+## Les Shorts (D89)
+
+- **Le responsable seul** envoie un Short (page « Shorts du club », `/club/shorts`) : une
+  vidéo de 60 secondes et 50 Mo au plus (MP4, MOV ou WebM, vertical de préférence), avec
+  la case obligatoire « J'ai l'accord des personnes filmées (et de leurs parents pour les
+  mineurs) ». Il voit le nombre de « j'aime » de chacun et peut le retirer.
+- **Le supporter** voit les Shorts en ligne d'un club publié, une vidéo par écran. Sur la
+  vidéo, deux boutons seulement :
+  - **J'aime** : avec le nombre ; on ne voit jamais qui a aimé ; un second appui retire ;
+  - **Partager** : le partage du téléphone (sinon le lien est copié), avec un lien qui
+    ramène dans l'application, sur ce Short (`?onglet=actus&fil=shorts&short=…`).
+- Ni titre, ni commentaire, ni compteur de vues.
+
 ## Ce qu'on n'y trouve pas, exprès
 
 - Vidéos, résumés ou « édits » des grands championnats et des grands joueurs : ces images
@@ -80,11 +92,11 @@ Personne n'écrit d'actu : il n'y a plus de module pour ça.
 
 | Qui | Ce qu'il peut faire |
 |---|---|
-| Responsable | publier ou retirer l'espace (Paramètres → Espace supporter), **seulement si le club a son numéro d'affiliation** (contre les faux clubs) |
+| Responsable | publier ou retirer l'espace (Paramètres → Espace supporter), **seulement si le club a son numéro d'affiliation** (contre les faux clubs) ; envoyer et retirer les Shorts du club |
 | Joueur, 15 ans et plus, membre du club | accepter ou retirer que son nom apparaisse dans **ce** club (XI Évolution → Profil) |
 | Joueur de moins de 15 ans | rien : son nom n'apparaît jamais |
 | Staff | voit l'accord du joueur sur sa fiche, sans pouvoir le changer |
-| Supporter (compte, 15 ans et plus) | suivre un club publié, lire son espace, supprimer son compte ; rien d'un club non publié, aucune table d'un club |
+| Supporter (compte, 15 ans et plus) | suivre un club publié, lire son espace, aimer un Short et le partager, supprimer son compte ; rien d'un club non publié, aucune table d'un club |
 | Visiteur sans compte | rien : il est renvoyé vers la connexion |
 
 La base le garantit : aucune table ouverte sans compte, et les fonctions de lecture
@@ -121,3 +133,8 @@ buts ») sans dire qui.
 11. Un supporter supprime son compte : il ne peut plus se connecter ; un membre d'un club
     ne peut pas supprimer son compte par là.
 12. Aucune donnée privée n'apparaît dans l'espace supporter.
+13. Shorts (0020) : seul le responsable envoie, case d'accord cochée, 60 s et 50 Mo au
+    plus ; entraîneur, joueur, autre club : refusés. Le supporter voit les Shorts en
+    ligne d'un club publié, avec J'aime et Partager seulement ; il aime, n'aime plus ;
+    personne ne lit qui a aimé ; le club se retire : plus rien ; un compte supprimé
+    emporte ses « j'aime ».

@@ -1462,8 +1462,8 @@ qu'il ait accès aux actus comme onglet : actu club, actu football et les shorts
   quand la fiche du club en nomme un que l'on connaît (Auvergne-Rhône-Alpes,
   Drôme-Ardèche). Les adresses sont écrites dans le code, jamais tirées d'une saisie. Si
   la Ligue ouvre un jour un accès officiel, on pourra afficher les titres.
-- **Shorts** : à l'étape 2 de D87 (vidéos du club). La réponse de Nassim sur qui envoie
-  les vidéos est « autre chose » : à préciser avec lui avant de commencer.
+- **Shorts** : à l'étape 2 de D87 (vidéos du club). ~~La réponse de Nassim sur qui envoie
+  les vidéos est « autre chose » : à préciser avec lui avant de commencer.~~ (Précisé : D89.)
 - **Base** : migration `0019_actus_automatiques.sql`. Elle retire l'écriture dans
   `actualites` à tout le monde, la lecture `supporter_actualites` et les trois règles
   d'écriture devenues sans usage (pour qu'un droit rendu par erreur ne rouvre rien). La
@@ -1471,3 +1471,52 @@ qu'il ait accès aux actus comme onglet : actu club, actu football et les shorts
   Retour en arrière écrit en tête. Relue par `revue-securite` : un nom de ligue piégé
   (« constructor ») faisait planter l'onglet, corrigé et testé.
 - **Retiré** : le module staff `/club/actus` (page, code, textes, ligne du menu).
+
+**D89 · 3 déc. 2026 · Les Shorts du club : le responsable seul les envoie ; sur la vidéo,
+J'aime et Partager seulement.** Précise l'étape 2 de D87 (vidéos du club), ne remplace
+rien. Nassim : « pour le moment seulement le responsable ; sur la vidéo il ne doit y
+avoir qu'un bouton partager renvoyant sur l'application et le short, et le bouton
+j'aime ».
+
+- **Le coût, dit en deux phrases** : les vidéos sont gardées chez Supabase et chaque
+  lecture consomme de la bande passante ; l'offre gratuite a des quotas modestes (à
+  surveiller sur le tableau de bord), au-delà il faudra l'offre payante ou des vidéos
+  plus courtes. La durée de 60 s est vérifiée par le téléphone à l'envoi ; la base ne lit
+  pas les vidéos, elle contrôle seulement leur poids et leur format.
+- **Qui envoie** : le responsable du club, seul (page « Shorts du club », `/club/shorts`,
+  dans son menu et depuis Réglages → Espace supporter). Il peut retirer un Short.
+- **Droit à l'image** (prévu par D87, choix recommandé, Nassim n'a pas tranché autrement) :
+  une case obligatoire, « J'ai l'accord des personnes filmées (et de leurs parents pour
+  les mineurs) », datée par la base et journalisée. Elle engage celui qui publie.
+- **Format** (choix recommandé) : 60 secondes au plus, 50 Mo au plus, MP4, MOV ou WebM,
+  vertical de préférence. Stockage privé `shorts-club`, adresses signées d'une heure.
+- **Ce que voit le supporter** : Actus → **Shorts**, une vidéo par écran. Sur la vidéo,
+  deux boutons seulement : **J'aime** (avec le nombre, jamais qui a aimé ; un second
+  appui retire le « j'aime ») et **Partager** (le partage du téléphone, sinon le lien
+  copié). Le lien ramène dans l'application, sur ce Short ; sans compte, on passe par la
+  connexion supporter et on revient sur le Short. Ni titre, ni commentaire, ni vues.
+- **Base** : migration `0020_shorts_du_club.sql`, non destructive (retour en arrière en
+  tête, qui efface les Shorts). Tables `shorts` (lue par le responsable, écrite par
+  trois fonctions journalisées) et `shorts_jaime` (aucun accès direct : seul le nombre
+  sort) ; un « j'aime » part avec le Short et avec le compte du supporter. Les supporters
+  lisent par `supporter_shorts` (club publié, Short en ligne) et aiment par
+  `aimer_short`. Le fichier est déposé du téléphone directement dans le stockage, puis
+  la base vérifie qu'il est là avant de mettre le Short en ligne ; pour retirer, le
+  fichier part d'abord, sinon la base refuse.
+- **La vidéo vue est celle de l'accord** : à la mise en ligne, la base retient la version
+  du fichier vérifié (type et poids enregistrés au dépôt). Un fichier remplacé ensuite
+  n'est plus lisible par les supporters. (Relecture `revue-securite`.)
+- **Pas de journal des visionnages** : la règle « accès aux vidéos journalisés » vise les
+  vidéos privées (fiches, validation des exercices). Un Short est fait pour être vu ;
+  noter chaque lecture garderait une trace de chaque supporter. L'envoi, la mise en ligne
+  et le retrait sont journalisés. **À confirmer par Nassim** (question 28 de
+  `docs/QUESTIONS-POUR-NASSIM.md`).
+- **Limites connues** :
+  - une vidéo de téléphone peut garder le lieu de la prise de vue : la page d'envoi le
+    dit au responsable (couper la localisation de l'appareil photo) ; nettoyer ces
+    données automatiquement demanderait de retraiter les vidéos, hors périmètre ;
+  - si un club est supprimé, ses lignes partent mais ses fichiers restent dans le
+    stockage (illisibles) : à nettoyer à la main, à inscrire au registre RGPD ;
+  - un entraîneur ou un joueur qui devient aussi supporter voit les Shorts publiés, comme
+    tout supporter.
+- **Reste pour plus tard** : laisser aussi les entraîneurs envoyer (« pour le moment »).

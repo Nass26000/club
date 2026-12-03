@@ -11,6 +11,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { destinationSure } from "@/lib/club/destination";
 import { codeDe } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { clientServeur } from "@/lib/supabase/serveur";
@@ -31,7 +32,10 @@ export async function rejoindreEspaceSupporter(donnees: FormData): Promise<void>
     redirect(`/supporter?erreur=${codeDe(souci)}`);
   }
   revalidatePath("/", "layout");
-  redirect("/supporter/choisir");
+  // Venu par un lien (un Short partagé, D89) : on y retourne, s'il mène dans l'espace supporter.
+  const suite = donnees.get("suite");
+  const sure = destinationSure(typeof suite === "string" ? suite : null);
+  redirect(sure.startsWith("/supporter/") ? sure : "/supporter/choisir");
 }
 
 export async function suivreClubAction(donnees: FormData): Promise<void> {

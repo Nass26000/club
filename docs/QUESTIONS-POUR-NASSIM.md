@@ -422,3 +422,16 @@ jour et par joueur. Tu n'auras qu'à créer la clé. Sinon, on garde la saisie �
 effacer ses données (la base le lui permet, l'écran non). Avec l'effacement automatique au
 départ proposé en A.1, le problème disparaît.
 
+
+## 28. Les Shorts (D89) : faut-il noter chaque visionnage dans le journal ?
+
+La règle du projet dit : « les accès aux vidéos sont journalisés ». Elle a été écrite pour
+les vidéos **privées** (fiches, validation des exercices). Pour les Shorts, qui sont faits
+pour être vus, je ne note **pas** chaque visionnage : ce serait garder la trace de ce que
+regarde chaque supporter, une donnée personnelle de plus, sans utilité pour le club.
+L'envoi, la mise en ligne et le retrait d'un Short, eux, sont bien journalisés.
+
+**La question** : tu es d'accord pour que les visionnages des Shorts ne soient pas notés ?
+Si oui, je l'écris comme exception dans `CLAUDE.md`. Sinon, je les journalise (qui a vu
+quel Short, et quand), et il faudra l'inscrire au registre RGPD avec une durée de
+conservation.

@@ -35,9 +35,14 @@ if (!CONFIGURE) {
   );
 }
 
-/** Une date de naissance il y a `ans` ans, moins `jours` jours. */
+/**
+ * Une date de naissance il y a `ans` ans, plus `jours` jours, comptée depuis
+ * aujourd'hui À PARIS, comme la base :
+ * entre minuit et 1 h (2 h l'été), le jour UTC est encore la veille.
+ */
 function neIlYa(ans: number, jours = 0): string {
-  const date = new Date();
+  const paris = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+  const date = new Date(`${paris}T12:00:00Z`);
   date.setUTCFullYear(date.getUTCFullYear() - ans);
   date.setUTCDate(date.getUTCDate() + jours);
   return date.toISOString().slice(0, 10);

@@ -1,0 +1,147 @@
+/**
+ * Dépôt des Shorts du club (D89) : le seul endroit qui appelle les fonctions
+ * `*_short*` de la base et le stockage `shorts-club`. Tout passe par la
+ * session de la personne connectée : la base décide qui lit et qui écrit.
+ */
+
+import { leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
+import { clientServeur } from "@/lib/supabase/serveur";
+
+import { COMPARTIMENT_SHORTS_NAVIGATEUR } from "./compartiment";
+import type { ShortDuClub, ShortSupporter } from "./types";
+
+const COMPARTIMENT_SHORTS = COMPARTIMENT_SHORTS_NAVIGATEUR;
+/** Une heure : une adresse partagée hors de l'application ne sert pas longtemps. */
+const DUREE_ADRESSE_S = 3600;
+
+async function adresses(chemins: readonly string[]): Promise<Map<string, string>> {
+  const resultat = new Map<string, string>();
+  if (chemins.length === 0) return resultat;
+  const supabase = await clientServeur();
+  const { data } = await supabase.storage
+    .from(COMPARTIMENT_SHORTS)
+    .createSignedUrls([...chemins], DUREE_ADRESSE_S);
+  for (const [index, ligne] of (data ?? []).entries()) {
+    const chemin = chemins[index];
+    if (chemin !== undefined && ligne.error === null && ligne.signedUrl !== null) {
+      resultat.set(chemin, ligne.signedUrl);
+    }
+  }
+  return resultat;
+}
+
+type LigneSupporter = {
+  id: string;
+  chemin: string;
+  type_mime: string;
+  en_ligne_le: string;
+  jaime: number | string;
+  moi: boolean;
+};
+
+/** Les Shorts en ligne d'un club publié. `"pas-a-jour"` sans la 0020. */
+export async function lireShortsSupporter(
+  clubId: string
+): Promise<ShortSupporter[] | "pas-a-jour"> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase.rpc("supporter_shorts", { p_club: clubId });
+  if (tableAbsente(error)) return "pas-a-jour";
+  leverSiErreur(error);
+  const lignes = (data ?? []) as LigneSupporter[];
+  const liens = await adresses(lignes.map((ligne) => ligne.chemin));
+  return lignes.map((ligne) => ({
+    id: ligne.id,
+    typeMime: ligne.type_mime,
+    enLigneLe: ligne.en_ligne_le,
+    jaime: Number(ligne.jaime),
+    moi: ligne.moi,
+    adresse: liens.get(ligne.chemin) ?? null,
+  }));
+}
+
+type LigneClub = {
+  id: string;
+  chemin: string;
+  type_mime: string;
+  duree_s: number | string;
+  cree_le: string;
+  en_ligne_le: string | null;
+  jaime: number | string;
+};
+
+/** Les Shorts du club, pour son responsable. `"pas-a-jour"` sans la 0020. */
+export async function listerShortsDuClub(clubId: string): Promise<ShortDuClub[] | "pas-a-jour"> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase.rpc("shorts_du_club", { p_club: clubId });
+  if (tableAbsente(error)) return "pas-a-jour";
+  leverSiErreur(error);
+  const lignes = (data ?? []) as LigneClub[];
+  const liens = await adresses(
+    lignes.filter((ligne) => ligne.en_ligne_le !== null).map((ligne) => ligne.chemin)
+  );
+  return lignes.map((ligne) => ({
+    id: ligne.id,
+    chemin: ligne.chemin,
+    typeMime: ligne.type_mime,
+    dureeS: Number(ligne.duree_s),
+    creeLe: ligne.cree_le,
+    enLigneLe: ligne.en_ligne_le,
+    jaime: Number(ligne.jaime),
+    adresse: liens.get(ligne.chemin) ?? null,
+  }));
+}
+
+/** Déclare un Short avant l'envoi du fichier. Rend le chemin où le déposer. */
+export async function preparerShort(entree: {
+  clubId: string;
+  id: string;
+  type: string;
+  poids: number;
+  duree: number;
+  accord: boolean;
+}): Promise<string> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase.rpc("preparer_short", {
+    p_club: entree.clubId,
+    p_id: entree.id,
+    p_type: entree.type,
+    p_poids: entree.poids,
+    p_duree: entree.duree,
+    p_accord: entree.accord,
+  });
+  leverSiErreur(error);
+  return String(data);
+}
+
+export async function mettreEnLigneShort(id: string): Promise<void> {
+  const supabase = await clientServeur();
+  const { error } = await supabase.rpc("mettre_en_ligne_short", { p_id: id });
+  leverSiErreur(error);
+}
+
+/**
+ * Retire un Short : le fichier d'abord (sinon il resterait sans ligne, et la
+ * base refuse de retirer un Short dont le fichier est encore là), puis la ligne
+ * et ses « j'aime ».
+ */
+export async function retirerShort(id: string): Promise<void> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("shorts")
+    .select("chemin")
+    .eq("id", id)
+    .maybeSingle<{ chemin: string }>();
+  leverSiErreur(error);
+  if (data !== null) {
+    const effacement = await supabase.storage.from(COMPARTIMENT_SHORTS).remove([data.chemin]);
+    leverSiErreur(effacement.error === null ? null : { message: effacement.error.message });
+  }
+  const retrait = await supabase.rpc("retirer_short", { p_id: id });
+  leverSiErreur(retrait.error);
+}
+
+export async function aimerShort(id: string, aime: boolean): Promise<void> {
+  const supabase = await clientServeur();
+  const { error } = await supabase.rpc("aimer_short", { p_short: id, p_aime: aime });
+  leverSiErreur(error);
+}

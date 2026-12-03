@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { tableExiste } from "../rls/aide";
 import { compteJetable, CONFIGURE, creerClub, sInscrire } from "./aide";
@@ -12,12 +12,41 @@ import { compteJetable, CONFIGURE, creerClub, sInscrire } from "./aide";
  */
 
 let migration18: boolean | null = null;
+let migration20: boolean | null = null;
+
+/** Une vraie petite vidéo WebM (1,5 s), filmée par le navigateur d'une toile qui change de couleur. */
+async function petiteVideo(page: Page): Promise<Buffer> {
+  const octets = await page.evaluate(async () => {
+    const toile = document.createElement("canvas");
+    toile.width = 180;
+    toile.height = 320;
+    const dessin = toile.getContext("2d");
+    const flux = toile.captureStream(15);
+    const enregistreur = new MediaRecorder(flux, { mimeType: "video/webm" });
+    const morceaux: Blob[] = [];
+    enregistreur.ondataavailable = (evenement) => morceaux.push(evenement.data);
+    const fini = new Promise((resoudre) => (enregistreur.onstop = resoudre));
+    enregistreur.start();
+    for (let image = 0; image < 22; image += 1) {
+      if (dessin !== null) {
+        dessin.fillStyle = image % 2 === 0 ? "#5AF502" : "#050A09";
+        dessin.fillRect(0, 0, 180, 320);
+      }
+      await new Promise((resoudre) => setTimeout(resoudre, 70));
+    }
+    enregistreur.stop();
+    await fini;
+    return Array.from(new Uint8Array(await new Blob(morceaux).arrayBuffer()));
+  });
+  return Buffer.from(octets);
+}
 
 test.describe("espace supporter (D86, D87)", () => {
   test.skip(!CONFIGURE, "projet Supabase « dev » pas encore configuré (.env.local)");
 
   test.beforeEach(async () => {
     migration18 ??= await tableExiste("supporters");
+    migration20 ??= await tableExiste("shorts");
   });
 
   test("sans compte, l'espace supporter demande de se connecter", async ({ page }) => {
@@ -48,6 +77,22 @@ test.describe("espace supporter (D86, D87)", () => {
     await expect(page.getByTestId("champ-affiliation")).toHaveValue("123456");
     await page.getByTestId("basculer-supporter").click();
     await expect(page.getByTestId("supporter-confirme")).toBeVisible();
+
+    // Les Shorts (D89) : le responsable envoie une petite vidéo, case « accord » cochée.
+    if (migration20 === true) {
+      await page.goto("/club/shorts");
+      await page.getByTestId("fichier-short").setInputFiles({
+        name: "essai.webm",
+        mimeType: "video/webm",
+        buffer: await petiteVideo(page),
+      });
+      await expect(page.getByTestId("duree-short")).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("publier-short")).toBeDisabled();
+      await page.getByTestId("case-accord-image").check();
+      await page.getByTestId("publier-short").click();
+      await expect(page.getByTestId("short-publie")).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByTestId("short-du-club")).toHaveCount(1);
+    }
 
     // Le supporter, dans un autre navigateur.
     const contexte = await browser.newContext();
@@ -89,6 +134,22 @@ test.describe("espace supporter (D86, D87)", () => {
     const lien = fan.getByTestId("lien-officiel").first();
     await expect(lien).toHaveAttribute("href", "https://www.fff.fr/");
     await expect(lien).toHaveAttribute("target", "_blank");
+    // Shorts (D89) : la vidéo, avec J'aime et Partager seulement.
+    if (migration20 === true) {
+      await fan.getByTestId("fil-shorts").click();
+      const short = fan.getByTestId("short");
+      await expect(short).toHaveCount(1, { timeout: 20_000 });
+      await expect(short.getByRole("button")).toHaveCount(2);
+      await expect(fan.getByTestId("partager-short")).toBeVisible();
+      await expect(fan.getByTestId("nombre-jaime")).toHaveText("0 j'aime");
+      await fan.getByTestId("jaime-short").click();
+      await expect(fan.getByTestId("jaime-short")).toHaveAttribute("aria-pressed", "true");
+      await expect(fan.getByTestId("nombre-jaime")).toHaveText("1 j'aime");
+      await expect(async () => {
+        await fan.reload();
+        await expect(fan.getByTestId("nombre-jaime")).toHaveText("1 j'aime", { timeout: 2_000 });
+      }).toPass({ timeout: 20_000 });
+    }
     // Plus de module pour écrire des actus (D88).
     const reponse = await page.goto("/club/actus");
     expect(reponse?.status()).toBe(404);
@@ -100,6 +161,16 @@ test.describe("espace supporter (D86, D87)", () => {
     await fan.getByTestId("supprimer").click();
     await expect(fan.getByTestId("compte-supprime")).toBeVisible({ timeout: 20_000 });
     await contexte.close();
+
+    // Le responsable retire son Short, puis le club. Le « j'aime » est parti
+    // avec le compte supprimé du supporter.
+    if (migration20 === true) {
+      await page.goto("/club/shorts");
+      await expect(page.getByTestId("jaime-du-club")).toHaveText("0 j'aime");
+      await page.getByTestId("retirer-short").click();
+      await expect(page.getByTestId("short-retire")).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("aucun-short")).toBeVisible();
+    }
 
     // Le responsable retire le club : il n'est plus proposé.
     await page.goto("/club/parametres");

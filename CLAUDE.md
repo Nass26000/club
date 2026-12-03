@@ -41,14 +41,16 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
 - IMPORTANT : chaque table métier porte `club_id` et une politique RLS. Aucune donnée
   ne passe d'un club à l'autre. Les permissions sont vérifiées par le serveur (RLS),
   jamais par l'affichage seul.
-  **Espace supporter (D86, D87, D88), demandé par Nassim** : compte supporter obligatoire
+  **Espace supporter (D86 à D89), demandé par Nassim** : compte supporter obligatoire
   (e-mail et mot de passe, 15 ans et plus), qui n'est **jamais membre** du club (aucune
   adhésion) ; il suit un club publié par son responsable (qui doit porter son numéro
   d'affiliation) et lit par des fonctions aux colonnes listées, jamais une table du
   club ; rien n'est ouvert à `anon`. Contenu : matchs, classement, fiche publique ;
   onglet Actus (D88) : Actu club calculée à la volée depuis les matchs et le classement
   (personne n'écrit d'actu), Actu football en liens vers les sites officiels (rien de
-  recopié) ; vidéos du club (Shorts) et notifications à venir ; le nom d'un joueur seulement avec
+  recopié), Shorts (D89) : vidéos du club envoyées par le responsable seul (case d'accord
+  des personnes filmées), avec J'aime (le nombre, jamais qui) et Partager seulement ;
+  notifications à venir ; le nom d'un joueur seulement avec
   son propre accord, jamais avant 15 ans. Ni vidéos ni logos des grands championnats.
 - Règle L1 : tout en français. Aucun travail sur l'arabe ni le RTL. Tous les textes de
   l'interface sont dans `src/textes/fr.ts`, jamais écrits en dur dans un composant.

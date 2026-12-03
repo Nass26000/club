@@ -105,6 +105,16 @@ export const CODES_ERREUR_BASE = [
   "SUPPORTER_TROP_JEUNE",
   /** Un compte membre d'un club ne se supprime pas d'ici : il passe par son club. */
   "COMPTE_MEMBRE",
+  /* --- Shorts du club (D89) --- */
+  /** La case « J'ai l'accord des personnes filmées » n'est pas cochée. */
+  "SHORT_ACCORD_IMAGE",
+  "SHORT_TROP_LONG",
+  "SHORT_TROP_LOURD",
+  "SHORT_FORMAT",
+  /** Le fichier n'est pas dans le stockage au moment de la mise en ligne. */
+  "SHORT_FICHIER_ABSENT",
+  /** Retrait refusé : le fichier est encore dans le stockage. */
+  "SHORT_FICHIER_PRESENT",
   "TROP_DE_CLUBS",
   "NOM_DE_CLUB_INVALIDE",
   "NOM_DE_SAISON_INVALIDE",
@@ -183,6 +193,13 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("supporter_refuse")) return "ACCES_REFUSE";
   if (texte.includes("supporter_trop_jeune")) return "SUPPORTER_TROP_JEUNE";
   if (texte.includes("compte_membre")) return "COMPTE_MEMBRE";
+  if (texte.includes("shorts_refuse")) return "ACCES_REFUSE";
+  if (texte.includes("shorts_accord_image")) return "SHORT_ACCORD_IMAGE";
+  if (texte.includes("shorts_trop_long")) return "SHORT_TROP_LONG";
+  if (texte.includes("shorts_trop_lourd")) return "SHORT_TROP_LOURD";
+  if (texte.includes("shorts_format")) return "SHORT_FORMAT";
+  if (texte.includes("shorts_fichier_absent")) return "SHORT_FICHIER_ABSENT";
+  if (texte.includes("shorts_fichier_present")) return "SHORT_FICHIER_PRESENT";
   if (texte.includes("nom_public_trop_jeune")) return "NOM_PUBLIC_TROP_JEUNE";
   if (
     /classement_ligne_bilan|classement_une_ligne_nous|classement_lignes_invalides|classement_ligne_ordre_unique|classement_lignes_\w+_check|classements_\w+_check/u.test(

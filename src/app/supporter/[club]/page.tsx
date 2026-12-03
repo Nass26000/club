@@ -20,11 +20,15 @@ import { notFound } from "next/navigation";
 
 import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule";
 import { MessageErreur } from "@/components/MessagesEtat";
+import { FilShorts } from "@/components/shorts/FilShorts";
 import { CarteMatch } from "@/components/supporter/CarteMatch";
 import { RejoindreSupporter, SupporterPasAJour } from "@/components/supporter/Garde";
 import { TableauClassement } from "@/components/TableauClassement";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterDate } from "@/lib/affichage";
+import { lireShortsSupporter } from "@/lib/shorts/depot";
+import { shortDemande } from "@/lib/shorts/regles";
+import type { ShortSupporter } from "@/lib/shorts/types";
 import { suivreClubAction } from "@/lib/supporter/actions";
 import {
   actusDuClub,
@@ -54,10 +58,10 @@ const ICONES = {
   club: Shield,
 };
 
-type Parametres = { onglet?: string; equipe?: string; fil?: string };
+type Parametres = { onglet?: string; equipe?: string; fil?: string; short?: string };
 
-/** Les parties de l'onglet Actus (D88). Shorts viendra avec les vidéos du club. */
-const FILS = ["club", "football"] as const;
+/** Les parties de l'onglet Actus : Club et Football (D88), Shorts (D89). */
+const FILS = ["club", "football", "shorts"] as const;
 type Fil = (typeof FILS)[number];
 
 function aujourdhuiAParis(): string {
@@ -79,18 +83,31 @@ export default async function PageEspaceSupporter({
   const clubId = lireIdentifiantClub((await params).club);
   if (clubId === null) notFound();
   const parametres = await searchParams;
-  const { suivi } = await exigerCompteSupporter(`/supporter/${clubId}`);
+  // Un lien partagé vers un Short (D89) garde son Short à travers la connexion.
+  const shortDuLien = lireIdentifiantClub(parametres.short ?? null);
+  const suite =
+    shortDuLien === null
+      ? `/supporter/${clubId}`
+      : `/supporter/${clubId}?onglet=actus&fil=shorts&short=${shortDuLien}`;
+  const { suivi } = await exigerCompteSupporter(suite);
   if (suivi === "pas-a-jour") return <SupporterPasAJour />;
-  if (suivi === "non") return <RejoindreSupporter />;
+  if (suivi === "non") return <RejoindreSupporter suite={suite} />;
   const onglet: OngletSupporter = (ONGLETS as readonly string[]).includes(
     parametres.onglet ?? ""
   )
     ? (parametres.onglet as OngletSupporter)
     : "accueil";
+  const fil: Fil = (FILS as readonly string[]).includes(parametres.fil ?? "")
+    ? (parametres.fil as Fil)
+    : "club";
 
   let espace: EspaceSupporter | null | "pas-a-jour";
+  let shorts: ShortSupporter[] | "pas-a-jour" = [];
   try {
     espace = await lireEspaceSupporter(clubId);
+    if (espace !== null && espace !== "pas-a-jour" && onglet === "actus" && fil === "shorts") {
+      shorts = await lireShortsSupporter(clubId);
+    }
   } catch (souci) {
     return (
       <CadreEcran>
@@ -143,11 +160,9 @@ export default async function PageEspaceSupporter({
           espace={espace}
           aujourdhui={aujourdhui}
           base={base}
-          fil={
-            (FILS as readonly string[]).includes(parametres.fil ?? "")
-              ? (parametres.fil as Fil)
-              : "club"
-          }
+          fil={fil}
+          shorts={shorts}
+          demande={parametres.short}
         />
       ) : null}
       {onglet === "resultats" ? (
@@ -227,21 +242,32 @@ const ICONES_ACTU: Record<ActuClub["genre"], LucideIcon> = {
   classement: Trophy,
 };
 
+const LIBELLES_FILS: Record<Fil, string> = {
+  club: T.filClub,
+  football: T.filFootball,
+  shorts: T.filShorts,
+};
+
 /**
- * L'onglet Actus (D88), en deux parties :
- *   · Actu club : tirée toute seule des matchs et du classement, personne ne l'écrit ;
- *   · Actu football : des liens vers les sites officiels, sans rien recopier.
+ * L'onglet Actus, en trois parties :
+ *   · Actu club (D88) : tirée toute seule des matchs et du classement, personne ne l'écrit ;
+ *   · Actu football (D88) : des liens vers les sites officiels, sans rien recopier ;
+ *   · Shorts (D89) : les vidéos du club, avec J'aime et Partager seulement.
  */
 function Actus({
   espace,
   aujourdhui,
   base,
   fil,
+  shorts,
+  demande,
 }: {
   espace: EspaceSupporter;
   aujourdhui: string;
   base: string;
   fil: Fil;
+  shorts: ShortSupporter[] | "pas-a-jour";
+  demande: string | undefined;
 }) {
   return (
     <>
@@ -258,15 +284,13 @@ function Actus({
             aria-current={cle === fil ? "true" : undefined}
             data-test={`fil-${cle}`}
           >
-            {cle === "club" ? T.filClub : T.filFootball}
+            {LIBELLES_FILS[cle]}
           </Link>
         ))}
       </nav>
-      {fil === "club" ? (
-        <ActuDuClub espace={espace} aujourdhui={aujourdhui} />
-      ) : (
-        <ActuFootball espace={espace} />
-      )}
+      {fil === "club" ? <ActuDuClub espace={espace} aujourdhui={aujourdhui} /> : null}
+      {fil === "football" ? <ActuFootball espace={espace} /> : null}
+      {fil === "shorts" ? <Shorts espace={espace} shorts={shorts} demande={demande} /> : null}
     </>
   );
 }
@@ -303,6 +327,32 @@ function ActuDuClub({ espace, aujourdhui }: { espace: EspaceSupporter; aujourdhu
         })}
       </ul>
     </>
+  );
+}
+
+function Shorts({
+  espace,
+  shorts,
+  demande,
+}: {
+  espace: EspaceSupporter;
+  shorts: ShortSupporter[] | "pas-a-jour";
+  demande: string | undefined;
+}) {
+  if (shorts === "pas-a-jour" || shorts.length === 0) {
+    return (
+      <p className="panneau text-sm text-secondaire" data-test="aucun-short">
+        {T.aucunShort}
+      </p>
+    );
+  }
+  return (
+    <FilShorts
+      shorts={shorts}
+      clubId={espace.club.id}
+      clubNom={espace.club.nom}
+      demande={shortDemande(shorts, demande)}
+    />
   );
 }
 

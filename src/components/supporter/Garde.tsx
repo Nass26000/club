@@ -25,7 +25,14 @@ export function SupporterPasAJour() {
  * on entre. Vaut aussi pour un joueur ou un membre du staff qui veut suivre un
  * club comme supporter.
  */
-export function RejoindreSupporter({ erreur }: { erreur?: string | undefined }) {
+export function RejoindreSupporter({
+  erreur,
+  suite,
+}: {
+  erreur?: string | undefined;
+  /** L'écran où revenir ensuite (un lien partagé vers un Short, D89). */
+  suite?: string | undefined;
+}) {
   return (
     <CadreEcran>
       <EnTeteModule module={T.titre} sousTitre={T.accroche} />
@@ -34,6 +41,7 @@ export function RejoindreSupporter({ erreur }: { erreur?: string | undefined }) 
         <TitrePanneau icone={Megaphone}>{T.rejoindreTitre}</TitrePanneau>
         <p className="mt-2 text-sm text-secondaire">{T.rejoindreTexte}</p>
         <form action={rejoindreEspaceSupporter} className="mt-4 space-y-4">
+          {suite === undefined ? null : <input type="hidden" name="suite" value={suite} />}
           <label className="flex items-start gap-3 text-sm text-texte">
             <input type="checkbox" name="quinzeAns" value="1" required className="mt-1 size-5 accent-accent" data-test="case-quinze-ans" />
             <span>

@@ -63,6 +63,18 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.supporterTropJeune;
     case "COMPTE_MEMBRE":
       return textes.erreurs.compteMembre;
+    case "SHORT_ACCORD_IMAGE":
+      return textes.erreurs.shortAccordImage;
+    case "SHORT_TROP_LONG":
+      return textes.erreurs.shortTropLong;
+    case "SHORT_TROP_LOURD":
+      return textes.erreurs.shortTropLourd;
+    case "SHORT_FORMAT":
+      return textes.erreurs.shortFormat;
+    case "SHORT_FICHIER_ABSENT":
+      return textes.erreurs.shortFichierAbsent;
+    case "SHORT_FICHIER_PRESENT":
+      return textes.erreurs.shortFichierPresent;
     case "TACTIQUE_INVALIDE":
       return textes.erreurs.tactiqueInvalide;
     case "TACTIQUE_NOM_EN_DOUBLE":

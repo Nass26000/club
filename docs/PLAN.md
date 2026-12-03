@@ -9,8 +9,8 @@ Claude met ce fichier à jour à la fin de chaque session.
 > **À lire en premier si tu reprends le projet.** En cours : **D87, l'espace supporter
 > avec son compte**, en trois étapes (étape 1 faite et la 0018 jouée : comptes,
 > interface ; D88 : les actus se font toutes seules, la 0019 est jouée ; étape 2 :
-> Shorts, les vidéos du club ; étape 3 : notifications). La base « dev » attend la 0015
-> (après l'avis HDS). **La V1 n'est pas terminée.** L'application tourne
+> Shorts, les vidéos du club, construite (D89), la 0020 est à jouer ; étape 3 :
+> notifications). La base « dev » attend la 0015 (après l'avis HDS) et la 0020. **La V1 n'est pas terminée.** L'application tourne
 > seulement en local : rien n'est en ligne, rien n'est poussé, aucune recette n'est
 > validée.
 
@@ -34,7 +34,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Espace joueur « XI Évolution » | `/evolution`, `/demo/evolution` (D78) | profil, évaluations, progression (courbes, rangs, points forts), entraînement, statistiques ; maquette avec défis, conseils et recommandations (hors V1) | liste nominative du classement (D63) ; essai par un vrai joueur |
 | XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; journées et tests privés au joueur ; **classement** (D80) par équipe ou club, nommé seulement pour qui l'accepte, les autres anonymes mais classés ; le staff voit le classement, les exercices et le guide ; 0013 et 0014 jouées, droits testés ; **onglet Santé** (D83, D84) : repas et total du jour, kcal estimées par photo (second accord, 8 par jour), historique, poids et courbe avec l'IMC, nombre de pas, au joueur seul après son accord, fermé aux moins de 15 ans, effacé après 12 mois et au départ | l'avis sur l'hébergement (question 27, A.2), **puis** jouer la 0015 ; la clé Anthropic dans `.env.local` ; essai par de vrais joueurs sur leur téléphone |
 | Fiche du club et Classement (D85) | Paramètres, `/classement` | fiche du FCM (affiliation, ligue, district, siège, couleurs, e-mail officiel), stades, bureau (noms et rôles seulement) ; compétition d'un match ; classement de la poule de chaque équipe, visible de tout le club, mis à jour à la main par le responsable ; données réelles du FCM relevées le 3 déc. (50 matchs, deux classements) dans `supabase/donnees/fcm-2026-2027.sql` | **jouer la 0016, taper 528941 dans la fiche, puis le fichier de données** ; ensuite seulement, les tests de droits `tests/rls/classement.test.ts` et le 2e parcours de `tests/e2e/classement.spec.ts` tournent (sautés avant) ; captures du classement rempli ; l'effectif du FCM à saisir ; essai au club |
-| Espace supporter (D86, D87, D88) | `/supporter/connexion`, `/supporter/choisir`, `/supporter/[club]`, `/supporter/compte` | **compte supporter** (e-mail, mot de passe, 15 ans et plus), jamais membre du club ; sa propre barre (menu ☰ et cercle XI) ; il choisit un club publié par son responsable (Paramètres) et en change : Actus (Actu club calculée depuis les matchs et le classement, Actu football en liens officiels), dernier et prochain match, résultats, calendrier, classement, fiche publique, effectif public ; nom d'un joueur seulement avec son accord (XI Évolution → Profil), jamais avant 15 ans ; supprimer son compte ; personne n'écrit d'actu (D88) | 0018 et 0019 jouées (droits 15/15 et parcours 2/2 verts sur la base après la 0019) ; Shorts à préciser avec Nassim ; étape 2 (vidéos du club, 0020) ; étape 3 (notifications : cloche, puis push après accord sur les clés VAPID) ; renommer le club (« CLUB DÉMO »), publier dans Paramètres ; essai par des supporters |
+| Espace supporter (D86 à D89) | `/supporter/connexion`, `/supporter/choisir`, `/supporter/[club]`, `/supporter/compte` | **compte supporter** (e-mail, mot de passe, 15 ans et plus), jamais membre du club ; sa propre barre (menu ☰ et cercle XI) ; il choisit un club publié par son responsable (Paramètres) et en change : Actus (Actu club calculée depuis les matchs et le classement, Actu football en liens officiels, Shorts du club avec J'aime et Partager, envoyés par le responsable depuis `/club/shorts`), dernier et prochain match, résultats, calendrier, classement, fiche publique, effectif public ; nom d'un joueur seulement avec son accord (XI Évolution → Profil), jamais avant 15 ans ; supprimer son compte ; personne n'écrit d'actu (D88) | 0018 et 0019 jouées (droits 15/15 et parcours 2/2 verts sur la base après la 0019) ; **jouer la 0020** (Shorts, D89), puis `shorts.test.ts` et le parcours sur la base ; étape 3 (notifications : cloche, puis push après accord sur les clés VAPID) ; renommer le club (« CLUB DÉMO »), publier dans Paramètres ; essai par des supporters |
 | Navigation | menu ☰ (D64), cercle XI (D81) | menu selon le rôle ; cercle XI en bas au centre qui ouvre 5 raccourcis en arc (staff et joueur) ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
 **584 tests (`npm run verify`) et 60 parcours, tous verts** au 1er décembre, après l'audit
@@ -165,8 +165,19 @@ retiré ; migration `0019_actus_automatiques.sql` (écriture fermée, rien détr
 responsable) et parcours `supporter.spec.ts` 2 sur 2. Les vidéos du club (étape 2)
 prendront la migration 0020.
 
+**Les Shorts du club (D89, 4 décembre)** : Nassim : « pour le moment seulement le
+responsable ; sur la vidéo seulement un bouton partager (qui renvoie sur l'application et
+le Short) et le bouton j'aime ». Construit : page `/club/shorts` (responsable seul :
+envoi d'une vidéo de 60 s et 50 Mo au plus, case d'accord des personnes filmées,
+nombre de « j'aime », retrait) ; Actus → Shorts côté supporter (une vidéo par écran,
+J'aime et Partager seulement) ; migration `0020_shorts_du_club.sql` (rejouée deux fois
+en local, droits vérifiés). **Reste : jouer la 0020**, puis lancer sur la base
+`tests/rls/shorts.test.ts` et le parcours `supporter.spec.ts` (qui envoie une vraie
+petite vidéo). Plus tard, si Nassim le veut : les entraîneurs aussi.
+
 ### L'état de la base
 
+**La 0020 (Shorts du club, D89) n'est pas encore jouée.**
 **La 0019 (actus fermées, D88) est jouée** le 3 décembre (tests de droits 15 sur 15
 et parcours 2 sur 2 verts sur la base).
 **La 0018 (compte supporter, D87) est jouée** le 3 décembre (tests de droits 16 sur 16

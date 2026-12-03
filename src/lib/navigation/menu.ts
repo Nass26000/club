@@ -51,6 +51,8 @@ const PARAMETRES: EntreeMenu = {
   libelle: textes.menu.parametres,
   href: "/club/parametres",
 };
+/** Les Shorts du club pour l'espace supporter (D89) : le responsable seul. */
+const SHORTS: EntreeMenu = { cle: "shorts", libelle: textes.menu.shorts, href: "/club/shorts" };
 const CREER_CLUB: EntreeMenu = {
   cle: "creer-club",
   libelle: textes.menu.creerClub,
@@ -165,7 +167,7 @@ export function entreesDuMenu(role: ModeNavigation): EntreeMenu[] {
     return [ACCUEIL, CALENDRIER, CLASSEMENT, ENTRAINEMENT, EVOLUTION, QUETE];
 
   const entrees = [ACCUEIL, ...MODULES_DU_STAFF, LABO];
-  return role === "responsable" ? [...entrees, PARAMETRES] : entrees;
+  return role === "responsable" ? [...entrees, SHORTS, PARAMETRES] : entrees;
 }
 
 /**

@@ -73,6 +73,8 @@ export const textes = {
     supporterClubCourt: "Club",
     supporterChanger: "Changer de club",
     supporterCompte: "Mon compte",
+    // --- Les Shorts du club (D89), pour le responsable
+    shorts: "Shorts du club",
   },
 
   accueil: {
@@ -158,6 +160,13 @@ export const textes = {
       "L'espace supporter est ouvert à partir de 15 ans : coche la case « J'ai 15 ans ou plus » pour continuer.",
     compteMembre:
       "Ce compte est aussi celui d'un membre d'un club (joueur ou staff) : il ne se supprime pas d'ici. Demande au responsable de ton club.",
+    shortAccordImage:
+      "Coche la case : tu dois avoir l'accord des personnes filmées (et de leurs parents pour les mineurs) avant de publier.",
+    shortTropLong: "Ce Short dure plus de 60 secondes : raccourcis-le avant de l'envoyer.",
+    shortTropLourd: "Cette vidéo pèse plus de 50 Mo : raccourcis-la ou baisse sa qualité.",
+    shortFormat: "Ce format de vidéo n'est pas accepté : envoie un fichier MP4, MOV ou WebM.",
+    shortFichierAbsent: "La vidéo n'est pas arrivée jusqu'au club : recommence l'envoi.",
+    shortFichierPresent: "La vidéo n'a pas pu être effacée du stockage : recommence le retrait.",
     exerciceInvalide:
       "Cet exercice ne peut pas être enregistré : vérifiez le titre, le déroulement, la durée (1 à 120 min) et le nombre de joueurs (le minimum ne dépasse pas le maximum).",
     tactiqueInvalide: "Cette tactique ne peut pas être enregistrée : un réglage est manquant ou inconnu.",
@@ -1037,6 +1046,7 @@ export const textes = {
       club_bureau: "le bureau",
       classements: "un classement",
       evenements: "un match ou un entraînement",
+      shorts: "un Short du club",
       autre: "une donnée du club",
     },
     auditAide:
@@ -2344,6 +2354,33 @@ export const textes = {
     annuler: "Annuler",
   },
 
+  // D89 — les Shorts du club, envoyés par le responsable pour l'espace supporter
+  shorts: {
+    titre: "Shorts du club",
+    sousTitre: "Les vidéos de l'espace supporter",
+    aide: "Tes vidéos apparaissent dans l'onglet Actus → Shorts de l'espace supporter, si le club l'a publié. Les supporters peuvent seulement aimer et partager.",
+    envoyerTitre: "Envoyer un Short",
+    regles: "60 secondes au plus, 50 Mo au plus · MP4, MOV ou WebM. Vertical de préférence.",
+    regleLieu:
+      "La vidéo est montrée telle quelle : si ton téléphone y enregistre le lieu de la prise de vue, il part avec. Coupe la localisation de l'appareil photo avant de filmer.",
+    choisirFichier: "Choisir une vidéo",
+    dureeLue: (secondes: string) => `Durée : ${secondes} s`,
+    lectureImpossible: "Impossible de lire cette vidéo sur cet appareil : essaie un autre fichier.",
+    accordImage: "J'ai l'accord des personnes filmées (et de leurs parents pour les mineurs).",
+    envoyer: "Publier le Short",
+    envoiEnCours: "Envoi en cours…",
+    publie: "Ton Short est en ligne.",
+    listeTitre: "Les Shorts du club",
+    aucun: "Aucun Short pour l'instant.",
+    enLigneLe: (date: string) => `En ligne depuis le ${date}`,
+    envoiInacheve: "Envoi inachevé : retire-le et recommence.",
+    nombreJaime: (nombre: number) => `${nombre} j'aime`,
+    retirer: "Retirer",
+    retire: "Le Short est retiré.",
+    pasAJour: "Les Shorts arrivent avec la migration 0020, pas encore jouée.",
+    pasPublie: "L'espace supporter du club n'est pas publié : les supporters ne voient pas encore tes Shorts.",
+  },
+
   supporter: {
     titre: "Espace supporter",
     accroche: "Suis ton club au quotidien : actus, résultats, prochains matchs et classement.",
@@ -2410,6 +2447,18 @@ export const textes = {
     sitesLigue: (nom: string) => `Ligue ${nom}`,
     sitesDistrict: (nom: string) => `District ${nom}`,
     ouvrirSite: "s'ouvre dans un nouvel onglet",
+    // --- Shorts (D89) : les vidéos du club ; deux boutons seulement, J'aime et Partager.
+    filShorts: "Shorts",
+    aucunShort: "Le club n'a pas encore publié de Short.",
+    shortVideo: (numero: number) => `Short ${numero} du club`,
+    jaime: "J'aime",
+    jaimeRetirer: "Je n'aime plus",
+    nombreJaime: (nombre: number) => `${nombre} j'aime`,
+    partager: "Partager",
+    partageTexte: (club: string) => `Un Short de ${club} sur CLUB XI`,
+    lienCopie: "Lien copié",
+    lienNonCopie: "Copie impossible",
+    shortsGerer: "Gérer les Shorts du club",
     onglets: {
       accueil: "Accueil",
       actus: "Actus",
@@ -2474,6 +2523,7 @@ export const textes = {
 
   meta: {
     titreSupporter: "Espace supporter · CLUB XI",
+    titreShorts: "Shorts du club · CLUB XI",
     titreSupporterConnexion: "Connexion · Espace supporter · CLUB XI",
     titreSupporterCompte: "Mon compte · Espace supporter · CLUB XI",
     titreClassement: "Classement · CLUB XI",

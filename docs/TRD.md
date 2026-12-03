@@ -172,3 +172,8 @@ image et marque départ et arrivée ; l'app calcule et garde la vidéo liée à 
   compte et date), dont la durée de conservation est à fixer dans le registre des
   traitements (**à écrire** : il n'existe pas encore dans `docs/`). Un compte membre
   d'un club ne se supprime pas par là.
+- **Shorts du club (D89)** : les vidéos du club, envoyées par le responsable, qui coche
+  l'accord des personnes filmées (et des parents pour les mineurs), daté et journalisé ;
+  stockage privé `shorts-club`, adresses signées d'une heure. Les « j'aime » (table
+  `shorts_jaime` : qui a aimé quel Short) ne sortent jamais qu'en nombre ; ils partent
+  avec le compte du supporter et avec le Short.

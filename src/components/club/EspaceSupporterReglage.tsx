@@ -1,4 +1,5 @@
-import { Megaphone } from "lucide-react";
+import { Clapperboard, Megaphone } from "lucide-react";
+import Link from "next/link";
 
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterHorodatage } from "@/lib/affichage";
@@ -55,6 +56,14 @@ export function EspaceSupporterReglage({
               </a>
             </p>
           )}
+          <Link
+            href="/club/shorts"
+            className="mt-3 flex items-center gap-2 text-sm text-accent underline underline-offset-4"
+            data-test="lien-shorts"
+          >
+            <Clapperboard className="size-4" aria-hidden="true" />
+            {T.shortsGerer}
+          </Link>
           <form action={basculerEspaceSupporter} className="mt-3">
             <input type="hidden" name="publie" value={publieLe === null ? "1" : "0"} />
             <button

@@ -30,8 +30,14 @@ describe("le menu selon le rôle actif", () => {
     expect(cles("entraineur")).toEqual(DU_STAFF);
   });
 
-  it("ajoute les réglages du club au responsable", () => {
-    expect(cles("responsable")).toEqual([...DU_STAFF, "parametres"]);
+  it("ajoute les Shorts et les réglages du club au responsable (D89)", () => {
+    expect(cles("responsable")).toEqual([...DU_STAFF, "shorts", "parametres"]);
+  });
+
+  it("ne donne les Shorts du club qu'au responsable (D89)", () => {
+    for (const role of ["entraineur", "joueur", "supporter", null, "inconnu"] as const) {
+      expect(cles(role)).not.toContain("shorts");
+    }
   });
 
   it("montre au joueur l'accueil, le calendrier, le classement, ses entraînements, son espace et sa quête", () => {
