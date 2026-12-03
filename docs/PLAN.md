@@ -132,7 +132,7 @@ du FCM, page provisoire supprimée.
 ### L'état de la base
 
 **La 0017 (espace supporter, D86) est à jouer après la 0016** (rejouée en entier sur un
-Postgres local avec un harnais de droits le 3 décembre). **La 0016 (fiche du club et Classement, D85) est à jouer, suivie du fichier
+Postgres local avec un harnais de droits le 3 décembre). **La 0016 (fiche du club et Classement, D85) est jouée (3 décembre, tests de droits verts sur la base) ; reste le fichier
 `supabase/donnees/fcm-2026-2027.sql`** (rejouée en entier sur un Postgres local avec un
 harnais de droits le 3 décembre). **La 0015 (onglet Santé, D83, D84) attend l'avis sur l'hébergement (question 27, A.2), puis d'être jouée** (et, ce jour-là, vérifier la tâche de nuit : `docs/APPLIQUER-UNE-MIGRATION.md`). Les quatorze premières sont jouées. La 0014 (classement de XI Quête, D80) l'a été le
 3 décembre, après avoir été rejouée en entier sur un Postgres local avec un harnais de
@@ -308,7 +308,13 @@ quelques minutes. Les derniers parcours échouent alors avec « Trop de tentativ
 l'écran (voir `test-results/`) : attendre sept minutes ou plus et rejouer seulement
 ceux-là. Ne pas la lancer juste après `npm run verify`.
 
-### Trois pièges déjà payés, à ne pas repayer
+### Quatre pièges déjà payés, à ne pas repayer
+
+- **Copier un fichier dans le presse-papier de Nassim : toujours
+  `LANG=en_US.UTF-8 pbcopy < fichier`.** Sans `LANG`, le terminal de Claude abîme les
+  accents (« é » devient « √© »). Payé le 3 décembre : les descriptions de tables de la
+  0016 sont passées abîmées (sans effet sur les droits), et le fichier des données du FCM
+  aussi (refusé avant d'écrire). Vérifier avec `LANG=en_US.UTF-8 pbpaste | head`.
 
 - **Une écriture refusée par la RLS ne lève rien** : elle touche zéro ligne. Le dépôt
   traite ça comme un refus (D60) ; ne jamais annoncer « enregistré » sans vérifier.

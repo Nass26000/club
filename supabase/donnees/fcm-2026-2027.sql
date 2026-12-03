@@ -11,10 +11,12 @@
 --
 -- AVANT de le jouer : dans l'application, Paramètres → Fiche du club, tape le
 -- numéro d'affiliation 528941 et enregistre. Le fichier ne vise QUE le club qui
--- porte ce numéro ET dont le nom contient « Montélimar » (ou « Montelimar »),
--- avec une équipe « Seniors R3 » et une équipe « Réserve ». Sinon, il s'arrête
--- avec un message qui dit quoi faire, et n'écrit RIEN. (Le nom seul ne suffit
--- pas : n'importe quel compte peut créer un club et l'appeler « Montélimar ».)
+-- porte ce numéro, s'il est le seul à le porter, avec une équipe « Seniors R3 »
+-- et une équipe « Réserve ». Sinon, il s'arrête avec un message qui dit quoi
+-- faire, et n'écrit RIEN. (Le nom seul ne suffirait pas : n'importe quel compte
+-- peut appeler son club « Montélimar ». Le nom n'est plus exigé depuis le
+-- 3 décembre : le club de Nassim portait 528941 sous un autre nom ; le bilan
+-- final l'affiche, pour vérifier que c'est le bon.)
 --
 -- Rejouable sans rien écraser : la fiche n'est remplie que là où elle est vide ;
 -- les stades et le bureau ne sont ajoutés que s'il n'y en a aucun ; un match
@@ -38,9 +40,6 @@ begin
     raise exception 'Plusieurs clubs (%) portent le numéro d''affiliation 528941. Il en faut un seul : préviens Claude, rien n''a été écrit.', v_nombre;
   end if;
   select id into v_club from public.clubs where numero_affiliation = '528941';
-  if not exists (select 1 from public.clubs where id = v_club and nom ilike '%mont_limar%') then
-    raise exception 'Le club qui porte le numéro 528941 n''a pas « Montélimar » dans son nom. Vérifie que c''est bien le tien (Paramètres), renomme-le si besoin, puis rejoue ce fichier.';
-  end if;
 
   -- --- Les deux équipes (celle de la saison active si plusieurs) ------
   select e.id into v_r3

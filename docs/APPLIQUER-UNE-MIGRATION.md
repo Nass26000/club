@@ -81,10 +81,10 @@ Les parcours du palier doivent passer aussi.
 | `0013_quete.sql` | XI Quête (D79) : profil de départ, tests d'entrée, journées validées ou repos, **privés au joueur seul** ; ne dépend que de 0001 et 0002 ; son retour en arrière efface ce que les joueurs ont enregistré | **oui**, 2 déc. 2026 (rejouée d'abord en entier sur un Postgres local) |
 | `0014_quete_classement.sql` | XI Quête, le classement (D80) : le choix d'apparaître nommé, la fonction du classement, l'XP des 100 exercices, la photo lisible par le club pour qui a accepté | **oui**, 3 déc. 2026 (rejouée d'abord en entier sur un Postgres local) |
 | `0015_sante.sql` | XI Quête, l'onglet Santé (D83, D84) : l'accord du joueur, ses repas (kcal, jamais la photo), son poids, ses pas, **privés au joueur seul** ; fermé aux moins de 15 ans ; effacé après 12 mois (tâche de nuit pg_cron) et au départ du club ; accord photo et plafond de 8 estimations par jour ; suppose 0003, 0010 et 0013 ; son retour en arrière efface ce que les joueurs ont enregistré | **non — à NE PAS jouer avant l'avis demandé sur l'hébergement** (question 27, A.2 ; rejouée en entier sur un Postgres local le 3 déc., droits vérifiés) |
-| `0016_club_fff.sql` | La fiche du club (affiliation, ligue, district, siège, couleurs, e-mail officiel), ses stades, son bureau (noms et rôles seulement), la compétition d'un match, le classement de la poule de chaque équipe (D85) ; lecture : membres du club ; écriture : responsable ; **puis joue le fichier de données `supabase/donnees/fcm-2026-2027.sql`** | **non — à jouer** (rejouée en entier sur un Postgres local le 3 déc., droits vérifiés) |
+| `0016_club_fff.sql` | La fiche du club (affiliation, ligue, district, siège, couleurs, e-mail officiel), ses stades, son bureau (noms et rôles seulement), la compétition d'un match, le classement de la poule de chaque équipe (D85) ; lecture : membres du club ; écriture : responsable ; **puis joue le fichier de données `supabase/donnees/fcm-2026-2027.sql`** | **jouée le 3 déc.** (tests de droits `classement.test.ts` verts sur la base, 7 sur 7) ; **le fichier de données reste à jouer** |
 | `0017_espace_supporter.sql` | L'espace supporter, lisible sans compte si le club le publie (D86) : deux colonnes (date de publication du club, accord du joueur pour son nom) et des fonctions de lecture ; aucune table ouverte sans compte. **À jouer après la 0016**, dont elle lit les tables | **non — à jouer** (rejouée en entier sur un Postgres local le 3 déc., droits vérifiés) |
 
-**Toutes les migrations sont jouées, sauf la 0015, la 0016 et la 0017.** (La 0012 a été jouée avant la 0011, sans conséquence : elle n'en dépend pas.)
+**Toutes les migrations sont jouées, sauf la 0015 et la 0017.** (La 0012 a été jouée avant la 0011, sans conséquence : elle n'en dépend pas.)
 
 **Le jour où tu joues la 0015**, une vérification de plus : dans l'éditeur SQL de
 Supabase, lance `select jobname, schedule from cron.job;`. Tu dois voir la ligne
@@ -94,6 +94,9 @@ jouant la migration), active l'extension **pg_cron** (Database → Extensions), 
 `select cron.schedule('sante-menage', '17 3 * * *', 'select public.sante_menage()');`.
 Pour l'estimation des kcal par photo, ajoute aussi ta clé dans `.env.local` (et dans
 Vercel le jour de la mise en ligne) : `ANTHROPIC_API_KEY=…`.
+
+**Pour copier un fichier, Claude utilise toujours `LANG=en_US.UTF-8 pbcopy`** : sans
+cela, les accents arrivent abîmés (« √© ») dans Supabase.
 
 **Le jour où tu joues la 0016** : ouvre d'abord l'application, Paramètres → Fiche du
 club, tape le numéro d'affiliation **528941** et enregistre. Puis joue, de la même façon
@@ -105,9 +108,9 @@ pbcopy < supabase/donnees/fcm-2026-2027.sql
 
 Tu dois voir, sous l'éditeur (« Results »), une ligne : ton club, **5** stades, **7**
 lignes de bureau, **50** matchs (plus ceux que tu avais déjà créés), **2** classements.
-Il vise **le** club qui porte le numéro 528941 et dont le nom contient « Montélimar »,
-avec une équipe « Seniors R3 » et une équipe « Réserve » (le nom seul ne suffit pas :
-n'importe quel compte peut appeler son club « Montélimar »). S'il ne le trouve pas, il
+Il vise **le** club qui porte le numéro 528941 (s'il est le seul à le porter), avec une
+équipe « Seniors R3 » et une équipe « Réserve » ; la première colonne du bilan montre son
+nom, pour vérifier que c'est bien le tien. S'il ne le trouve pas, il
 s'arrête sans rien écrire et te dit quoi faire. Tu peux le rejouer sans rien écraser :
 il ne remplit que les cases vides de la fiche, n'ajoute les stades et le bureau que s'il
 n'y en a aucun, ne crée aucun match en double, et garde un classement que tu as déjà mis

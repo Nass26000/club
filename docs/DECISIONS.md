@@ -1289,9 +1289,12 @@ G, réserve (Senior 2) en District 3 poule C. Cela répond à la question 12.
 - **Construit** : migration `0016_club_fff.sql` (non destructive : des colonnes, quatre
   tables, une fonction `enregistrer_classement` qui tourne avec les droits de l'appelant)
   et fichier de données `supabase/donnees/fcm-2026-2027.sql`, rejouable sans doublon, qui
-  vise le club par son numéro d'affiliation 528941 (à taper d'abord dans Paramètres) et
-  son nom « Montélimar », s'arrête avec un message clair sinon, et n'écrase rien de ce
-  qui a été saisi (relecture de sécurité : le nom seul ne suffisait pas).
+  vise le club par son numéro d'affiliation 528941 (à taper d'abord dans Paramètres,
+  un seul club doit le porter), s'arrête avec un message clair sinon, et n'écrase rien
+  de ce qui a été saisi (relecture de sécurité : le nom seul ne suffisait pas). Le
+  3 décembre, le fichier exigeait aussi « Montélimar » dans le nom et a refusé le club
+  de Nassim, qui porte 528941 sous un autre nom : ce contrôle est retiré, le numéro
+  saisi par le responsable suffit, et le bilan affiche le nom du club visé.
 
 Ce que ça coûte : un écran et une migration de plus, et une saisie à la main après chaque
 journée tant que la FFF ne donne pas d'accès officiel aux données (une demande à la Ligue
