@@ -4,17 +4,19 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  actusDuClub,
   aQuinzeAns,
   aVenir,
   buteursDuMatch,
   extraitAutourDuClub,
   issue,
+  liensFootball,
   lireIdentifiantClub,
   regrouperClassements,
   resultats,
   type LigneClassementPublic,
 } from "@/lib/supporter/calculs";
-import type { MatchPublic } from "@/lib/supporter/types";
+import type { ClassementPublic, EspaceSupporter, MatchPublic } from "@/lib/supporter/types";
 
 /**
  * L'espace supporter (D86) : les calculs sans base, et les garde-fous écrits
@@ -134,6 +136,202 @@ describe("le classement vu par un supporter", () => {
     expect(extraitAutourDuClub(lignes).map((l) => l.place)).toEqual([1, 2, 3, 4, 5]);
     const enBas = regrouperClassements(Array.from({ length: 12 }, (_, i) => ligne("r3", i + 1, i === 11)))[0]!.lignes;
     expect(extraitAutourDuClub(enBas).map((l) => l.place)).toEqual([8, 9, 10, 11, 12]);
+  });
+});
+
+/** D88 : l'Actu club se fait toute seule, à partir des matchs et du classement. */
+describe("l'Actu club, tirée des données du club", () => {
+  function espace(
+    matchs: MatchPublic[],
+    autres: Partial<EspaceSupporter> = {}
+  ): EspaceSupporter {
+    return {
+      club: {
+        id: "c",
+        nom: "FC Essai",
+        ville: "",
+        ligue: null,
+        district: null,
+        couleurs: null,
+        nombreEquipes: null,
+        stades: [],
+      },
+      matchs,
+      buteurs: [],
+      classements: [],
+      joueurs: [],
+      ...autres,
+    };
+  }
+  const classement: ClassementPublic = {
+    equipeId: "e1",
+    equipe: "Seniors R3",
+    competition: "Régional 3 · Poule G",
+    journee: 9,
+    arreteLe: "2026-11-30",
+    lignes: [
+      {
+        place: 1,
+        equipe: "Autre",
+        estNous: false,
+        points: 23,
+        joues: 9,
+        gagnes: 7,
+        nuls: 2,
+        perdus: 0,
+        butsPour: 20,
+        butsContre: 5,
+      },
+      {
+        place: 2,
+        equipe: "FC Essai",
+        estNous: true,
+        points: 21,
+        joues: 9,
+        gagnes: 6,
+        nuls: 3,
+        perdus: 0,
+        butsPour: 24,
+        butsContre: 9,
+      },
+    ],
+  };
+
+  it("sans match ni classement : aucune actu", () => {
+    expect(actusDuClub(espace([]), "2026-12-03")).toEqual([]);
+  });
+
+  it("met d'abord les matchs des 14 prochains jours, puis le reste du plus récent au plus ancien", () => {
+    const actus = actusDuClub(
+      espace(
+        [
+          match("v", "2026-11-08", { scorePour: 3, scoreContre: 0 }),
+          match("n", "2026-11-29", { scorePour: 1, scoreContre: 1, adversaire: null }),
+          match("d", "2026-11-22", { scorePour: 0, scoreContre: 2 }),
+          match("p1", "2026-12-13", { heure: null, domicile: false }),
+          match("p0", "2026-12-06"),
+          match("loin", "2026-12-25"),
+          match("x", "2026-11-25", { annule: true }),
+        ],
+        { classements: [classement] }
+      ),
+      "2026-12-03"
+    );
+    expect(actus.map((a) => a.cle)).toEqual([
+      "prochain-p0",
+      "prochain-p1",
+      "classement-e1",
+      "resultat-n",
+      "annule-x",
+      "resultat-d",
+      "resultat-v",
+    ]);
+    const parCle = new Map(actus.map((a) => [a.cle, a]));
+    expect(parCle.get("resultat-v")?.titre).toBe("Victoire 3-0 contre Adversaire");
+    expect(parCle.get("resultat-n")?.titre).toBe("Nul 1-1");
+    expect(parCle.get("resultat-d")?.titre).toBe("Défaite 0-2 contre Adversaire");
+    expect(parCle.get("resultat-d")?.detail).toBe("Aucun but marqué");
+    // Score saisi, mais aucune feuille de match : rien sur les buteurs.
+    expect(parCle.get("resultat-v")?.detail).toBeNull();
+    expect(parCle.get("annule-x")?.titre).toBe("Match annulé contre Adversaire");
+    expect(parCle.get("prochain-p0")?.detail).toBe("6 décembre 2026 · 18:00 · à domicile");
+    expect(parCle.get("prochain-p1")?.detail).toBe("13 décembre 2026 · à l'extérieur");
+  });
+
+  it("reprend la place saisie depuis la FFF, jamais un rang calculé", () => {
+    const [actu] = actusDuClub(espace([], { classements: [classement] }), "2026-12-03");
+    expect(actu?.titre).toBe("2e de la poule après la 9e journée");
+    expect(actu?.detail).toBe("21 points · relevé le 30 novembre 2026");
+    expect(actu?.equipe).toBe("Seniors R3");
+  });
+
+  it("ne nomme que les buteurs qui l'ont accepté (les autres arrivent déjà sans nom)", () => {
+    const [actu] = actusDuClub(
+      espace([match("m", "2026-11-29", { scorePour: 3, scoreContre: 1 })], {
+        buteurs: [
+          { matchId: "m", nom: "Karim Adulte", buts: 2 },
+          { matchId: "m", nom: null, buts: 1 },
+        ],
+      }),
+      "2026-12-03"
+    );
+    expect(actu?.detail).toBe("Karim Adulte (2), 1 autre but");
+    const [anonymes] = actusDuClub(
+      espace([match("m", "2026-11-29", { scorePour: 2, scoreContre: 1 })], {
+        buteurs: [{ matchId: "m", nom: null, buts: 2 }],
+      }),
+      "2026-12-03"
+    );
+    expect(anonymes?.detail).toBe("2 buts");
+  });
+
+  it("ne raconte que les 10 derniers résultats", () => {
+    const matchs = Array.from({ length: 12 }, (_, i) =>
+      match(`m${i}`, `2026-10-${String(i + 10).padStart(2, "0")}`, {
+        scorePour: 1,
+        scoreContre: 0,
+      })
+    );
+    expect(actusDuClub(espace(matchs), "2026-12-03")).toHaveLength(10);
+  });
+});
+
+describe("l'Actu football : des liens officiels, sans rien recopier", () => {
+  it("donne toujours la FFF, puis la ligue et le district s'ils sont connus", () => {
+    expect(liensFootball({ ligue: null, district: null }).map((l) => l.url)).toEqual([
+      "https://www.fff.fr/",
+    ]);
+    expect(
+      liensFootball({ ligue: "Auvergne-Rhône-Alpes", district: "Drôme-Ardèche" }).map(
+        (l) => l.libelle
+      )
+    ).toEqual([
+      "Fédération française de football",
+      "Ligue Auvergne-Rhône-Alpes",
+      "District Drôme-Ardèche",
+    ]);
+  });
+
+  it("ne devine pas l'adresse d'une ligue ou d'un district inconnus", () => {
+    expect(
+      liensFootball({ ligue: "Bretagne", district: "Finistère" }).map((l) => l.cle)
+    ).toEqual(["fff"]);
+    // Un nom piégé, saisi dans la fiche du club, ne trouve rien non plus.
+    for (const piege of ["constructor", "__proto__", "toString", "hasOwnProperty"]) {
+      expect(liensFootball({ ligue: piege, district: piege }).map((l) => l.cle)).toEqual([
+        "fff",
+      ]);
+    }
+  });
+
+  it("ne mène qu'à des sites officiels de la FFF, en https", () => {
+    for (const lien of liensFootball({
+      ligue: "Auvergne-Rhône-Alpes",
+      district: "Drôme-Ardèche",
+    })) {
+      expect(lien.url).toMatch(/^https:\/\/([a-z-]+\.)?fff\.fr\/$/u);
+    }
+  });
+});
+
+describe("la migration 0019 (actus fermées : garde-fous écrits)", () => {
+  const sql = readFileSync(
+    join(process.cwd(), "supabase/migrations/0019_actus_automatiques.sql"),
+    "utf8"
+  );
+  const code = sql.replace(/^--.*$/gmu, "");
+  it("ne donne aucun droit, et ferme l'écriture et la lecture des actus écrites", () => {
+    expect(code).not.toMatch(/\bgrant\b/iu);
+    expect(code).toMatch(
+      /revoke insert, update, delete on table public\.actualites from public, anon, authenticated;/u
+    );
+    expect(code).toMatch(
+      /revoke execute on function public\.supporter_actualites\(uuid\) from public, anon, authenticated;/u
+    );
+  });
+  it("ne détruit aucune donnée : seulement des droits et les règles d'écriture", () => {
+    expect(code).not.toMatch(/\bdrop (table|function|column)\b|\bdelete from\b|\btruncate\b/iu);
+    expect(code).not.toMatch(/drop policy if exists "actualites : lecture des membres"/u);
   });
 });
 

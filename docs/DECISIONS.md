@@ -1392,7 +1392,7 @@ Spec : `docs/specs/espace-supporter.md`.
   (donc la case 15 ans) : un compte quelconque ne lit rien, le jeton d'un compte effacé
   non plus. Une session « anonyme » de Supabase est refusée ; si le compte est relié à
   une fiche joueur de moins de 15 ans, la base refuse malgré la case cochée.
-- **Les actus** : écrites, publiées et archivées par le responsable et les entraîneurs
+- ~~**Les actus** : écrites, publiées et archivées par le responsable et les entraîneurs
   (module « Actus du club », `/club/actus`) ; la base refuse les adresses e-mail et les
   numéros de téléphone écrits de façon courante (une forme déguisée, « prenom [at]
   club.fr », passerait : le rappel à l'écran compte autant) ; un nom de joueur seulement
@@ -1400,7 +1400,7 @@ Spec : `docs/specs/espace-supporter.md`.
   du club ne voient que les actus publiées, le staff voit aussi brouillons et archives ;
   lues par les supporters seulement si le club est publié. **À confirmer par Nassim** :
   un entraîneur, même limité à une équipe, peut modifier ou supprimer toutes les actus
-  du club (celles du responsable aussi).
+  du club (celles du responsable aussi).~~ (remplacé par D88 : personne n'écrit d'actu, elles se font toutes seules.)
 - **Supprimer son compte** : depuis « Mon compte », pour un compte qui n'est que
   supporter. Un membre d'un club (adhésion, même terminée, fiche joueur, ou exercices
   créés pour un club) ne peut pas l'effacer par là. La suppression est journalisée (une
@@ -1413,7 +1413,7 @@ Spec : `docs/specs/espace-supporter.md`.
   résultats en temps réel.
 - **En trois étapes, un commit chacune** :
   1. comptes, interface supporter, actus : migration `0018_supporter_compte.sql` ;
-  2. vidéos du club : migration 0019, stockage privé, case d'accord au droit à l'image ;
+  2. vidéos du club : migration 0020 (la 0019 est prise par D88), stockage privé, case d'accord au droit à l'image ;
   3. notifications : d'abord une cloche dans l'application, calculée à la volée ; le
      push sur téléphone seulement après l'accord de Nassim sur les clés VAPID.
 - **Construit à l'étape 1** :
@@ -1431,7 +1431,43 @@ Spec : `docs/specs/espace-supporter.md`.
     partagé vers l'espace d'un club revient à ce club après la connexion ;
   - le menu ☰ garde un onglet par ligne (Mon club, Actus, Résultats, Matchs,
     Classement, Le club), plus Changer de club et Mon compte ;
-  - le staff peut aussi **supprimer** une actu (une erreur, un doublon), en plus de
-    l'archiver ; la suppression est journalisée.
+  - ~~le staff peut aussi **supprimer** une actu (une erreur, un doublon), en plus de
+    l'archiver ; la suppression est journalisée.~~ (D88 : le module est retiré.)
 - **Limite connue** : la case « 15 ans » est déclarative, comme sur les réseaux sociaux ;
   on ne demande pas de pièce d'identité.
+
+**D88 · 3 déc. 2026 · Les actus du supporter se font toutes seules : Actu club, Actu
+football.** Remplace « les actus écrites par le staff » de D87 ; le reste de D87 tient
+(compte, 15 ans, interface supporter). Demande de Nassim, après avoir vu le module
+« Actus du club » : « je ne veux pas une interface où on crée une actu ; mets plutôt
+qu'il ait accès aux actus comme onglet : actu club, actu football et les shorts », puis
+« l'accès aux informations du club se fera tout seul ».
+
+- **Le coût, dit en deux phrases** : on retire un module tout juste construit, et une
+  petite migration (0019) ferme l'écriture des actus dans la base, sans rien détruire.
+  « Actu football » ne montre que des liens, pas les titres eux-mêmes, tant que la FFF
+  ne donne pas d'accès officiel.
+- **Actu club** : personne ne l'écrit. Elle est calculée à la volée (rien n'est stocké) à
+  partir des données que l'espace supporter lit déjà :
+  - les matchs des 14 prochains jours ;
+  - les 10 derniers résultats (« Victoire 3-0 contre X »), avec les buteurs nommés
+    seulement s'ils l'ont accepté (D86) ;
+  - les matchs annulés du dernier mois ;
+  - la place de chaque équipe dans sa poule, recopiée de la FFF (D85), jamais un rang
+    calculé.
+- **Actu football** : Nassim a choisi les sources officielles (FFF, Ligue, District). Le
+  3 décembre, les trois sites répondent « accès interdit » (403) à toute lecture
+  automatique ; on ne contourne pas ce blocage. On affiche donc des **liens** vers leurs
+  sites, sans texte recopié ni logo : la FFF toujours, la Ligue et le District seulement
+  quand la fiche du club en nomme un que l'on connaît (Auvergne-Rhône-Alpes,
+  Drôme-Ardèche). Les adresses sont écrites dans le code, jamais tirées d'une saisie. Si
+  la Ligue ouvre un jour un accès officiel, on pourra afficher les titres.
+- **Shorts** : à l'étape 2 de D87 (vidéos du club). La réponse de Nassim sur qui envoie
+  les vidéos est « autre chose » : à préciser avec lui avant de commencer.
+- **Base** : migration `0019_actus_automatiques.sql`. Elle retire l'écriture dans
+  `actualites` à tout le monde, la lecture `supporter_actualites` et les trois règles
+  d'écriture devenues sans usage (pour qu'un droit rendu par erreur ne rouvre rien). La
+  table, ses lignes (des actus d'essai), sa règle de lecture et la fonction restent.
+  Retour en arrière écrit en tête. Relue par `revue-securite` : un nom de ligue piégé
+  (« constructor ») faisait planter l'onglet, corrigé et testé.
+- **Retiré** : le module staff `/club/actus` (page, code, textes, ligne du menu).

@@ -63,10 +63,6 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.supporterTropJeune;
     case "COMPTE_MEMBRE":
       return textes.erreurs.compteMembre;
-    case "ACTU_INVALIDE":
-      return textes.erreurs.actuInvalide;
-    case "ACTU_COORDONNEES":
-      return textes.erreurs.actuCoordonnees;
     case "TACTIQUE_INVALIDE":
       return textes.erreurs.tactiqueInvalide;
     case "TACTIQUE_NOM_EN_DOUBLE":

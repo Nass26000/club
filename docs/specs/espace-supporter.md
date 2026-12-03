@@ -1,9 +1,10 @@
-# Espace supporter (D86, D87)
+# Espace supporter (D86, D87, D88)
 
 Demandes de Nassim du 3 décembre 2026, avec une maquette. Décisions : `docs/DECISIONS.md`,
-D86 (contenu, accord des joueurs) et D87 (compte obligatoire, interface à lui, actus,
-vidéos, notifications). Migrations : `0017_espace_supporter.sql` (après la 0016), puis
-`0018_supporter_compte.sql`.
+D86 (contenu, accord des joueurs), D87 (compte obligatoire, interface à lui, vidéos,
+notifications) et D88 (actus qui se font toutes seules). Migrations :
+`0017_espace_supporter.sql` (après la 0016), `0018_supporter_compte.sql`, puis
+`0019_actus_automatiques.sql`.
 
 ## Le compte supporter (D87)
 
@@ -39,27 +40,32 @@ En haut, la carte « Mon club » avec « Changer ». Puis les onglets :
 
 | Onglet | Contenu |
 |---|---|
-| Accueil | dernière actu, dernier match (score, buteurs), prochain match (date, heure, compétition, lieu), le classement autour du club |
-| Actus | les actualités publiées par le club, de la plus récente à la plus ancienne (50 au plus) |
+| Accueil | dernier match (score, buteurs), prochain match (date, heure, compétition, lieu), le classement autour du club |
+| Actus | deux parties : **Actu club** et **Actu football** (voir plus bas) ; Shorts viendra avec les vidéos du club |
 | Résultats | les matchs joués, du plus récent au plus ancien |
 | Calendrier | les matchs à venir |
 | Classement | la poule de chaque équipe (une puce par équipe), recopiée de la FFF par le club |
 | Club | ville, ligue, district, couleurs, équipes engagées, stades ; l'effectif public |
 
-À venir (D87) : l'onglet **Vidéos** du club (étape 2) et les **notifications** de match
+À venir (D87) : les **Shorts** du club dans Actus (étape 2) et les **notifications** de match
 (étape 3 : une cloche dans l'application, puis le push sur téléphone après accord de
 Nassim sur les clés).
 
-## Les actus du club (D87)
+## Les actus (D88)
 
-- Écrites par le responsable et les entraîneurs dans le module **Actus du club**
-  (`/club/actus`) : titre (120 caractères), texte (2 000), publiée tout de suite ou gardée
-  en brouillon ; publier, archiver, supprimer.
-- La base refuse une adresse e-mail ou un numéro de téléphone dans une actu.
-- Un nom de joueur seulement avec son accord, jamais avant 15 ans : rappelé sous le champ.
-- Journalisées (création, modification, suppression).
-- Les joueurs du club les lisent dans ce module sans pouvoir les écrire.
-- Les supporters ne voient que les actus publiées et non archivées, d'un club publié.
+Personne n'écrit d'actu : il n'y a plus de module pour ça.
+
+- **Actu club** : calculée à la volée à partir de ce que l'espace lit déjà (rien n'est
+  stocké) :
+  - d'abord les matchs des 14 prochains jours (date, heure, domicile ou extérieur) ;
+  - puis, du plus récent au plus ancien : les 10 derniers résultats (« Victoire 3-0
+    contre X », buteurs nommés seulement s'ils l'ont accepté), les matchs annulés du
+    dernier mois, la place de chaque équipe dans sa poule (recopiée de la FFF, avec la
+    journée et la date du relevé).
+- **Actu football** : des liens vers les sites officiels, qui s'ouvrent dans un nouvel
+  onglet ; rien n'est recopié, aucun logo. La FFF toujours ; la Ligue et le District
+  quand la fiche du club en nomme un que l'on connaît. Les sites de la FFF refusent la
+  lecture automatique (vérifié le 3 décembre 2026) : on ne la contourne pas.
 
 ## Ce qu'on n'y trouve pas, exprès
 
@@ -74,9 +80,8 @@ Nassim sur les clés).
 
 | Qui | Ce qu'il peut faire |
 |---|---|
-| Responsable | publier ou retirer l'espace (Paramètres → Espace supporter), **seulement si le club a son numéro d'affiliation** (contre les faux clubs) ; écrire les actus |
-| Entraîneur | écrire les actus |
-| Joueur, 15 ans et plus, membre du club | accepter ou retirer que son nom apparaisse dans **ce** club (XI Évolution → Profil) ; lire les actus |
+| Responsable | publier ou retirer l'espace (Paramètres → Espace supporter), **seulement si le club a son numéro d'affiliation** (contre les faux clubs) |
+| Joueur, 15 ans et plus, membre du club | accepter ou retirer que son nom apparaisse dans **ce** club (XI Évolution → Profil) |
 | Joueur de moins de 15 ans | rien : son nom n'apparaît jamais |
 | Staff | voit l'accord du joueur sur sa fiche, sans pouvoir le changer |
 | Supporter (compte, 15 ans et plus) | suivre un club publié, lire son espace, supprimer son compte ; rien d'un club non publié, aucune table d'un club |
@@ -104,9 +109,10 @@ buts ») sans dire qui.
    introuvable aussitôt.
 5. Un joueur, un entraîneur, un autre club, un supporter ne peuvent pas publier ; un club
    sans numéro d'affiliation non plus.
-6. Le responsable et les entraîneurs écrivent une actu ; un joueur, un supporter, un autre
-   club ne peuvent pas ; une actu avec un e-mail ou un téléphone est refusée.
-7. Le supporter lit les actus publiées ; ni un brouillon ni une actu archivée.
+6. Personne n'écrit d'actu, pas même le responsable (0019).
+7. Actu club : les prochains matchs, les résultats, les matchs annulés et la place au
+   classement apparaissent tout seuls ; un buteur sans accord n'y est pas nommé.
+   Actu football : des liens vers la FFF (et la Ligue, le District connus), rien de recopié.
 8. Un joueur adulte accepte : son nom apparaît dans l'effectif et parmi les buteurs ; il
    retire : il disparaît aussitôt.
 9. Un joueur de moins de 15 ans ne peut pas accepter, et n'apparaît jamais.

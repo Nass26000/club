@@ -69,14 +69,10 @@ const STATISTIQUES: EntreeMenu = {
   href: "/statistiques",
 };
 
-/** Les actus du club, écrites par le staff, lues par les supporters (D87). */
-const ACTUS: EntreeMenu = { cle: "actus", libelle: textes.menu.actus, href: "/club/actus" };
-
 const MODULES_DU_STAFF: readonly EntreeMenu[] = [
   EFFECTIF,
   CALENDRIER,
   CLASSEMENT,
-  ACTUS,
   ENTRAINEMENT,
   {
     cle: "evaluations",

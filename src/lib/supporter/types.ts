@@ -51,8 +51,22 @@ export type JoueurPublic = { equipeId: string; equipe: string; prenom: string; n
 /** Une équipe du club et le classement de sa poule. */
 export type ClassementPublic = Classement & { equipe: string };
 
-/** Une actu publiée du club, telle que les supporters la lisent (D87). */
-export type ActuPublique = { id: string; titre: string; texte: string; publieLe: string };
+/**
+ * Une « Actu club » (D88) : personne ne l'écrit, elle est tirée à la volée des
+ * matchs et du classement du club. Rien n'est stocké.
+ */
+export type ActuClub = {
+  cle: string;
+  genre: "resultat" | "annule" | "prochain" | "classement";
+  /** AAAA-MM-JJ : le jour du match, ou du relevé du classement. */
+  date: string;
+  equipe: string;
+  titre: string;
+  detail: string | null;
+};
+
+/** Une carte « Actu football » (D88) : un lien vers un site officiel, sans logo. */
+export type LienOfficiel = { cle: "fff" | "ligue" | "district"; libelle: string; url: string };
 
 export type EspaceSupporter = {
   club: FichePublique;
@@ -60,7 +74,6 @@ export type EspaceSupporter = {
   buteurs: ButeurPublic[];
   classements: ClassementPublic[];
   joueurs: JoueurPublic[];
-  actus: ActuPublique[];
 };
 
 /**

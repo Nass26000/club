@@ -8,8 +8,9 @@ Claude met ce fichier à jour à la fin de chaque session.
 
 > **À lire en premier si tu reprends le projet.** En cours : **D87, l'espace supporter
 > avec son compte**, en trois étapes (étape 1 faite et la 0018 jouée : comptes,
-> interface, actus ; étape 2 : vidéos du club ; étape 3 : notifications). La base
-> « dev » attend la 0015 (après l'avis HDS). **La V1 n'est pas terminée.** L'application tourne
+> interface ; D88 : les actus se font toutes seules, la 0019 est à jouer ; étape 2 :
+> Shorts, les vidéos du club ; étape 3 : notifications). La base « dev » attend la 0015
+> (après l'avis HDS) et la 0019. **La V1 n'est pas terminée.** L'application tourne
 > seulement en local : rien n'est en ligne, rien n'est poussé, aucune recette n'est
 > validée.
 
@@ -33,7 +34,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Espace joueur « XI Évolution » | `/evolution`, `/demo/evolution` (D78) | profil, évaluations, progression (courbes, rangs, points forts), entraînement, statistiques ; maquette avec défis, conseils et recommandations (hors V1) | liste nominative du classement (D63) ; essai par un vrai joueur |
 | XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; journées et tests privés au joueur ; **classement** (D80) par équipe ou club, nommé seulement pour qui l'accepte, les autres anonymes mais classés ; le staff voit le classement, les exercices et le guide ; 0013 et 0014 jouées, droits testés ; **onglet Santé** (D83, D84) : repas et total du jour, kcal estimées par photo (second accord, 8 par jour), historique, poids et courbe avec l'IMC, nombre de pas, au joueur seul après son accord, fermé aux moins de 15 ans, effacé après 12 mois et au départ | l'avis sur l'hébergement (question 27, A.2), **puis** jouer la 0015 ; la clé Anthropic dans `.env.local` ; essai par de vrais joueurs sur leur téléphone |
 | Fiche du club et Classement (D85) | Paramètres, `/classement` | fiche du FCM (affiliation, ligue, district, siège, couleurs, e-mail officiel), stades, bureau (noms et rôles seulement) ; compétition d'un match ; classement de la poule de chaque équipe, visible de tout le club, mis à jour à la main par le responsable ; données réelles du FCM relevées le 3 déc. (50 matchs, deux classements) dans `supabase/donnees/fcm-2026-2027.sql` | **jouer la 0016, taper 528941 dans la fiche, puis le fichier de données** ; ensuite seulement, les tests de droits `tests/rls/classement.test.ts` et le 2e parcours de `tests/e2e/classement.spec.ts` tournent (sautés avant) ; captures du classement rempli ; l'effectif du FCM à saisir ; essai au club |
-| Espace supporter (D86, D87) | `/supporter/connexion`, `/supporter/choisir`, `/supporter/[club]`, `/supporter/compte`, `/club/actus` | **compte supporter** (e-mail, mot de passe, 15 ans et plus), jamais membre du club ; sa propre barre (menu ☰ et cercle XI) ; il choisit un club publié par son responsable (Paramètres) et en change : actus, dernier et prochain match, résultats, calendrier, classement, fiche publique, effectif public ; nom d'un joueur seulement avec son accord (XI Évolution → Profil), jamais avant 15 ans ; supprimer son compte ; le staff écrit les actus (sans e-mail ni téléphone) | 0018 jouée (droits 16/16 et parcours 2/2 verts sur la base) ; étape 2 (vidéos du club, 0019) ; étape 3 (notifications : cloche, puis push après accord sur les clés VAPID) ; renommer le club (« CLUB DÉMO »), publier dans Paramètres ; essai par des supporters |
+| Espace supporter (D86, D87, D88) | `/supporter/connexion`, `/supporter/choisir`, `/supporter/[club]`, `/supporter/compte` | **compte supporter** (e-mail, mot de passe, 15 ans et plus), jamais membre du club ; sa propre barre (menu ☰ et cercle XI) ; il choisit un club publié par son responsable (Paramètres) et en change : Actus (Actu club calculée depuis les matchs et le classement, Actu football en liens officiels), dernier et prochain match, résultats, calendrier, classement, fiche publique, effectif public ; nom d'un joueur seulement avec son accord (XI Évolution → Profil), jamais avant 15 ans ; supprimer son compte ; personne n'écrit d'actu (D88) | 0018 jouée (droits 16/16 et parcours 2/2 verts sur la base) ; **jouer la 0019** ; Shorts à préciser avec Nassim ; étape 2 (vidéos du club, 0020) ; étape 3 (notifications : cloche, puis push après accord sur les clés VAPID) ; renommer le club (« CLUB DÉMO »), publier dans Paramètres ; essai par des supporters |
 | Navigation | menu ☰ (D64), cercle XI (D81) | menu selon le rôle ; cercle XI en bas au centre qui ouvre 5 raccourcis en arc (staff et joueur) ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
 **584 tests (`npm run verify`) et 60 parcours, tous verts** au 1er décembre, après l'audit
@@ -141,7 +142,7 @@ table du club. Spec : `docs/specs/espace-supporter.md`. **La 0018 est jouée** l
 3 décembre : sur la base, `supporter.test.ts` et `supporter-compte.test.ts` 16 sur 16
 (la suppression d'un compte supporter marche sur Supabase hébergé) et le parcours
 `supporter.spec.ts` 2 sur 2 ; captures sur téléphone faites. **Reste : les étapes 2
-(vidéos du club, 0019) et 3 (notifications).** Comme pour D86, aucune fonction
+(vidéos du club, 0020) et 3 (notifications).** Comme pour D86, aucune fonction
 n'a été retirée en échange (PRD §5) : à trancher par Nassim. Vérifié le 3 décembre :
 `npm run verify`, 804 tests verts et 28 sautés (0015 et 0018 pas jouées). Rejoué sur un
 Postgres local (0001 → 0018 sans la 0015, comme la base « dev », la 0018 deux fois) avec
@@ -151,11 +152,22 @@ supporter ne lit rien, session anonyme et fiche de moins de 15 ans refusées, au
 e-mail et téléphone refusés, brouillons et archives invisibles des joueurs et des
 supporters, suppression refusée à un membre et à l'auteur d'un exercice, faite pour un
 supporter, dont le jeton ne lit plus rien ensuite. Relectures `revue-securite` et
-`verificateur` faites, leurs points corrigés ; restent à trancher par Nassim : la portée
-des entraîneurs sur les actus, le registre RGPD (TRD §9).
+`verificateur` faites, leurs points corrigés ; reste à trancher par Nassim : le registre RGPD (TRD §9). (La portée des
+entraîneurs sur les actus n'a plus d'objet : D88.)
+
+**Les actus se font toutes seules (D88, 3 décembre)** : Nassim ne veut pas de module où
+l'on écrit des actus. L'onglet Actus du supporter a deux parties : Actu club, calculée à
+la volée depuis les matchs et le classement ; Actu football, des liens vers les sites
+officiels (la FFF refuse la lecture automatique : vérifié). Module staff `/club/actus`
+retiré ; migration `0019_actus_automatiques.sql` (écriture fermée, rien détruit).
+**Reste : jouer la 0019**, puis lancer sur la base les tests de droits
+`supporter.test.ts` et `supporter-compte.test.ts` (son test « personne n'écrit
+d'actu » attend la 0019), et le parcours `supporter.spec.ts`. Les vidéos du club
+(étape 2) prendront la migration 0020.
 
 ### L'état de la base
 
+**La 0019 (actus fermées, D88) n'est pas encore jouée.**
 **La 0018 (compte supporter, D87) est jouée** le 3 décembre (tests de droits 16 sur 16
 et parcours 2 sur 2 verts sur la base).
 **La 0017 (espace supporter, D86) est jouée** le 3 décembre (tests de droits

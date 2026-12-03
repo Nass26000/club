@@ -11,7 +11,6 @@ import { clientServeur } from "@/lib/supabase/serveur";
 
 import { aQuinzeAns, regrouperClassements, type LigneClassementPublic } from "./calculs";
 import type {
-  ActuPublique,
   ButeurPublic,
   ClubPublic,
   EspaceSupporter,
@@ -45,7 +44,6 @@ type LigneMatch = {
 };
 type LigneJoueur = { equipe_id: string; equipe: string; prenom: string; nom: string; numero: number | null; postes: string[] };
 type LigneButeur = { evenement_id: string; prenom: string | null; nom: string | null; buts: number };
-type LigneActu = { id: string; titre: string; texte: string; publie_le: string };
 
 /** Les clubs publiés. `"pas-a-jour"` tant que la 0017 n'est pas jouée. */
 export async function listerClubsPublics(): Promise<ClubPublic[] | "pas-a-jour"> {
@@ -68,15 +66,14 @@ function heure(valeur: string | null): string | null {
 export async function lireEspaceSupporter(clubId: string): Promise<EspaceSupporter | null | "pas-a-jour"> {
   const supabase = await clientServeur();
   const parametre = { p_club: clubId };
-  const [fiche, matchs, classements, joueurs, buteurs, actus] = await Promise.all([
+  const [fiche, matchs, classements, joueurs, buteurs] = await Promise.all([
     supabase.rpc("supporter_club", parametre),
     supabase.rpc("supporter_matchs", parametre),
     supabase.rpc("supporter_classements", parametre),
     supabase.rpc("supporter_joueurs", parametre),
     supabase.rpc("supporter_buteurs", parametre),
-    supabase.rpc("supporter_actualites", parametre),
   ]);
-  for (const reponse of [fiche, matchs, classements, joueurs, buteurs, actus]) {
+  for (const reponse of [fiche, matchs, classements, joueurs, buteurs]) {
     if (tableAbsente(reponse.error)) return "pas-a-jour";
     leverSiErreur(reponse.error);
   }
@@ -128,9 +125,6 @@ export async function lireEspaceSupporter(clubId: string): Promise<EspaceSupport
         nom: ligne.prenom === null || ligne.nom === null ? null : `${ligne.prenom} ${ligne.nom}`,
         buts: ligne.buts,
       })
-    ),
-    actus: ((actus.data ?? []) as LigneActu[]).map(
-      (ligne): ActuPublique => ({ id: ligne.id, titre: ligne.titre, texte: ligne.texte, publieLe: ligne.publie_le })
     ),
   };
 }

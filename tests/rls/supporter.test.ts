@@ -143,7 +143,7 @@ describe.skipIf(!PRET)("espace supporter (RLS, 0017 et 0018)", () => {
   it("un supporter : rien d'un club qui n'a pas publié, et aucune table du club en direct", async () => {
     const { data: clubs } = await lecteur.client.rpc("supporter_clubs");
     expect((clubs as { id: string }[]).some((c) => c.id === club)).toBe(false);
-    for (const fonction of ["supporter_club", "supporter_matchs", "supporter_classements", "supporter_joueurs", "supporter_buteurs", "supporter_actualites"]) {
+    for (const fonction of ["supporter_club", "supporter_matchs", "supporter_classements", "supporter_joueurs", "supporter_buteurs"]) {
       const { data, error } = await lecteur.client.rpc(fonction, { p_club: club });
       expect(error).toBeNull();
       expect(data).toHaveLength(0);

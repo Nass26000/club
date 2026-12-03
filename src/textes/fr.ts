@@ -62,7 +62,6 @@ export const textes = {
     labo: "Laboratoire vidéo",
     creerClub: "Créer un club",
     parametres: "Réglages du club",
-    actus: "Actus du club",
     // --- L'interface supporter (D87)
     supporterAccueil: "Mon club",
     supporterActus: "Actus",
@@ -159,9 +158,6 @@ export const textes = {
       "L'espace supporter est ouvert à partir de 15 ans : coche la case « J'ai 15 ans ou plus » pour continuer.",
     compteMembre:
       "Ce compte est aussi celui d'un membre d'un club (joueur ou staff) : il ne se supprime pas d'ici. Demande au responsable de ton club.",
-    actuInvalide: "Cette actu ne peut pas être enregistrée : un titre (120 caractères au plus) et un texte (2 000 au plus) sont nécessaires.",
-    actuCoordonnees:
-      "Une actu est lue hors du club : ni adresse e-mail ni numéro de téléphone dedans.",
     exerciceInvalide:
       "Cet exercice ne peut pas être enregistré : vérifiez le titre, le déroulement, la durée (1 à 120 min) et le nombre de joueurs (le minimum ne dépasse pas le maximum).",
     tactiqueInvalide: "Cette tactique ne peut pas être enregistrée : un réglage est manquant ou inconnu.",
@@ -2386,9 +2382,34 @@ export const textes = {
     supprimerConfirmer: "Je veux supprimer mon compte",
     supprimer: "Supprimer mon compte",
     supprime: "Ton compte a été supprimé.",
-    actusTitre: "Actus du club",
-    aucuneActu: "Le club n'a encore publié aucune actu.",
-    publieeLe: (date: string) => `Publiée le ${date}`,
+    // --- Actus (D88) : Actu club, tirée des matchs et du classement ; Actu football, des liens officiels.
+    filClub: "Actu club",
+    filFootball: "Actu football",
+    actuClubAide: "Tirées toutes seules des matchs et du classement du club.",
+    aucuneActu: "Pas encore d'actu : elles arrivent avec les matchs et le classement du club.",
+    actuResultat: (issue: string, pour: number, contre: number, adversaire: string | null) =>
+      `${issue} ${pour}-${contre}${adversaire === null ? "" : ` contre ${adversaire}`}`,
+    actuAnnule: (adversaire: string | null) => `Match annulé${adversaire === null ? "" : ` contre ${adversaire}`}`,
+    actuProchain: (adversaire: string | null) => `Prochain match${adversaire === null ? "" : ` contre ${adversaire}`}`,
+    actuQuand: (date: string, heure: string | null, lieu: string | null) =>
+      [date, heure, lieu].filter((morceau) => morceau !== null).join(" · "),
+    actuClassement: (place: number, journee: number) =>
+      `${place === 1 ? "1re" : `${place}e`} de la poule${journee === 0 ? ", avant la 1re journée" : ` après la ${journee === 1 ? "1re" : `${journee}e`} journée`}`,
+    actuPoints: (points: number, arreteLe: string) =>
+      `${points} point${Math.abs(points) > 1 ? "s" : ""} · relevé le ${arreteLe}`,
+    /** Les buteurs nommés (avec leur accord), puis les buts des autres, sans dire qui. */
+    actuButeurs: (noms: string, autres: number) =>
+      noms === ""
+        ? `${autres} but${autres > 1 ? "s" : ""}`
+        : autres === 0
+          ? noms
+          : `${noms}, ${autres === 1 ? "1 autre but" : `${autres} autres buts`}`,
+    actuSansButeur: "Aucun but marqué",
+    footballAide: "Les actualités officielles du football, sur leur propre site.",
+    sitesFff: "Fédération française de football",
+    sitesLigue: (nom: string) => `Ligue ${nom}`,
+    sitesDistrict: (nom: string) => `District ${nom}`,
+    ouvrirSite: "s'ouvre dans un nouvel onglet",
     onglets: {
       accueil: "Accueil",
       actus: "Actus",
@@ -2427,9 +2448,9 @@ export const textes = {
     // --- Paramètres (responsable)
     parametresTitre: "Espace supporter",
     parametresAide:
-      "Ouvre l'espace de tes supporters, lisible avec un compte supporter (15 ans et plus) : les actus du club, les matchs (calendrier, scores, buteurs qui l'acceptent), le classement et la fiche publique du club. Il faut d'abord saisir le numéro d'affiliation du club (Fiche du club).",
+      "Ouvre l'espace de tes supporters, lisible avec un compte supporter (15 ans et plus) : les actus du club (tirées des matchs et du classement), les matchs (calendrier, scores, buteurs qui l'acceptent), le classement et la fiche publique du club. Il faut d'abord saisir le numéro d'affiliation du club (Fiche du club).",
     devientPublic:
-      "Lisible par les supporters connectés : actus publiées, matchs (date, heure, lieu, compétition, adversaire, score), classement, nom, ville, ligue, district, couleurs, stades ; nom des joueurs qui l'acceptent (15 ans et plus, membres du club).",
+      "Lisible par les supporters connectés : matchs (date, heure, lieu, compétition, adversaire, score), classement, nom, ville, ligue, district, couleurs, stades ; nom des joueurs qui l'acceptent (15 ans et plus, membres du club).",
     resteInterne:
       "Reste interne : fiches des joueurs, évaluations, XI Quête, santé, notes, bureau, e-mail, bilans des matchs.",
     publie: "Publié",
@@ -2451,41 +2472,10 @@ export const textes = {
     accordLibelleFiche: "Nom dans l'espace supporter (accord du joueur seul)",
   },
 
-  /** Les actus du club, écrites par le staff, lues par les supporters (D87). */
-  actus: {
-    titre: "Actus du club",
-    sousTitre: "Infos, annonces et vie du club, lues par tes supporters.",
-    nouvelle: "Nouvelle actu",
-    champTitre: "Titre",
-    champTexte: "Texte",
-    champTexteAide:
-      "Lue hors du club : ni adresse e-mail ni numéro de téléphone. Ne nomme un joueur qu'avec son accord, jamais un joueur de moins de 15 ans.",
-    publierMaintenant: "Publier tout de suite",
-    publierAide: "Sinon, elle reste en brouillon : seul le staff la voit.",
-    enregistrer: "Enregistrer l'actu",
-    enregistree: "Actu enregistrée.",
-    liste: "Les actus",
-    aucune: "Aucune actu pour l'instant.",
-    etatPubliee: "Publiée",
-    etatBrouillon: "Brouillon",
-    etatArchivee: "Archivée",
-    publier: "Publier",
-    archiver: "Archiver",
-    supprimer: "Supprimer",
-    supprimee: "Actu supprimée.",
-    modifiee: "Actu mise à jour.",
-    lectureSeule: "Seuls le responsable et les entraîneurs écrivent les actus du club.",
-    pasPublie:
-      "L'espace supporter du club n'est pas publié : les actus ne seront lues par les supporters qu'une fois l'espace publié (Réglages du club).",
-    pasAJour: "Les actus arrivent avec la migration 0018, pas encore jouée.",
-    creeeLe: (date: string) => `Écrite le ${date}`,
-  },
-
   meta: {
     titreSupporter: "Espace supporter · CLUB XI",
     titreSupporterConnexion: "Connexion · Espace supporter · CLUB XI",
     titreSupporterCompte: "Mon compte · Espace supporter · CLUB XI",
-    titreActus: "Actus du club · CLUB XI",
     titreClassement: "Classement · CLUB XI",
     titreClassementModifier: "Mettre à jour le classement · CLUB XI",
     titreEffectif: "Effectif · CLUB XI",

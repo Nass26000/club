@@ -1,12 +1,23 @@
 /**
- * Calculs de l'espace supporter (D86, D87), sans base : dernier et prochain
- * match, buteurs d'un match, extrait du classement autour du club, lecture
- * d'un identifiant venu de l'adresse ou d'un formulaire.
+ * Calculs de l'espace supporter (D86, D87, D88), sans base : dernier et
+ * prochain match, buteurs d'un match, extrait du classement autour du club,
+ * actus du club tirées des données, liens officiels, lecture d'un identifiant
+ * venu de l'adresse ou d'un formulaire.
  */
 
+import { formaterDate } from "@/lib/affichage";
 import type { LigneClassement } from "@/lib/classement/types";
+import { textes } from "@/textes/fr";
 
-import type { ButeurPublic, ClassementPublic, MatchPublic } from "./types";
+import type {
+  ActuClub,
+  ButeurPublic,
+  ClassementPublic,
+  EspaceSupporter,
+  FichePublique,
+  LienOfficiel,
+  MatchPublic,
+} from "./types";
 
 const FORME_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
@@ -131,4 +142,133 @@ export function regrouperClassements(lignes: readonly LigneClassementPublic[]): 
 export function aQuinzeAns(dateNaissance: string, aujourdhui: string): boolean {
   const [annee, reste] = [Number(aujourdhui.slice(0, 4)), aujourdhui.slice(4)];
   return dateNaissance <= `${String(annee - 15).padStart(4, "0")}${reste}`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Actu club (D88) : tirée toute seule des matchs et du classement.    */
+/* ------------------------------------------------------------------ */
+
+/** Combien de résultats on raconte, et sur quelle fenêtre (en jours). */
+export const ACTUS_RESULTATS = 10;
+export const ACTUS_JOURS_A_VENIR = 14;
+export const ACTUS_JOURS_ANNULES = 30;
+
+function decaler(jour: string, jours: number): string {
+  const date = new Date(`${jour}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + jours);
+  return date.toISOString().slice(0, 10);
+}
+
+function lieuDuMatch(match: MatchPublic): string | null {
+  if (match.domicile === null) return null;
+  return match.domicile ? textes.supporter.domicile : textes.supporter.exterieur;
+}
+
+function quand(match: MatchPublic): string {
+  return textes.supporter.actuQuand(formaterDate(match.date), match.heure, lieuDuMatch(match));
+}
+
+/**
+ * Les actus du club, calculées à la volée (rien n'est stocké) :
+ *   · d'abord les matchs des 14 prochains jours, du plus proche au plus lointain ;
+ *   · puis, du plus récent au plus ancien : les 10 derniers résultats (buteurs
+ *     nommés seulement s'ils l'ont accepté : la base a déjà retiré les autres),
+ *     les matchs annulés du dernier mois, la place de chaque équipe dans sa
+ *     poule — celle recopiée de la FFF (D85), jamais un rang calculé.
+ */
+export function actusDuClub(espace: EspaceSupporter, aujourdhui: string): ActuClub[] {
+  const T = textes.supporter;
+  const limite = decaler(aujourdhui, ACTUS_JOURS_A_VENIR);
+  const prochains: ActuClub[] = aVenir(espace.matchs, aujourdhui)
+    .filter((match) => match.date <= limite)
+    .map((match) => ({
+      cle: `prochain-${match.id}`,
+      genre: "prochain",
+      date: match.date,
+      equipe: match.equipe,
+      titre: T.actuProchain(match.adversaire),
+      detail: quand(match),
+    }));
+
+  const passees: ActuClub[] = [];
+  for (const match of resultats(espace.matchs).slice(0, ACTUS_RESULTATS)) {
+    const fin = issue(match);
+    if (fin === null || match.scorePour === null || match.scoreContre === null) continue;
+    const { noms, autres } = buteursDuMatch(espace.buteurs, match.id);
+    const listeNoms = noms.map((buteur) => `${buteur.nom}${T.buts(buteur.buts)}`).join(", ");
+    passees.push({
+      cle: `resultat-${match.id}`,
+      genre: "resultat",
+      date: match.date,
+      equipe: match.equipe,
+      titre: T.actuResultat(T.issue[fin], match.scorePour, match.scoreContre, match.adversaire),
+      // Sans feuille de match saisie, on ne sait pas qui a marqué : on n'en dit rien.
+      detail:
+        match.scorePour === 0
+          ? T.actuSansButeur
+          : listeNoms === "" && autres === 0
+            ? null
+            : T.actuButeurs(listeNoms, autres),
+    });
+  }
+  const depuis = decaler(aujourdhui, -ACTUS_JOURS_ANNULES);
+  for (const match of espace.matchs) {
+    if (!match.annule || match.date < depuis || match.date > limite) continue;
+    passees.push({
+      cle: `annule-${match.id}`,
+      genre: "annule",
+      date: match.date,
+      equipe: match.equipe,
+      titre: T.actuAnnule(match.adversaire),
+      detail: quand(match),
+    });
+  }
+  for (const classement of espace.classements) {
+    const nous = classement.lignes.find((ligne) => ligne.estNous);
+    if (nous === undefined) continue;
+    passees.push({
+      cle: `classement-${classement.equipeId}`,
+      genre: "classement",
+      date: classement.arreteLe,
+      equipe: classement.equipe,
+      titre: T.actuClassement(nous.place, classement.journee),
+      detail: T.actuPoints(nous.points, formaterDate(classement.arreteLe)),
+    });
+  }
+  passees.sort((a, b) => b.date.localeCompare(a.date) || a.cle.localeCompare(b.cle));
+  return [...prochains, ...passees];
+}
+
+/* ------------------------------------------------------------------ */
+/* Actu football (D88) : des liens vers les sites officiels.           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Les sites officiels connus. Ils refusent la lecture automatique (vérifié le
+ * 3 décembre 2026) : on n'en recopie rien, on ouvre leur page. Une ligue ou un
+ * district que l'on ne connaît pas ne donne pas de carte : on ne devine pas
+ * d'adresse.
+ */
+export const SITES_OFFICIELS = {
+  fff: "https://www.fff.fr/",
+  // Des `Map` et non des objets : un nom saisi comme « constructor » ou
+  // « __proto__ » ne doit rien trouver.
+  ligues: new Map<string, string>([["Auvergne-Rhône-Alpes", "https://laurafoot.fff.fr/"]]),
+  districts: new Map<string, string>([["Drôme-Ardèche", "https://drome-ardeche.fff.fr/"]]),
+} as const;
+
+export function liensFootball(
+  fiche: Pick<FichePublique, "ligue" | "district">
+): LienOfficiel[] {
+  const T = textes.supporter;
+  const liens: LienOfficiel[] = [{ cle: "fff", libelle: T.sitesFff, url: SITES_OFFICIELS.fff }];
+  const ligue = fiche.ligue?.trim() ?? "";
+  const urlLigue = SITES_OFFICIELS.ligues.get(ligue);
+  if (urlLigue !== undefined)
+    liens.push({ cle: "ligue", libelle: T.sitesLigue(ligue), url: urlLigue });
+  const district = fiche.district?.trim() ?? "";
+  const urlDistrict = SITES_OFFICIELS.districts.get(district);
+  if (urlDistrict !== undefined)
+    liens.push({ cle: "district", libelle: T.sitesDistrict(district), url: urlDistrict });
+  return liens;
 }

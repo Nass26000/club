@@ -1,13 +1,18 @@
 import {
   ArrowLeftRight,
   CalendarDays,
+  CalendarClock,
+  ExternalLink,
   House,
   ListChecks,
   ListOrdered,
   MapPin,
   Newspaper,
   Shield,
+  Trophy,
   Users,
+  XCircle,
+  type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -22,14 +27,16 @@ import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterDate } from "@/lib/affichage";
 import { suivreClubAction } from "@/lib/supporter/actions";
 import {
+  actusDuClub,
   aVenir,
   extraitAutourDuClub,
+  liensFootball,
   lireIdentifiantClub,
   resultats,
 } from "@/lib/supporter/calculs";
 import { lireEspaceSupporter } from "@/lib/supporter/depot";
 import { exigerCompteSupporter } from "@/lib/supporter/garde";
-import type { ClassementPublic, EspaceSupporter } from "@/lib/supporter/types";
+import type { ActuClub, ClassementPublic, EspaceSupporter } from "@/lib/supporter/types";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreSupporter };
@@ -47,7 +54,11 @@ const ICONES = {
   club: Shield,
 };
 
-type Parametres = { onglet?: string; equipe?: string };
+type Parametres = { onglet?: string; equipe?: string; fil?: string };
+
+/** Les parties de l'onglet Actus (D88). Shorts viendra avec les vidéos du club. */
+const FILS = ["club", "football"] as const;
+type Fil = (typeof FILS)[number];
 
 function aujourdhuiAParis(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
@@ -127,7 +138,18 @@ export default async function PageEspaceSupporter({
       {onglet === "accueil" ? (
         <Accueil espace={espace} aujourdhui={aujourdhui} base={base} />
       ) : null}
-      {onglet === "actus" ? <Actus espace={espace} /> : null}
+      {onglet === "actus" ? (
+        <Actus
+          espace={espace}
+          aujourdhui={aujourdhui}
+          base={base}
+          fil={
+            (FILS as readonly string[]).includes(parametres.fil ?? "")
+              ? (parametres.fil as Fil)
+              : "club"
+          }
+        />
+      ) : null}
       {onglet === "resultats" ? (
         <ListeMatchs
           espace={espace}
@@ -198,9 +220,60 @@ function MonClub({ nom, clubId, suivi }: { nom: string; clubId: string; suivi: b
   );
 }
 
-/** Les actus publiées par le club, de la plus récente à la plus ancienne (D87). */
-function Actus({ espace }: { espace: EspaceSupporter }) {
-  if (espace.actus.length === 0) {
+const ICONES_ACTU: Record<ActuClub["genre"], LucideIcon> = {
+  prochain: CalendarClock,
+  resultat: ListChecks,
+  annule: XCircle,
+  classement: Trophy,
+};
+
+/**
+ * L'onglet Actus (D88), en deux parties :
+ *   · Actu club : tirée toute seule des matchs et du classement, personne ne l'écrit ;
+ *   · Actu football : des liens vers les sites officiels, sans rien recopier.
+ */
+function Actus({
+  espace,
+  aujourdhui,
+  base,
+  fil,
+}: {
+  espace: EspaceSupporter;
+  aujourdhui: string;
+  base: string;
+  fil: Fil;
+}) {
+  return (
+    <>
+      <nav
+        className="mb-4 flex flex-wrap gap-2"
+        aria-label={T.onglets.actus}
+        data-test="fils-actus"
+      >
+        {FILS.map((cle) => (
+          <Link
+            key={cle}
+            href={`${base}?onglet=actus&fil=${cle}`}
+            className="puce-filtre"
+            aria-current={cle === fil ? "true" : undefined}
+            data-test={`fil-${cle}`}
+          >
+            {cle === "club" ? T.filClub : T.filFootball}
+          </Link>
+        ))}
+      </nav>
+      {fil === "club" ? (
+        <ActuDuClub espace={espace} aujourdhui={aujourdhui} />
+      ) : (
+        <ActuFootball espace={espace} />
+      )}
+    </>
+  );
+}
+
+function ActuDuClub({ espace, aujourdhui }: { espace: EspaceSupporter; aujourdhui: string }) {
+  const actus = actusDuClub(espace, aujourdhui);
+  if (actus.length === 0) {
     return (
       <p className="panneau text-sm text-secondaire" data-test="aucune-actu">
         {T.aucuneActu}
@@ -208,17 +281,57 @@ function Actus({ espace }: { espace: EspaceSupporter }) {
     );
   }
   return (
-    <ul className="space-y-3" data-test="actus-supporter">
-      {espace.actus.map((actu) => (
-        <li key={actu.id} className="panneau" data-test="actu-supporter">
-          <h2 className="text-base font-semibold text-texte">{actu.titre}</h2>
-          <p className="mt-1 text-xs text-secondaire">
-            {T.publieeLe(formaterDate(actu.publieLe.slice(0, 10)))}
-          </p>
-          <p className="mt-2 whitespace-pre-line text-sm text-texte/90">{actu.texte}</p>
-        </li>
-      ))}
-    </ul>
+    <>
+      <p className="mb-3 text-xs text-secondaire">{T.actuClubAide}</p>
+      <ul className="space-y-3" data-test="actus-club">
+        {actus.map((actu) => {
+          const Icone = ICONES_ACTU[actu.genre];
+          return (
+            <li key={actu.cle} className="panneau flex gap-3" data-test="actu-club">
+              <Icone className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-xs text-secondaire">
+                  {actu.equipe} · {formaterDate(actu.date)}
+                </p>
+                <h2 className="mt-1 text-base font-semibold text-texte">{actu.titre}</h2>
+                {actu.detail === null ? null : (
+                  <p className="mt-1 text-sm text-texte/90">{actu.detail}</p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+function ActuFootball({ espace }: { espace: EspaceSupporter }) {
+  return (
+    <>
+      <p className="mb-3 text-xs text-secondaire">{T.footballAide}</p>
+      <ul className="space-y-3" data-test="actus-football">
+        {liensFootball(espace.club).map((lien) => (
+          <li key={lien.cle}>
+            <a
+              href={lien.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="panneau flex items-center justify-between gap-3"
+              data-test="lien-officiel"
+            >
+              <span className="min-w-0">
+                <span className="block font-semibold text-texte">{lien.libelle}</span>
+                <span className="block truncate text-xs text-secondaire">
+                  {lien.url.replace(/^https:\/\//u, "").replace(/\/$/u, "")}
+                </span>
+              </span>
+              <ExternalLink className="size-5 shrink-0 text-accent" aria-label={T.ouvrirSite} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -234,19 +347,8 @@ function Accueil({
   const dernier = resultats(espace.matchs)[0];
   const prochain = aVenir(espace.matchs, aujourdhui)[0];
   const classement = espace.classements[0];
-  const derniereActu = espace.actus[0];
   return (
     <div className="space-y-4">
-      {derniereActu === undefined ? null : (
-        <section className="panneau" data-test="derniere-actu">
-          <TitrePanneau icone={Newspaper}>{T.actusTitre}</TitrePanneau>
-          <h2 className="mt-3 font-semibold text-texte">{derniereActu.titre}</h2>
-          <p className="mt-1 line-clamp-3 text-sm text-texte/90">{derniereActu.texte}</p>
-          <Link href={`${base}?onglet=actus`} className="bouton-secondaire mt-3 w-full">
-            {T.onglets.actus}
-          </Link>
-        </section>
-      )}
       <section className="panneau" data-test="dernier-match">
         <TitrePanneau icone={ListChecks}>{T.dernierMatch}</TitrePanneau>
         <div className="mt-3">

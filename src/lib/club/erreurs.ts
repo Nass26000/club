@@ -105,10 +105,6 @@ export const CODES_ERREUR_BASE = [
   "SUPPORTER_TROP_JEUNE",
   /** Un compte membre d'un club ne se supprime pas d'ici : il passe par son club. */
   "COMPTE_MEMBRE",
-  /** Actu refusée : titre ou texte vide ou trop long. */
-  "ACTU_INVALIDE",
-  /** Actu refusée : elle contient une adresse e-mail ou un numéro de téléphone. */
-  "ACTU_COORDONNEES",
   "TROP_DE_CLUBS",
   "NOM_DE_CLUB_INVALIDE",
   "NOM_DE_SAISON_INVALIDE",
@@ -187,8 +183,6 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("supporter_refuse")) return "ACCES_REFUSE";
   if (texte.includes("supporter_trop_jeune")) return "SUPPORTER_TROP_JEUNE";
   if (texte.includes("compte_membre")) return "COMPTE_MEMBRE";
-  if (texte.includes("actualite_sans_coordonnees")) return "ACTU_COORDONNEES";
-  if (texte.includes("actualite_titre") || texte.includes("actualite_texte")) return "ACTU_INVALIDE";
   if (texte.includes("nom_public_trop_jeune")) return "NOM_PUBLIC_TROP_JEUNE";
   if (
     /classement_ligne_bilan|classement_une_ligne_nous|classement_lignes_invalides|classement_ligne_ordre_unique|classement_lignes_\w+_check|classements_\w+_check/u.test(

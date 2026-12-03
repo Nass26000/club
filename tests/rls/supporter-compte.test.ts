@@ -61,6 +61,7 @@ describe.skipIf(!PRET)("compte supporter et actus (RLS, 0018)", () => {
 
   it("sans compte : ni la table des supporters, ni les actus, ni devenir supporter", async () => {
     const anonyme = clientNeuf();
+    expect((await anonyme.rpc("supporter_actualites", { p_club: club })).error).not.toBeNull();
     expect((await anonyme.from("supporters").select("user_id")).error).not.toBeNull();
     expect((await anonyme.from("actualites").select("id")).error).not.toBeNull();
     expect(
@@ -155,155 +156,77 @@ describe.skipIf(!PRET)("compte supporter et actus (RLS, 0018)", () => {
     expect((await fan.client.from("joueurs").select("id")).data ?? []).toHaveLength(0);
   });
 
-  it("les actus : le staff écrit ; ni le joueur, ni le supporter, ni un e-mail ou un téléphone", async () => {
-    const parLeJoueur = await joueur.client
+  it("plus personne n'écrit d'actu, et les supporters n'en lisent plus d'écrite (D88, 0019)", async (contexte) => {
+    const essai = await resp.client
       .from("actualites")
       .insert({
         club_id: club,
-        titre: "Joueur",
-        texte: "Non",
+        titre: "Essai",
+        texte: "Essai",
         publie_le: new Date().toISOString(),
       })
       .select("id");
-    expect(parLeJoueur.error).not.toBeNull();
-    const parLeFan = await fan.client
-      .from("actualites")
-      .insert({
-        club_id: club,
-        titre: "Fan",
-        texte: "Non",
-        publie_le: new Date().toISOString(),
-      })
-      .select("id");
-    expect(parLeFan.error).not.toBeNull();
-    const avecTelephone = await entr.client
-      .from("actualites")
-      .insert({
-        club_id: club,
-        titre: "Contact",
-        texte: "Appeler le 06 12 34 56 78",
-        publie_le: new Date().toISOString(),
-      })
-      .select("id");
-    expect(avecTelephone.error).not.toBeNull();
-    const parUnAutreClub = await resp2.client
-      .from("actualites")
-      .insert({
-        club_id: club,
-        titre: "Intrus",
-        texte: "Non",
-        publie_le: new Date().toISOString(),
-      })
-      .select("id");
-    expect(parUnAutreClub.error).not.toBeNull();
-    const versUnAutreClub = await resp.client
+    if (essai.error === null) {
+      // La 0019 n'est pas encore jouée : on range l'essai et on attend.
+      for (const ligne of (essai.data ?? []) as { id: string }[]) {
+        await resp.client.from("actualites").delete().eq("id", ligne.id);
+      }
+      avertirEnAttente("la migration 0019_actus_automatiques.sql n'a pas encore été jouée");
+      contexte.skip();
+    }
+    expect(essai.error).not.toBeNull();
+    for (const compte of [resp, entr, joueur, fan]) {
+      const ecrire = await compte.client
+        .from("actualites")
+        .insert({
+          club_id: club,
+          titre: "Non",
+          texte: "Non",
+          publie_le: new Date().toISOString(),
+        })
+        .select("id");
+      expect(ecrire.error).not.toBeNull();
+      const modifier = await compte.client
+        .from("actualites")
+        .update({ titre: "Non" })
+        .eq("club_id", club)
+        .select("id");
+      // La base refuse avant même de chercher des lignes (permission denied).
+      expect(modifier.error?.code).toBe("42501");
+      const effacer = await compte.client
+        .from("actualites")
+        .delete()
+        .eq("club_id", club)
+        .select("id");
+      expect(effacer.error?.code).toBe("42501");
+    }
+    // Pas davantage dans son propre club : la fermeture vaut pour tous les clubs.
+    const chezLui = await resp2.client
       .from("actualites")
       .insert({
         club_id: club2,
-        titre: "Intrus",
+        titre: "Non",
         texte: "Non",
         publie_le: new Date().toISOString(),
       })
       .select("id");
-    expect(versUnAutreClub.error).not.toBeNull();
-    const avecEmail = await resp.client
-      .from("actualites")
-      .insert({
-        club_id: club,
-        titre: "Contact",
-        texte: "Écrire à coach@club.fr",
-        publie_le: new Date().toISOString(),
-      })
-      .select("id");
-    expect(avecEmail.error).not.toBeNull();
-
-    const publiee = await resp.client
-      .from("actualites")
-      .insert({
-        club_id: club,
-        titre: "Victoire",
-        texte: "Bravo au groupe.",
-        publie_le: new Date().toISOString(),
-      })
-      .select("id");
-    expect(publiee.error).toBeNull();
-    const brouillon = await entr.client
-      .from("actualites")
-      .insert({ club_id: club, titre: "Brouillon", texte: "Pas encore." })
-      .select("id");
-    expect(brouillon.error).toBeNull();
-  });
-
-  it("les actus : un joueur ne lit que les publiées ; ni lui, ni un supporter, ni un autre club ne modifient ou suppriment", async () => {
-    const { data: duStaff } = await entr.client
-      .from("actualites")
-      .select("titre")
-      .eq("club_id", club);
-    expect((duStaff ?? []).map((a: { titre: string }) => a.titre).sort()).toEqual([
-      "Brouillon",
-      "Victoire",
-    ]);
-    const { data: duJoueur } = await joueur.client
-      .from("actualites")
-      .select("id, titre")
-      .eq("club_id", club);
-    expect((duJoueur ?? []).map((a: { titre: string }) => a.titre)).toEqual(["Victoire"]);
-    const victoire = (duJoueur as { id: string }[])[0]!.id;
+    expect(chezLui.error).not.toBeNull();
     expect(
-      (await resp2.client.from("actualites").select("id").eq("club_id", club)).data ?? []
-    ).toHaveLength(0);
-
-    for (const compte of [joueur, fan, resp2]) {
-      const modif = await compte.client
-        .from("actualites")
-        .update({ titre: "Piraté" })
-        .eq("id", victoire)
-        .select("id");
-      expect(modif.error !== null || (modif.data ?? []).length === 0).toBe(true);
-      const suppr = await compte.client
-        .from("actualites")
-        .delete()
-        .eq("id", victoire)
-        .select("id");
-      expect(suppr.error !== null || (suppr.data ?? []).length === 0).toBe(true);
-    }
-    const { data: intacte } = await resp.client
-      .from("actualites")
-      .select("titre")
-      .eq("id", victoire)
-      .single<{ titre: string }>();
-    expect(intacte?.titre).toBe("Victoire");
+      (await fan2.client.rpc("supporter_actualites", { p_club: club })).error
+    ).not.toBeNull();
   });
 
-  it("le supporter lit les actus publiées seulement, et plus rien quand le club se retire", async () => {
-    // Une actu publiée puis archivée : plus lisible par les supporters.
-    const ancienne = await resp.client
-      .from("actualites")
-      .insert({
-        club_id: club,
-        titre: "Ancienne",
-        texte: "Archivée.",
-        publie_le: new Date().toISOString(),
-      })
-      .select("id")
-      .single<{ id: string }>();
-    expect(ancienne.error).toBeNull();
-    const archive = await resp.client
-      .from("actualites")
-      .update({ archive_le: new Date().toISOString() })
-      .eq("id", ancienne.data!.id)
-      .select("id");
-    expect(archive.data ?? []).toHaveLength(1);
-    const { data } = await fan2.client.rpc("supporter_actualites", { p_club: club });
-    expect((data as { titre: string }[]).map((actu) => actu.titre)).toEqual(["Victoire"]);
-    expect((await fan2.client.from("actualites").select("id")).data ?? []).toHaveLength(0);
-
+  it("le club se retire : son supporter ne lit plus rien", async () => {
+    const { data: avant } = await fan2.client.rpc("supporter_clubs");
+    expect((avant as { id: string }[]).some((c) => c.id === club)).toBe(true);
     expect(
       (await resp.client.rpc("publier_espace_supporter", { p_club: club, p_publie: false }))
         .error
     ).toBeNull();
-    const { data: apres } = await fan2.client.rpc("supporter_actualites", { p_club: club });
-    expect(apres).toHaveLength(0);
+    const { data: matchs } = await fan2.client.rpc("supporter_matchs", { p_club: club });
+    expect(matchs ?? []).toHaveLength(0);
+    const { data: apres } = await fan2.client.rpc("supporter_clubs");
+    expect((apres as { id: string }[]).some((c) => c.id === club)).toBe(false);
   });
 
   it("supprimer son compte : refusé à un membre du club, accepté pour un compte supporter", async () => {

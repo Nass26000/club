@@ -18,7 +18,6 @@ const DU_STAFF = [
   "effectif",
   "calendrier",
   "classement",
-  "actus",
   "entrainement",
   "evaluations",
   "statistiques",
@@ -84,11 +83,9 @@ describe("le menu selon le rôle actif", () => {
     expect(cles("inconnu")).toEqual(["accueil"]);
   });
 
-  it("donne les actus du club au staff seulement (D87)", () => {
-    expect(cles("responsable")).toContain("actus");
-    expect(cles("entraineur")).toContain("actus");
-    for (const role of ["joueur", null, "inconnu", "supporter"] as const) {
-      expect(cles(role)).not.toContain("actus");
+  it("n'a plus de module pour écrire des actus : elles se font toutes seules (D88)", () => {
+    for (const role of ["responsable", "entraineur", "joueur", null, "inconnu", "supporter"] as const) {
+      expect(entreesDuMenu(role).some((entree) => entree.href === "/club/actus")).toBe(false);
     }
   });
 });
