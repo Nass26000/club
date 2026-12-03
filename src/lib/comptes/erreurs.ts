@@ -15,6 +15,8 @@ export const CODES_ERREUR_COMPTE = [
   "MOT_DE_PASSE_MANQUANT",
   "MOT_DE_PASSE_TROP_COURT",
   "TROP_DE_TENTATIVES",
+  /** Espace supporter (D87) : la case « J'ai 15 ans ou plus » n'est pas cochée. */
+  "QUINZE_ANS_MANQUANT",
   "INATTENDUE",
 ] as const;
 

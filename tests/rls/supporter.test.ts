@@ -10,32 +10,28 @@ import {
   inviter,
   PREFIXE_ESSAI,
   rejoindre,
+  tableExiste,
   type Compte,
 } from "./aide";
 
 /**
- * Permissions de la migration 0017 (D86) : l'espace supporter.
- *   · sans compte, on lit SEULEMENT un club publié, par les fonctions supporter_* ;
- *   · aucune table n'est lisible sans compte ;
+ * Permissions des migrations 0017 (D86) et 0018 (D87) : l'espace supporter.
+ *   · sans compte, plus rien depuis la 0018 (D87) ;
+ *   · un supporter connecté lit SEULEMENT un club publié, par les fonctions supporter_* ;
+ *   · aucune table du club ne lui est lisible ;
  *   · le responsable seul publie ; le joueur seul donne l'accord pour son nom,
  *     jamais avant 15 ans ;
  *   · un nom n'apparaît qu'avec cet accord.
- * En attente tant que la 0017 n'est pas jouée.
+ * En attente tant que la 0018 n'est pas jouée.
  */
 
-async function fonctionsSupporterPretes(): Promise<boolean> {
-  if (!CONFIGURE) return false;
-  const { error } = await clientNeuf().rpc("supporter_clubs");
-  return error === null;
-}
-
-const PRET = await fonctionsSupporterPretes();
+const PRET = CONFIGURE && (await tableExiste("supporters"));
 
 if (!CONFIGURE) {
   avertirEnAttente("le projet Supabase « dev » n'est pas configuré");
 } else if (!PRET) {
   avertirEnAttente(
-    "la migration 0017_espace_supporter.sql n'a pas encore été jouée (docs/APPLIQUER-UNE-MIGRATION.md)"
+    "la migration 0018_supporter_compte.sql n'a pas encore été jouée (docs/APPLIQUER-UNE-MIGRATION.md)"
   );
 }
 
@@ -47,8 +43,10 @@ function neIlYa(ans: number, jours = 0): string {
   return date.toISOString().slice(0, 10);
 }
 
-describe.skipIf(!PRET)("espace supporter (RLS, 0017)", () => {
+describe.skipIf(!PRET)("espace supporter (RLS, 0017 et 0018)", () => {
   let resp: Compte;
+  /** Un compte qui n'est QUE supporter : il lit à la place de « sans compte » (D87). */
+  let lecteur: Compte;
   let adulte: Compte;
   let jeune: Compte;
   let entr: Compte;
@@ -87,6 +85,9 @@ describe.skipIf(!PRET)("espace supporter (RLS, 0017)", () => {
     jeune = await creerCompte("p17-jeune");
     entr = await creerCompte("p17-entr");
     resp2 = await creerCompte("p17-resp2");
+    lecteur = await creerCompte("p17-lecteur");
+    const devenu = await lecteur.client.rpc("devenir_supporter", { p_quinze_ans: true });
+    if (devenu.error !== null) throw new Error(devenu.error.message);
     club = await creerClub(resp, `${PREFIXE_ESSAI} CLUB SUPPORTER`);
     club2 = await creerClub(resp2, `${PREFIXE_ESSAI} CLUB SUPPORTER BIS`);
     seniors = await equipeDeCategorie(resp, club, "seniors_r3");
@@ -123,18 +124,33 @@ describe.skipIf(!PRET)("espace supporter (RLS, 0017)", () => {
     if (feuille.error !== null) throw new Error(feuille.error.message);
   }, 180_000);
 
-  it("sans compte : rien d'un club qui n'a pas publié, et aucune table en direct", async () => {
+  it("sans compte : plus rien, pas même un club publié (D87)", async () => {
     const anonyme = clientNeuf();
-    const { data: clubs } = await anonyme.rpc("supporter_clubs");
+    for (const [fonction, parametres] of [
+      ["supporter_clubs", {}],
+      ["supporter_club", { p_club: club }],
+      ["supporter_matchs", { p_club: club }],
+      ["supporter_classements", { p_club: club }],
+      ["supporter_joueurs", { p_club: club }],
+      ["supporter_buteurs", { p_club: club }],
+      ["supporter_actualites", { p_club: club }],
+    ] as const) {
+      const { error } = await anonyme.rpc(fonction, parametres);
+      expect(error, fonction).not.toBeNull();
+    }
+  });
+
+  it("un supporter : rien d'un club qui n'a pas publié, et aucune table du club en direct", async () => {
+    const { data: clubs } = await lecteur.client.rpc("supporter_clubs");
     expect((clubs as { id: string }[]).some((c) => c.id === club)).toBe(false);
-    for (const fonction of ["supporter_club", "supporter_matchs", "supporter_classements", "supporter_joueurs", "supporter_buteurs"]) {
-      const { data, error } = await anonyme.rpc(fonction, { p_club: club });
+    for (const fonction of ["supporter_club", "supporter_matchs", "supporter_classements", "supporter_joueurs", "supporter_buteurs", "supporter_actualites"]) {
+      const { data, error } = await lecteur.client.rpc(fonction, { p_club: club });
       expect(error).toBeNull();
       expect(data).toHaveLength(0);
     }
-    for (const table of ["clubs", "joueurs", "evenements", "feuille_match"]) {
-      const { data } = await anonyme.from(table).select("id");
-      expect(data ?? []).toHaveLength(0);
+    for (const table of ["clubs", "joueurs", "evenements", "feuille_match", "adhesions", "actualites"]) {
+      const { data } = await lecteur.client.from(table).select("id");
+      expect(data ?? [], table).toHaveLength(0);
     }
   });
 
@@ -180,50 +196,50 @@ describe.skipIf(!PRET)("espace supporter (RLS, 0017)", () => {
     const { error } = await adulte.client.rpc("accepter_nom_public", { p_joueur: ficheAdulte, p_accord: true });
     expect(error).toBeNull();
     await resp.client.from("joueurs").update({ date_naissance: "1998-05-02" }).eq("id", ficheAdulte);
-    const { data } = await clientNeuf().rpc("supporter_joueurs", { p_club: club });
+    const { data } = await lecteur.client.rpc("supporter_joueurs", { p_club: club });
     expect(data).toHaveLength(0);
     // Il redonne son accord ; puis le staff change le nom de la fiche : l'accord tombe aussi.
     expect((await adulte.client.rpc("accepter_nom_public", { p_joueur: ficheAdulte, p_accord: true })).error).toBeNull();
     await resp.client.from("joueurs").update({ nom: "Renomme" }).eq("id", ficheAdulte);
-    const { data: apresNom } = await clientNeuf().rpc("supporter_joueurs", { p_club: club });
+    const { data: apresNom } = await lecteur.client.rpc("supporter_joueurs", { p_club: club });
     expect(apresNom).toHaveLength(0);
     await resp.client.from("joueurs").update({ nom: "Adulte" }).eq("id", ficheAdulte);
     // Il redonne son accord, pour la suite.
     expect((await adulte.client.rpc("accepter_nom_public", { p_joueur: ficheAdulte, p_accord: true })).error).toBeNull();
   });
 
-  it("sans compte, on lit le club publié : un seul nom, celui qui l'accepte", async () => {
-    const anonyme = clientNeuf();
-    const { data: clubs } = await anonyme.rpc("supporter_clubs");
+  it("un supporter lit le club publié : un seul nom, celui qui l'accepte", async () => {
+    const supporter = lecteur.client;
+    const { data: clubs } = await supporter.rpc("supporter_clubs");
     expect((clubs as { id: string }[]).some((c) => c.id === club)).toBe(true);
-    const { data: matchs } = await anonyme.rpc("supporter_matchs", { p_club: club });
+    const { data: matchs } = await supporter.rpc("supporter_matchs", { p_club: club });
     expect(matchs).toHaveLength(1);
     expect(Object.keys((matchs as Record<string, unknown>[])[0]!)).not.toContain("bilan");
 
-    const { data: joueurs } = await anonyme.rpc("supporter_joueurs", { p_club: club });
+    const { data: joueurs } = await supporter.rpc("supporter_joueurs", { p_club: club });
     expect((joueurs as { nom: string }[]).map((j) => j.nom)).toEqual(["Adulte"]);
     expect(Object.keys((joueurs as Record<string, unknown>[])[0]!)).not.toContain("date_naissance");
 
-    const { data: buteurs } = await anonyme.rpc("supporter_buteurs", { p_club: club });
+    const { data: buteurs } = await supporter.rpc("supporter_buteurs", { p_club: club });
     const lignes = buteurs as { nom: string | null; buts: number }[];
     expect(lignes.filter((b) => b.nom !== null).map((b) => b.nom)).toEqual(["Adulte"]);
     expect(lignes.find((b) => b.nom === null)?.buts).toBe(2);
 
     // Le club 2, lui, n'a rien publié.
-    const { data: rien } = await anonyme.rpc("supporter_matchs", { p_club: club2 });
+    const { data: rien } = await supporter.rpc("supporter_matchs", { p_club: club2 });
     expect(rien).toHaveLength(0);
   });
 
   it("retirer l'accord, puis dépublier : tout disparaît aussitôt", async () => {
     expect((await adulte.client.rpc("accepter_nom_public", { p_joueur: ficheAdulte, p_accord: false })).error).toBeNull();
-    const anonyme = clientNeuf();
-    const { data: joueurs } = await anonyme.rpc("supporter_joueurs", { p_club: club });
+    const supporter = lecteur.client;
+    const { data: joueurs } = await supporter.rpc("supporter_joueurs", { p_club: club });
     expect(joueurs).toHaveLength(0);
-    const { data: buteurs } = await anonyme.rpc("supporter_buteurs", { p_club: club });
+    const { data: buteurs } = await supporter.rpc("supporter_buteurs", { p_club: club });
     expect((buteurs as { nom: string | null }[]).every((b) => b.nom === null)).toBe(true);
 
     expect((await resp.client.rpc("publier_espace_supporter", { p_club: club, p_publie: false })).error).toBeNull();
-    const { data: matchs } = await anonyme.rpc("supporter_matchs", { p_club: club });
+    const { data: matchs } = await supporter.rpc("supporter_matchs", { p_club: club });
     expect(matchs).toHaveLength(0);
   });
 });

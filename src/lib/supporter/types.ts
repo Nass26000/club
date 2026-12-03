@@ -51,10 +51,22 @@ export type JoueurPublic = { equipeId: string; equipe: string; prenom: string; n
 /** Une équipe du club et le classement de sa poule. */
 export type ClassementPublic = Classement & { equipe: string };
 
+/** Une actu publiée du club, telle que les supporters la lisent (D87). */
+export type ActuPublique = { id: string; titre: string; texte: string; publieLe: string };
+
 export type EspaceSupporter = {
   club: FichePublique;
   matchs: MatchPublic[];
   buteurs: ButeurPublic[];
   classements: ClassementPublic[];
   joueurs: JoueurPublic[];
+  actus: ActuPublique[];
 };
+
+/**
+ * Le compte connecté, côté espace supporter (D87) :
+ *   · `pas-a-jour` : la migration 0018 n'est pas jouée ;
+ *   · `non` : connecté, mais pas encore supporter (case 15 ans à cocher) ;
+ *   · sinon, le club qu'il suit (`null` tant qu'il n'a pas choisi).
+ */
+export type MonSuivi = "pas-a-jour" | "non" | { clubId: string | null };

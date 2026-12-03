@@ -189,8 +189,8 @@ L'erreur type de chaque test = variation entre essai à blanc et semaine 0.
 Arabe et RTL · rôle parent · caméras et capteurs · import de vidéos de match (V1.1) ·
 M06 analyse vidéo IA · M03 tactique · M04 performance physique · M09 missions/XP ·
 suivi de présence (convocations, pointage, taux, séries, sélection : supprimé par D74) ·
-messages WhatsApp · P01 Shorts (l'espace supporter, lui, est entré : D86) · M07 administration/finances ·
+messages WhatsApp · P01 Shorts hors du club (l'espace supporter est entré, D86, avec un compte supporter, ses actus, les vidéos et notifications du club : D87) · M07 administration/finances ·
 M08 santé/nutrition · propositions de protocoles par IA · application installée (stores) · autres rôles (préparateur, santé,
-communication, visiteur).
+communication ; le visiteur sans compte : D87 lui préfère un compte supporter, qui n'est pas membre du club).
 
 Règle : aucun ajout de fonction pendant les paliers sans retirer une fonction de même taille.

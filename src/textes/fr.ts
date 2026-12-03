@@ -16,7 +16,7 @@ export const textes = {
 
   connexion: {
     sousTitre: "Mesurer l'effectif, pas le ressenti.",
-    espaceSupporter: "Espace supporter : suivre un club sans compte",
+    espaceSupporter: "Espace supporter : suivre son club",
     ongletConnexion: "Se connecter",
     ongletInscription: "Créer un compte",
     champNom: "Nom et prénom",
@@ -62,6 +62,18 @@ export const textes = {
     labo: "Laboratoire vidéo",
     creerClub: "Créer un club",
     parametres: "Réglages du club",
+    actus: "Actus du club",
+    // --- L'interface supporter (D87)
+    supporterAccueil: "Mon club",
+    supporterActus: "Actus",
+    supporterResultats: "Résultats",
+    supporterCalendrier: "Calendrier",
+    supporterMatchs: "Matchs",
+    supporterClassement: "Classement",
+    supporterClub: "Le club",
+    supporterClubCourt: "Club",
+    supporterChanger: "Changer de club",
+    supporterCompte: "Mon compte",
   },
 
   accueil: {
@@ -143,6 +155,13 @@ export const textes = {
       "Pour publier l'espace supporter, saisissez d'abord le numéro d'affiliation du club (Fiche du club, plus haut).",
     nomPublicTropJeune:
       "Avant 15 ans, ton nom n'apparaît jamais dans l'espace supporter. Tu pourras l'accepter à partir de tes 15 ans.",
+    supporterTropJeune:
+      "L'espace supporter est ouvert à partir de 15 ans : coche la case « J'ai 15 ans ou plus » pour continuer.",
+    compteMembre:
+      "Ce compte est aussi celui d'un membre d'un club (joueur ou staff) : il ne se supprime pas d'ici. Demande au responsable de ton club.",
+    actuInvalide: "Cette actu ne peut pas être enregistrée : un titre (120 caractères au plus) et un texte (2 000 au plus) sont nécessaires.",
+    actuCoordonnees:
+      "Une actu est lue hors du club : ni adresse e-mail ni numéro de téléphone dedans.",
     exerciceInvalide:
       "Cet exercice ne peut pas être enregistré : vérifiez le titre, le déroulement, la durée (1 à 120 min) et le nombre de joueurs (le minimum ne dépasse pas le maximum).",
     tactiqueInvalide: "Cette tactique ne peut pas être enregistrée : un réglage est manquant ou inconnu.",
@@ -2331,9 +2350,9 @@ export const textes = {
 
   supporter: {
     titre: "Espace supporter",
-    accroche: "Suis ton club : résultats, prochains matchs et classement. Sans inscription.",
+    accroche: "Suis ton club au quotidien : actus, résultats, prochains matchs et classement.",
     choisirTitre: "Choisir son club",
-    choisirAide: "Les clubs qui ont ouvert leur espace supporter. Ton choix est retenu sur ce téléphone.",
+    choisirAide: "Les clubs qui ont ouvert leur espace supporter. Tu peux en changer quand tu veux.",
     rechercher: "Rechercher un club",
     rechercherAide: "Nom ou ville",
     aucunClub: "Aucun club n'a encore ouvert son espace supporter.",
@@ -2341,10 +2360,38 @@ export const textes = {
     suivre: "Suivre ce club",
     changerDeClub: "Changer de club",
     clubIntrouvable: "Ce club n'existe pas, ou n'a pas ouvert son espace supporter.",
-    pasAJour: "L'espace supporter arrive avec la migration 0017, pas encore jouée.",
-    espaceDuClub: "Espace du club (joueurs et staff)",
+    pasAJour: "L'espace supporter avec compte arrive avec la migration 0018, pas encore jouée.",
+    // --- Connexion et compte (D87)
+    connexionSousTitre: "Suis ton club : actus, résultats, prochains matchs et classement.",
+    quinzeAns: "J'ai 15 ans ou plus",
+    quinzeAnsAide: "L'espace supporter est ouvert à partir de 15 ans.",
+    champNomAide: "Ton prénom ou un surnom. Le club ne le voit pas.",
+    espaceDuClub: "Tu es joueur ou staff ? Espace du club",
+    rejoindreTitre: "Rejoindre l'espace supporter",
+    rejoindreTexte:
+      "Ton compte sert à suivre le club de ton choix : ses actus, ses matchs et son classement. Le club ne voit ni ton nom ni ton adresse e-mail.",
+    rejoindre: "Rejoindre l'espace supporter",
+    monClub: "Mon club",
+    changer: "Changer",
+    tuSuisAutreClub: "Ce n'est pas le club que tu suis.",
+    clubPlusPublie: "Le club que tu suivais a fermé son espace supporter. Choisis-en un autre.",
+    compteTitre: "Mon compte",
+    compteEmail: "Adresse e-mail",
+    compteClub: "Club suivi",
+    compteAucunClub: "Aucun pour l'instant",
+    compteDonnees:
+      "Ce que CLUB XI garde de toi : ton adresse e-mail, ton nom, le club que tu suis et la date de ta case « 15 ans ou plus ». Rien n'est montré au club.",
+    supprimerTitre: "Supprimer mon compte",
+    supprimerTexte: "Ton compte et tout ce qui s'y rattache sont effacés tout de suite. On ne peut pas revenir en arrière.",
+    supprimerConfirmer: "Je veux supprimer mon compte",
+    supprimer: "Supprimer mon compte",
+    supprime: "Ton compte a été supprimé.",
+    actusTitre: "Actus du club",
+    aucuneActu: "Le club n'a encore publié aucune actu.",
+    publieeLe: (date: string) => `Publiée le ${date}`,
     onglets: {
       accueil: "Accueil",
+      actus: "Actus",
       resultats: "Résultats",
       calendrier: "Calendrier",
       classement: "Classement",
@@ -2380,9 +2427,9 @@ export const textes = {
     // --- Paramètres (responsable)
     parametresTitre: "Espace supporter",
     parametresAide:
-      "Ouvre une page lisible sans compte par tes supporters : les matchs (calendrier, scores, buteurs qui l'acceptent), le classement et la fiche publique du club. Il faut d'abord saisir le numéro d'affiliation du club (Fiche du club).",
+      "Ouvre l'espace de tes supporters, lisible avec un compte supporter (15 ans et plus) : les actus du club, les matchs (calendrier, scores, buteurs qui l'acceptent), le classement et la fiche publique du club. Il faut d'abord saisir le numéro d'affiliation du club (Fiche du club).",
     devientPublic:
-      "Devient public : matchs (date, heure, lieu, compétition, adversaire, score), classement, nom, ville, ligue, district, couleurs, stades ; nom des joueurs qui l'acceptent (15 ans et plus, membres du club).",
+      "Lisible par les supporters connectés : actus publiées, matchs (date, heure, lieu, compétition, adversaire, score), classement, nom, ville, ligue, district, couleurs, stades ; nom des joueurs qui l'acceptent (15 ans et plus, membres du club).",
     resteInterne:
       "Reste interne : fiches des joueurs, évaluations, XI Quête, santé, notes, bureau, e-mail, bilans des matchs.",
     publie: "Publié",
@@ -2391,11 +2438,11 @@ export const textes = {
     depublier: "Retirer l'espace supporter",
     lienAPartager: "Lien à partager :",
     publieConfirme: "Espace supporter publié.",
-    depublieConfirme: "Espace supporter retiré : plus rien n'est visible sans compte.",
+    depublieConfirme: "Espace supporter retiré : les supporters ne voient plus rien du club.",
     // --- Le joueur
     accordTitre: "Espace supporter",
     accordTexte:
-      "Mon nom peut apparaître dans l'espace supporter de ce club (effectif et buteurs), lisible sans compte. Tu peux le retirer à tout moment ; il disparaît aussi si tu quittes le club.",
+      "Mon nom peut apparaître dans l'espace supporter de ce club (effectif et buteurs), lu par les supporters connectés. Tu peux le retirer à tout moment ; il disparaît aussi si tu quittes le club.",
     accordOui: "Oui, mon nom peut apparaître",
     accordDonne: (date: string) => `Accepté le ${date}.`,
     accordRetirer: "Retirer mon accord",
@@ -2404,8 +2451,41 @@ export const textes = {
     accordLibelleFiche: "Nom dans l'espace supporter (accord du joueur seul)",
   },
 
+  /** Les actus du club, écrites par le staff, lues par les supporters (D87). */
+  actus: {
+    titre: "Actus du club",
+    sousTitre: "Infos, annonces et vie du club, lues par tes supporters.",
+    nouvelle: "Nouvelle actu",
+    champTitre: "Titre",
+    champTexte: "Texte",
+    champTexteAide:
+      "Lue hors du club : ni adresse e-mail ni numéro de téléphone. Ne nomme un joueur qu'avec son accord, jamais un joueur de moins de 15 ans.",
+    publierMaintenant: "Publier tout de suite",
+    publierAide: "Sinon, elle reste en brouillon : seul le staff la voit.",
+    enregistrer: "Enregistrer l'actu",
+    enregistree: "Actu enregistrée.",
+    liste: "Les actus",
+    aucune: "Aucune actu pour l'instant.",
+    etatPubliee: "Publiée",
+    etatBrouillon: "Brouillon",
+    etatArchivee: "Archivée",
+    publier: "Publier",
+    archiver: "Archiver",
+    supprimer: "Supprimer",
+    supprimee: "Actu supprimée.",
+    modifiee: "Actu mise à jour.",
+    lectureSeule: "Seuls le responsable et les entraîneurs écrivent les actus du club.",
+    pasPublie:
+      "L'espace supporter du club n'est pas publié : les actus ne seront lues par les supporters qu'une fois l'espace publié (Réglages du club).",
+    pasAJour: "Les actus arrivent avec la migration 0018, pas encore jouée.",
+    creeeLe: (date: string) => `Écrite le ${date}`,
+  },
+
   meta: {
     titreSupporter: "Espace supporter · CLUB XI",
+    titreSupporterConnexion: "Connexion · Espace supporter · CLUB XI",
+    titreSupporterCompte: "Mon compte · Espace supporter · CLUB XI",
+    titreActus: "Actus du club · CLUB XI",
     titreClassement: "Classement · CLUB XI",
     titreClassementModifier: "Mettre à jour le classement · CLUB XI",
     titreEffectif: "Effectif · CLUB XI",

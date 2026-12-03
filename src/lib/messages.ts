@@ -59,6 +59,14 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.nomPublicTropJeune;
     case "SUPPORTER_SANS_AFFILIATION":
       return textes.erreurs.supporterSansAffiliation;
+    case "SUPPORTER_TROP_JEUNE":
+      return textes.erreurs.supporterTropJeune;
+    case "COMPTE_MEMBRE":
+      return textes.erreurs.compteMembre;
+    case "ACTU_INVALIDE":
+      return textes.erreurs.actuInvalide;
+    case "ACTU_COORDONNEES":
+      return textes.erreurs.actuCoordonnees;
     case "TACTIQUE_INVALIDE":
       return textes.erreurs.tactiqueInvalide;
     case "TACTIQUE_NOM_EN_DOUBLE":
@@ -183,6 +191,8 @@ export function messageErreurCompte(code: CodeErreurCompte): string {
       return textes.erreurs.motDePasseManquant;
     case "MOT_DE_PASSE_TROP_COURT":
       return textes.erreurs.motDePasseTropCourt;
+    case "QUINZE_ANS_MANQUANT":
+      return textes.erreurs.supporterTropJeune;
     case "TROP_DE_TENTATIVES":
       return textes.erreurs.tropDeTentatives;
     case "INATTENDUE":

@@ -91,8 +91,8 @@ describe("l'âge pour l'accord (15 ans révolus)", () => {
   });
 });
 
-describe("le cookie du club favori", () => {
-  it("ne garde qu'un identifiant de club bien formé", () => {
+describe("un identifiant venu de l'adresse ou d'un formulaire", () => {
+  it("ne garde qu'un identifiant bien formé", () => {
     expect(lireIdentifiantClub("AAAAAAAA-0000-4000-8000-000000000000")).toBe("aaaaaaaa-0000-4000-8000-000000000000");
     expect(lireIdentifiantClub("../admin")).toBeNull();
     expect(lireIdentifiantClub("")).toBeNull();
@@ -171,5 +171,62 @@ describe("la migration 0017 (garde-fous écrits)", () => {
       expect(lectures).not.toContain(interdit);
     }
     expect(lectures).not.toMatch(/returns table \([^)]*date_naissance/iu);
+  });
+});
+
+describe("la migration 0018 (compte supporter, actus : garde-fous écrits)", () => {
+  const sql = readFileSync(
+    join(import.meta.dirname, "..", "..", "supabase", "migrations", "0018_supporter_compte.sql"),
+    "utf8"
+  )
+    .split("\n")
+    .filter((ligneSql) => !ligneSql.trimStart().startsWith("--"))
+    .join("\n");
+
+  it("ne donne plus rien à anon : ni table, ni fonction", () => {
+    expect(sql).not.toMatch(/grant[^;]*\banon\b/iu);
+    for (const fonction of [
+      "supporter_clubs",
+      "supporter_club",
+      "supporter_matchs",
+      "supporter_classements",
+      "supporter_joueurs",
+      "supporter_buteurs",
+      "supporter_actualites",
+    ]) {
+      expect(sql).toMatch(new RegExp(`revoke all on function public\\.${fonction}\\([^)]*\\) from public, anon;`, "u"));
+    }
+  });
+
+  it("exige un compte SUPPORTER (sa ligne, case 15 ans) dans chaque lecture du supporter", () => {
+    const lectures = [...sql.matchAll(/create or replace function public\.supporter_\w+\([\s\S]*?\$\$;/gu)].map((m) => m[0]);
+    expect(lectures).toHaveLength(7);
+    for (const lecture of lectures) expect(lecture).toContain("(select public.est_supporter())");
+    expect(sql).toMatch(/revoke all on function public\.est_supporter\(\) from public, anon;/u);
+  });
+
+  it("ne montre les brouillons et les archives qu'au staff", () => {
+    const lecture = /create policy "actualites : lecture des membres"[\s\S]*?\);\n/u.exec(sql)?.[0] ?? "";
+    expect(lecture).toContain("publie_le <= now() and archive_le is null");
+    expect(lecture).toContain("a_role(club_id, 'responsable')");
+  });
+
+  it("refuse de supprimer un compte qui a créé des exercices pour un club", () => {
+    expect(sql).toMatch(/exists \(select 1 from public\.exercices where cree_par = v_moi\)/u);
+  });
+
+  it("n'ouvre aucune écriture directe dans la table des supporters", () => {
+    expect(sql).not.toMatch(/grant (insert|update|delete)[^;]*on table public\.supporters/iu);
+    expect(sql).toMatch(/grant select on table public\.supporters to authenticated;/u);
+  });
+
+  it("n'efface que le compte qui n'est QUE supporter", () => {
+    const suppression = sql.slice(sql.indexOf("function public.supprimer_mon_compte_supporter"));
+    expect(suppression).toMatch(/public\.adhesions where user_id = v_moi/u);
+    expect(suppression).toMatch(/public\.joueurs where user_id = v_moi/u);
+  });
+
+  it("refuse e-mail et téléphone dans une actu", () => {
+    expect(sql).toContain("constraint actualite_sans_coordonnees");
   });
 });

@@ -1,5 +1,4 @@
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
-import { PiedSupporter } from "@/components/supporter/PiedSupporter";
 import { changerDeClub } from "@/lib/supporter/actions";
 import { textes } from "@/textes/fr";
 
@@ -7,12 +6,12 @@ const T = textes.supporter;
 
 /**
  * Club inexistant ou plus publié (D86) : la même réponse dans les deux cas. Le
- * bouton efface le club retenu, sinon le supporter y reviendrait pendant un an.
+ * bouton oublie le club suivi (D87), sinon le supporter y reviendrait à chaque visite.
  */
 export default function ClubIntrouvable() {
   return (
     <CadreEcran>
-      <EnTeteModule module={T.titre} retour={{ libelle: T.titre, href: "/supporter?choisir=1" }} />
+      <EnTeteModule module={T.titre} retour={{ libelle: T.choisirTitre, href: "/supporter/choisir" }} />
       <p className="panneau text-sm text-secondaire" data-test="club-introuvable">
         {T.clubIntrouvable}
       </p>
@@ -21,7 +20,6 @@ export default function ClubIntrouvable() {
           {T.changerDeClub}
         </button>
       </form>
-      <PiedSupporter />
     </CadreEcran>
   );
 }

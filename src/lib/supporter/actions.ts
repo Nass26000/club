@@ -1,44 +1,74 @@
 "use server";
 
 /**
- * Les actions de l'espace supporter (D86) :
- *   · choisir son club (un cookie, sans compte) ;
+ * Les actions de l'espace supporter (D86, D87) :
+ *   · rejoindre l'espace (case 15 ans), suivre un club, en changer ;
+ *   · supprimer son compte de supporter ;
  *   · publier ou retirer l'espace (le responsable : la base vérifie) ;
  *   · l'accord du joueur pour que son nom paraisse (la base vérifie l'âge).
  */
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { codeDe } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
+import { clientServeur } from "@/lib/supabase/serveur";
 
-import { COOKIE_CLUB_FAVORI, lireIdentifiantClub } from "./calculs";
-import { accepterNomPublic, publierEspaceSupporter } from "./depot";
+import { lireIdentifiantClub } from "./calculs";
+import {
+  accepterNomPublic,
+  devenirSupporter,
+  publierEspaceSupporter,
+  suivreClub,
+  supprimerMonCompteSupporter,
+} from "./depot";
 
-/** Un an : le supporter n'a pas à rechoisir son club à chaque visite. */
-const UN_AN = 60 * 60 * 24 * 365;
+export async function rejoindreEspaceSupporter(donnees: FormData): Promise<void> {
+  try {
+    await devenirSupporter(donnees.get("quinzeAns") === "1");
+  } catch (souci) {
+    redirect(`/supporter?erreur=${codeDe(souci)}`);
+  }
+  revalidatePath("/", "layout");
+  redirect("/supporter/choisir");
+}
 
-export async function choisirClub(donnees: FormData): Promise<void> {
+export async function suivreClubAction(donnees: FormData): Promise<void> {
   const brut = donnees.get("clubId");
   const clubId = lireIdentifiantClub(typeof brut === "string" ? brut : null);
-  if (clubId === null) redirect("/supporter");
-  const reserve = await cookies();
-  reserve.set(COOKIE_CLUB_FAVORI, clubId, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: UN_AN,
-  });
+  if (clubId === null) redirect("/supporter/choisir");
+  try {
+    await suivreClub(clubId);
+  } catch (souci) {
+    redirect(`/supporter/choisir?erreur=${codeDe(souci)}`);
+  }
+  revalidatePath("/", "layout");
   redirect(`/supporter/${clubId}`);
 }
 
 export async function changerDeClub(): Promise<void> {
-  const reserve = await cookies();
-  reserve.delete(COOKIE_CLUB_FAVORI);
-  redirect("/supporter?choisir=1");
+  try {
+    await suivreClub(null);
+  } catch (souci) {
+    redirect(`/supporter/choisir?erreur=${codeDe(souci)}`);
+  }
+  revalidatePath("/", "layout");
+  redirect("/supporter/choisir");
+}
+
+export async function supprimerMonCompte(donnees: FormData): Promise<void> {
+  if (donnees.get("confirmer") !== "1") redirect("/supporter/compte?erreur=INATTENDUE#supprimer");
+  try {
+    await supprimerMonCompteSupporter();
+  } catch (souci) {
+    redirect(`/supporter/compte?erreur=${codeDe(souci)}#supprimer`);
+  }
+  // Le compte n'existe plus : on efface aussi la session de ce navigateur.
+  const supabase = await clientServeur();
+  await supabase.auth.signOut();
+  revalidatePath("/", "layout");
+  redirect("/supporter/connexion?supprime=1");
 }
 
 export async function basculerEspaceSupporter(donnees: FormData): Promise<void> {

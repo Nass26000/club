@@ -45,8 +45,8 @@ export default async function PageConnexion({
         destination={destination}
       />
       <AideIphone />
-      {/* L'espace supporter (D86) : lisible sans compte. */}
-      <Link href="/supporter" className="bouton-secondaire mt-4 w-full" data-test="lien-supporter">
+      {/* L'espace supporter (D87) : sa propre porte, avec un compte supporter. */}
+      <Link href="/supporter/connexion" className="bouton-secondaire mt-4 w-full" data-test="lien-supporter">
         <Megaphone className="size-4" aria-hidden="true" />
         {textes.connexion.espaceSupporter}
       </Link>

@@ -1309,7 +1309,7 @@ sans savoir où finit le nom) ; le lieu des matchs à domicile n'est pas renseig
 ne le donne pas match par match) ; un joueur ne voit les prochains matchs que de son
 équipe (les droits du calendrier ne changent pas).
 
-**D86 · 3 déc. 2026 · Un « Espace supporter », lisible sans compte.** Demande de Nassim,
+**D86 · 3 déc. 2026 · Un « Espace supporter », ~~lisible sans compte~~ (l'accès est remplacé par D87 : compte obligatoire).** Demande de Nassim,
 avec une maquette : « crée-moi l'espace supporter en te rappelant bien sûr de ce que nous
 avions défini au départ ». **Élargit le périmètre du PRD** (§5 : « P01 Shorts et espace
 supporter » et le rôle « visiteur » étaient hors V1). Spec : `docs/specs/espace-supporter.md`.
@@ -1321,8 +1321,9 @@ supporter » et le rôle « visiteur » étaient hors V1). Spec : `docs/specs/es
 - **Les choix de Nassim (3 décembre)** :
   - contenu : les **matchs** (calendrier, scores, buteurs) et le **classement** du club,
     avec sa fiche publique. Ni actualités ni Shorts ;
-  - accès : **sans compte, si le club publie** (le responsable, dans Paramètres) ; le
-    supporter choisit son club, retenu dans un cookie sur son téléphone ;
+  - accès : ~~**sans compte**~~, si le club publie (le responsable, dans Paramètres) ; le
+    supporter choisit son club, ~~retenu dans un cookie sur son téléphone~~ (remplacé
+    par D87 : compte obligatoire, club suivi gardé en base) ;
   - noms des joueurs : **avec l'accord de chaque joueur**, donné par lui seul, jamais
     avant 15 ans.
 - **Ce que la maquette montre et qu'on ne fait pas** :
@@ -1332,7 +1333,7 @@ supporter » et le rôle « visiteur » étaient hors V1). Spec : `docs/specs/es
     logos tiers, interdits par la charte (CLAUDE.md) ;
   - résultats « en temps réel » des grands championnats : il faudrait un fournisseur de
     données payant ;
-  - Shorts, actualités, notifications : non choisis.
+  - ~~Shorts, actualités, notifications : non choisis.~~ (D87 : Nassim les ajoute.)
 - **Sécurité** :
   - aucune table n'est ouverte sans compte. Six fonctions de lecture ne rendent que des
     colonnes listées une à une, d'un club publié. Un club non publié répond comme un club
@@ -1355,8 +1356,9 @@ supporter » et le rôle « visiteur » étaient hors V1). Spec : `docs/specs/es
     fiche CRÉÉE avec une fausse date adulte laisserait un enfant accepter lui-même. Les
     fiches sont journalisées ;
   - publier, retirer et l'accord du joueur sont journalisés (`clubs`, `joueurs`).
-- **Le « rôle visiteur » reste hors V1** : un supporter n'a pas de compte, il lit
-  seulement ce que le club publie.
+- ~~**Le « rôle visiteur » reste hors V1** : un supporter n'a pas de compte, il lit
+  seulement ce que le club publie.~~ (Remplacé par D87 : le supporter a un compte, mais
+  il n'est toujours pas membre du club.)
 - **Construit** :
   - migration `0017_espace_supporter.sql` ;
   - pages `/supporter` (choisir son club) et `/supporter/[club]` (Accueil, Résultats,
@@ -1364,3 +1366,72 @@ supporter » et le rôle « visiteur » étaient hors V1). Spec : `docs/specs/es
   - section « Espace supporter » dans Paramètres ;
   - case d'accord dans XI Évolution, onglet Profil ;
   - lien sur la page de connexion.
+
+**D87 · 3 déc. 2026 · L'espace supporter avec son compte et sa propre interface.**
+Remplace l'accès « sans compte » de D86 et ajoute des contenus ; le reste de D86 tient.
+Demande de Nassim : « j'aimerais que le module supporter ait sa propre interface comme pour
+les joueurs et le staff ; je veux une connexion par mail et mot de passe pour accéder à
+l'espace supporter », en renvoyant à la maquette et à ce qui avait été fixé au départ.
+Spec : `docs/specs/espace-supporter.md`.
+
+- **Le coût, dit en deux phrases** : on garde l'e-mail de personnes qui ne sont pas
+  membres du club, donc il faut une suppression de compte et une ligne au registre RGPD.
+  Les vidéos du club engagent le droit à l'image des joueurs filmés et coûtent du
+  stockage, et les notifications sur téléphone demandent deux clés et un envoi programmé.
+- **Les choix de Nassim (3 décembre)** :
+  - **compte obligatoire** : plus rien ne se lit sans compte ;
+  - le supporter **choisit librement** son club parmi les clubs publiés, et en change ;
+  - contenus ajoutés : **actualités du club**, **notifications de match**, **vidéos du
+    club (Shorts)** ;
+  - compte à partir de **15 ans** (case « J'ai 15 ans ou plus », datée).
+- **Principe de sécurité** : un supporter **n'est pas membre** du club. Il n'a aucune
+  adhésion (sinon toutes les tables du club lui seraient ouvertes) ; il a sa ligne dans
+  `supporters`, qu'il ne lit que pour lui et n'écrit que par trois fonctions
+  (`devenir_supporter`, `suivre_club`, `supprimer_mon_compte_supporter`). Les fonctions
+  de lecture de D86 sont retirées aux visiteurs sans compte et exigent **cette ligne**
+  (donc la case 15 ans) : un compte quelconque ne lit rien, le jeton d'un compte effacé
+  non plus. Une session « anonyme » de Supabase est refusée ; si le compte est relié à
+  une fiche joueur de moins de 15 ans, la base refuse malgré la case cochée.
+- **Les actus** : écrites, publiées et archivées par le responsable et les entraîneurs
+  (module « Actus du club », `/club/actus`) ; la base refuse les adresses e-mail et les
+  numéros de téléphone écrits de façon courante (une forme déguisée, « prenom [at]
+  club.fr », passerait : le rappel à l'écran compte autant) ; un nom de joueur seulement
+  avec son accord, jamais avant 15 ans (rappelé à l'écran) ; journalisées ; les joueurs
+  du club ne voient que les actus publiées, le staff voit aussi brouillons et archives ;
+  lues par les supporters seulement si le club est publié. **À confirmer par Nassim** :
+  un entraîneur, même limité à une équipe, peut modifier ou supprimer toutes les actus
+  du club (celles du responsable aussi).
+- **Supprimer son compte** : depuis « Mon compte », pour un compte qui n'est que
+  supporter. Un membre d'un club (adhésion, même terminée, fiche joueur, ou exercices
+  créés pour un club) ne peut pas l'effacer par là. La suppression est journalisée (une
+  ligne sans club : l'identifiant du compte et la date, à inscrire au registre RGPD avec
+  sa durée de conservation). Elle passe par la base (`delete from auth.users`), pas par
+  le service d'authentification de Supabase : à vérifier sur la base « dev » après la
+  0018, par le test de droits.
+- **Ce qui reste exclu** (fixé au départ, charte et droits) : vidéos, résumés et édits
+  des grands championnats et des grands joueurs ; logos des ligues et compétitions ;
+  résultats en temps réel.
+- **En trois étapes, un commit chacune** :
+  1. comptes, interface supporter, actus : migration `0018_supporter_compte.sql` ;
+  2. vidéos du club : migration 0019, stockage privé, case d'accord au droit à l'image ;
+  3. notifications : d'abord une cloche dans l'application, calculée à la volée ; le
+     push sur téléphone seulement après l'accord de Nassim sur les clés VAPID.
+- **Construit à l'étape 1** :
+  - pages `/supporter/connexion` (connexion et inscription, avec la case 15 ans),
+    `/supporter/choisir`, `/supporter/compte` ; onglet **Actus** et carte « Mon club »
+    dans `/supporter/[club]` ;
+  - mode « supporter » de la barre : menu ☰ du supporter et cercle XI à 5 raccourcis
+    (Accueil, Actus, Matchs, Classement, Club) ;
+  - le cookie du club favori est supprimé : le club suivi est gardé en base ;
+  - module staff « Actus du club » ; le lien « Espace supporter » de `/connexion` mène à
+    `/supporter/connexion`.
+- **Écarts au plan, assumés** :
+  - pas de `layout.tsx` commun : chaque page de l'espace appelle la même garde
+    (`exigerCompteSupporter`), qui renvoie vers la connexion sans compte ; un lien
+    partagé vers l'espace d'un club revient à ce club après la connexion ;
+  - le menu ☰ garde un onglet par ligne (Mon club, Actus, Résultats, Matchs,
+    Classement, Le club), plus Changer de club et Mon compte ;
+  - le staff peut aussi **supprimer** une actu (une erreur, un doublon), en plus de
+    l'archiver ; la suppression est journalisée.
+- **Limite connue** : la case « 15 ans » est déclarative, comme sur les réseaux sociaux ;
+  on ne demande pas de pièce d'identité.

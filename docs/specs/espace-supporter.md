@@ -1,23 +1,65 @@
-# Espace supporter (D86)
+# Espace supporter (D86, D87)
 
-Demande de Nassim du 3 décembre 2026, avec une maquette. Décision : `docs/DECISIONS.md`,
-D86. Migration : `supabase/migrations/0017_espace_supporter.sql`, à jouer après la 0016.
+Demandes de Nassim du 3 décembre 2026, avec une maquette. Décisions : `docs/DECISIONS.md`,
+D86 (contenu, accord des joueurs) et D87 (compte obligatoire, interface à lui, actus,
+vidéos, notifications). Migrations : `0017_espace_supporter.sql` (après la 0016), puis
+`0018_supporter_compte.sql`.
+
+## Le compte supporter (D87)
+
+- **Compte obligatoire**, par e-mail et mot de passe, sur `/supporter/connexion` (aux
+  couleurs de l'espace supporter ; un lien y mène depuis `/connexion`).
+- **15 ans et plus** : une case « J'ai 15 ans ou plus », datée par la base. Sans elle,
+  pas d'espace supporter. Elle est déclarative (pas de pièce d'identité).
+- Un compte qui existe déjà (un joueur, par exemple) peut aussi devenir supporter : la
+  même case lui est demandée à sa première visite.
+- Le supporter **choisit librement** son club parmi les clubs publiés (`/supporter/choisir`,
+  avec une recherche), et en change quand il veut. Le choix est gardé en base, plus dans
+  un cookie.
+- **Mon compte** (`/supporter/compte`) : son e-mail, son club, se déconnecter, supprimer
+  son compte (une case à cocher pour confirmer). Seul un compte qui n'est que supporter se
+  supprime par là ; un membre d'un club garde son compte.
+- **Un supporter n'est pas membre du club** : il n'a aucune adhésion et ne lit aucune
+  table du club. Il lit par des fonctions qui ne rendent que des colonnes listées, d'un
+  club publié.
+
+## Son interface
+
+Un compte sans club mais supporter a sa propre barre :
+
+- menu ☰ : Mon club, Actus, Résultats, Matchs, Classement, Le club, Changer de club,
+  Mon compte ;
+- cercle XI : 5 raccourcis, Accueil, Actus, Matchs, Classement, Club.
+
+Un membre d'un club (joueur ou staff) garde sa barre, même s'il suit aussi un club.
 
 ## Ce qu'on y trouve
 
-Une page lisible **sans compte**, pour suivre un club qui l'a ouverte :
+En haut, la carte « Mon club » avec « Changer ». Puis les onglets :
 
 | Onglet | Contenu |
 |---|---|
-| Accueil | dernier match (score, buteurs), prochain match (date, heure, compétition, lieu), le classement autour du club |
+| Accueil | dernière actu, dernier match (score, buteurs), prochain match (date, heure, compétition, lieu), le classement autour du club |
+| Actus | les actualités publiées par le club, de la plus récente à la plus ancienne (50 au plus) |
 | Résultats | les matchs joués, du plus récent au plus ancien |
 | Calendrier | les matchs à venir |
 | Classement | la poule de chaque équipe (une puce par équipe), recopiée de la FFF par le club |
 | Club | ville, ligue, district, couleurs, équipes engagées, stades ; l'effectif public |
 
-`/supporter` : « Choisir son club », la liste des clubs publiés, avec une recherche. Le
-club choisi est retenu dans un cookie (`club_favori`, un identifiant de club, rien
-d'autre) : la visite suivante y mène directement. « Changer de club » l'efface.
+À venir (D87) : l'onglet **Vidéos** du club (étape 2) et les **notifications** de match
+(étape 3 : une cloche dans l'application, puis le push sur téléphone après accord de
+Nassim sur les clés).
+
+## Les actus du club (D87)
+
+- Écrites par le responsable et les entraîneurs dans le module **Actus du club**
+  (`/club/actus`) : titre (120 caractères), texte (2 000), publiée tout de suite ou gardée
+  en brouillon ; publier, archiver, supprimer.
+- La base refuse une adresse e-mail ou un numéro de téléphone dans une actu.
+- Un nom de joueur seulement avec son accord, jamais avant 15 ans : rappelé sous le champ.
+- Journalisées (création, modification, suppression).
+- Les joueurs du club les lisent dans ce module sans pouvoir les écrire.
+- Les supporters ne voient que les actus publiées et non archivées, d'un club publié.
 
 ## Ce qu'on n'y trouve pas, exprès
 
@@ -25,38 +67,51 @@ d'autre) : la visite suivante y mène directement. « Changer de club » l'effac
   appartiennent aux diffuseurs.
 - Logos de ligues, de compétitions ou de clubs tiers : interdits par la charte.
 - Résultats en temps réel des grands championnats : il faudrait un fournisseur payant.
-- Shorts, actualités, notifications : non choisis par Nassim.
-- Rien de privé : fiches des joueurs, évaluations, XI Quête, santé, vidéos, notes, bureau,
-  e-mail, siège, bilans des matchs, photos, dates de naissance.
+- Rien de privé : fiches des joueurs, évaluations, XI Quête, santé, vidéos de validation,
+  notes, bureau, e-mail, siège, bilans des matchs, photos, dates de naissance.
 
 ## Qui fait quoi
 
 | Qui | Ce qu'il peut faire |
 |---|---|
-| Responsable | publier ou retirer l'espace (Paramètres → Espace supporter), **seulement si le club a son numéro d'affiliation** (contre les faux clubs) ; le lien à partager y est |
-| Joueur, 15 ans et plus, membre du club | accepter ou retirer que son nom apparaisse dans **ce** club (XI Évolution → Profil) |
+| Responsable | publier ou retirer l'espace (Paramètres → Espace supporter), **seulement si le club a son numéro d'affiliation** (contre les faux clubs) ; écrire les actus |
+| Entraîneur | écrire les actus |
+| Joueur, 15 ans et plus, membre du club | accepter ou retirer que son nom apparaisse dans **ce** club (XI Évolution → Profil) ; lire les actus |
 | Joueur de moins de 15 ans | rien : son nom n'apparaît jamais |
 | Staff | voit l'accord du joueur sur sa fiche, sans pouvoir le changer |
-| Visiteur sans compte | lire l'espace d'un club publié ; rien d'un club non publié |
+| Supporter (compte, 15 ans et plus) | suivre un club publié, lire son espace, supprimer son compte ; rien d'un club non publié, aucune table d'un club |
+| Visiteur sans compte | rien : il est renvoyé vers la connexion |
 
-La base le garantit : aucune table ouverte sans compte ; six fonctions de lecture
-(`supporter_*`) qui ne rendent que des colonnes listées, d'un club publié ; un club non
-publié répond comme un club inexistant. Un nom ne paraît que si : le joueur a accepté
-lui-même, il est membre actif du club, sa fiche n'est pas archivée, il a 15 ans révolus
-aujourd'hui et, pour un but, le jour du match. L'accord tombe si la fiche change de compte,
-de date de naissance ou de nom (sinon le staff pourrait accepter à la place d'un enfant). Les
-buteurs sans accord sont regroupés (« 2 autres buts ») sans dire qui.
+La base le garantit : aucune table ouverte sans compte, et les fonctions de lecture
+(`supporter_*`) refusent un visiteur sans compte ; elles ne rendent que des colonnes
+listées, d'un club publié ; un club non publié répond comme un club inexistant. La ligne
+`supporters` d'un compte n'est lisible que par lui et ne s'écrit que par trois fonctions
+(`devenir_supporter`, `suivre_club`, `supprimer_mon_compte_supporter`). Un nom ne paraît
+que si : le joueur a accepté lui-même, il est membre actif du club, sa fiche n'est pas
+archivée, il a 15 ans révolus aujourd'hui et, pour un but, le jour du match. L'accord tombe
+si la fiche change de compte, de date de naissance ou de nom (sinon le staff pourrait
+accepter à la place d'un enfant). Les buteurs sans accord sont regroupés (« 2 autres
+buts ») sans dire qui.
 
 ## Critères de recette
 
-1. Sans compte, `/supporter` liste les clubs publiés, et seulement eux.
-2. Le responsable publie : l'espace s'ouvre ; il retire : la page du club devient
+1. Sans compte, `/supporter` renvoie vers la connexion de l'espace supporter ; aucune
+   fonction de lecture ne répond sans compte.
+2. On ne crée pas de compte supporter sans cocher « J'ai 15 ans ou plus ».
+3. Un supporter connecté liste les clubs publiés, et seulement eux ; il en suit un, en
+   change ; suivre un club non publié est refusé.
+4. Le responsable publie : l'espace s'ouvre ; il retire : la page du club devient
    introuvable aussitôt.
-3. Un joueur, un entraîneur, un autre club, un visiteur ne peuvent pas publier ; un club
+5. Un joueur, un entraîneur, un autre club, un supporter ne peuvent pas publier ; un club
    sans numéro d'affiliation non plus.
-4. Un joueur adulte accepte : son nom apparaît dans l'effectif et parmi les buteurs ; il
+6. Le responsable et les entraîneurs écrivent une actu ; un joueur, un supporter, un autre
+   club ne peuvent pas ; une actu avec un e-mail ou un téléphone est refusée.
+7. Le supporter lit les actus publiées ; ni un brouillon ni une actu archivée.
+8. Un joueur adulte accepte : son nom apparaît dans l'effectif et parmi les buteurs ; il
    retire : il disparaît aussitôt.
-5. Un joueur de moins de 15 ans ne peut pas accepter, et n'apparaît jamais.
-6. Personne d'autre que le joueur ne peut écrire son accord ; il tombe si le staff change
-   la date de naissance ou le compte de la fiche ; un joueur parti n'est plus nommé.
-7. Aucune donnée privée n'apparaît sur une page publique.
+9. Un joueur de moins de 15 ans ne peut pas accepter, et n'apparaît jamais.
+10. Personne d'autre que le joueur ne peut écrire son accord ; il tombe si le staff change
+    la date de naissance ou le compte de la fiche ; un joueur parti n'est plus nommé.
+11. Un supporter supprime son compte : il ne peut plus se connecter ; un membre d'un club
+    ne peut pas supprimer son compte par là.
+12. Aucune donnée privée n'apparaît dans l'espace supporter.

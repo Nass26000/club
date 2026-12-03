@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { entreesDuMenu, estActive, positionDansLArc, raccourcisDuBas } from "@/lib/navigation/menu";
+import {
+  entreesDuMenu,
+  estActive,
+  modeNavigation,
+  positionDansLArc,
+  raccourcisDuBas,
+} from "@/lib/navigation/menu";
 
 /** Les lignes du menu ☰ selon le rôle actif (D64). */
 
@@ -12,6 +18,7 @@ const DU_STAFF = [
   "effectif",
   "calendrier",
   "classement",
+  "actus",
   "entrainement",
   "evaluations",
   "statistiques",
@@ -75,6 +82,84 @@ describe("le menu selon le rôle actif", () => {
 
   it("ne devine rien quand la base ne dit pas le rôle", () => {
     expect(cles("inconnu")).toEqual(["accueil"]);
+  });
+
+  it("donne les actus du club au staff seulement (D87)", () => {
+    expect(cles("responsable")).toContain("actus");
+    expect(cles("entraineur")).toContain("actus");
+    for (const role of ["joueur", null, "inconnu", "supporter"] as const) {
+      expect(cles(role)).not.toContain("actus");
+    }
+  });
+});
+
+/** L'interface du supporter (D87) : la sienne, sans aucun module du club. */
+describe("le menu et le cercle XI du supporter", () => {
+  it("mène aux onglets du club suivi, au changement de club et au compte", () => {
+    expect(cles("supporter")).toEqual([
+      "supporter-accueil",
+      "supporter-actus",
+      "supporter-resultats",
+      "supporter-calendrier",
+      "supporter-classement",
+      "supporter-club",
+      "supporter-changer",
+      "supporter-compte",
+    ]);
+    for (const entree of entreesDuMenu("supporter"))
+      expect(entree.href.startsWith("/supporter")).toBe(true);
+  });
+
+  it("n'ouvre aucun module du club, ni la création d'un club", () => {
+    const interdits = [...DU_STAFF, "parametres", "evolution", "creer-club"];
+    for (const cle of interdits) expect(cles("supporter")).not.toContain(cle);
+  });
+
+  it("a cinq raccourcis, tous dans son menu", () => {
+    const raccourcis = raccourcisDuBas("supporter");
+    expect(raccourcis).toHaveLength(5);
+    for (const entree of raccourcis) expect(cles("supporter")).toContain(entree.cle);
+  });
+});
+
+/** Quelle interface (D87) : le club d'abord, le supporter ensuite. */
+describe("le choix de l'interface", () => {
+  const suit = { clubId: "c1" } as const;
+  it("un membre d'un club garde la sienne, même s'il suit un club en supporter", () => {
+    expect(modeNavigation("joueur", suit)).toBe("joueur");
+    expect(modeNavigation("responsable", suit)).toBe("responsable");
+    expect(modeNavigation("entraineur", "non")).toBe("entraineur");
+  });
+  it("sans club, un compte supporter a la sienne, même sans club choisi", () => {
+    expect(modeNavigation(null, suit)).toBe("supporter");
+    expect(modeNavigation(null, { clubId: null })).toBe("supporter");
+  });
+  it("sans club ni espace supporter, ou si la base ne répond pas : pas d'interface supporter", () => {
+    expect(modeNavigation(null, "non")).toBeNull();
+    expect(modeNavigation(null, "pas-a-jour")).toBeNull();
+    expect(modeNavigation(null, "inconnu")).toBeNull();
+    expect(modeNavigation("inconnu", suit)).toBe("inconnu");
+  });
+});
+
+describe("la ligne allumée de l'espace supporter (onglets)", () => {
+  const entree = (cle: string) =>
+    entreesDuMenu("supporter").find((e) => e.cle === `supporter-${cle}`)!;
+  it("l'onglet de l'espace du club allume sa ligne, et elle seule", () => {
+    expect(estActive(entree("actus"), "/supporter/abc", "actus")).toBe(true);
+    expect(estActive(entree("accueil"), "/supporter/abc", "actus")).toBe(false);
+    expect(estActive(entree("classement"), "/supporter/abc", "classement")).toBe(true);
+  });
+  it("sans onglet, c'est l'accueil", () => {
+    expect(estActive(entree("accueil"), "/supporter/abc", null)).toBe(true);
+    expect(estActive(entree("actus"), "/supporter/abc", null)).toBe(false);
+  });
+  it("hors de l'espace d'un club, aucun onglet ne s'allume ; « Changer » et « Mon compte » si", () => {
+    for (const chemin of ["/supporter/choisir", "/supporter/compte", "/accueil"]) {
+      expect(estActive(entree("accueil"), chemin, null)).toBe(false);
+    }
+    expect(estActive(entree("changer"), "/supporter/choisir")).toBe(true);
+    expect(estActive(entree("compte"), "/supporter/compte")).toBe(true);
   });
 });
 

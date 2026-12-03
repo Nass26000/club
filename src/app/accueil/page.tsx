@@ -5,8 +5,10 @@ import { redirect } from "next/navigation";
 
 import { lireClubActif } from "@/lib/club/session";
 import { libelleRole } from "@/lib/affichage";
+import { modeNavigation } from "@/lib/navigation/menu";
 import { BasePasAJour } from "@/components/MessagesEtat";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
+import { lireMonSuivi } from "@/lib/supporter/depot";
 import { textes } from "@/textes/fr";
 
 import { AccueilDuJoueur } from "./joueur";
@@ -43,6 +45,14 @@ export default async function PageAccueil() {
   const nom = profil?.nom ?? personne.email ?? textes.accueil.sansNom;
   const { clubId, contexte } = await lireClubActif();
   const active = contexte.active;
+  // Un compte supporter sans club a son interface à lui (D87).
+  if (
+    active === null &&
+    !contexte.basePasAJour &&
+    modeNavigation(null, await lireMonSuivi().catch(() => "inconnu" as const)) === "supporter"
+  ) {
+    redirect("/supporter");
+  }
   const estStaff = active?.role === "responsable" || active?.role === "entraineur";
 
   return (

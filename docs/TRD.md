@@ -164,3 +164,11 @@ image et marque départ et arrivée ; l'app calcule et garde la vidéo liée à 
   repas (réduite, sans position) part chez Anthropic, aux États-Unis, pour estimer les
   kcal ; elle n'est jamais gardée par l'application. Clé `ANTHROPIC_API_KEY` dans `.env.local`.
 - Export des données personnelles par le joueur. Suppression sur demande.
+- **Comptes supporter (D87)** : l'e-mail et le nom de personnes qui ne sont pas membres
+  d'un club, la date de la case « J'ai 15 ans ou plus » et le club suivi (table
+  `supporters`). Finalité : suivre l'espace d'un club publié. Le supporter supprime
+  lui-même son compte (« Mon compte ») : compte, profil et ligne `supporters` partent
+  aussitôt ; il reste une ligne du journal (`audit_log`, sans club : identifiant du
+  compte et date), dont la durée de conservation est à fixer dans le registre des
+  traitements (**à écrire** : il n'existe pas encore dans `docs/`). Un compte membre
+  d'un club ne se supprime pas par là.

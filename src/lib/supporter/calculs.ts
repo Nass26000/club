@@ -1,19 +1,16 @@
 /**
- * Calculs de l'espace supporter (D86), sans base : dernier et prochain match,
- * buteurs d'un match, extrait du classement autour du club, cookie du club
- * favori.
+ * Calculs de l'espace supporter (D86, D87), sans base : dernier et prochain
+ * match, buteurs d'un match, extrait du classement autour du club, lecture
+ * d'un identifiant venu de l'adresse ou d'un formulaire.
  */
 
 import type { LigneClassement } from "@/lib/classement/types";
 
 import type { ButeurPublic, ClassementPublic, MatchPublic } from "./types";
 
-/** Le nom du cookie du club favori : un identifiant de club, rien d'autre. */
-export const COOKIE_CLUB_FAVORI = "club_favori";
-
 const FORME_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
 
-/** Un identifiant de club bien formé, ou null (cookie absent ou trafiqué). */
+/** Un identifiant bien formé, ou null (absent ou trafiqué). */
 export function lireIdentifiantClub(valeur: string | undefined | null): string | null {
   if (valeur === undefined || valeur === null) return null;
   const propre = valeur.trim().toLowerCase();

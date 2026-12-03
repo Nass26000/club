@@ -1,20 +1,24 @@
 /**
- * Dépôt de l'espace supporter (D86) : le seul endroit qui appelle les
- * fonctions `supporter_*` de la migration 0017. Elles tournent aussi sans
- * compte, et ne renvoient rien d'un club qui n'a pas publié son espace.
+ * Dépôt de l'espace supporter (D86, D87) : le seul endroit qui appelle les
+ * fonctions `supporter_*`. Depuis la 0018, elles exigent un compte connecté,
+ * et ne renvoient rien d'un club qui n'a pas publié son espace.
  */
+
+import { cache } from "react";
 
 import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 import { aQuinzeAns, regrouperClassements, type LigneClassementPublic } from "./calculs";
 import type {
+  ActuPublique,
   ButeurPublic,
   ClubPublic,
   EspaceSupporter,
   FichePublique,
   JoueurPublic,
   MatchPublic,
+  MonSuivi,
 } from "./types";
 
 type LigneClub = { id: string; nom: string; ville: string };
@@ -41,6 +45,7 @@ type LigneMatch = {
 };
 type LigneJoueur = { equipe_id: string; equipe: string; prenom: string; nom: string; numero: number | null; postes: string[] };
 type LigneButeur = { evenement_id: string; prenom: string | null; nom: string | null; buts: number };
+type LigneActu = { id: string; titre: string; texte: string; publie_le: string };
 
 /** Les clubs publiés. `"pas-a-jour"` tant que la 0017 n'est pas jouée. */
 export async function listerClubsPublics(): Promise<ClubPublic[] | "pas-a-jour"> {
@@ -63,14 +68,15 @@ function heure(valeur: string | null): string | null {
 export async function lireEspaceSupporter(clubId: string): Promise<EspaceSupporter | null | "pas-a-jour"> {
   const supabase = await clientServeur();
   const parametre = { p_club: clubId };
-  const [fiche, matchs, classements, joueurs, buteurs] = await Promise.all([
+  const [fiche, matchs, classements, joueurs, buteurs, actus] = await Promise.all([
     supabase.rpc("supporter_club", parametre),
     supabase.rpc("supporter_matchs", parametre),
     supabase.rpc("supporter_classements", parametre),
     supabase.rpc("supporter_joueurs", parametre),
     supabase.rpc("supporter_buteurs", parametre),
+    supabase.rpc("supporter_actualites", parametre),
   ]);
-  for (const reponse of [fiche, matchs, classements, joueurs, buteurs]) {
+  for (const reponse of [fiche, matchs, classements, joueurs, buteurs, actus]) {
     if (tableAbsente(reponse.error)) return "pas-a-jour";
     leverSiErreur(reponse.error);
   }
@@ -123,7 +129,46 @@ export async function lireEspaceSupporter(clubId: string): Promise<EspaceSupport
         buts: ligne.buts,
       })
     ),
+    actus: ((actus.data ?? []) as LigneActu[]).map(
+      (ligne): ActuPublique => ({ id: ligne.id, titre: ligne.titre, texte: ligne.texte, publieLe: ligne.publie_le })
+    ),
   };
+}
+
+/**
+ * Le compte connecté est-il supporter, et quel club suit-il ? Sa propre ligne
+ * seulement (RLS). Lu une fois par requête : la barre et l'écran s'en servent.
+ */
+export const lireMonSuivi = cache(async function lireMonSuivi(): Promise<MonSuivi> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("supporters")
+    .select("club_id")
+    .maybeSingle<{ club_id: string | null }>();
+  if (tableAbsente(error)) return "pas-a-jour";
+  leverSiErreur(error);
+  return data === null ? "non" : { clubId: data.club_id };
+});
+
+/** Devenir supporter : la case « J'ai 15 ans ou plus » est obligatoire (la base vérifie). */
+export async function devenirSupporter(quinzeAns: boolean): Promise<void> {
+  const supabase = await clientServeur();
+  const { error } = await supabase.rpc("devenir_supporter", { p_quinze_ans: quinzeAns });
+  leverSiErreur(error);
+}
+
+/** Suivre un club publié, ou plus aucun (`null`). La base refuse un club non publié. */
+export async function suivreClub(clubId: string | null): Promise<void> {
+  const supabase = await clientServeur();
+  const { error } = await supabase.rpc("suivre_club", { p_club: clubId });
+  leverSiErreur(error);
+}
+
+/** Supprimer son compte : seulement un compte qui n'est QUE supporter (la base vérifie). */
+export async function supprimerMonCompteSupporter(): Promise<void> {
+  const supabase = await clientServeur();
+  const { error } = await supabase.rpc("supprimer_mon_compte_supporter");
+  leverSiErreur(error);
 }
 
 /** Publie (ou retire) l'espace supporter du club : le responsable seul (la base vérifie). */

@@ -1,8 +1,15 @@
 import { MenuApplication } from "@/components/MenuApplication";
 import { lireClubActif } from "@/lib/club/session";
-import type { Role } from "@/lib/club/types";
-import { entreesDuMenu, raccourcisDuBas } from "@/lib/navigation/menu";
+import { Suspense } from "react";
+
+import {
+  entreesDuMenu,
+  modeNavigation,
+  raccourcisDuBas,
+  type ModeNavigation,
+} from "@/lib/navigation/menu";
 import { personneConnectee } from "@/lib/supabase/serveur";
+import { lireMonSuivi } from "@/lib/supporter/depot";
 
 /**
  * La barre commune à tous les écrans. Sans personne connectée, il n'y a nulle
@@ -16,19 +23,31 @@ export async function BarreApplication() {
   const personne = await personneConnectee();
   if (personne === null) return null;
 
-  let role: Role | null | "inconnu" = "inconnu";
+  let role: ModeNavigation = "inconnu";
   try {
     const { contexte } = await lireClubActif();
-    if (!contexte.basePasAJour) role = contexte.active?.role ?? null;
+    if (!contexte.basePasAJour) {
+      const roleDansLeClub = contexte.active?.role ?? null;
+      // Sans club, un compte supporter a son interface à lui (D87).
+      role = modeNavigation(
+        roleDansLeClub,
+        roleDansLeClub === null ? await lireMonSuivi() : "inconnu"
+      );
+    }
   } catch {
     // L'écran affiché dira lui-même ce qui ne va pas.
   }
 
+  // Le menu lit l'onglet dans l'adresse (espace supporter) : Next demande
+  // alors une limite d'attente autour de lui.
   return (
-    <MenuApplication
-      entrees={entreesDuMenu(role)}
-      raccourcis={raccourcisDuBas(role)}
-      email={personne.email ?? null}
-    />
+    <Suspense fallback={null}>
+      <MenuApplication
+        entrees={entreesDuMenu(role)}
+        raccourcis={raccourcisDuBas(role)}
+        email={personne.email ?? null}
+        deconnexionVers={role === "supporter" ? "/supporter/connexion" : "/connexion"}
+      />
+    </Suspense>
   );
 }

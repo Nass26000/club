@@ -4,6 +4,9 @@ import {
   CalendarDays,
   ChartColumn,
   House,
+  ListOrdered,
+  Newspaper,
+  Shield,
   Shirt,
   TrafficCone,
   TrendingUp,
@@ -11,7 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { BoutonDeconnexion } from "@/components/BoutonDeconnexion";
@@ -24,6 +27,8 @@ type Proprietes = {
   /** Les raccourcis du cercle XI (D81) ; vide : pas de cercle. */
   raccourcis: readonly EntreeMenu[];
   email: string | null;
+  /** Où mène la déconnexion : la porte des supporters ou celle du club (D87). */
+  deconnexionVers?: string;
 };
 
 const ICONES: Record<string, LucideIcon> = {
@@ -34,6 +39,12 @@ const ICONES: Record<string, LucideIcon> = {
   statistiques: ChartColumn,
   evolution: TrendingUp,
   quete: Trophy,
+  // L'interface du supporter (D87).
+  "supporter-accueil": House,
+  "supporter-actus": Newspaper,
+  "supporter-calendrier": CalendarDays,
+  "supporter-classement": ListOrdered,
+  "supporter-club": Shield,
 };
 
 /** En pixels, marge haute d'un iPhone comprise. */
@@ -47,6 +58,10 @@ const HAUTEUR_MAXIMALE_BARRE = 120;
  */
 export function MenuApplication(proprietes: Proprietes) {
   const chemin = usePathname();
+  // Les onglets de l'espace supporter ne changent que l'adresse après le `?`
+  // (D87) : ils comptent comme un changement d'écran.
+  const onglet = useSearchParams().get("onglet");
+  const ecran = onglet === null ? chemin : `${chemin}?onglet=${onglet}`;
 
   // Next remonte la FENÊTRE, et seulement s'il juge le haut du nouvel écran
   // invisible. L'intérieur du faux téléphone gardait donc son défilement : après
@@ -56,14 +71,19 @@ export function MenuApplication(proprietes: Proprietes) {
     // Sur un vrai téléphone, on ne corrige que ce petit décalage : au-delà, le
     // « retour » du navigateur doit retrouver sa place dans la page.
     if (window.scrollY <= HAUTEUR_MAXIMALE_BARRE) window.scrollTo(0, 0);
-  }, [chemin]);
+  }, [ecran]);
 
   // Changer d'écran — même avec le bouton « retour » du téléphone — repart
   // d'un menu fermé : la clé remet l'état à zéro.
   return (
     <>
-      <Barre key={chemin} chemin={chemin} {...proprietes} />
-      <CercleRaccourcis key={`cercle-${chemin}`} chemin={chemin} raccourcis={proprietes.raccourcis} />
+      <Barre key={ecran} chemin={chemin} onglet={onglet} {...proprietes} />
+      <CercleRaccourcis
+        key={`cercle-${ecran}`}
+        chemin={chemin}
+        onglet={onglet}
+        raccourcis={proprietes.raccourcis}
+      />
     </>
   );
 }
@@ -77,9 +97,11 @@ export function MenuApplication(proprietes: Proprietes) {
  */
 function CercleRaccourcis({
   chemin,
+  onglet,
   raccourcis,
 }: {
   chemin: string;
+  onglet: string | null;
   raccourcis: readonly EntreeMenu[];
 }) {
   const [ouvert, setOuvert] = useState(false);
@@ -109,11 +131,15 @@ function CercleRaccourcis({
       ) : null}
       <div className="cercle-raccourcis" data-ouvert={ouvert ? "oui" : "non"}>
         {ouvert ? (
-          <nav id="raccourcis-application" aria-label={textes.menu.raccourcis} data-test="raccourcis">
+          <nav
+            id="raccourcis-application"
+            aria-label={textes.menu.raccourcis}
+            data-test="raccourcis"
+          >
             <ul>
               {raccourcis.map((entree, index) => {
                 const Icone = ICONES[entree.cle] ?? House;
-                const active = estActive(entree, chemin);
+                const active = estActive(entree, chemin, onglet);
                 const { x, y } = positionDansLArc(index, raccourcis.length);
                 return (
                   <li
@@ -158,7 +184,13 @@ function CercleRaccourcis({
   );
 }
 
-function Barre({ chemin, entrees, email }: Omit<Proprietes, "raccourcis"> & { chemin: string }) {
+function Barre({
+  chemin,
+  onglet,
+  entrees,
+  email,
+  deconnexionVers,
+}: Omit<Proprietes, "raccourcis"> & { chemin: string; onglet: string | null }) {
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
 
@@ -228,7 +260,7 @@ function Barre({ chemin, entrees, email }: Omit<Proprietes, "raccourcis"> & { ch
         >
           <ul>
             {entrees.map((entree) => {
-              const active = estActive(entree, chemin);
+              const active = estActive(entree, chemin, onglet);
               return (
                 <li key={entree.cle}>
                   <Link
@@ -255,7 +287,7 @@ function Barre({ chemin, entrees, email }: Omit<Proprietes, "raccourcis"> & { ch
                 {email}
               </p>
             )}
-            <BoutonDeconnexion />
+            <BoutonDeconnexion destination={deconnexionVers} />
           </div>
         </nav>
       ) : null}

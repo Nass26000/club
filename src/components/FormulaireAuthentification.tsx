@@ -26,14 +26,21 @@ const AIDE = "mt-1 text-xs text-secondaire";
 export function FormulaireAuthentification({
   baseConfiguree,
   destination = "/accueil",
+  espaceSupporter = false,
 }: {
   baseConfiguree: boolean;
   /** Où aller après la connexion. Sert aux liens d'invitation (S-01). */
   destination?: string;
+  /**
+   * L'espace supporter (D87) : à l'inscription, la case « J'ai 15 ans ou
+   * plus » est obligatoire, et le compte devient aussitôt supporter.
+   */
+  espaceSupporter?: boolean;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("connexion");
   const [nom, setNom] = useState("");
+  const [quinzeAns, setQuinzeAns] = useState(false);
   const [email, setEmail] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
   const [erreur, setErreur] = useState<CodeErreurCompte | null>(
@@ -58,6 +65,10 @@ export function FormulaireAuthentification({
       setErreur(probleme);
       return;
     }
+    if (inscription && espaceSupporter && !quinzeAns) {
+      setErreur("QUINZE_ANS_MANQUANT");
+      return;
+    }
 
     setErreur(null);
     setEnCours(true);
@@ -65,10 +76,16 @@ export function FormulaireAuthentification({
       const supabase = clientNavigateur();
       const identifiants = { email: email.trim(), password: motDePasse };
       const options = { data: { nom: nom.trim() } };
-      const { error } = inscription
+      const { data, error } = inscription
         ? await supabase.auth.signUp({ ...identifiants, options })
         : await supabase.auth.signInWithPassword(identifiants);
       if (error !== null) throw error;
+      // Le compte devient supporter tout de suite. Si la session n'est pas encore
+      // ouverte (e-mail à confirmer) ou si la base refuse, l'espace supporter
+      // reposera la case à la première visite : rien n'est perdu.
+      if (inscription && espaceSupporter && data.session !== null) {
+        await supabase.rpc("devenir_supporter", { p_quinze_ans: true });
+      }
 
       router.replace(destination);
       router.refresh();
@@ -104,7 +121,11 @@ export function FormulaireAuthentification({
           <Champ
             id="nom"
             libelle={textes.connexion.champNom}
-            aide={<p className={AIDE}>{textes.connexion.champNomAide}</p>}
+            aide={
+              <p className={AIDE}>
+                {espaceSupporter ? textes.supporter.champNomAide : textes.connexion.champNomAide}
+              </p>
+            }
           >
             <input
               id="nom"
@@ -149,6 +170,23 @@ export function FormulaireAuthentification({
             onChange={(evenement) => setMotDePasse(evenement.target.value)}
           />
         </Champ>
+
+        {inscription && espaceSupporter ? (
+          <label className="flex items-start gap-3 text-sm text-texte">
+            <input
+              type="checkbox"
+              name="quinze-ans"
+              className="mt-1 size-5 accent-accent"
+              checked={quinzeAns}
+              onChange={(evenement) => setQuinzeAns(evenement.target.checked)}
+              data-test="case-quinze-ans"
+            />
+            <span>
+              {textes.supporter.quinzeAns}
+              <span className={`block ${AIDE}`}>{textes.supporter.quinzeAnsAide}</span>
+            </span>
+          </label>
+        ) : null}
 
         {erreur !== null ? (
           <p className="message-erreur" role="alert" data-test="erreur">

@@ -1,4 +1,14 @@
-import { CalendarDays, House, ListChecks, ListOrdered, MapPin, Shield, Users } from "lucide-react";
+import {
+  ArrowLeftRight,
+  CalendarDays,
+  House,
+  ListChecks,
+  ListOrdered,
+  MapPin,
+  Newspaper,
+  Shield,
+  Users,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,13 +16,19 @@ import { notFound } from "next/navigation";
 import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule";
 import { MessageErreur } from "@/components/MessagesEtat";
 import { CarteMatch } from "@/components/supporter/CarteMatch";
-import { PiedSupporter } from "@/components/supporter/PiedSupporter";
+import { RejoindreSupporter, SupporterPasAJour } from "@/components/supporter/Garde";
 import { TableauClassement } from "@/components/TableauClassement";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterDate } from "@/lib/affichage";
-import { changerDeClub } from "@/lib/supporter/actions";
-import { aVenir, extraitAutourDuClub, lireIdentifiantClub, resultats } from "@/lib/supporter/calculs";
+import { suivreClubAction } from "@/lib/supporter/actions";
+import {
+  aVenir,
+  extraitAutourDuClub,
+  lireIdentifiantClub,
+  resultats,
+} from "@/lib/supporter/calculs";
 import { lireEspaceSupporter } from "@/lib/supporter/depot";
+import { exigerCompteSupporter } from "@/lib/supporter/garde";
 import type { ClassementPublic, EspaceSupporter } from "@/lib/supporter/types";
 import { textes } from "@/textes/fr";
 
@@ -20,9 +36,16 @@ export const metadata: Metadata = { title: textes.meta.titreSupporter };
 export const dynamic = "force-dynamic";
 
 const T = textes.supporter;
-const ONGLETS = ["accueil", "resultats", "calendrier", "classement", "club"] as const;
+const ONGLETS = ["accueil", "actus", "resultats", "calendrier", "classement", "club"] as const;
 type OngletSupporter = (typeof ONGLETS)[number];
-const ICONES = { accueil: House, resultats: ListChecks, calendrier: CalendarDays, classement: ListOrdered, club: Shield };
+const ICONES = {
+  accueil: House,
+  actus: Newspaper,
+  resultats: ListChecks,
+  calendrier: CalendarDays,
+  classement: ListOrdered,
+  club: Shield,
+};
 
 type Parametres = { onglet?: string; equipe?: string };
 
@@ -31,9 +54,9 @@ function aujourdhuiAParis(): string {
 }
 
 /**
- * L'espace supporter d'un club (D86), lisible sans compte. Tout vient des
- * fonctions `supporter_*` de la base : un club non publié répond comme un club
- * inexistant (page 404), sans rien dire de plus.
+ * L'espace supporter d'un club (D86, D87), avec un compte supporter. Tout
+ * vient des fonctions `supporter_*` de la base : un club non publié répond
+ * comme un club inexistant (page 404), sans rien dire de plus.
  */
 export default async function PageEspaceSupporter({
   params,
@@ -45,7 +68,12 @@ export default async function PageEspaceSupporter({
   const clubId = lireIdentifiantClub((await params).club);
   if (clubId === null) notFound();
   const parametres = await searchParams;
-  const onglet: OngletSupporter = (ONGLETS as readonly string[]).includes(parametres.onglet ?? "")
+  const { suivi } = await exigerCompteSupporter(`/supporter/${clubId}`);
+  if (suivi === "pas-a-jour") return <SupporterPasAJour />;
+  if (suivi === "non") return <RejoindreSupporter />;
+  const onglet: OngletSupporter = (ONGLETS as readonly string[]).includes(
+    parametres.onglet ?? ""
+  )
     ? (parametres.onglet as OngletSupporter)
     : "accueil";
 
@@ -55,7 +83,10 @@ export default async function PageEspaceSupporter({
   } catch (souci) {
     return (
       <CadreEcran>
-        <EnTeteModule module={T.titre} retour={{ libelle: T.titre, href: "/supporter?choisir=1" }} />
+        <EnTeteModule
+          module={T.titre}
+          retour={{ libelle: T.choisirTitre, href: "/supporter/choisir" }}
+        />
         <MessageErreur souci={souci} />
       </CadreEcran>
     );
@@ -63,8 +94,13 @@ export default async function PageEspaceSupporter({
   if (espace === "pas-a-jour") {
     return (
       <CadreEcran>
-        <EnTeteModule module={T.titre} retour={{ libelle: T.titre, href: "/supporter?choisir=1" }} />
-        <p className="message-attention text-sm">{T.pasAJour}</p>
+        <EnTeteModule
+          module={T.titre}
+          retour={{ libelle: T.choisirTitre, href: "/supporter/choisir" }}
+        />
+        <p className="message-attention text-sm" data-test="supporter-pas-a-jour">
+          {T.pasAJour}
+        </p>
       </CadreEcran>
     );
   }
@@ -84,33 +120,133 @@ export default async function PageEspaceSupporter({
       <EnTeteModule
         module={espace.club.nom}
         sousTitre={T.titre}
-        retour={{ libelle: T.titre, href: "/supporter?choisir=1" }}
+        retour={{ libelle: T.choisirTitre, href: "/supporter/choisir" }}
         onglets={onglets}
       />
-      {onglet === "accueil" ? <Accueil espace={espace} aujourdhui={aujourdhui} base={base} /> : null}
-      {onglet === "resultats" ? <ListeMatchs espace={espace} matchs={resultats(espace.matchs)} vide={T.aucunMatchJoue} /> : null}
-      {onglet === "calendrier" ? (
-        <ListeMatchs espace={espace} matchs={aVenir(espace.matchs, aujourdhui)} vide={T.aucunMatchAVenir} />
+      <MonClub nom={espace.club.nom} clubId={clubId} suivi={suivi.clubId === clubId} />
+      {onglet === "accueil" ? (
+        <Accueil espace={espace} aujourdhui={aujourdhui} base={base} />
       ) : null}
-      {onglet === "classement" ? <Classements espace={espace} equipeId={parametres.equipe} base={base} /> : null}
+      {onglet === "actus" ? <Actus espace={espace} /> : null}
+      {onglet === "resultats" ? (
+        <ListeMatchs
+          espace={espace}
+          matchs={resultats(espace.matchs)}
+          vide={T.aucunMatchJoue}
+        />
+      ) : null}
+      {onglet === "calendrier" ? (
+        <ListeMatchs
+          espace={espace}
+          matchs={aVenir(espace.matchs, aujourdhui)}
+          vide={T.aucunMatchAVenir}
+        />
+      ) : null}
+      {onglet === "classement" ? (
+        <Classements espace={espace} equipeId={parametres.equipe} base={base} />
+      ) : null}
       {onglet === "club" ? <Club espace={espace} /> : null}
-
-      <form action={changerDeClub} className="mt-6">
-        <button type="submit" className="bouton-secondaire w-full" data-test="changer-de-club">
-          {T.changerDeClub}
-        </button>
-      </form>
-      <PiedSupporter />
     </CadreEcran>
   );
 }
 
-function Accueil({ espace, aujourdhui, base }: { espace: EspaceSupporter; aujourdhui: string; base: string }) {
+/**
+ * La carte « Mon club » de la maquette : le club suivi, et le bouton pour en
+ * changer. Sur le lien d'un autre club, elle propose de le suivre.
+ */
+function MonClub({ nom, clubId, suivi }: { nom: string; clubId: string; suivi: boolean }) {
+  if (!suivi) {
+    return (
+      <form
+        action={suivreClubAction}
+        className="verre mb-4 flex items-center justify-between gap-3 p-3"
+        data-test="autre-club"
+      >
+        <input type="hidden" name="clubId" value={clubId} />
+        <span className="text-sm text-secondaire">{T.tuSuisAutreClub}</span>
+        <button
+          type="submit"
+          className="bouton-principal w-auto shrink-0 px-3 text-sm"
+          data-test="suivre-club"
+        >
+          {T.suivre}
+        </button>
+      </form>
+    );
+  }
+  return (
+    <div
+      className="verre mb-4 flex items-center justify-between gap-3 p-3"
+      data-test="mon-club"
+    >
+      <span className="flex min-w-0 items-center gap-3">
+        <Shield className="size-6 shrink-0 text-accent" aria-hidden="true" />
+        <span className="min-w-0">
+          <span className="block text-xs text-secondaire">{T.monClub}</span>
+          <span className="block truncate font-semibold text-texte">{nom}</span>
+        </span>
+      </span>
+      <Link
+        href="/supporter/choisir"
+        className="bouton-secondaire w-auto shrink-0 px-3 text-sm"
+        data-test="changer-de-club"
+      >
+        <ArrowLeftRight className="size-4" aria-hidden="true" />
+        {T.changer}
+      </Link>
+    </div>
+  );
+}
+
+/** Les actus publiées par le club, de la plus récente à la plus ancienne (D87). */
+function Actus({ espace }: { espace: EspaceSupporter }) {
+  if (espace.actus.length === 0) {
+    return (
+      <p className="panneau text-sm text-secondaire" data-test="aucune-actu">
+        {T.aucuneActu}
+      </p>
+    );
+  }
+  return (
+    <ul className="space-y-3" data-test="actus-supporter">
+      {espace.actus.map((actu) => (
+        <li key={actu.id} className="panneau" data-test="actu-supporter">
+          <h2 className="text-base font-semibold text-texte">{actu.titre}</h2>
+          <p className="mt-1 text-xs text-secondaire">
+            {T.publieeLe(formaterDate(actu.publieLe.slice(0, 10)))}
+          </p>
+          <p className="mt-2 whitespace-pre-line text-sm text-texte/90">{actu.texte}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Accueil({
+  espace,
+  aujourdhui,
+  base,
+}: {
+  espace: EspaceSupporter;
+  aujourdhui: string;
+  base: string;
+}) {
   const dernier = resultats(espace.matchs)[0];
   const prochain = aVenir(espace.matchs, aujourdhui)[0];
   const classement = espace.classements[0];
+  const derniereActu = espace.actus[0];
   return (
     <div className="space-y-4">
+      {derniereActu === undefined ? null : (
+        <section className="panneau" data-test="derniere-actu">
+          <TitrePanneau icone={Newspaper}>{T.actusTitre}</TitrePanneau>
+          <h2 className="mt-3 font-semibold text-texte">{derniereActu.titre}</h2>
+          <p className="mt-1 line-clamp-3 text-sm text-texte/90">{derniereActu.texte}</p>
+          <Link href={`${base}?onglet=actus`} className="bouton-secondaire mt-3 w-full">
+            {T.onglets.actus}
+          </Link>
+        </section>
+      )}
       <section className="panneau" data-test="dernier-match">
         <TitrePanneau icone={ListChecks}>{T.dernierMatch}</TitrePanneau>
         <div className="mt-3">
@@ -178,14 +314,25 @@ function ListeMatchs({
 function EnTeteClassement({ classement }: { classement: ClassementPublic }) {
   return (
     <p className="mt-1 text-xs text-secondaire" data-test="classement-journee">
-      {classement.equipe} · {classement.competition} · {textes.classement.apresJournee(classement.journee)} ·{" "}
+      {classement.equipe} · {classement.competition} ·{" "}
+      {textes.classement.apresJournee(classement.journee)} ·{" "}
       {textes.classement.releveLe(formaterDate(classement.arreteLe))}
     </p>
   );
 }
 
-function Classements({ espace, equipeId, base }: { espace: EspaceSupporter; equipeId?: string; base: string }) {
-  const choisi = espace.classements.find((classement) => classement.equipeId === equipeId) ?? espace.classements[0];
+function Classements({
+  espace,
+  equipeId,
+  base,
+}: {
+  espace: EspaceSupporter;
+  equipeId?: string;
+  base: string;
+}) {
+  const choisi =
+    espace.classements.find((classement) => classement.equipeId === equipeId) ??
+    espace.classements[0];
   if (choisi === undefined) {
     return (
       <p className="panneau text-sm text-secondaire" data-test="classement-vide">
@@ -253,7 +400,9 @@ function Club({ espace }: { espace: EspaceSupporter }) {
             {club.stades.map((stade) => (
               <li key={`${stade.nom}-${stade.adresse}`}>
                 <span className="block font-semibold text-texte">{stade.nom}</span>
-                {stade.adresse === "" ? null : <span className="block text-xs text-secondaire">{stade.adresse}</span>}
+                {stade.adresse === "" ? null : (
+                  <span className="block text-xs text-secondaire">{stade.adresse}</span>
+                )}
               </li>
             ))}
           </ul>
@@ -267,7 +416,9 @@ function Club({ espace }: { espace: EspaceSupporter }) {
         ) : (
           [...new Set(joueurs.map((joueur) => joueur.equipeId))].map((equipeId) => (
             <div key={equipeId} className="mt-3">
-              <h3 className="text-xs font-semibold text-accent">{equipes.get(equipeId) ?? ""}</h3>
+              <h3 className="text-xs font-semibold text-accent">
+                {equipes.get(equipeId) ?? ""}
+              </h3>
               <ul className="mt-1 space-y-1 text-sm">
                 {joueurs
                   .filter((joueur) => joueur.equipeId === equipeId)
@@ -283,7 +434,12 @@ function Club({ espace }: { espace: EspaceSupporter }) {
                       <span className="text-xs text-secondaire">
                         {[
                           joueur.numero === null ? null : T.numero(joueur.numero),
-                          joueur.postes.map((poste) => textes.postes[poste as keyof typeof textes.postes] ?? poste).join(", "),
+                          joueur.postes
+                            .map(
+                              (poste) =>
+                                textes.postes[poste as keyof typeof textes.postes] ?? poste
+                            )
+                            .join(", "),
                         ]
                           .filter((partie) => partie !== null && partie !== "")
                           .join(" · ")}

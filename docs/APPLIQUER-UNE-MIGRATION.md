@@ -83,8 +83,9 @@ Les parcours du palier doivent passer aussi.
 | `0015_sante.sql` | XI Quête, l'onglet Santé (D83, D84) : l'accord du joueur, ses repas (kcal, jamais la photo), son poids, ses pas, **privés au joueur seul** ; fermé aux moins de 15 ans ; effacé après 12 mois (tâche de nuit pg_cron) et au départ du club ; accord photo et plafond de 8 estimations par jour ; suppose 0003, 0010 et 0013 ; son retour en arrière efface ce que les joueurs ont enregistré | **non — à NE PAS jouer avant l'avis demandé sur l'hébergement** (question 27, A.2 ; rejouée en entier sur un Postgres local le 3 déc., droits vérifiés) |
 | `0016_club_fff.sql` | La fiche du club (affiliation, ligue, district, siège, couleurs, e-mail officiel), ses stades, son bureau (noms et rôles seulement), la compétition d'un match, le classement de la poule de chaque équipe (D85) ; lecture : membres du club ; écriture : responsable ; **puis joue le fichier de données `supabase/donnees/fcm-2026-2027.sql`** | **jouée le 3 déc.** (tests de droits `classement.test.ts` verts sur la base, 7 sur 7) ; fichier de données joué le 3 déc. (5 stades, 7 lignes de bureau, 50 matchs, 2 classements) |
 | `0017_espace_supporter.sql` | L'espace supporter, lisible sans compte si le club le publie (D86) : deux colonnes (date de publication du club, accord du joueur pour son nom) et des fonctions de lecture ; aucune table ouverte sans compte. **À jouer après la 0016**, dont elle lit les tables | **jouée le 3 déc.** (tests de droits `supporter.test.ts` 6 sur 6 et parcours 2 sur 2 verts sur la base) |
+| `0018_supporter_compte.sql` | L'espace supporter avec un compte (D87) : la table `supporters` (le club suivi, la case 15 ans), trois fonctions (devenir supporter, suivre un club, supprimer son compte), les actus du club ; les fonctions de lecture de la 0017 sont **retirées aux visiteurs sans compte**. Non destructive ; son retour en arrière (en tête du fichier) efface les supporters et les actus. **À jouer après la 0017** | **non** (rejouée deux fois sur un Postgres local le 3 déc., droits vérifiés) |
 
-**Toutes les migrations sont jouées, sauf la 0015.** (La 0012 a été jouée avant la 0011, sans conséquence : elle n'en dépend pas.)
+**Toutes les migrations sont jouées, sauf la 0015 et la 0018.** (La 0012 a été jouée avant la 0011, sans conséquence : elle n'en dépend pas.)
 
 **Le jour où tu joues la 0015**, une vérification de plus : dans l'éditeur SQL de
 Supabase, lance `select jobname, schedule from cron.job;`. Tu dois voir la ligne
@@ -126,6 +127,12 @@ rows returned**. Puis, dans l'application : Paramètres → Espace supporter →
 l'espace supporter » (il faut que le numéro d'affiliation 528941 soit déjà enregistré dans
 la fiche du club : c'est le cas si tu as suivi l'étape de la 0016). Le lien à partager s'affiche juste dessous. Tant que tu n'as pas
 publié, rien n'est visible sans compte.
+
+**Ensuite, la 0018** (compte supporter, D87), de la même façon. Tu dois voir **Success. No
+rows returned**. Dès qu'elle est jouée, l'espace supporter demande un compte : le lien
+« Espace supporter » de la page de connexion mène à sa propre connexion, avec la case
+« J'ai 15 ans ou plus ». Claude lance ensuite les tests de droits
+`supporter-compte.test.ts` sur la base, dont la suppression d'un compte supporter.
 
 Pour savoir si une migration est passée sans ouvrir Supabase : **ouvre l'écran
 concerné**. S'il affiche « cette partie attend une migration », elle manque ; s'il
