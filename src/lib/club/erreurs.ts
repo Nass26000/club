@@ -96,6 +96,10 @@ export const CODES_ERREUR_BASE = [
   "FICHE_CLUB_INVALIDE",
   /** Classement refusé : ligne incomplète, bilan plus grand que les matchs joués, deux lignes « nous ». */
   "CLASSEMENT_INVALIDE",
+  /** Le nom d'un joueur de moins de 15 ans ne paraît jamais dans l'espace supporter (D86). */
+  "NOM_PUBLIC_TROP_JEUNE",
+  /** Un club ne publie son espace supporter qu'avec son numéro d'affiliation (D86). */
+  "SUPPORTER_SANS_AFFILIATION",
   "TROP_DE_CLUBS",
   "NOM_DE_CLUB_INVALIDE",
   "NOM_DE_SAISON_INVALIDE",
@@ -170,6 +174,9 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("DATE_DE_NAISSANCE_TROP_ANCIENNE")) return "DATE_TROP_ANCIENNE";
   if (texte.includes("PAS_UN_MATCH")) return "PAS_UN_MATCH";
   if (texte.includes("classement_refuse")) return "ACCES_REFUSE";
+  if (texte.includes("supporter_sans_affiliation")) return "SUPPORTER_SANS_AFFILIATION";
+  if (texte.includes("supporter_refuse")) return "ACCES_REFUSE";
+  if (texte.includes("nom_public_trop_jeune")) return "NOM_PUBLIC_TROP_JEUNE";
   if (
     /classement_ligne_bilan|classement_une_ligne_nous|classement_lignes_invalides|classement_ligne_ordre_unique|classement_lignes_\w+_check|classements_\w+_check/u.test(
       texte

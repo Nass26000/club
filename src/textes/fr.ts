@@ -16,6 +16,7 @@ export const textes = {
 
   connexion: {
     sousTitre: "Mesurer l'effectif, pas le ressenti.",
+    espaceSupporter: "Espace supporter : suivre un club sans compte",
     ongletConnexion: "Se connecter",
     ongletInscription: "Créer un compte",
     champNom: "Nom et prénom",
@@ -138,6 +139,10 @@ export const textes = {
       "Cette fiche ne peut pas être enregistrée : vérifiez le numéro d'affiliation (chiffres seulement), l'adresse e-mail, le nombre d'équipes (0 à 99) et la longueur des textes.",
     classementInvalide:
       "Ce classement ne peut pas être enregistré : chaque ligne a un nom d'équipe, des nombres dans les bornes, des victoires, nuls et défaites qui ne dépassent pas les matchs joués, et une seule ligne est celle du club.",
+    supporterSansAffiliation:
+      "Pour publier l'espace supporter, saisissez d'abord le numéro d'affiliation du club (Fiche du club, plus haut).",
+    nomPublicTropJeune:
+      "Avant 15 ans, ton nom n'apparaît jamais dans l'espace supporter. Tu pourras l'accepter à partir de tes 15 ans.",
     exerciceInvalide:
       "Cet exercice ne peut pas être enregistré : vérifiez le titre, le déroulement, la durée (1 à 120 min) et le nombre de joueurs (le minimum ne dépasse pas le maximum).",
     tactiqueInvalide: "Cette tactique ne peut pas être enregistrée : un réglage est manquant ou inconnu.",
@@ -2324,7 +2329,83 @@ export const textes = {
     annuler: "Annuler",
   },
 
+  supporter: {
+    titre: "Espace supporter",
+    accroche: "Suis ton club : résultats, prochains matchs et classement. Sans inscription.",
+    choisirTitre: "Choisir son club",
+    choisirAide: "Les clubs qui ont ouvert leur espace supporter. Ton choix est retenu sur ce téléphone.",
+    rechercher: "Rechercher un club",
+    rechercherAide: "Nom ou ville",
+    aucunClub: "Aucun club n'a encore ouvert son espace supporter.",
+    aucunResultat: "Aucun club ne correspond à cette recherche.",
+    suivre: "Suivre ce club",
+    changerDeClub: "Changer de club",
+    clubIntrouvable: "Ce club n'existe pas, ou n'a pas ouvert son espace supporter.",
+    pasAJour: "L'espace supporter arrive avec la migration 0017, pas encore jouée.",
+    espaceDuClub: "Espace du club (joueurs et staff)",
+    onglets: {
+      accueil: "Accueil",
+      resultats: "Résultats",
+      calendrier: "Calendrier",
+      classement: "Classement",
+      club: "Club",
+    },
+    dernierMatch: "Dernier match",
+    prochainMatch: "Prochain match",
+    aucunMatchJoue: "Aucun match joué pour l'instant.",
+    aucunMatchAVenir: "Aucun match à venir.",
+    domicile: "à domicile",
+    exterieur: "à l'extérieur",
+    annule: "Annulé",
+    issue: { victoire: "Victoire", nul: "Nul", defaite: "Défaite" },
+    buteurs: "Buteurs",
+    autresButs: (nombre: number) => (nombre === 1 ? "1 autre but" : `${nombre} autres buts`),
+    buts: (nombre: number) => (nombre > 1 ? ` (${nombre})` : ""),
+    lieu: (lieu: string) => `Lieu : ${lieu}`,
+    classementAutour: "Le classement autour du club",
+    voirClassement: "Tout le classement",
+    pasDeClassement: "Le classement de cette équipe n'a pas encore été saisi par le club.",
+    sourceClassement:
+      "Recopié à la main par le club depuis le site de la FFF. En cas d'écart, le classement officiel de la FFF fait foi.",
+    ficheTitre: "Le club",
+    ligue: "Ligue",
+    district: "District",
+    couleurs: "Couleurs",
+    nombreEquipes: "Équipes engagées",
+    stades: "Stades",
+    effectifTitre: "Effectif",
+    effectifAide: "Seuls les joueurs qui l'ont accepté apparaissent, jamais avant 15 ans.",
+    effectifVide: "Aucun joueur n'a encore accepté que son nom apparaisse ici.",
+    numero: (numero: number) => `n° ${numero}`,
+    // --- Paramètres (responsable)
+    parametresTitre: "Espace supporter",
+    parametresAide:
+      "Ouvre une page lisible sans compte par tes supporters : les matchs (calendrier, scores, buteurs qui l'acceptent), le classement et la fiche publique du club. Il faut d'abord saisir le numéro d'affiliation du club (Fiche du club).",
+    devientPublic:
+      "Devient public : matchs (date, heure, lieu, compétition, adversaire, score), classement, nom, ville, ligue, district, couleurs, stades ; nom des joueurs qui l'acceptent (15 ans et plus, membres du club).",
+    resteInterne:
+      "Reste interne : fiches des joueurs, évaluations, XI Quête, santé, notes, bureau, e-mail, bilans des matchs.",
+    publie: "Publié",
+    nonPublie: "Non publié",
+    publier: "Publier l'espace supporter",
+    depublier: "Retirer l'espace supporter",
+    lienAPartager: "Lien à partager :",
+    publieConfirme: "Espace supporter publié.",
+    depublieConfirme: "Espace supporter retiré : plus rien n'est visible sans compte.",
+    // --- Le joueur
+    accordTitre: "Espace supporter",
+    accordTexte:
+      "Mon nom peut apparaître dans l'espace supporter de ce club (effectif et buteurs), lisible sans compte. Tu peux le retirer à tout moment ; il disparaît aussi si tu quittes le club.",
+    accordOui: "Oui, mon nom peut apparaître",
+    accordDonne: (date: string) => `Accepté le ${date}.`,
+    accordRetirer: "Retirer mon accord",
+    accordTropJeune: "Avant 15 ans, ton nom n'apparaît jamais dans l'espace supporter.",
+    accordEnregistre: "Ton choix est enregistré.",
+    accordLibelleFiche: "Nom dans l'espace supporter (accord du joueur seul)",
+  },
+
   meta: {
+    titreSupporter: "Espace supporter · CLUB XI",
     titreClassement: "Classement · CLUB XI",
     titreClassementModifier: "Mettre à jour le classement · CLUB XI",
     titreEffectif: "Effectif · CLUB XI",

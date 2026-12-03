@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { BoutonCopier } from "@/components/BoutonCopier";
+import { EspaceSupporterReglage } from "@/components/club/EspaceSupporterReglage";
 import { FicheClub } from "@/components/club/FicheClub";
 import { Champ } from "@/components/Champ";
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
@@ -31,6 +32,7 @@ import {
   listerMembres,
   listerSaisons,
 } from "@/lib/club/depot";
+import { lirePublication } from "@/lib/supporter/depot";
 import { lireClubActif } from "@/lib/club/session";
 import { CATEGORIES, ROLES, type Equipe, type Saison } from "@/lib/club/types";
 import {
@@ -47,7 +49,7 @@ import { TitrePanneau } from "@/components/TitrePanneau";
 export const metadata: Metadata = { title: textes.meta.titreParametres };
 export const dynamic = "force-dynamic";
 
-type Parametres = { erreur?: string };
+type Parametres = { erreur?: string; supporter?: string };
 
 /**
  * Nomme la table touchée, en français. Une cascade de « sinon » finissait par
@@ -238,7 +240,7 @@ export default async function PageParametres({
   const personne = await personneConnectee();
   if (personne === null) redirect("/connexion");
 
-  const { erreur } = await searchParams;
+  const { erreur, supporter } = await searchParams;
   const { clubId, estResponsable, contexte } = await lireClubActif();
 
   if (contexte.basePasAJour) {
@@ -256,6 +258,7 @@ export default async function PageParametres({
     contenu = {
       club: await lireClub(clubId),
       fiche: await lireFicheClub(clubId),
+      supporterPublieLe: await lirePublication(clubId),
       saisons: await listerSaisons(clubId),
       equipes: await listerEquipes(clubId),
       membres: await listerMembres(clubId),
@@ -271,7 +274,7 @@ export default async function PageParametres({
     );
   }
 
-  const { club, fiche, saisons, equipes, membres, invitations, audit } = contenu;
+  const { club, fiche, supporterPublieLe, saisons, equipes, membres, invitations, audit } = contenu;
   if (club === null || fiche === null) redirect("/accueil");
 
   const entetes = await headers();
@@ -331,6 +334,13 @@ export default async function PageParametres({
 
       {/* ---------------- Fiche, stades et bureau (D85) ---------------- */}
       <FicheClub clubId={club.id} fiche={fiche} />
+
+      {/* ---------------- Espace supporter (D86) ---------------- */}
+      <EspaceSupporterReglage
+        publieLe={supporterPublieLe}
+        lien={`${origine}/supporter/${club.id}`}
+        {...(supporter === "publie" || supporter === "retire" ? { message: supporter } : {})}
+      />
 
       {/* ---------------- Saisons ---------------- */}
       <section className="panneau mb-4" data-test="section-saisons">

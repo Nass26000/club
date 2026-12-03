@@ -43,6 +43,7 @@ import {
 } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
 import { personneConnectee } from "@/lib/supabase/serveur";
+import { lireAccordDuJoueur } from "@/lib/supporter/depot";
 import { textes } from "@/textes/fr";
 
 import { ResultatsEvaluation } from "./resultats";
@@ -132,6 +133,13 @@ export default async function PageFicheJoueur({
     membres.find((membre) => membre.userId === joueur.userId)?.nom ?? null;
   const estLeTitulaire = joueur.userId !== null && joueur.userId === personne.id;
   const accordDonne = joueur.consentementPartageLe !== null;
+  // L'accord pour l'espace supporter (D86), en lecture : seul le joueur le donne.
+  let accordSupporter: string | null | "pas-a-jour" = "pas-a-jour";
+  try {
+    accordSupporter = await lireAccordDuJoueur(joueur.id);
+  } catch {
+    accordSupporter = "pas-a-jour";
+  }
 
   return (
     <Cadre
@@ -331,6 +339,9 @@ export default async function PageFicheJoueur({
             libelle={textes.fiche.consentementPartage}
             date={joueur.consentementPartageLe}
           />
+          {accordSupporter === "pas-a-jour" ? null : (
+            <LigneConsentement libelle={textes.supporter.accordLibelleFiche} date={accordSupporter} />
+          )}
           {mineur ? (
             <LigneConsentement
               libelle={textes.fiche.consentementRepresentant}

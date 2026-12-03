@@ -41,6 +41,12 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
 - IMPORTANT : chaque table métier porte `club_id` et une politique RLS. Aucune donnée
   ne passe d'un club à l'autre. Les permissions sont vérifiées par le serveur (RLS),
   jamais par l'affichage seul.
+  **Espace supporter (D86), demandé par Nassim** : la seule partie lisible sans compte,
+  seulement si le responsable publie le club (qui doit porter son numéro d'affiliation).
+  Sans compte, on lit par des fonctions de
+  lecture aux colonnes listées, jamais une table ouverte à `anon`. Contenu : matchs,
+  classement, fiche publique ; le nom d'un joueur seulement avec son propre accord,
+  jamais avant 15 ans. Ni vidéos ni logos des grands championnats.
 - Règle L1 : tout en français. Aucun travail sur l'arabe ni le RTL. Tous les textes de
   l'interface sont dans `src/textes/fr.ts`, jamais écrits en dur dans un composant.
 - Aucune note globale, aucun score sur 100. On affiche la mesure brute + unité + marge

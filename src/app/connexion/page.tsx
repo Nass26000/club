@@ -1,4 +1,6 @@
+import { Megaphone } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LogoClubXI } from "@/components/Icones";
 import { redirect } from "next/navigation";
 
@@ -43,6 +45,11 @@ export default async function PageConnexion({
         destination={destination}
       />
       <AideIphone />
+      {/* L'espace supporter (D86) : lisible sans compte. */}
+      <Link href="/supporter" className="bouton-secondaire mt-4 w-full" data-test="lien-supporter">
+        <Megaphone className="size-4" aria-hidden="true" />
+        {textes.connexion.espaceSupporter}
+      </Link>
     </main>
   );
 }

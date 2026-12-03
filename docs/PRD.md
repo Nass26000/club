@@ -189,7 +189,7 @@ L'erreur type de chaque test = variation entre essai à blanc et semaine 0.
 Arabe et RTL · rôle parent · caméras et capteurs · import de vidéos de match (V1.1) ·
 M06 analyse vidéo IA · M03 tactique · M04 performance physique · M09 missions/XP ·
 suivi de présence (convocations, pointage, taux, séries, sélection : supprimé par D74) ·
-messages WhatsApp · P01 Shorts et espace supporter · M07 administration/finances ·
+messages WhatsApp · P01 Shorts (l'espace supporter, lui, est entré : D86) · M07 administration/finances ·
 M08 santé/nutrition · propositions de protocoles par IA · application installée (stores) · autres rôles (préparateur, santé,
 communication, visiteur).
 

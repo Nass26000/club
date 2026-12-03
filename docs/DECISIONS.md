@@ -1289,8 +1289,9 @@ G, réserve (Senior 2) en District 3 poule C. Cela répond à la question 12.
 - **Construit** : migration `0016_club_fff.sql` (non destructive : des colonnes, quatre
   tables, une fonction `enregistrer_classement` qui tourne avec les droits de l'appelant)
   et fichier de données `supabase/donnees/fcm-2026-2027.sql`, rejouable sans doublon, qui
-  s'arrête avec un message clair s'il ne trouve pas exactement un club « Montélimar »
-  avec ses équipes Seniors R3 et Réserve.
+  vise le club par son numéro d'affiliation 528941 (à taper d'abord dans Paramètres) et
+  son nom « Montélimar », s'arrête avec un message clair sinon, et n'écrase rien de ce
+  qui a été saisi (relecture de sécurité : le nom seul ne suffisait pas).
 
 Ce que ça coûte : un écran et une migration de plus, et une saisie à la main après chaque
 journée tant que la FFF ne donne pas d'accès officiel aux données (une demande à la Ligue
@@ -1304,3 +1305,59 @@ repris tel quel ; les noms des dirigeants sont écrits comme la FFF les publie (
 sans savoir où finit le nom) ; le lieu des matchs à domicile n'est pas renseigné (la FFF
 ne le donne pas match par match) ; un joueur ne voit les prochains matchs que de son
 équipe (les droits du calendrier ne changent pas).
+
+**D86 · 3 déc. 2026 · Un « Espace supporter », lisible sans compte.** Demande de Nassim,
+avec une maquette : « crée-moi l'espace supporter en te rappelant bien sûr de ce que nous
+avions défini au départ ». **Élargit le périmètre du PRD** (§5 : « P01 Shorts et espace
+supporter » et le rôle « visiteur » étaient hors V1). Spec : `docs/specs/espace-supporter.md`.
+
+- **Le coût, dit en deux phrases** : un module et une migration de plus (0017, à jouer
+  après la 0016), et les **premières pages lisibles sans compte**, donc un soin
+  particulier sur ce qui devient public. Aucune fonction n'a été retirée en échange (PRD §5) :
+  à trancher par Nassim, comme pour D79.
+- **Les choix de Nassim (3 décembre)** :
+  - contenu : les **matchs** (calendrier, scores, buteurs) et le **classement** du club,
+    avec sa fiche publique. Ni actualités ni Shorts ;
+  - accès : **sans compte, si le club publie** (le responsable, dans Paramètres) ; le
+    supporter choisit son club, retenu dans un cookie sur son téléphone ;
+  - noms des joueurs : **avec l'accord de chaque joueur**, donné par lui seul, jamais
+    avant 15 ans.
+- **Ce que la maquette montre et qu'on ne fait pas** :
+  - résumés, « édits », vidéos tactiques et vidéos de placement des grands championnats et
+    des grands joueurs : ces images appartiennent aux diffuseurs ;
+  - logos Ligue 1, Premier League, LaLiga, Serie A, Bundesliga, Ligue des champions :
+    logos tiers, interdits par la charte (CLAUDE.md) ;
+  - résultats « en temps réel » des grands championnats : il faudrait un fournisseur de
+    données payant ;
+  - Shorts, actualités, notifications : non choisis.
+- **Sécurité** :
+  - aucune table n'est ouverte sans compte. Six fonctions de lecture ne rendent que des
+    colonnes listées une à une, d'un club publié. Un club non publié répond comme un club
+    inexistant (page introuvable) ;
+  - ne sortent jamais : fiches des joueurs, évaluations, XI Quête, santé, vidéos, notes,
+    bureau, e-mail, siège, bilan des matchs, photos, dates de naissance ;
+  - un nom ne paraît que si le joueur a accepté lui-même, sur cette fiche, et qu'il est
+    membre actif du club, non archivé, âgé de 15 ans révolus aujourd'hui et, pour un but,
+    le jour du match. L'accord tombe si la fiche change de compte ou de date de naissance
+    (la relecture de sécurité a montré que le staff pouvait sinon accepter à la place
+    d'un enfant) ;
+  - les buteurs sans accord sont regroupés en « N autres buts », sans dire qui ;
+  - publier demande le numéro d'affiliation du club, contre les faux clubs (n'importe
+    quel compte peut créer un club). **À trancher par Nassim** : faut-il aussi une
+    validation par CLUB XI avant qu'un club apparaisse dans la liste publique ?
+  - les champs libres (adversaire, lieu, compétition) deviennent publics : le staff ne
+    doit pas y écrire de nom de joueur (à dire dans les conditions d'utilisation) ;
+  - limite connue : l'âge vient de la date de naissance saisie par le staff. Changer
+    cette date (ou le nom, ou le compte de la fiche) fait tomber l'accord, mais une
+    fiche CRÉÉE avec une fausse date adulte laisserait un enfant accepter lui-même. Les
+    fiches sont journalisées ;
+  - publier, retirer et l'accord du joueur sont journalisés (`clubs`, `joueurs`).
+- **Le « rôle visiteur » reste hors V1** : un supporter n'a pas de compte, il lit
+  seulement ce que le club publie.
+- **Construit** :
+  - migration `0017_espace_supporter.sql` ;
+  - pages `/supporter` (choisir son club) et `/supporter/[club]` (Accueil, Résultats,
+    Calendrier, Classement, Club) ;
+  - section « Espace supporter » dans Paramètres ;
+  - case d'accord dans XI Évolution, onglet Profil ;
+  - lien sur la page de connexion.

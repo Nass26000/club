@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
+import { AccordSupporter } from "@/components/evolution/AccordSupporter";
 import {
   EspaceJoueurVue,
   ONGLETS_EVOLUTION,
@@ -13,13 +14,15 @@ import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { lireClubActif } from "@/lib/club/session";
 import { lireEspaceJoueur, type LectureEspace } from "@/lib/evolution/depot";
 import { dansLaListe } from "@/lib/forme";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { personneConnectee } from "@/lib/supabase/serveur";
+import { lireMonAccord, type AccordNomPublic } from "@/lib/supporter/depot";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreEvolution };
 export const dynamic = "force-dynamic";
 
-type Parametres = { onglet?: string; test?: string };
+type Parametres = { onglet?: string; test?: string; erreur?: string; accord?: string };
 
 const estOnglet = dansLaListe(ONGLETS_EVOLUTION);
 
@@ -83,6 +86,18 @@ export default async function PageEvolution({
   const onglet: OngletEvolution = estOnglet(parametres.onglet) ? parametres.onglet : "profil";
   const vide = lecture.espace.tests.length === 0;
 
+  // L'accord pour l'espace supporter (D86), sous le profil. Sans la 0017, ou
+  // si la lecture échoue, on n'affiche rien : le reste de la page vit sa vie.
+  let accord: AccordNomPublic | null = null;
+  if (onglet === "profil") {
+    try {
+      const lu = await lireMonAccord(clubId, personne.id, aujourdhuiAParis());
+      if (lu !== "pas-a-jour") accord = lu;
+    } catch {
+      accord = null;
+    }
+  }
+
   return (
     <Cadre>
       <EspaceJoueurVue
@@ -93,6 +108,13 @@ export default async function PageEvolution({
         base="/evolution"
         programmeHref="/entrainement"
       />
+      {accord === null ? null : (
+        <AccordSupporter
+          accord={accord}
+          {...(parametres.erreur === undefined ? {} : { erreur: parametres.erreur })}
+          enregistre={parametres.accord === "1"}
+        />
+      )}
       {vide ? <LienExemple /> : null}
     </Cadre>
   );
