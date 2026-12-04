@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, UsersRound } from "lucide-react";
+import { Clock, UsersRound } from "@/components/Pictos";
 import { useId, useState, type ReactNode } from "react";
 
 import { VignetteExercice } from "@/components/Icones";

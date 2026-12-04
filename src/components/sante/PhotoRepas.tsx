@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, RefreshCw, Sparkles, X } from "lucide-react";
+import { Camera, RefreshCw, Sparkles, X } from "@/components/Pictos";
 import { useEffect, useRef, useState } from "react";
 
 import { formaterNombre } from "@/lib/metier";

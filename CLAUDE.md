@@ -78,7 +78,8 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
 - Charte figée : fond #050A09, accent #5AF502, bouton vert = texte noir. Violet et
   magenta interdits dans l'app. Aucun logo de ligue, compétition ou club tiers.
   Style des écrans (D77) : fond dégradé, panneaux « verre » au bord vert lumineux,
-  icônes `lucide-react`, cercle XI des raccourcis en bas au centre (D81) : voir
+  icônes façon Apple (Phosphor, importées seulement par `src/components/Pictos.tsx`, D90),
+  cercle XI en bas au centre, seul menu de l'application (D81, D90) : voir
   `docs/DESIGN.md`, section Style.
 - Mise en page : les 36 captures de `docs/specs/mise-en-page.md` sont le modèle, et
   chaque information qu'on y voit va dans le module qui lui revient. Les règles

@@ -1,4 +1,4 @@
-import { CalendarDays, TrendingUp } from "lucide-react";
+import { CalendarDays, TrendingUp } from "@/components/Pictos";
 import Link from "next/link";
 
 import { formaterDate } from "@/lib/affichage";

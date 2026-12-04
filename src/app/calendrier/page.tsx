@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";

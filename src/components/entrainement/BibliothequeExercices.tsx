@@ -8,7 +8,7 @@ import {
   TrafficCone,
   Users,
   UsersRound,
-} from "lucide-react";
+} from "@/components/Pictos";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 

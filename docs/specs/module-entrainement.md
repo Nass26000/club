@@ -15,7 +15,7 @@ liste pour savoir quand et où il s'entraîne.
 - **M05-F01 à F03** (partie entraînement) et **XI-09** du PRD : liste, programmation,
   bilan, annulation. Critères de recette : `docs/PRD.md` §3, « Entraînements et
   calendrier ».
-- **E16 `/entrainement`** (dans le menu ☰ du staff et du joueur), **E14
+- **E16 `/entrainement`** (dans le menu du cercle XI du staff et du joueur, D90), **E14
   `/evenements/nouveau`** pour programmer, **E15 `/evenements/[id]`** pour le détail, le
   bilan et l'annulation.
 - Matrice du PRD §2 : programmer, écrire le bilan, annuler = responsable et entraîneur
@@ -72,7 +72,7 @@ lecture par qui voit l'équipe (`voit_l_equipe`), écriture par qui l'encadre
 
 ## Vérification de bout en bout
 
-1. Entraîneur : menu ☰ → Entraînement → « Programmer un entraînement » jeudi 19 h,
+1. Entraîneur : cercle XI → Entraînement → « Programmer un entraînement » jeudi 19 h,
    stade municipal, objectif « pressing ». Il apparaît dans « À venir ».
 2. Le retrouver dans le calendrier.
 3. Le lendemain, écrire le bilan : il passe dans « Passés » avec son bilan.

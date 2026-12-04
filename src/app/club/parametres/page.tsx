@@ -1,4 +1,4 @@
-import { CalendarRange, MailPlus, ScrollText, Shield, UserCog, Users } from "lucide-react";
+import { CalendarRange, MailPlus, ScrollText, Shield, UserCog, Users } from "@/components/Pictos";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -123,7 +123,7 @@ function ChampsSaison({ prefixe, saison }: { prefixe: string; saison?: Saison })
         />
       </Champ>
       <div className="flex gap-2">
-        <Champ id={id("debut")} libelle={textes.parametres.saisonDebut} className="flex-1">
+        <Champ id={id("debut")} libelle={textes.parametres.saisonDebut} className="min-w-0 flex-1">
           <input
             id={id("debut")}
             name="debut"
@@ -133,7 +133,7 @@ function ChampsSaison({ prefixe, saison }: { prefixe: string; saison?: Saison })
             required={nouvelle}
           />
         </Champ>
-        <Champ id={id("fin")} libelle={textes.parametres.saisonFin} className="flex-1">
+        <Champ id={id("fin")} libelle={textes.parametres.saisonFin} className="min-w-0 flex-1">
           <input
             id={id("fin")}
             name="fin"

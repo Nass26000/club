@@ -1,4 +1,4 @@
-import { CalendarDays, TrafficCone } from "lucide-react";
+import { CalendarDays, TrafficCone } from "@/components/Pictos";
 import Link from "next/link";
 
 import { textes } from "@/textes/fr";

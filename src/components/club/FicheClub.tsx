@@ -1,4 +1,4 @@
-import { IdCard, MapPin, Trash2, Users } from "lucide-react";
+import { IdCard, MapPin, Trash2, Users } from "@/components/Pictos";
 
 import { Champ } from "@/components/Champ";
 import { TitrePanneau } from "@/components/TitrePanneau";

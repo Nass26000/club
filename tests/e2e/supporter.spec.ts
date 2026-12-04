@@ -121,8 +121,13 @@ test.describe("espace supporter (D86, D87)", () => {
     await expect(fan.getByTestId("mon-club")).toContainText(nomClub, { timeout: 20_000 });
     await expect(fan.getByTestId("titre-module")).toHaveText(nomClub);
 
-    // Son interface : le menu du supporter, puis l'onglet Actus.
-    await expect(fan.getByTestId("bouton-menu")).toBeVisible();
+    // Son interface : le menu du supporter (cercle XI, sans « Changer de club » :
+    // D90), puis l'onglet Actus.
+    await fan.getByTestId("bouton-xi").click();
+    await expect(fan.getByTestId("lien-supporter-actus")).toBeVisible();
+    await expect(fan.getByTestId("lien-supporter-changer")).toHaveCount(0);
+    await expect(fan.getByTestId("deconnexion")).toBeVisible();
+    await fan.keyboard.press("Escape");
     await fan.goto("/supporter?onglet=actus");
     // Actu club : tirée des matchs et du classement ; ce club neuf n'en a pas encore.
     await expect(fan.getByTestId("fil-club")).toHaveAttribute("aria-current", "true", {

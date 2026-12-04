@@ -1,4 +1,4 @@
-import { CalendarClock, ChartLine, Gauge, History, MapPin, Shirt, Sparkles } from "lucide-react";
+import { CalendarClock, ChartLine, Gauge, History, MapPin, Shirt, Sparkles } from "@/components/Pictos";
 
 import { MarqueEvenement } from "@/components/Icones";
 import { TitrePanneau } from "@/components/TitrePanneau";

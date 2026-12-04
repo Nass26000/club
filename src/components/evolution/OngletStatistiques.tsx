@@ -1,4 +1,4 @@
-import { ChartNoAxesColumnIncreasing } from "lucide-react";
+import { ChartNoAxesColumnIncreasing } from "@/components/Pictos";
 
 import { TitrePanneau } from "@/components/TitrePanneau";
 import type { StatsJoueur } from "@/lib/evolution/types";

@@ -1,4 +1,4 @@
-import { BookOpen, Dumbbell, HeartPulse, Lock, Swords, TrendingUp, Trophy } from "lucide-react";
+import { BookOpen, Dumbbell, HeartPulse, Lock, Swords, TrendingUp, Trophy } from "@/components/Pictos";
 
 import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule";
 import { BasePasAJour } from "@/components/MessagesEtat";

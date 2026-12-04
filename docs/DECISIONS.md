@@ -673,8 +673,9 @@ de son coéquipier pour savoir qu'il est devant lui.
 C'est le bon sens de l'ordre : on a livré le plus fermé, on ouvre ensuite. L'inverse ne
 se rattrape pas — une mesure vue une fois est vue.
 
-**D64 · 29 nov. 2026 · Un menu ☰ en haut de chaque écran, et l'application dans un écran de
-téléphone.** Demande de Nassim. **Remplace la règle de navigation de `docs/DESIGN.md`**
+**D64 · 29 nov. 2026 · ~~Un menu ☰ en haut de chaque écran,~~ et l'application dans un écran de
+téléphone.** Demande de Nassim. **Le ☰ est remplacé par D90** (le cercle XI porte tout le
+menu) ; l'écran de téléphone sur ordinateur reste. **Remplace la règle de navigation de `docs/DESIGN.md`**
 (« barre latérale sur ordinateur et tablette ; 4 onglets en bas sur téléphone pour le
 joueur : Accueil, Calendrier, Progression, Profil »), qui n'avait jamais été construite.
 
@@ -938,8 +939,8 @@ remplacer** (le ☰ reste), et ne change pas la charte D4 (les 8 couleurs).
   qui brillent (texte toujours noir) ; des boutons secondaires en verre avec un trait vert
   en bas ; un logo « CLUB » blanc et « XI » vert, entouré d'un trait de lumière ; une
   ligne verte sous la barre du haut ; un fil d'Ariane « Accueil › Module » ; des icônes
-  (bibliothèque libre `lucide-react`, licence ISC) dans les onglets, les boutons et les
-  titres de panneau. Lueurs et dégradés n'utilisent que les couleurs de la charte, rendues
+  (bibliothèque libre ~~`lucide-react`, licence ISC~~ **Phosphor**, licence MIT, depuis
+  D90) dans les onglets, les boutons et les titres de panneau. Lueurs et dégradés n'utilisent que les couleurs de la charte, rendues
   transparentes.
 - **La barre de raccourcis du bas** (Nassim n'avait pas de préférence, choix recommandé) :
   Accueil, Calendrier, Entraînement, Effectif, Statistiques pour le staff ; Accueil,
@@ -1120,15 +1121,16 @@ Spec : `docs/specs/quete.md`, section Classement.
 Nassim, avec un modèle (`docs/maquettes/D81-modele-cercle.webp`) : « remplace toutes les
 barres, place le cercle en bas au centre, pas trop gros pour ne pas gêner l'affichage,
 dispose les icônes sur l'extérieur du cercle ; les boutons gardent la même fonction ».
-**Remplace la barre du bas de D77** (le menu ☰ de D64 reste : il porte les autres modules
-et la déconnexion).
+**Remplace la barre du bas de D77** ~~(le menu ☰ de D64 reste : il porte les autres modules
+et la déconnexion)~~ — **D90** : le ☰ a disparu, le cercle porte tout le menu.
 
 - **Au repos, seul le petit cercle XI** (3,75 rem) est visible, en bas au centre : il ne
   cache rien (choix de Nassim). Un toucher déploie les raccourcis **en arc autour du
   cercle** ; Échap, un toucher à côté ou le choix d'un raccourci le referment.
-- **Les mêmes raccourcis, les mêmes adresses** que la barre : joueur → Accueil,
+- ~~**Les mêmes raccourcis, les mêmes adresses** que la barre : joueur → Accueil,
   Calendrier, Entraînement, Évolution, Quête ; staff → Accueil, Calendrier, Entraînement,
-  Effectif, Statistiques. Un parcours touche chaque raccourci et vérifie l'écran ouvert.
+  Effectif, Statistiques.~~ **D90** : toutes les entrées du menu. Un parcours touche chaque
+  tuile et vérifie l'écran ouvert.
 - **Couleurs** : la charte n'a pas de jaune ; la virgule jaune du modèle est orange
   (`incertain`). Icônes : un plot pour Entraînement, un trophée pour Quête, comme sur le
   modèle.
@@ -1420,8 +1422,8 @@ Spec : `docs/specs/espace-supporter.md`.
   - pages `/supporter/connexion` (connexion et inscription, avec la case 15 ans),
     `/supporter/choisir`, `/supporter/compte` ; onglet **Actus** et carte « Mon club »
     dans `/supporter/[club]` ;
-  - mode « supporter » de la barre : menu ☰ du supporter et cercle XI à 5 raccourcis
-    (Accueil, Actus, Matchs, Classement, Club) ;
+  - mode « supporter » de la barre : ~~menu ☰ du supporter et cercle XI à 5 raccourcis
+    (Accueil, Actus, Matchs, Classement, Club)~~ (D90 : tout le menu dans le cercle XI) ;
   - le cookie du club favori est supprimé : le club suivi est gardé en base ;
   - module staff « Actus du club » ; le lien « Espace supporter » de `/connexion` mène à
     `/supporter/connexion`.
@@ -1429,8 +1431,9 @@ Spec : `docs/specs/espace-supporter.md`.
   - pas de `layout.tsx` commun : chaque page de l'espace appelle la même garde
     (`exigerCompteSupporter`), qui renvoie vers la connexion sans compte ; un lien
     partagé vers l'espace d'un club revient à ce club après la connexion ;
-  - le menu ☰ garde un onglet par ligne (Mon club, Actus, Résultats, Matchs,
-    Classement, Le club), plus Changer de club et Mon compte ;
+  - ~~le menu ☰ garde un onglet par ligne (Mon club, Actus, Résultats, Matchs,
+    Classement, Le club), plus Changer de club et Mon compte~~ (D90 : dans le cercle XI,
+    sans « Changer de club ») ;
   - ~~le staff peut aussi **supprimer** une actu (une erreur, un doublon), en plus de
     l'archiver ; la suppression est journalisée.~~ (D88 : le module est retiré.)
 - **Limite connue** : la case « 15 ans » est déclarative, comme sur les réseaux sociaux ;
@@ -1526,3 +1529,41 @@ j'aime ».
   - un entraîneur ou un joueur qui devient aussi supporter voit les Shorts publiés, comme
     tout supporter.
 - **Reste pour plus tard** : laisser aussi les entraîneurs envoyer (« pour le moment »).
+
+**D90 · 4 déc. 2026 · Le cercle XI devient le seul menu, et les icônes passent au style
+Apple.** Demandes de Nassim : « dans l'espace supporter, supprime l'onglet Changer de club,
+il existe déjà dans Mon club » ; « tout ce qui apparaît dans les 3 petits traits doit se
+trouver quand on clique sur ce cercle » ; « garder les icônes en arc ; s'il manque de
+place, se déplacer pour former un cercle, et donc augmenter proportionnellement la taille
+du cercle, de la manière la plus ergonomique et la plus proche du design d'Apple » ; « dans
+toute l'application, pour les icônes, utilise un design Apple ». Nassim absent, il a écrit
+« valide tout à ma place » : les choix ci-dessous sont les recommandés. **Remplace** le ☰
+de D64, l'arc de 5 raccourcis de D81 et `lucide-react` de D77. Coût : 53 fichiers d'écran
+changent d'import, les parcours qui ouvraient le ☰ sont réécrits ; aucune donnée, aucun
+droit ne change (pas de relecture `revue-securite`).
+
+- **Un seul menu** : le ☰ disparaît (en haut, le logo seul). Le cercle XI porte toutes les
+  entrées du rôle actif et « Déconnexion » ; l'e-mail est écrit sous le disque.
+- **Arc ou cercle** : 6 tuiles au plus en arc au-dessus du XI (sans club : 4) ; au-delà,
+  cercle complet autour d'un grand XI au milieu de l'écran (joueur 7, supporter 8,
+  entraîneur 10, responsable 12). Le rayon est le plus petit où aucune tuile (icône **et**
+  nom) n'en touche une autre ; on part du haut, ou d'un demi-pas à droite si le cercle y
+  gagne. S'il ne tient pas dans l'écran, tout se réduit d'une même échelle : 92 % sur un
+  iPhone de 390 px, taille pleine sur un iPhone 12 Pro Max (428 px).
+- **Façon iPhone** : disque de verre flou, tuiles aux coins à 22 %, dessins blancs pleins,
+  l'écran en cours en tuile verte à dessin noir ; ouverture en ressort sans rebond depuis
+  le XI, fermeture par le même chemin ; « Réduire les animations » et « Réduire la
+  transparence » respectés.
+- **Noms courts sous les tuiles** (14 signes au plus) : Statistiques, Évolution, Quête,
+  Labo vidéo, Réglages, Shorts. Les titres des écrans gardent leur nom complet.
+- **Supporter** : « Changer de club » sort du menu ; le bouton Changer de « Mon club »
+  reste, ainsi que `/supporter/choisir`. « Résultats » prend un ballon (il avait la même
+  icône que Classement).
+- **Icônes** : Phosphor (`@phosphor-icons/react` 2.1.10, MIT), la plus proche des SF
+  Symbols, qu'on n'a pas le droit d'utiliser hors des apps Apple. Seul
+  `src/components/Pictos.tsx` l'importe (garde-fou en test) ; `lucide-react` est retiré.
+  Poids selon la taille (`bold` sous 20 px), `fill` pour ce qui est choisi (tuile, onglet,
+  « J'aime »), titres de panneau dans une petite tuile teintée.
+- **Trouvé en route** : sur « Réglages du club » (et trois autres formulaires), deux
+  champs de date côte à côte débordaient d'un téléphone, qui dézoomait toute la page.
+  Corrigé (`min-w-0`).

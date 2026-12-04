@@ -100,7 +100,7 @@ export default async function PageNouvelEvenement({
         </Champ>
 
         <div className="flex gap-3">
-          <Champ id="date" libelle={textes.evenements.champDate} className="flex-1">
+          <Champ id="date" libelle={textes.evenements.champDate} className="min-w-0 flex-1">
             <input
               id="date"
               name="date"
@@ -110,7 +110,7 @@ export default async function PageNouvelEvenement({
               data-test="champ-date"
             />
           </Champ>
-          <Champ id="heure" libelle={textes.evenements.champHeure} className="flex-1">
+          <Champ id="heure" libelle={textes.evenements.champHeure} className="min-w-0 flex-1">
             <input id="heure" name="heure" type="time" className="champ" data-test="champ-heure" />
           </Champ>
         </div>

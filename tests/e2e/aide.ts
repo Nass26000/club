@@ -43,8 +43,16 @@ export async function creerClub(page: Page, nom: string): Promise<void> {
   await expect(page).toHaveURL(/\/club\/parametres/u);
 }
 
-/** Déroule le menu ☰ de la barre du haut (D64). */
+/** Ouvre le menu du cercle XI, en bas au centre (D90 : il remplace le ☰). */
 export async function ouvrirMenu(page: Page): Promise<void> {
-  await page.getByTestId("bouton-menu").click();
-  await expect(page.getByTestId("menu-application")).toBeVisible();
+  await page.getByTestId("bouton-xi").click();
+  // Le <nav> est un point au centre du disque (0 × 0) : on attend une tuile.
+  await expect(page.getByTestId("menu-application")).toBeAttached();
+  await expect(page.getByTestId("deconnexion")).toBeVisible();
+  // Les tuiles sortent du XI l'une après l'autre : on attend qu'elles soient posées.
+  await page
+    .getByTestId("menu-cercle")
+    .evaluate((cercle) =>
+      Promise.all(cercle.getAnimations({ subtree: true }).map((animation) => animation.finished))
+    );
 }

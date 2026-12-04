@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CircleCheckBig, ListChecks, Swords, Trophy } from "lucide-react";
+import { Check, CircleCheckBig, ListChecks, Swords, Trophy } from "@/components/Pictos";
 import { useMemo, useState } from "react";
 
 import { BoutonEnvoi } from "@/components/entrainement/BoutonEnvoi";

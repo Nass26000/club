@@ -1,4 +1,4 @@
-import { Dumbbell, ShieldCheck, TriangleAlert } from "lucide-react";
+import { Dumbbell, ShieldCheck, TriangleAlert } from "@/components/Pictos";
 import Link from "next/link";
 
 import { TitrePanneau } from "@/components/TitrePanneau";

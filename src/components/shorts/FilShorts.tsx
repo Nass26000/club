@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Heart, Play, Share2, VolumeX } from "lucide-react";
+import { ArrowLeft, Heart, Play, Share2, VolumeX } from "@/components/Pictos";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -271,7 +271,8 @@ function UnShort({
       )}
       {enPause ? (
         <Play
-          className={`pointer-events-none absolute top-1/2 left-1/2 size-16 -translate-x-1/2 -translate-y-1/2 fill-texte/30 text-texte/80 ${OMBRE}`}
+          className={`pointer-events-none absolute top-1/2 left-1/2 size-16 -translate-x-1/2 -translate-y-1/2 text-texte/80 ${OMBRE}`}
+          weight="fill"
           aria-hidden="true"
         />
       ) : null}
@@ -301,7 +302,8 @@ function UnShort({
         >
           <span className="flex size-12 items-center justify-center rounded-full bg-fond/50">
             <Heart
-              className={aime ? "size-7 fill-accent text-accent" : "size-7"}
+              className={aime ? "size-7 text-accent" : "size-7"}
+              weight={aime ? "fill" : "bold"}
               aria-hidden="true"
             />
           </span>
@@ -317,7 +319,7 @@ function UnShort({
           data-test="partager-short"
         >
           <span className="flex size-12 items-center justify-center rounded-full bg-fond/50">
-            <Share2 className="size-7" aria-hidden="true" />
+            <Share2 className="size-7" weight="bold" aria-hidden="true" />
           </span>
           <span className="text-xs font-semibold" role="status">
             {copie === "copie" ? T.lienCopie : copie === "impossible" ? T.lienNonCopie : T.partager}

@@ -1,296 +1,310 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+
+import { LogoCercle, LogoClubXI } from "@/components/Icones";
 import {
+  AjouterClub,
+  Ballon,
   CalendarDays,
   ChartColumn,
+  ClipboardList,
+  Compte,
+  Deconnexion,
   House,
   ListOrdered,
   Newspaper,
+  Reglages,
   Shield,
   Shirt,
+  Shorts,
   TrafficCone,
   TrendingUp,
   Trophy,
-  type LucideIcon,
-} from "lucide-react";
-import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-
-import { BoutonDeconnexion } from "@/components/BoutonDeconnexion";
-import { LogoCercle, LogoClubXI } from "@/components/Icones";
-import { estActive, type EntreeMenu, positionDansLArc } from "@/lib/navigation/menu";
+  Video,
+  type Icone,
+} from "@/components/Pictos";
+import { dispositionDuCercle, estActive, type EntreeMenu } from "@/lib/navigation/menu";
+import { clientNavigateur } from "@/lib/supabase/navigateur";
 import { textes } from "@/textes/fr";
 
 type Proprietes = {
+  /** Tout le menu (D90) : le cercle XI en porte toutes les entrées. */
   entrees: readonly EntreeMenu[];
-  /** Les raccourcis du cercle XI (D81) ; vide : pas de cercle. */
-  raccourcis: readonly EntreeMenu[];
   email: string | null;
   /** Où mène la déconnexion : la porte des supporters ou celle du club (D87). */
   deconnexionVers?: string;
 };
 
-const ICONES: Record<string, LucideIcon> = {
+const ICONES: Record<string, Icone> = {
   accueil: House,
-  calendrier: CalendarDays,
-  entrainement: TrafficCone,
   effectif: Shirt,
+  calendrier: CalendarDays,
+  classement: ListOrdered,
+  entrainement: TrafficCone,
+  evaluations: ClipboardList,
   statistiques: ChartColumn,
   evolution: TrendingUp,
   quete: Trophy,
-  // L'interface du supporter (D87).
+  labo: Video,
+  shorts: Shorts,
+  parametres: Reglages,
+  "creer-club": AjouterClub,
   "supporter-accueil": House,
   "supporter-actus": Newspaper,
+  "supporter-resultats": Ballon,
   "supporter-calendrier": CalendarDays,
   "supporter-classement": ListOrdered,
   "supporter-club": Shield,
+  "supporter-compte": Compte,
 };
 
 /** En pixels, marge haute d'un iPhone comprise. */
 const HAUTEUR_MAXIMALE_BARRE = 120;
 
 /**
- * La barre du haut et son menu ☰.
- *
- * Fermé, le menu ne prend aucune place : il ne reste que la barre. Il se ferme
- * quand on choisit une ligne, quand on touche à côté et avec la touche Échap.
+ * La barre du haut (le logo seul) et le cercle XI, seul menu de l'application
+ * (D90). Le ☰ a disparu : tout ce qu'il contenait est dans le cercle.
  */
 export function MenuApplication(proprietes: Proprietes) {
   const chemin = usePathname();
-  // Les onglets de l'espace supporter ne changent que l'adresse après le `?`
-  // (D87) : ils comptent comme un changement d'écran.
   const onglet = useSearchParams().get("onglet");
   const ecran = onglet === null ? chemin : `${chemin}?onglet=${onglet}`;
 
-  // Next remonte la FENÊTRE, et seulement s'il juge le haut du nouvel écran
-  // invisible. L'intérieur du faux téléphone gardait donc son défilement : après
-  // un petit coup de molette, l'écran suivant s'ouvrait le titre caché.
   useEffect(() => {
     document.getElementById("appareil-ecran")?.scrollTo(0, 0);
-    // Sur un vrai téléphone, on ne corrige que ce petit décalage : au-delà, le
-    // « retour » du navigateur doit retrouver sa place dans la page.
     if (window.scrollY <= HAUTEUR_MAXIMALE_BARRE) window.scrollTo(0, 0);
   }, [ecran]);
 
-  // Changer d'écran — même avec le bouton « retour » du téléphone — repart
-  // d'un menu fermé : la clé remet l'état à zéro.
   return (
     <>
-      <Barre key={ecran} chemin={chemin} onglet={onglet} {...proprietes} />
-      <CercleRaccourcis
-        key={`cercle-${ecran}`}
-        chemin={chemin}
-        onglet={onglet}
-        raccourcis={proprietes.raccourcis}
-      />
+      <header className="barre-application" data-test="barre-application">
+        <div className="relative flex items-center justify-center gap-3 px-4 py-1.5">
+          <Link
+            href="/accueil"
+            className="logo-barre flex min-h-11 items-center"
+            aria-label={textes.application.nom}
+            data-test="logo"
+          >
+            <LogoClubXI />
+          </Link>
+        </div>
+      </header>
+      {/* `key` : changer d'écran referme le menu. */}
+      <MenuCercle key={`cercle-${ecran}`} chemin={chemin} onglet={onglet} {...proprietes} />
     </>
   );
 }
 
 /**
- * Le cercle XI, en bas au centre (D81, remplace la barre du bas de D77). Au
- * repos, seul le petit cercle est visible : il ne cache rien. Un toucher
- * déploie les raccourcis en arc AUTOUR du cercle ; chacun mène au même écran
- * que l'ancienne barre. Un toucher à côté, Échap ou un changement d'écran le
- * referme.
+ * La place où le disque doit tenir, en rem : le plus petit côté de l'écran (ou
+ * du faux téléphone), moins une marge — et, en hauteur, la barre du haut.
  */
-function CercleRaccourcis({
+function placeDisponible(): number {
+  const ecran = document.getElementById("appareil-ecran");
+  const largeur = ecran?.clientWidth ?? window.innerWidth;
+  const hauteur = ecran?.clientHeight ?? window.innerHeight;
+  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return Math.min(largeur / rem - 1, hauteur / rem - 7);
+}
+
+/**
+ * Le cercle XI (D81, D90). Au repos, seul le petit cercle est visible, en bas
+ * au centre. Un toucher ouvre un disque de verre qui sort du cercle :
+ *   · 6 entrées au plus : elles s'ouvrent en ARC au-dessus du XI ;
+ *   · au-delà : le disque monte au milieu de l'écran et les entrées en font
+ *     tout le TOUR, le disque grandissant avec leur nombre.
+ * La dernière tuile déconnecte ; l'e-mail du compte est écrit sous le disque.
+ * Un toucher à côté, Échap ou un changement d'écran le referme.
+ */
+function MenuCercle({
   chemin,
   onglet,
-  raccourcis,
-}: {
-  chemin: string;
-  onglet: string | null;
-  raccourcis: readonly EntreeMenu[];
-}) {
-  const [ouvert, setOuvert] = useState(false);
+  entrees,
+  email,
+  deconnexionVers = "/connexion",
+}: Proprietes & { chemin: string; onglet: string | null }) {
+  const router = useRouter();
+  // « fermeture » : le disque rentre dans le XI (200 ms), puis disparaît.
+  const [etat, setEtat] = useState<"ferme" | "ouvert" | "fermeture">("ferme");
+  const ouvert = etat === "ouvert";
+  const [place, setPlace] = useState(24);
+  const [deconnexionEnCours, setDeconnexionEnCours] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
+  const premiereTuile = useRef<HTMLAnchorElement>(null);
+
+  function fermer(rendreLaMain = false) {
+    setEtat((avant) => (avant === "ouvert" ? "fermeture" : avant));
+    if (rendreLaMain) bouton.current?.focus();
+  }
+
+  useEffect(() => {
+    if (etat !== "fermeture") return;
+    const minuterie = window.setTimeout(() => setEtat("ferme"), 200);
+    return () => window.clearTimeout(minuterie);
+  }, [etat]);
 
   useEffect(() => {
     if (!ouvert) return;
     function surTouche(evenement: KeyboardEvent) {
       if (evenement.key !== "Escape") return;
-      setOuvert(false);
-      bouton.current?.focus();
+      fermer(true);
     }
     document.addEventListener("keydown", surTouche);
+    premiereTuile.current?.focus({ preventScroll: true });
     return () => document.removeEventListener("keydown", surTouche);
   }, [ouvert]);
 
-  if (raccourcis.length === 0) return null;
+  async function seDeconnecter() {
+    setDeconnexionEnCours(true);
+    try {
+      await clientNavigateur().auth.signOut();
+    } catch {
+      // Déjà déconnecté, ou pas de réseau : on repart vers la porte de toute façon.
+    }
+    router.replace(deconnexionVers);
+    router.refresh();
+  }
+
+  if (entrees.length === 0) return null;
+  // Les entrées du menu, puis « Se déconnecter ».
+  const nombre = entrees.length + 1;
+  const disposition = dispositionDuCercle(nombre, place);
+  const diametre = disposition.diametre * disposition.echelle;
+  const style = {
+    "--diametre-disque": `${diametre}rem`,
+    "--echelle-tuile": disposition.echelle,
+  } as CSSProperties;
+
+  function tuile(index: number): CSSProperties {
+    const { x, y } = disposition.positions[index] ?? { x: 0, y: 0 };
+    return {
+      "--x": `${x}rem`,
+      "--y": `${y}rem`,
+      "--rang": index,
+    } as CSSProperties;
+  }
+
   return (
     <>
       {ouvert ? (
         <div
           className="voile-raccourcis"
           aria-hidden="true"
-          onClick={() => setOuvert(false)}
+          onClick={() => fermer()}
           data-test="voile-raccourcis"
         />
       ) : null}
-      <div className="cercle-raccourcis" data-ouvert={ouvert ? "oui" : "non"}>
-        {ouvert ? (
-          <nav
-            id="raccourcis-application"
-            aria-label={textes.menu.raccourcis}
-            data-test="raccourcis"
-          >
-            <ul>
-              {raccourcis.map((entree, index) => {
-                const Icone = ICONES[entree.cle] ?? House;
-                const active = estActive(entree, chemin, onglet);
-                const { x, y } = positionDansLArc(index, raccourcis.length);
-                return (
-                  <li
-                    key={entree.cle}
-                    className="raccourci-arc"
-                    style={{ transform: `translate(calc(${x}rem - 50%), calc(${y}rem - 50%))` }}
+      {etat === "ferme" ? null : (
+        <div
+          className="menu-cercle"
+          data-mode={disposition.mode}
+          data-etat={etat}
+          // Le focus clavier qui sort du menu le referme (Tab après la dernière
+          // tuile), comme l'ancien ☰ : il ne se perd pas derrière le voile.
+          onBlur={(evenement) => {
+            const suivant = evenement.relatedTarget;
+            if (suivant === null || suivant === bouton.current) return;
+            if (!evenement.currentTarget.contains(suivant)) fermer();
+          }}
+          style={style}
+          data-test="menu-cercle"
+        >
+          <div className="menu-cercle-centre">
+            <div className="menu-cercle-disque" aria-hidden="true" />
+            <nav
+              id="menu-application"
+              aria-label={textes.menu.titre}
+              data-test="menu-application"
+            >
+              <ul>
+                {entrees.map((entree, index) => {
+                  const Dessin = ICONES[entree.cle] ?? House;
+                  const active = estActive(entree, chemin, onglet);
+                  return (
+                    <li key={entree.cle} className="menu-cercle-place" style={tuile(index)}>
+                      <Link
+                        ref={index === 0 ? premiereTuile : undefined}
+                        href={entree.href}
+                        className="tuile-menu"
+                        aria-current={active ? "page" : undefined}
+                        onClick={() => fermer()}
+                        data-test={`lien-${entree.cle}`}
+                      >
+                        <span className="tuile-icone">
+                          <Dessin className="size-7" weight="fill" aria-hidden="true" />
+                        </span>
+                        <span className="tuile-libelle">{entree.libelle}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+                <li className="menu-cercle-place" style={tuile(entrees.length)}>
+                  <button
+                    type="button"
+                    className="tuile-menu tuile-deconnexion"
+                    onClick={() => void seDeconnecter()}
+                    disabled={deconnexionEnCours}
+                    data-test="deconnexion"
                   >
-                    <Link
-                      href={entree.href}
-                      className="raccourci"
-                      aria-current={active ? "page" : undefined}
-                      // Toucher le raccourci de l'écran où l'on est ne change pas
-                      // d'adresse : on referme à la main.
-                      onClick={() => setOuvert(false)}
-                      data-test={`raccourci-${entree.cle}`}
-                    >
-                      <span className="raccourci-icone">
-                        <Icone className="size-6" strokeWidth={1.8} aria-hidden="true" />
-                      </span>
-                      <span className="raccourci-libelle">{entree.libelle}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        ) : null}
+                    <span className="tuile-icone">
+                      <Deconnexion className="size-7" weight="fill" aria-hidden="true" />
+                    </span>
+                    <span className="tuile-libelle">
+                      {deconnexionEnCours ? textes.connexion.enCours : textes.menu.deconnexion}
+                    </span>
+                  </button>
+                </li>
+              </ul>
+            </nav>
+            {disposition.mode === "cercle" ? (
+              <button
+                type="button"
+                className="bouton-xi bouton-xi-centre"
+                aria-label={textes.menu.fermer}
+                onClick={() => fermer(true)}
+                data-test="fermer-menu"
+              >
+                <LogoCercle />
+              </button>
+            ) : null}
+          </div>
+          {email === null ? null : (
+            <p className="menu-cercle-email" data-test="email-personne">
+              {email}
+            </p>
+          )}
+        </div>
+      )}
+      <div
+        className="cercle-raccourcis"
+        data-ouvert={ouvert ? "oui" : "non"}
+        data-mode={disposition.mode}
+      >
         <button
           ref={bouton}
           type="button"
+          // Disque au milieu : ce XI-ci s'efface, il sort aussi de l'ordre du clavier.
+          tabIndex={ouvert && disposition.mode === "cercle" ? -1 : undefined}
           className="bouton-xi"
           aria-expanded={ouvert}
-          aria-controls={ouvert ? "raccourcis-application" : undefined}
-          aria-label={ouvert ? textes.menu.fermerRaccourcis : textes.menu.ouvrirRaccourcis}
-          onClick={() => setOuvert((etat) => !etat)}
+          aria-controls={ouvert ? "menu-application" : undefined}
+          aria-label={ouvert ? textes.menu.fermer : textes.menu.ouvrir}
+          onClick={() => {
+            if (ouvert) {
+              fermer();
+              return;
+            }
+            setPlace(placeDisponible());
+            setEtat("ouvert");
+          }}
           data-test="bouton-xi"
         >
           <LogoCercle />
         </button>
       </div>
     </>
-  );
-}
-
-function Barre({
-  chemin,
-  onglet,
-  entrees,
-  email,
-  deconnexionVers,
-}: Omit<Proprietes, "raccourcis"> & { chemin: string; onglet: string | null }) {
-  const [ouvert, setOuvert] = useState(false);
-  const bouton = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!ouvert) return;
-    function surTouche(evenement: KeyboardEvent) {
-      if (evenement.key !== "Escape") return;
-      setOuvert(false);
-      bouton.current?.focus();
-    }
-    document.addEventListener("keydown", surTouche);
-    return () => document.removeEventListener("keydown", surTouche);
-  }, [ouvert]);
-
-  return (
-    <header
-      className="barre-application"
-      data-test="barre-application"
-      // Au clavier, quitter la barre referme le menu : sinon on tabulerait
-      // dans l'écran caché derrière le voile.
-      onBlur={(evenement) => {
-        const suivant = evenement.relatedTarget;
-        if (suivant !== null && !evenement.currentTarget.contains(suivant)) setOuvert(false);
-      }}
-    >
-      {ouvert ? (
-        <div
-          className="fixed inset-0 bg-fond/70"
-          aria-hidden="true"
-          onClick={() => setOuvert(false)}
-          data-test="voile-menu"
-        />
-      ) : null}
-
-      <div className="relative flex items-center justify-between gap-3 px-4 py-1.5">
-        <Link
-          href="/accueil"
-          className="logo-barre flex min-h-11 items-center"
-          aria-label={textes.application.nom}
-          data-test="logo"
-        >
-          <LogoClubXI />
-        </Link>
-
-        <button
-          ref={bouton}
-          type="button"
-          className="-mr-2 flex size-11 flex-col items-center justify-center gap-[5px] rounded-lg"
-          aria-expanded={ouvert}
-          aria-controls={ouvert ? "menu-application" : undefined}
-          aria-label={ouvert ? textes.menu.fermer : textes.menu.ouvrir}
-          onClick={() => setOuvert((etat) => !etat)}
-          data-test="bouton-menu"
-        >
-          <span aria-hidden="true" className="h-0.5 w-6 rounded bg-texte" />
-          <span aria-hidden="true" className="h-0.5 w-6 rounded bg-texte" />
-          <span aria-hidden="true" className="h-0.5 w-6 rounded bg-texte" />
-        </button>
-      </div>
-
-      {ouvert ? (
-        <nav
-          id="menu-application"
-          className="menu-deroulant"
-          aria-label={textes.menu.titre}
-          data-test="menu-application"
-        >
-          <ul>
-            {entrees.map((entree) => {
-              const active = estActive(entree, chemin, onglet);
-              return (
-                <li key={entree.cle}>
-                  <Link
-                    href={entree.href}
-                    className={`flex min-h-11 items-center rounded-lg px-3 font-semibold ${
-                      active ? "bg-accent text-fond" : "text-texte"
-                    }`}
-                    aria-current={active ? "page" : undefined}
-                    // Choisir la ligne de l'écran où l'on est ne change pas
-                    // d'adresse : il faut refermer à la main.
-                    onClick={() => setOuvert(false)}
-                    data-test={`lien-${entree.cle}`}
-                  >
-                    {entree.libelle}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="mt-3 border-t border-secondaire/20 px-3 pt-3">
-            {email === null ? null : (
-              <p className="mb-3 truncate text-sm text-secondaire" data-test="email-personne">
-                {email}
-              </p>
-            )}
-            <BoutonDeconnexion destination={deconnexionVers} />
-          </div>
-        </nav>
-      ) : null}
-    </header>
   );
 }

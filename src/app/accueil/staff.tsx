@@ -1,4 +1,4 @@
-import { CalendarDays, ListChecks } from "lucide-react";
+import { CalendarDays, ListChecks } from "@/components/Pictos";
 import Link from "next/link";
 
 import { formaterDate } from "@/lib/affichage";

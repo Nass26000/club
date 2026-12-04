@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChartColumn } from "lucide-react";
+import { ArrowUpRight, ChartColumn } from "@/components/Pictos";
 import Link from "next/link";
 
 import { TitrePanneau } from "@/components/TitrePanneau";

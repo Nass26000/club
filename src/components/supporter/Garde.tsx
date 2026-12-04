@@ -1,4 +1,4 @@
-import { Megaphone } from "lucide-react";
+import { Megaphone } from "@/components/Pictos";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { ErreurDeLAdresse } from "@/components/MessagesEtat";

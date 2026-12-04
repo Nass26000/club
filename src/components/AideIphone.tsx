@@ -1,6 +1,6 @@
 "use client";
 
-import { Smartphone } from "lucide-react";
+import { Smartphone } from "@/components/Pictos";
 import { useSyncExternalStore } from "react";
 
 import { textes } from "@/textes/fr";

@@ -35,8 +35,8 @@ Le reste de la mise en page est repris tel quel.
 droite, et le club actif. C'est ce qui manquait le plus : aujourd'hui chaque écran est
 une colonne de panneaux sans repère de navigation.
 
-Au-dessus de cet en-tête, la barre de l'application porte le menu **☰** qui mène d'un
-module à l'autre (D64). Les captures n'en ont pas : c'est une demande de Nassim, du
+Au-dessus de cet en-tête, la barre de l'application porte le logo ; on passe d'un module
+à l'autre par le **cercle XI**, en bas au centre (D64, remplacé par D81 et D90). Les captures n'en ont pas : c'est une demande de Nassim, du
 29 novembre. L'en-tête de module garde son rôle : les sous-onglets **à l'intérieur** d'un
 module.
 

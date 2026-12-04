@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { ChartColumn, ClipboardList, Layers, Medal, Trash2 } from "lucide-react";
+import { ChartColumn, ClipboardList, Layers, Medal, Trash2 } from "@/components/Pictos";
 
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { accorder, formaterDate } from "@/lib/affichage";

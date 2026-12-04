@@ -1,4 +1,4 @@
-import { ChevronRight, type LucideIcon } from "lucide-react";
+import { ChevronRight, type Icone } from "@/components/Pictos";
 import Link from "next/link";
 
 import { textes } from "@/textes/fr";
@@ -9,7 +9,7 @@ export type Onglet = {
   /** L'onglet de l'écran qu'on regarde : il est mis en avant, et n'est pas un lien. */
   actif?: boolean;
   /** Une icône devant le libellé (D77), facultative. */
-  icone?: LucideIcon;
+  icone?: Icone;
 };
 
 /**
@@ -92,7 +92,14 @@ export function RangeeOnglets({
         const Icone = onglet.icone;
         const contenu = (
           <>
-            {Icone === undefined ? null : <Icone className="size-4" aria-hidden="true" />}
+            {/* L'onglet choisi prend l'icône pleine, comme la barre d'onglets d'un iPhone. */}
+            {Icone === undefined ? null : (
+              <Icone
+                className="size-4"
+                weight={onglet.actif === true ? "fill" : undefined}
+                aria-hidden="true"
+              />
+            )}
             {onglet.libelle}
           </>
         );

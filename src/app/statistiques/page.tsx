@@ -1,4 +1,4 @@
-import { Trophy } from "lucide-react";
+import { Trophy } from "@/components/Pictos";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";

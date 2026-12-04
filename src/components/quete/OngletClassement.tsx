@@ -1,4 +1,4 @@
-import { UserRound } from "lucide-react";
+import { UserRound } from "@/components/Pictos";
 import Link from "next/link";
 
 import { initiales } from "@/lib/joueurs/composition";

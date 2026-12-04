@@ -1,4 +1,4 @@
-import { Search, Shield } from "lucide-react";
+import { Search, Shield } from "@/components/Pictos";
 import type { Metadata } from "next";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";

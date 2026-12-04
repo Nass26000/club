@@ -1,4 +1,4 @@
-import { Clapperboard, Megaphone } from "lucide-react";
+import { Clapperboard, Megaphone } from "@/components/Pictos";
 import Link from "next/link";
 
 import { TitrePanneau } from "@/components/TitrePanneau";

@@ -5,7 +5,7 @@ import { textes } from "@/textes/fr";
 
 /**
  * Les dessins propres à CLUB XI (D77) : le ballon, le trait lumineux du logo et
- * les vignettes des exercices. Les autres icônes viennent de `lucide-react`.
+ * les vignettes des exercices. Les autres icônes viennent de `Pictos.tsx` (Phosphor, D90).
  *
  * Tous les dessins sont en `currentColor` : leur couleur vient de la classe
  * Tailwind posée dessus, donc de la charte. Ils sont décoratifs (aria-hidden) :

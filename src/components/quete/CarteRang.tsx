@@ -1,4 +1,4 @@
-import { Award, Flame, Sparkles } from "lucide-react";
+import { Award, Flame, Sparkles } from "@/components/Pictos";
 
 import { accorder } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";

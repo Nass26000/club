@@ -1,4 +1,4 @@
-import { CalendarDays, ListOrdered, PencilLine } from "lucide-react";
+import { CalendarDays, ListOrdered, PencilLine } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";

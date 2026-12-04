@@ -14,8 +14,8 @@ import {
   Star,
   Target,
   Trophy,
-  type LucideIcon,
-} from "lucide-react";
+  type Icone,
+} from "@/components/Pictos";
 import Link from "next/link";
 
 import { VignetteExercice } from "@/components/Icones";
@@ -32,7 +32,7 @@ import { TerrainPostes } from "./TerrainPostes";
 export const RUBRIQUES = ["defis", "conseils", "recommandations", "statistiques"] as const;
 export type Rubrique = (typeof RUBRIQUES)[number];
 
-const ICONES: Record<Rubrique, LucideIcon> = {
+const ICONES: Record<Rubrique, Icone> = {
   defis: Trophy,
   conseils: Bot,
   recommandations: Target,

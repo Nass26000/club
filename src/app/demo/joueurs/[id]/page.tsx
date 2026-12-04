@@ -1,4 +1,4 @@
-import { Activity, Timer } from "lucide-react";
+import { Activity, Timer } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";

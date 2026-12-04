@@ -1,4 +1,4 @@
-import { Camera, Footprints, HeartPulse, Lock, Scale, Sparkles, Trash2, Utensils } from "lucide-react";
+import { Camera, Footprints, HeartPulse, Lock, Scale, Sparkles, Trash2, Utensils } from "@/components/Pictos";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 

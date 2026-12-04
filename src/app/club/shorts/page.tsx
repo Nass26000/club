@@ -1,4 +1,4 @@
-import { Clapperboard, Heart, Upload } from "lucide-react";
+import { Clapperboard, Heart, Upload } from "@/components/Pictos";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 

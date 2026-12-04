@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "@/components/Pictos";
 
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { textes } from "@/textes/fr";

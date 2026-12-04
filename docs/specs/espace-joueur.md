@@ -71,8 +71,8 @@ ne prend aucun identifiant de joueur : on ne peut pas demander l'espace d'un aut
 
 ## Navigation
 
-Le joueur reçoit **« XI Évolution »** dans le menu ☰ et **« Évolution »** dans la barre
-du bas (Accueil, Calendrier, Entraînement, Évolution). L'accueil du joueur garde « Mes
+Le joueur reçoit **« Évolution »** dans le menu du cercle XI (D90 ; le ☰ et la barre
+du bas ont disparu). Le titre de l'écran reste « XI Évolution ». L'accueil du joueur garde « Mes
 résultats » et gagne un lien vers son espace.
 
 ## Critères de recette

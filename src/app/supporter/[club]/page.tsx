@@ -12,8 +12,8 @@ import {
   Trophy,
   Users,
   XCircle,
-  type LucideIcon,
-} from "lucide-react";
+  type Icone,
+} from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -235,7 +235,7 @@ function MonClub({ nom, clubId, suivi }: { nom: string; clubId: string; suivi: b
   );
 }
 
-const ICONES_ACTU: Record<ActuClub["genre"], LucideIcon> = {
+const ICONES_ACTU: Record<ActuClub["genre"], Icone> = {
   prochain: CalendarClock,
   resultat: ListChecks,
   annule: XCircle,

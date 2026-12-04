@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Shield } from "lucide-react";
+import { Shield } from "@/components/Pictos";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 

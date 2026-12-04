@@ -39,7 +39,7 @@ export const textes = {
       "Sur iPhone, les rappels d'entraînement n'arrivent que si CLUB XI est sur l'écran d'accueil. Les rappels eux-mêmes arrivent au palier 4.",
   },
 
-  // La barre du haut et son menu ☰ (D64).
+  // Le menu du cercle XI (D90) : un nom court par tuile, comme sous une icône d'iPhone.
   menu: {
     titre: "Menu",
     ouvrir: "Ouvrir le menu",
@@ -49,32 +49,24 @@ export const textes = {
     calendrier: "Calendrier",
     entrainement: "Entraînement",
     evaluations: "Évaluations",
-    statistiques: "Statistiques du club",
-    statistiquesCourt: "Statistiques",
-    evolution: "XI Évolution",
-    evolutionCourt: "Évolution",
-    quete: "XI Quête",
-    queteCourt: "Quête",
+    statistiques: "Statistiques",
+    evolution: "Évolution",
+    quete: "Quête",
     classement: "Classement",
-    raccourcis: "Raccourcis",
-    ouvrirRaccourcis: "Ouvrir les raccourcis",
-    fermerRaccourcis: "Fermer les raccourcis",
-    labo: "Laboratoire vidéo",
+    labo: "Labo vidéo",
     creerClub: "Créer un club",
-    parametres: "Réglages du club",
+    parametres: "Réglages",
     // --- L'interface supporter (D87)
     supporterAccueil: "Mon club",
     supporterActus: "Actus",
     supporterResultats: "Résultats",
     supporterCalendrier: "Calendrier",
-    supporterMatchs: "Matchs",
     supporterClassement: "Classement",
     supporterClub: "Le club",
-    supporterClubCourt: "Club",
-    supporterChanger: "Changer de club",
     supporterCompte: "Mon compte",
     // --- Les Shorts du club (D89), pour le responsable
-    shorts: "Shorts du club",
+    shorts: "Shorts",
+    deconnexion: "Déconnexion",
   },
 
   accueil: {

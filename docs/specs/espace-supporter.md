@@ -26,11 +26,10 @@ Migrations : `0017_espace_supporter.sql` (après la 0016), `0018_supporter_compt
 
 ## Son interface
 
-Un compte sans club mais supporter a sa propre barre :
-
-- menu ☰ : Mon club, Actus, Résultats, Matchs, Classement, Le club, Changer de club,
-  Mon compte ;
-- cercle XI : 5 raccourcis, Accueil, Actus, Matchs, Classement, Club.
+Un compte sans club mais supporter a son propre menu, dans le cercle XI (D90, le ☰ a
+disparu) : Mon club, Actus, Résultats, Calendrier, Classement, Le club, Mon compte, et
+Déconnexion (8 tuiles, en cercle). « Changer de club » n'y est plus (demande de Nassim) :
+le bouton **Changer** de la carte « Mon club » y mène.
 
 Un membre d'un club (joueur ou staff) garde sa barre, même s'il suit aussi un club.
 

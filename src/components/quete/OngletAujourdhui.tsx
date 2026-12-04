@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { BedDouble, CircleCheckBig, Compass, Siren, Undo2 } from "lucide-react";
+import { BedDouble, CircleCheckBig, Compass, Siren, Undo2 } from "@/components/Pictos";
 import Link from "next/link";
 
 import { BoutonEnvoi } from "@/components/entrainement/BoutonEnvoi";

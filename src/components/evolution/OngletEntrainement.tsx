@@ -1,4 +1,4 @@
-import { ArrowUpRight, CalendarClock, Clock, Goal, MapPin } from "lucide-react";
+import { ArrowUpRight, CalendarClock, Clock, Goal, MapPin } from "@/components/Pictos";
 import Link from "next/link";
 
 import { MarqueEvenement } from "@/components/Icones";

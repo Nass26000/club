@@ -1,4 +1,4 @@
-import { Activity, Eye, ShieldCheck, Timer, UserRound, Users } from "lucide-react";
+import { Activity, Eye, ShieldCheck, Timer, UserRound, Users } from "@/components/Pictos";
 import { Suspense } from "react";
 
 import type { Metadata } from "next";

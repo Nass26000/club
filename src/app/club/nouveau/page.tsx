@@ -115,7 +115,7 @@ export default async function PageNouveauClub({
             <Champ
               id="saisonDebut"
               libelle={textes.creationClub.champSaisonDebut}
-              className="flex-1"
+              className="min-w-0 flex-1"
             >
               <input
                 id="saisonDebut"
@@ -128,7 +128,7 @@ export default async function PageNouveauClub({
             <Champ
               id="saisonFin"
               libelle={textes.creationClub.champSaisonFin}
-              className="flex-1"
+              className="min-w-0 flex-1"
             >
               <input
                 id="saisonFin"

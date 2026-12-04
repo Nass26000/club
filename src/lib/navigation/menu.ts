@@ -1,5 +1,5 @@
 /**
- * Les lignes du menu ☰, selon le rôle ACTIF (S-03).
+ * Les entrées du menu du cercle XI (D90), selon le rôle ACTIF (S-03).
  *
  * Calcul pur, sans navigateur ni base, pour être testable. Comme le reste de
  * l'affichage, il ne protège rien : il choisit ce qu'on montre. Ce qu'une
@@ -112,11 +112,6 @@ const SUPPORTER_CLASSEMENT = ongletSupporter(
   "classement"
 );
 const SUPPORTER_CLUB = ongletSupporter("club", textes.menu.supporterClub, "club");
-const SUPPORTER_CHANGER: EntreeMenu = {
-  cle: "supporter-changer",
-  libelle: textes.menu.supporterChanger,
-  href: "/supporter/choisir",
-};
 const SUPPORTER_COMPTE: EntreeMenu = {
   cle: "supporter-compte",
   libelle: textes.menu.supporterCompte,
@@ -158,7 +153,6 @@ export function entreesDuMenu(role: ModeNavigation): EntreeMenu[] {
       SUPPORTER_CALENDRIER,
       SUPPORTER_CLASSEMENT,
       SUPPORTER_CLUB,
-      SUPPORTER_CHANGER,
       SUPPORTER_COMPTE,
     ];
   }
@@ -168,41 +162,6 @@ export function entreesDuMenu(role: ModeNavigation): EntreeMenu[] {
 
   const entrees = [ACCUEIL, ...MODULES_DU_STAFF, LABO];
   return role === "responsable" ? [...entrees, SHORTS, PARAMETRES] : entrees;
-}
-
-/**
- * Les raccourcis de la barre du bas (D77) : les écrans de tous les jours, en
- * plus du menu ☰ qui garde la liste complète. Sans club, ou si la base ne
- * répond pas, il n'y a pas de barre : le ☰ suffit.
- */
-export function raccourcisDuBas(role: ModeNavigation): EntreeMenu[] {
-  if (role === "inconnu" || role === null) return [];
-  // Le cercle XI du supporter (D81, D87) : 5 raccourcis, comme les autres.
-  if (role === "supporter") {
-    return [
-      { ...SUPPORTER_ACCUEIL, libelle: textes.menu.accueil },
-      SUPPORTER_ACTUS,
-      { ...SUPPORTER_CALENDRIER, libelle: textes.menu.supporterMatchs },
-      SUPPORTER_CLASSEMENT,
-      { ...SUPPORTER_CLUB, libelle: textes.menu.supporterClubCourt },
-    ];
-  }
-  if (role === "joueur") {
-    return [
-      ACCUEIL,
-      CALENDRIER,
-      ENTRAINEMENT,
-      { ...EVOLUTION, libelle: textes.menu.evolutionCourt },
-      { ...QUETE, libelle: textes.menu.queteCourt },
-    ];
-  }
-  return [
-    ACCUEIL,
-    CALENDRIER,
-    ENTRAINEMENT,
-    EFFECTIF,
-    { ...STATISTIQUES, libelle: textes.menu.statistiquesCourt },
-  ];
 }
 
 /** Les écrans de l'espace supporter qui ne sont pas l'espace d'un club. */
@@ -234,18 +193,92 @@ export function estActive(
   );
 }
 
-/** Les raccourcis s'ouvrent en arc au-dessus du cercle : de gauche (170°) à droite (10°). */
-const ANGLE_DEBUT = 170;
-const ANGLE_FIN = 10;
-/** Rayon de l'arc, en rem, depuis le centre du cercle XI. */
-const RAYON = 7.8;
+/**
+ * Le menu du cercle XI (D90, remplace l'arc de D81) : toutes les entrées du
+ * menu, plus « Se déconnecter », autour du XI.
+ *   · 6 au plus : en ARC au-dessus du cercle, de gauche (170°) à droite (10°) ;
+ *   · au-delà : en CERCLE complet, dans le sens des aiguilles d'une montre, en
+ *     partant du haut (ou d'un demi-pas à droite du haut, si le cercle y gagne
+ *     en taille). Le rayon grandit avec le nombre d'entrées, juste assez pour
+ *     que deux tuiles (icône ET nom) ne se touchent jamais.
+ * S'il ne tient pas dans la place, tout se réduit d'une même échelle.
+ */
+export const ENTREES_MAX_EN_ARC = 6;
+/** L'emprise d'une tuile (icône, nom dessous, un peu d'air), en rem. */
+export const LARGEUR_TUILE = 4.9;
+export const HAUTEUR_TUILE = 4.6;
+/** Demi-emprise d'une tuile, en rem, pour le bord du disque. */
+export const DEMI_TUILE = 2.45;
+const ARC_DEBUT = 170;
+const ARC_FIN = 10;
+const RAYON_MIN_ARC = 7.8;
+/** Assez pour laisser le grand XI du centre (4,75 rem) respirer. */
+const RAYON_MIN_CERCLE = 7;
 
-export function positionDansLArc(index: number, nombre: number): { x: number; y: number } {
-  const angle =
-    nombre <= 1 ? 90 : ANGLE_DEBUT - (index * (ANGLE_DEBUT - ANGLE_FIN)) / (nombre - 1);
-  const radians = (angle * Math.PI) / 180;
-  return {
-    x: Math.round(Math.cos(radians) * RAYON * 100) / 100,
-    y: Math.round(-Math.sin(radians) * RAYON * 100) / 100,
-  };
+export type DispositionCercle = {
+  mode: "arc" | "cercle";
+  /** Rayon, en rem, du centre du XI au centre des tuiles (avant réduction). */
+  rayon: number;
+  /** Diamètre du disque de verre, en rem (avant réduction). */
+  diametre: number;
+  /** Réduction pour tenir dans la place : 1 si tout tient. */
+  echelle: number;
+  /** Place de chaque tuile, en rem, depuis le centre du XI (y vers le bas), réduction comprise. */
+  positions: { x: number; y: number }[];
+};
+
+const arrondi = (valeur: number) => Math.round(valeur * 100) / 100;
+const radians = (degres: number) => (degres * Math.PI) / 180;
+
+/**
+ * Le plus petit rayon où aucune tuile n'en touche une autre : deux boîtes ne se
+ * chevauchent pas si elles sont séparées en largeur OU en hauteur.
+ */
+function rayonSansChevauchement(angles: readonly number[]): number {
+  let rayon = 0;
+  for (let i = 0; i < angles.length; i += 1) {
+    for (let j = i + 1; j < angles.length; j += 1) {
+      const a = radians(angles[i] ?? 0);
+      const b = radians(angles[j] ?? 0);
+      const ecartX = Math.abs(Math.cos(a) - Math.cos(b));
+      const ecartY = Math.abs(Math.sin(a) - Math.sin(b));
+      const parX = ecartX > 1e-9 ? LARGEUR_TUILE / ecartX : Number.POSITIVE_INFINITY;
+      const parY = ecartY > 1e-9 ? HAUTEUR_TUILE / ecartY : Number.POSITIVE_INFINITY;
+      rayon = Math.max(rayon, Math.min(parX, parY));
+    }
+  }
+  return rayon;
+}
+
+/**
+ * `place` : la place où le disque doit tenir, en rem (le plus petit côté de
+ * l'écran, moins une marge). Fonction pure : testée sans navigateur.
+ */
+export function dispositionDuCercle(nombre: number, place: number): DispositionCercle {
+  const mode = nombre <= ENTREES_MAX_EN_ARC ? "arc" : "cercle";
+  let angles: number[];
+  if (mode === "arc") {
+    const pas = nombre <= 1 ? 0 : (ARC_DEBUT - ARC_FIN) / (nombre - 1);
+    angles = Array.from({ length: nombre }, (_, i) => (nombre <= 1 ? 90 : ARC_DEBUT - i * pas));
+  } else {
+    const pas = 360 / nombre;
+    const tour = (decalage: number) =>
+      Array.from({ length: nombre }, (_, i) => 90 - decalage - i * pas);
+    // Un demi-pas de décalage évite parfois deux tuiles en diagonale : on garde
+    // le cercle le plus petit, le haut exact à égalité.
+    const auHaut = tour(0);
+    const decale = tour(pas / 2);
+    angles =
+      rayonSansChevauchement(decale) < rayonSansChevauchement(auHaut) - 0.01 ? decale : auHaut;
+  }
+  const minimum = mode === "arc" ? RAYON_MIN_ARC : RAYON_MIN_CERCLE;
+  // Arrondi vers le haut : la garantie « rien ne se touche » tient après l'arrondi.
+  const rayon = Math.ceil(Math.max(minimum, rayonSansChevauchement(angles)) * 100) / 100;
+  const diametre = arrondi(2 * (rayon + DEMI_TUILE));
+  const echelle = Math.floor(Math.min(1, place / diametre) * 100) / 100;
+  const positions = angles.map((angle) => ({
+    x: arrondi(Math.cos(radians(angle)) * rayon * echelle),
+    y: arrondi(-Math.sin(radians(angle)) * rayon * echelle),
+  }));
+  return { mode, rayon, diametre, echelle, positions };
 }

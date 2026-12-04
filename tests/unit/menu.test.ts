@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
 
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+
 import {
+  DEMI_TUILE,
+  dispositionDuCercle,
+  ENTREES_MAX_EN_ARC,
   entreesDuMenu,
   estActive,
+  HAUTEUR_TUILE,
+  LARGEUR_TUILE,
   modeNavigation,
-  positionDansLArc,
-  raccourcisDuBas,
 } from "@/lib/navigation/menu";
 
-/** Les lignes du menu ☰ selon le rôle actif (D64). */
+/** Les entrées du menu du cercle XI selon le rôle actif (D64, D90). */
 
 const cles = (role: Parameters<typeof entreesDuMenu>[0]) =>
   entreesDuMenu(role).map((entree) => entree.cle);
@@ -98,7 +104,7 @@ describe("le menu selon le rôle actif", () => {
 
 /** L'interface du supporter (D87) : la sienne, sans aucun module du club. */
 describe("le menu et le cercle XI du supporter", () => {
-  it("mène aux onglets du club suivi, au changement de club et au compte", () => {
+  it("mène aux onglets du club suivi et au compte", () => {
     expect(cles("supporter")).toEqual([
       "supporter-accueil",
       "supporter-actus",
@@ -106,7 +112,6 @@ describe("le menu et le cercle XI du supporter", () => {
       "supporter-calendrier",
       "supporter-classement",
       "supporter-club",
-      "supporter-changer",
       "supporter-compte",
     ]);
     for (const entree of entreesDuMenu("supporter"))
@@ -118,10 +123,9 @@ describe("le menu et le cercle XI du supporter", () => {
     for (const cle of interdits) expect(cles("supporter")).not.toContain(cle);
   });
 
-  it("a cinq raccourcis, tous dans son menu", () => {
-    const raccourcis = raccourcisDuBas("supporter");
-    expect(raccourcis).toHaveLength(5);
-    for (const entree of raccourcis) expect(cles("supporter")).toContain(entree.cle);
+  it("n'a plus « Changer de club » : le bouton Changer de « Mon club » suffit (D90)", () => {
+    expect(cles("supporter")).not.toContain("supporter-changer");
+    expect(entreesDuMenu("supporter").some((e) => e.href === "/supporter/choisir")).toBe(false);
   });
 });
 
@@ -157,11 +161,10 @@ describe("la ligne allumée de l'espace supporter (onglets)", () => {
     expect(estActive(entree("accueil"), "/supporter/abc", null)).toBe(true);
     expect(estActive(entree("actus"), "/supporter/abc", null)).toBe(false);
   });
-  it("hors de l'espace d'un club, aucun onglet ne s'allume ; « Changer » et « Mon compte » si", () => {
+  it("hors de l'espace d'un club, aucun onglet ne s'allume ; « Mon compte » si", () => {
     for (const chemin of ["/supporter/choisir", "/supporter/compte", "/accueil"]) {
       expect(estActive(entree("accueil"), chemin, null)).toBe(false);
     }
-    expect(estActive(entree("changer"), "/supporter/choisir")).toBe(true);
     expect(estActive(entree("compte"), "/supporter/compte")).toBe(true);
   });
 });
@@ -196,78 +199,129 @@ describe("la ligne allumée", () => {
   });
 });
 
-/** La barre de raccourcis du bas (D77). */
-describe("les raccourcis du bas selon le rôle actif", () => {
-  const raccourcis = (role: Parameters<typeof raccourcisDuBas>[0]) =>
-    raccourcisDuBas(role).map((entree) => entree.cle);
-
-  it("donne cinq raccourcis au staff, tous présents dans son menu", () => {
-    for (const role of ["responsable", "entraineur"] as const) {
-      const attendus = ["accueil", "calendrier", "entrainement", "effectif", "statistiques"];
-      expect(raccourcis(role)).toEqual(attendus);
-      for (const cle of attendus) expect(cles(role)).toContain(cle);
+/** Un nom court sous chaque tuile, comme sous une icône d'iPhone (D90). */
+describe("les noms des tuiles du cercle", () => {
+  it("tiennent sous une tuile (14 signes au plus), pour tous les rôles", () => {
+    for (const role of ["responsable", "entraineur", "joueur", "supporter", null, "inconnu"] as const) {
+      for (const entree of entreesDuMenu(role)) expect(entree.libelle.length).toBeLessThanOrEqual(14);
     }
   });
 
-  it("donne au joueur les lignes de son menu, sauf le classement qui reste dans le ☰ (D85)", () => {
-    expect(raccourcis("joueur")).toEqual(cles("joueur").filter((cle) => cle !== "classement"));
-  });
-
-  it("n'affiche aucune barre sans club, ni quand la base ne répond pas", () => {
-    expect(raccourcis(null)).toEqual([]);
-    expect(raccourcis("inconnu")).toEqual([]);
-  });
-
-  it("raccourcit le libellé de l'espace joueur dans la barre du bas", () => {
-    const evolution = raccourcisDuBas("joueur").find((e) => e.cle === "evolution");
-    expect(evolution?.libelle).toBe("Évolution");
-    expect(evolution?.href).toBe("/evolution");
-    const quete = raccourcisDuBas("joueur").find((e) => e.cle === "quete");
-    expect(quete?.libelle).toBe("Quête");
-    expect(quete?.href).toBe("/quete");
-  });
-
-  it("raccourcit le libellé des statistiques, sans changer l'adresse", () => {
-    const statistiques = raccourcisDuBas("entraineur").find((e) => e.cle === "statistiques");
-    expect(statistiques?.libelle).toBe("Statistiques");
-    expect(statistiques?.href).toBe("/statistiques");
+  it("raccourcit l'espace joueur, la quête et les statistiques, sans changer l'adresse", () => {
+    const joueur = entreesDuMenu("joueur");
+    expect(joueur.find((e) => e.cle === "evolution")).toMatchObject({ libelle: "Évolution", href: "/evolution" });
+    expect(joueur.find((e) => e.cle === "quete")).toMatchObject({ libelle: "Quête", href: "/quete" });
+    const statistiques = entreesDuMenu("entraineur").find((e) => e.cle === "statistiques");
+    expect(statistiques).toMatchObject({ libelle: "Statistiques", href: "/statistiques" });
   });
 });
 
-/** Le cercle XI (D81) : les raccourcis en arc autour du cercle. */
-describe("l'arc des raccourcis autour du cercle XI", () => {
-  it("pose cinq raccourcis de gauche à droite, au-dessus du cercle, symétriques", () => {
-    const positions = Array.from({ length: 5 }, (_, index) => positionDansLArc(index, 5));
-    const xs = positions.map((position) => position.x);
-    expect([...xs].sort((a, b) => a - b)).toEqual(xs);
-    for (const position of positions) expect(position.y).toBeLessThan(0);
-    expect(positions[2]?.x).toBeCloseTo(0, 5);
-    expect(positions[0]?.x).toBeCloseTo(-(positions[4]?.x ?? 0), 5);
-    expect(positions[0]?.y).toBeCloseTo(positions[4]?.y ?? 0, 5);
+/**
+ * Le cercle XI (D90, remplace l'arc de D81) : toutes les entrées et « Se
+ * déconnecter » autour du XI, en arc jusqu'à 6, en cercle complet au-delà.
+ */
+describe("la disposition du cercle XI", () => {
+  /** Deux tuiles (icône et nom) séparées en largeur OU en hauteur, à l'arrondi près. */
+  const separees = (a: { x: number; y: number }, b: { x: number; y: number }, echelle: number) =>
+    Math.abs(a.x - b.x) >= LARGEUR_TUILE * echelle - 0.02 ||
+    Math.abs(a.y - b.y) >= HAUTEUR_TUILE * echelle - 0.02;
+  /** Les entrées de chaque rôle, plus la tuile « Se déconnecter ». */
+  const NOMBRES = { inconnu: 2, sansClub: 4, joueur: 7, supporter: 8, entraineur: 10, responsable: 12 };
+
+  it("compte bien les tuiles de chaque rôle (entrées + déconnexion)", () => {
+    expect(entreesDuMenu("inconnu").length + 1).toBe(NOMBRES.inconnu);
+    expect(entreesDuMenu(null).length + 1).toBe(NOMBRES.sansClub);
+    expect(entreesDuMenu("joueur").length + 1).toBe(NOMBRES.joueur);
+    expect(entreesDuMenu("supporter").length + 1).toBe(NOMBRES.supporter);
+    expect(entreesDuMenu("entraineur").length + 1).toBe(NOMBRES.entraineur);
+    expect(entreesDuMenu("responsable").length + 1).toBe(NOMBRES.responsable);
   });
 
-  it("tient dans un écran de 320 px de large (rayon et icône compris)", () => {
-    for (const index of [0, 4]) {
-      const { x } = positionDansLArc(index, 5);
-      // x en rem depuis le centre ; une étiquette fait 4,5 rem de large.
-      expect(Math.abs(x) * 16 + 2.25 * 16).toBeLessThanOrEqual(160);
+  it("garde l'arc jusqu'à 6 tuiles, passe au cercle au-delà", () => {
+    for (let nombre = 1; nombre <= ENTREES_MAX_EN_ARC; nombre += 1) {
+      expect(dispositionDuCercle(nombre, 30).mode).toBe("arc");
+    }
+    for (const nombre of [7, 8, 10, 12, 16]) expect(dispositionDuCercle(nombre, 30).mode).toBe("cercle");
+  });
+
+  it("pose l'arc au-dessus du XI, de gauche à droite, symétrique", () => {
+    const { positions } = dispositionDuCercle(NOMBRES.sansClub, 30);
+    const xs = positions.map((p) => p.x);
+    expect([...xs].sort((a, b) => a - b)).toEqual(xs);
+    for (const p of positions) expect(p.y).toBeLessThan(0);
+    expect(positions[0]?.x).toBeCloseTo(-(positions.at(-1)?.x ?? 0), 5);
+    expect(positions[0]?.y).toBeCloseTo(positions.at(-1)?.y ?? 0, 5);
+  });
+
+  it("fait le tour en partant du haut, dans le sens des aiguilles d'une montre", () => {
+    for (const nombre of [NOMBRES.joueur, NOMBRES.supporter, NOMBRES.entraineur, NOMBRES.responsable]) {
+      const { positions, rayon } = dispositionDuCercle(nombre, 40);
+      // La première : en haut, ou un demi-pas à droite du haut.
+      const premier = Math.atan2(-(positions[0]?.y ?? 0), positions[0]?.x ?? 0);
+      expect(premier).toBeLessThanOrEqual(Math.PI / 2 + 0.01);
+      expect(premier).toBeGreaterThanOrEqual(Math.PI / 2 - Math.PI / nombre - 0.01);
+      // La deuxième est à droite de la première ; toutes à la même distance du centre.
+      expect(positions[1]?.x ?? 0).toBeGreaterThan(positions[0]?.x ?? 0);
+      for (const p of positions) expect(Math.hypot(p.x, p.y)).toBeCloseTo(rayon, 1);
     }
   });
 
-  it("donne au joueur et au staff les mêmes raccourcis que l'ancienne barre", () => {
-    expect(raccourcisDuBas("joueur").map((e) => e.href)).toEqual([
-      "/accueil",
-      "/calendrier",
-      "/entrainement",
-      "/evolution",
-      "/quete",
-    ]);
-    expect(raccourcisDuBas("entraineur").map((e) => e.href)).toEqual([
-      "/accueil",
-      "/calendrier",
-      "/entrainement",
-      "/effectif",
-      "/statistiques",
-    ]);
+  it("n'écrase jamais deux tuiles, icône et nom compris, quel que soit leur nombre", () => {
+    for (let nombre = 1; nombre <= 16; nombre += 1) {
+      for (const place of [100, 390 / 16 - 1, 320 / 16 - 1]) {
+        const { positions, echelle } = dispositionDuCercle(nombre, place);
+        for (let i = 0; i < positions.length; i += 1) {
+          for (let j = i + 1; j < positions.length; j += 1) {
+            expect(separees(positions[i]!, positions[j]!, echelle), `${nombre} : ${i} et ${j}`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it("grandit avec le nombre de tuiles", () => {
+    const diametres = [7, 8, 10, 12, 16].map((n) => dispositionDuCercle(n, 100).diametre);
+    expect([...diametres].sort((a, b) => a - b)).toEqual(diametres);
+    expect(diametres.at(-1)! > diametres[0]!).toBe(true);
+  });
+
+  it("tient dans un iPhone (390 px) et se réduit dans un petit (320 px), sans rien couper", () => {
+    for (const [largeurPx, nombre] of [
+      [390, NOMBRES.responsable],
+      [390, NOMBRES.supporter],
+      [320, NOMBRES.responsable],
+      [320, NOMBRES.sansClub],
+      [428, NOMBRES.responsable],
+    ] as const) {
+      const largeur = largeurPx / 16 - 1;
+      const { positions, echelle } = dispositionDuCercle(nombre, largeur);
+      for (const p of positions) {
+        expect(Math.abs(p.x) + DEMI_TUILE * echelle).toBeLessThanOrEqual(largeur / 2 + 0.01);
+      }
+    }
+    expect(dispositionDuCercle(NOMBRES.responsable, 320 / 16 - 1).echelle).toBeLessThan(1);
+  });
+});
+
+/** D90 : toutes les icônes viennent de Phosphor, par un seul fichier. */
+describe("les icônes de l'application", () => {
+  function fichiers(dossier: string): string[] {
+    return readdirSync(dossier).flatMap((nom) => {
+      const chemin = join(dossier, nom);
+      return statSync(chemin).isDirectory() ? fichiers(chemin) : [chemin];
+    });
+  }
+  const sources = fichiers(join(process.cwd(), "src")).filter((f) => /\.(ts|tsx)$/u.test(f));
+
+  it("n'importent plus jamais lucide-react", () => {
+    const fautifs = sources.filter((f) => /from "lucide-react"/u.test(readFileSync(f, "utf8")));
+    expect(fautifs).toEqual([]);
+  });
+
+  it("passent toutes par Pictos.tsx, seul à importer Phosphor", () => {
+    const importeurs = sources
+      .filter((f) => /from "@phosphor-icons\/react/u.test(readFileSync(f, "utf8")))
+      .map((f) => f.slice(f.indexOf("src")));
+    expect(importeurs).toEqual(["src/components/Pictos.tsx"]);
   });
 });

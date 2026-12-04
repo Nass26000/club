@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarCheck, CalendarClock } from "lucide-react";
+import { CalendarCheck, CalendarClock } from "@/components/Pictos";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import Link from "next/link";
 import { redirect } from "next/navigation";

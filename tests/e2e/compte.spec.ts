@@ -39,7 +39,7 @@ test.describe("compte", () => {
     await ouvrirMenu(page);
     await page.getByTestId("deconnexion").click();
     await expect(page).toHaveURL(/\/connexion$/u);
-    await expect(page.getByTestId("bouton-menu")).toHaveCount(0);
+    await expect(page.getByTestId("bouton-xi")).toHaveCount(0);
 
     await page.getByLabel("Adresse e-mail").fill(compte.email);
     await page.getByLabel("Mot de passe").fill(compte.motDePasse);

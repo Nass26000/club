@@ -6,8 +6,8 @@ import {
   TrendingUp,
   UserRound,
   Users,
-  type LucideIcon,
-} from "lucide-react";
+  type Icone,
+} from "@/components/Pictos";
 import Link from "next/link";
 
 import { Portrait } from "@/components/PortraitJoueur";
@@ -34,7 +34,7 @@ export const ONGLETS_EVOLUTION = [
 ] as const;
 export type OngletEvolution = (typeof ONGLETS_EVOLUTION)[number];
 
-const ICONES: Record<OngletEvolution, LucideIcon> = {
+const ICONES: Record<OngletEvolution, Icone> = {
   profil: UserRound,
   evaluations: ChartColumn,
   progression: TrendingUp,

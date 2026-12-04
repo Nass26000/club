@@ -121,7 +121,7 @@ export default async function PageModifierClassement({
             />
           </Champ>
           <div className="flex gap-3">
-            <Champ id="journee" libelle={T.champJournee} className="flex-1">
+            <Champ id="journee" libelle={T.champJournee} className="min-w-0 flex-1">
               <input
                 id="journee"
                 name="journee"
@@ -135,7 +135,7 @@ export default async function PageModifierClassement({
                 data-test="champ-journee"
               />
             </Champ>
-            <Champ id="arreteLe" libelle={T.champArreteLe} className="flex-1">
+            <Champ id="arreteLe" libelle={T.champArreteLe} className="min-w-0 flex-1">
               <input
                 id="arreteLe"
                 name="arreteLe"

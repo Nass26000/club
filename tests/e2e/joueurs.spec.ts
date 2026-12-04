@@ -106,8 +106,8 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(pageJoueur.getByTestId("onglet-evolution-statistiques")).toBeVisible();
     await expect(pageJoueur.getByTestId("onglet-evolution-plus")).toHaveCount(0);
     await pageJoueur.getByTestId("bouton-xi").click();
-    await expect(pageJoueur.getByTestId("raccourci-evolution")).toBeVisible();
-    await expect(pageJoueur.getByTestId("raccourci-evolution")).toHaveAttribute("href", "/evolution");
+    await expect(pageJoueur.getByTestId("lien-evolution")).toBeVisible();
+    await expect(pageJoueur.getByTestId("lien-evolution")).toHaveAttribute("href", "/evolution");
     await pageJoueur.keyboard.press("Escape");
     await expect(pageJoueur.getByTestId("voir-exemple")).toBeVisible();
     await pageJoueur.getByTestId("onglet-evolution-statistiques").click();
@@ -117,11 +117,11 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(pageJoueur.getByTestId("contenu-profil")).toBeVisible();
     await expect(pageJoueur.getByTestId("defis")).toHaveCount(0);
 
-    // Sa quête XI Quête (D79) : dans la barre du bas ; au premier passage, le
+    // Sa quête XI Quête (D79) : dans le cercle XI ; au premier passage, le
     // test d'entrée (ou, tant que la 0013 n'est pas jouée, exercices et guide).
     await pageJoueur.getByTestId("bouton-xi").click();
-    await expect(pageJoueur.getByTestId("raccourci-quete")).toBeVisible();
-    await expect(pageJoueur.getByTestId("raccourci-quete")).toHaveAttribute("href", "/quete");
+    await expect(pageJoueur.getByTestId("lien-quete")).toBeVisible();
+    await expect(pageJoueur.getByTestId("lien-quete")).toHaveAttribute("href", "/quete");
     await pageJoueur.keyboard.press("Escape");
     await pageJoueur.goto("/quete");
     await expect(pageJoueur.getByTestId("titre-module")).toHaveText("XI Quête");

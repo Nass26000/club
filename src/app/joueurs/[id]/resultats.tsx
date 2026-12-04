@@ -1,4 +1,4 @@
-import { Activity } from "lucide-react";
+import { Activity } from "@/components/Pictos";
 import { BoutonCopier } from "@/components/BoutonCopier";
 import { accorder, formaterDate, libelleGroupe, libelleVersion } from "@/lib/affichage";
 import { carteEnTexte, lignesDeLaCarte } from "@/lib/evaluation/carte";

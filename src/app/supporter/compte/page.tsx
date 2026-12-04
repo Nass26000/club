@@ -1,4 +1,4 @@
-import { Trash2, UserRound } from "lucide-react";
+import { Trash2, UserRound } from "@/components/Pictos";
 import type { Metadata } from "next";
 
 import { BoutonDeconnexion } from "@/components/BoutonDeconnexion";

@@ -94,13 +94,32 @@
     filter: drop-shadow(0 0 6px color-mix(in srgb, theme("colors.accent") 55%, transparent));
   }
 
+  /* La petite tuile d'un titre de panneau (D90) : coins à 22 %, comme iOS. */
+  .tuile-titre {
+    @apply flex size-8 shrink-0 items-center justify-center text-accent;
+    border-radius: 22.5%;
+    border: 1px solid color-mix(in srgb, theme("colors.accent") 35%, transparent);
+    background:
+      linear-gradient(180deg, color-mix(in srgb, theme("colors.texte") 10%, transparent), transparent 60%),
+      color-mix(in srgb, theme("colors.accent") 14%, theme("colors.carte"));
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, theme("colors.texte") 22%, transparent),
+      0 0 12px -4px color-mix(in srgb, theme("colors.accent") 60%, transparent);
+  }
+
   .etiquette {
     @apply mb-1.5 block text-sm text-texte/80;
   }
 
   .champ {
-    @apply w-full rounded-xl border border-texte/25 px-4 py-3 text-texte outline-none transition;
+    @apply w-full min-w-0 rounded-xl border border-texte/25 px-4 py-3 text-texte outline-none transition;
     background: color-mix(in srgb, theme("colors.fond") 70%, transparent);
+  }
+
+  /* Un champ de date garde sinon sa largeur à lui : deux côte à côte (début,
+     fin) débordaient d'un téléphone, qui dézoomait alors toute la page. */
+  .champ[type="date"] {
+    @apply px-3;
   }
 
   .champ:focus {
@@ -291,21 +310,6 @@
   padding-top: 1.25rem;
 }
 
-/* Le menu se pose PAR-DESSUS l'écran : fermé ou ouvert, rien ne se décale. */
-.menu-deroulant {
-  position: absolute;
-  inset-inline: 0;
-  top: 100%;
-  max-height: calc(100dvh - 4rem - env(safe-area-inset-top));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0.5rem 0.5rem 1rem;
-  background: color-mix(in srgb, theme("colors.carte") 94%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, theme("colors.accent") 40%, transparent);
-  border-radius: 0 0 1.25rem 1.25rem;
-  box-shadow: 0 18px 30px -12px theme("colors.fond");
-}
-
 /*
  * Sur un ordinateur seulement (souris, fenêtre assez grande) : un faux
  * téléphone au centre. Un vrai téléphone, même tenu en largeur, et une
@@ -341,10 +345,6 @@
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: none;
-  }
-
-  .menu-deroulant {
-    max-height: calc(var(--hauteur) - 6rem);
   }
 }
 
@@ -819,11 +819,6 @@ button.carte-tactique:active {
   }
 }
 
-/* Menu ☰ ouvert : le cercle s'efface, le voile couvre vraiment tout. */
-.appareil:has(#menu-application) .cercle-raccourcis {
-  display: none;
-}
-
 .cercle-raccourcis {
   position: fixed;
   left: 50%;
@@ -840,8 +835,8 @@ button.carte-tactique:active {
   z-index: 30;
   background: radial-gradient(
     ellipse 90% 60% at 50% 100%,
-    color-mix(in srgb, theme("colors.fond") 70%, transparent),
-    color-mix(in srgb, theme("colors.fond") 88%, transparent)
+    color-mix(in srgb, theme("colors.fond") 76%, transparent),
+    color-mix(in srgb, theme("colors.fond") 90%, transparent)
   );
 }
 
@@ -853,7 +848,10 @@ button.carte-tactique:active {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   filter: drop-shadow(0 0 10px color-mix(in srgb, theme("colors.accent") 55%, transparent));
-  transition: transform 120ms ease-out;
+  transition:
+    transform 120ms ease-out,
+    opacity 160ms ease-out,
+    scale 160ms ease-out;
 }
 
 .bouton-xi:active {
@@ -869,58 +867,177 @@ button.carte-tactique:active {
   outline-offset: 3px;
 }
 
-/* Les raccourcis, posés sur l'arc autour du cercle (position calculée). */
-.raccourci-arc {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  animation: apparition-raccourci 160ms ease-out both;
+/*
+ * Le menu du cercle XI (D90) : un disque de verre qui sort du cercle XI.
+ *   · 6 entrées au plus (data-mode="arc") : le disque est centré sur le XI du
+ *     bas, les tuiles en arc au-dessus ;
+ *   · au-delà (data-mode="cercle") : le disque monte au milieu de l'écran, un
+ *     grand XI au centre, les tuiles tout autour.
+ * Les places (--x, --y) et la taille (--diametre-disque, --echelle-tuile) sont
+ * calculées par `dispositionDuCercle` (src/lib/navigation/menu.ts).
+ * Le mouvement imite un ressort sans rebond (amorti critique, ~0,4 s), à la
+ * manière d'iOS ; il sort du XI et y rentre par le même chemin.
+ */
+.menu-cercle {
+  --ressort: cubic-bezier(0.22, 1, 0.36, 1);
+  --duree-ressort: 420ms;
+  --centre-xi: calc(max(0.6rem, env(safe-area-inset-bottom)) + 1.875rem);
+  position: fixed;
+  inset: 0;
+  z-index: 32;
+  pointer-events: none;
 }
 
-@keyframes apparition-raccourci {
-  from {
-    opacity: 0;
-    scale: 0.6;
+@supports (animation-timing-function: linear(0, 1)) {
+  .menu-cercle {
+    /* 1 − (1 + ωt)·e^(−ωt), ω = 8 : un ressort amorti, sans dépassement. */
+    --ressort: linear(0, 0.062 5%, 0.191 10%, 0.337 15%, 0.475 20%, 0.594 25%, 0.692 30%, 0.829 40%, 0.908 50%, 0.952 60%, 0.976 70%, 0.988 80%, 1);
   }
 }
 
-.raccourci {
+.menu-cercle-centre {
+  position: absolute;
+  left: 50%;
+  bottom: var(--centre-xi);
+  width: 0;
+  height: 0;
+}
+
+.menu-cercle[data-mode="cercle"] .menu-cercle-centre {
+  bottom: auto;
+  top: 47%;
+}
+
+.menu-cercle-centre ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-cercle-disque {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--diametre-disque);
+  height: var(--diametre-disque);
+  translate: -50% -50%;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, theme("colors.accent") 38%, transparent);
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      color-mix(in srgb, theme("colors.accent") 10%, transparent),
+      transparent 62%
+    ),
+    color-mix(in srgb, theme("colors.carte") 72%, transparent);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, theme("colors.texte") 18%, transparent),
+    0 0 40px -8px color-mix(in srgb, theme("colors.accent") 45%, transparent),
+    0 24px 60px -20px theme("colors.fond");
+  animation: disque-sort var(--duree-ressort) var(--ressort) both;
+}
+
+@keyframes disque-sort {
+  from {
+    opacity: 0;
+    scale: 0.18;
+  }
+}
+
+.menu-cercle[data-mode="cercle"] .menu-cercle-disque {
+  /* Il monte du XI du bas jusqu'au milieu de l'écran. */
+  animation-name: disque-monte;
+}
+
+@keyframes disque-monte {
+  from {
+    opacity: 0;
+    scale: 0.18;
+    translate: -50% calc(53dvh - var(--centre-xi) - 50%);
+  }
+}
+
+/* Chaque tuile part du centre et file à sa place, l'une après l'autre. */
+.menu-cercle-place {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: calc(var(--x) - 50%) calc(var(--y) - 50%);
+  pointer-events: auto;
+  animation: tuile-sort var(--duree-ressort) var(--ressort) both;
+  animation-delay: calc(var(--rang) * 18ms);
+}
+
+@keyframes tuile-sort {
+  from {
+    opacity: 0;
+    scale: 0.4;
+    translate: -50% -50%;
+  }
+}
+
+/* La fermeture refait le chemin à l'envers, plus vite. */
+.menu-cercle[data-etat="fermeture"] .menu-cercle-disque,
+.menu-cercle[data-etat="fermeture"] .menu-cercle-place,
+.menu-cercle[data-etat="fermeture"] .bouton-xi-centre,
+.menu-cercle[data-etat="fermeture"] .menu-cercle-email {
+  animation-direction: reverse;
+  animation-duration: 200ms;
+  animation-delay: 0ms;
+  animation-timing-function: ease-in;
+  pointer-events: none;
+}
+
+/* Une tuile : l'icône façon iPhone, son nom dessous. */
+.tuile-menu {
   display: flex;
-  width: 4.5rem;
+  width: 4.7rem;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  gap: 0.3rem;
+  scale: var(--echelle-tuile, 1);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.15;
   color: theme("colors.texte");
   text-align: center;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
-.raccourci-icone {
+/* Le carré aux coins très arrondis (22 %, comme les icônes d'iPhone), en verre. */
+.tuile-icone {
   display: flex;
-  width: 3rem;
-  height: 3rem;
+  width: 3.25rem;
+  height: 3.25rem;
   align-items: center;
   justify-content: center;
-  border-radius: 0.9rem;
-  border: 1px solid color-mix(in srgb, theme("colors.accent") 45%, transparent);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, theme("colors.carte") 92%, transparent),
-    theme("colors.fond")
-  );
-  box-shadow: 0 0 14px -4px color-mix(in srgb, theme("colors.accent") 60%, transparent);
-  transition: transform 90ms ease-out;
+  border-radius: 22.5%;
+  border: 1px solid color-mix(in srgb, theme("colors.accent") 42%, transparent);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, theme("colors.texte") 16%, transparent),
+      color-mix(in srgb, theme("colors.texte") 3%, transparent) 55%
+    ),
+    color-mix(in srgb, theme("colors.carte") 88%, theme("colors.fond"));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, theme("colors.texte") 30%, transparent),
+    0 0 14px -5px color-mix(in srgb, theme("colors.accent") 70%, transparent),
+    0 6px 14px -8px theme("colors.fond");
+  color: theme("colors.texte");
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
 }
 
-.raccourci:active .raccourci-icone {
-  transform: scale(0.94);
+.tuile-menu:active .tuile-icone {
+  transform: scale(0.9);
 }
 
-.raccourci-libelle {
+.tuile-libelle {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -928,35 +1045,137 @@ button.carte-tactique:active {
   text-shadow: 0 1px 4px theme("colors.fond");
 }
 
-/* L'écran où l'on est : l'icône allumée en vert. */
-.raccourci[aria-current="page"] .raccourci-icone {
+/* L'écran où l'on est : tuile verte, dessin noir (bouton vert = texte noir). */
+.tuile-menu[aria-current="page"] .tuile-icone {
   border-color: theme("colors.accent");
-  background: color-mix(in srgb, theme("colors.accent") 22%, theme("colors.carte"));
-  color: theme("colors.accent");
-  box-shadow: 0 0 18px -2px color-mix(in srgb, theme("colors.accent") 75%, transparent);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, theme("colors.texte") 28%, theme("colors.accent")),
+      theme("colors.accent") 60%
+    );
+  color: theme("colors.fond");
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, theme("colors.texte") 45%, transparent),
+    0 0 20px -2px color-mix(in srgb, theme("colors.accent") 80%, transparent);
 }
 
-.raccourci[aria-current="page"] .raccourci-libelle {
+.tuile-menu[aria-current="page"] .tuile-libelle {
   color: theme("colors.accent");
 }
 
-.raccourci:focus-visible {
+.tuile-deconnexion .tuile-icone {
+  border-color: color-mix(in srgb, theme("colors.erreur") 45%, transparent);
+  color: theme("colors.erreur");
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, theme("colors.texte") 30%, transparent),
+    0 0 14px -5px color-mix(in srgb, theme("colors.erreur") 70%, transparent);
+}
+
+.tuile-deconnexion:disabled {
+  opacity: 0.6;
+}
+
+.tuile-menu:focus-visible {
   outline: none;
 }
 
-.raccourci:focus-visible .raccourci-icone {
+.tuile-menu:focus-visible .tuile-icone {
   outline: 2px solid theme("colors.accent");
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
+/* Le grand XI au centre du disque : il referme. */
+.bouton-xi.bouton-xi-centre {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4.75rem;
+  height: 4.75rem;
+  translate: -50% -50%;
+  pointer-events: auto;
+  animation: xi-monte var(--duree-ressort) var(--ressort) both;
+}
+
+@keyframes xi-monte {
+  from {
+    scale: 0.8;
+    translate: -50% calc(53dvh - var(--centre-xi) - 50%);
+  }
+}
+
+/* L'e-mail du compte, en petit sous le disque (au-dessus de l'arc). */
+.menu-cercle-email {
+  position: absolute;
+  left: 50%;
+  max-width: calc(100% - 2rem);
+  translate: -50% 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: theme("colors.secondaire");
+  text-shadow: 0 1px 4px theme("colors.fond");
+  animation: tuile-sort var(--duree-ressort) var(--ressort) both;
+  animation-name: fondu;
+}
+
+@keyframes fondu {
+  from {
+    opacity: 0;
+  }
+}
+
+.menu-cercle[data-mode="arc"] .menu-cercle-email {
+  bottom: calc(var(--centre-xi) + var(--diametre-disque) / 2 + 0.6rem);
+}
+
+.menu-cercle[data-mode="cercle"] .menu-cercle-email {
+  top: calc(47% + var(--diametre-disque) / 2 + 0.75rem);
+}
+
+/* Disque au milieu : le XI du bas y est monté, il s'efface. Arc : il reste
+   par-dessus le disque, c'est lui qui referme. */
+.cercle-raccourcis[data-ouvert="oui"] {
+  z-index: 33;
+}
+
+.cercle-raccourcis[data-ouvert="oui"][data-mode="cercle"] .bouton-xi {
+  opacity: 0;
+  scale: 0.6;
+  pointer-events: none;
+}
+
+.voile-raccourcis {
+  backdrop-filter: blur(6px);
+  animation: fondu 200ms ease-out both;
+}
+
+/* « Réduire les animations » : un simple fondu, rien ne bouge. */
 @media (prefers-reduced-motion: reduce) {
-  .raccourci-arc {
-    animation: none;
+  .menu-cercle-disque,
+  .menu-cercle-place,
+  .bouton-xi.bouton-xi-centre,
+  .menu-cercle-email {
+    animation: fondu 150ms ease-out both;
   }
 
   .bouton-xi,
-  .raccourci-icone {
+  .tuile-icone {
     transition: none;
+  }
+}
+
+/* « Réduire la transparence » : du verre dépoli plein, sans flou. */
+@media (prefers-reduced-transparency: reduce) {
+  .menu-cercle-disque {
+    background: theme("colors.carte");
+    backdrop-filter: none;
+  }
+
+  .voile-raccourcis {
+    backdrop-filter: none;
+    background: color-mix(in srgb, theme("colors.fond") 94%, transparent);
   }
 }
 
@@ -1017,12 +1236,6 @@ button.carte-tactique:active {
       color-mix(in srgb, theme("colors.accent") 14%, theme("colors.fond")) 0 18%,
       color-mix(in srgb, theme("colors.accent") 9%, theme("colors.fond")) 18% 36%
     );
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .raccourci {
-    transition: none;
-  }
 }
 
 /* Calendrier (D77) : la pastille verte d'un entraînement, et le jour d'aujourd'hui. */

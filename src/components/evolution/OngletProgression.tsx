@@ -1,4 +1,4 @@
-import { ChartLine, History, Medal, Target, ThumbsUp } from "lucide-react";
+import { ChartLine, History, Medal, Target, ThumbsUp } from "@/components/Pictos";
 import Link from "next/link";
 
 import { TitrePanneau } from "@/components/TitrePanneau";

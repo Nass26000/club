@@ -1,4 +1,4 @@
-import { Megaphone } from "lucide-react";
+import { Megaphone } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";

@@ -28,14 +28,12 @@ Jetons Tailwind (`tailwind.config`) : `fond`, `carte`, `accent`, `texte`, `secon
 - Aucun logo de ligue, de compétition ou de club tiers, y compris sur la carte partageable.
 - Pas de test validé → « non évalué » en gris. Marge d'erreur > progrès → « incertain » en orange.
 - Mesure affichée : `4,21 s ± 0,05 s` (virgule décimale française, unité, marge).
-- Navigation (D64, complétée par D77 et D81) : une barre en haut de chaque écran avec le menu
-  **☰**, fermé par défaut, et **le cercle XI** en bas au centre (D81) : un toucher déploie
-  les raccourcis en arc autour de lui (staff : Accueil, Calendrier, Entraînement, Effectif,
-  Statistiques ; joueur : Accueil, Calendrier, Entraînement, Évolution, Quête) ; ses lignes
-  dépendent du rôle actif (D74). Staff : Accueil, Effectif,
-  Calendrier, Entraînement, Évaluations, Statistiques, Labo vidéo, et Réglages du club pour
-  le responsable. Joueur : Accueil, Calendrier, Entraînement. Sur un ordinateur, l'application s'affiche
-  dans un écran de téléphone au centre ; sur un téléphone, en plein écran.
+- Navigation (D64, D77, D81, puis **D90**) : en haut, le logo seul ; **le cercle XI**, en
+  bas au centre, est le **seul menu** (le ☰ a disparu). Un toucher ouvre un disque de verre
+  qui porte **toutes** les entrées du rôle actif (D74), plus « Déconnexion » :
+  sans club 4 tuiles, joueur 7, supporter 8, entraîneur 10, responsable 12. Sur un
+  ordinateur, l'application s'affiche dans un écran de téléphone au centre ; sur un
+  téléphone, en plein écran.
 - ~~Barre latérale sur ordinateur et tablette ; 4 onglets en bas sur téléphone pour le
   joueur : Accueil, Calendrier, Progression, Profil.~~ Remplacé par D64.
 
@@ -50,23 +48,42 @@ les classes communes de `src/app/globals.css`.
   viendra plus tard : la poser dans `public/fond/`, puis remplir `--image-fond`.
 - **Panneaux** (`.panneau`) : verre sombre, bord vert lumineux, légère lueur verte.
   Petits cadres à l'intérieur : `.verre`. Titre de panneau : `TitrePanneau`, une icône
-  verte devant.
+  verte devant, pleine, dans une petite tuile arrondie teintée de vert (`.tuile-titre`,
+  D90).
 - **Boutons** : `.bouton-principal` vert qui brille, texte noir ; `.bouton-secondaire`
   en verre avec un trait vert en bas ; `.bouton-fleche` carré de verre ; onglets
   (`.onglet-module`) plein vert quand ils sont choisis.
-- **Icônes** : `lucide-react` (trait fin). Le ballon, le logo CLUB XI (D82), le cercle XI (D81) et les vignettes
-  d'exercice sont dessinés dans `src/components/Icones.tsx`.
+- **Icônes** (D90, façon Apple) : bibliothèque **Phosphor** (`@phosphor-icons/react`,
+  licence MIT), la plus proche des SF Symbols (interdits hors des apps Apple). Un seul
+  fichier l'importe : `src/components/Pictos.tsx` ; les écrans importent de lui. Le poids
+  suit la taille, comme les SF Symbols : `bold` en dessous de 20 px, `regular` au-dessus ;
+  `fill` (plein) pour ce qui est choisi : tuiles du cercle, onglet sélectionné, titre de
+  panneau, « J'aime » donné. Le ballon, le logo CLUB XI (D82), le cercle XI (D81) et les
+  vignettes d'exercice restent dessinés dans `src/components/Icones.tsx`. Un test
+  interdit tout retour de `lucide-react`.
 - **Logo** (D82, modèle `docs/maquettes/D82-modele-logo.webp`) : « CLUB XI » tout en blanc,
   Montserrat Black Italique, deux virgules vertes (fines aux bouts, épaisses au milieu)
   autour de « XI ». Dans l'application seulement : l'icône du téléphone et celle de
   l'onglet ne changent pas.
-- **Navigation** : barre du haut avec le logo et ☰ ; fil d'Ariane « Accueil ›
+- **Navigation** : barre du haut avec le logo seul ; fil d'Ariane « Accueil ›
   Module » ; **cercle XI** en bas au centre (D81, modèle `docs/maquettes/D81-modele-cercle.webp`) :
   3,75 rem, anneau argenté et vert, « XI » blanc entre une virgule orange et une verte
-  (l'orange de la charte remplace le jaune du modèle). Au repos, seul le cercle ; un toucher
-  ouvre les 5 raccourcis en arc (de 170° à 10°, rayon 7,8 rem) : carré de verre au bord
-  vert, icône, nom court ; l'écran en cours allumé en vert. Voile sombre derrière ;
-  Échap, un toucher à côté ou un raccourci le referment.
+  (l'orange de la charte remplace le jaune du modèle). **Menu du cercle (D90)** :
+  - un toucher fait sortir du XI un **disque de verre** (flou, bord vert lumineux), avec
+    un mouvement de ressort sans rebond (~0,4 s), les tuiles l'une après l'autre ; il
+    rentre dans le XI par le même chemin ; voile sombre et flou derrière ;
+  - **6 tuiles au plus : en arc** au-dessus du XI (170° à 10°) ; **au-delà : en cercle
+    complet** autour d'un grand XI posé au milieu de l'écran (le XI du bas s'efface), en
+    partant du haut dans le sens des aiguilles d'une montre ;
+  - le rayon grandit avec le nombre de tuiles, juste assez pour qu'aucune tuile (icône et
+    nom) n'en touche une autre ; si le disque ne tient pas, tout se réduit d'une même
+    échelle (calcul `dispositionDuCercle`, `src/lib/navigation/menu.ts`, testé) ;
+  - **tuile** : carré aux coins à 22 % (comme les icônes d'iPhone), en verre, reflet en
+    haut, dessin blanc plein ; l'écran en cours : tuile verte, dessin noir, nom vert ;
+    Déconnexion : dessin rouge (`erreur`) ; un nom court dessous (14 signes au plus) ;
+  - l'e-mail du compte en petit sous le disque ;
+  - Échap, un toucher à côté, le grand XI du centre ou une tuile le referment ;
+    « Réduire les animations » : simple fondu ; « Réduire la transparence » : verre plein.
 - **Calendrier** : pastille verte pour un entraînement, ballon pour un match, légende
   dessinée sous la grille.
 

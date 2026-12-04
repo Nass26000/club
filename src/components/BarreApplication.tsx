@@ -2,12 +2,7 @@ import { MenuApplication } from "@/components/MenuApplication";
 import { lireClubActif } from "@/lib/club/session";
 import { Suspense } from "react";
 
-import {
-  entreesDuMenu,
-  modeNavigation,
-  raccourcisDuBas,
-  type ModeNavigation,
-} from "@/lib/navigation/menu";
+import { entreesDuMenu, modeNavigation, type ModeNavigation } from "@/lib/navigation/menu";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { lireMonSuivi } from "@/lib/supporter/depot";
 
@@ -44,7 +39,6 @@ export async function BarreApplication() {
     <Suspense fallback={null}>
       <MenuApplication
         entrees={entreesDuMenu(role)}
-        raccourcis={raccourcisDuBas(role)}
         email={personne.email ?? null}
         deconnexionVers={role === "supporter" ? "/supporter/connexion" : "/connexion"}
       />

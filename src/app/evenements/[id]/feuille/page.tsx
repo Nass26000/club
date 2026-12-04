@@ -1,4 +1,4 @@
-import { Shirt, Sigma } from "lucide-react";
+import { Shirt, Sigma } from "@/components/Pictos";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Upload } from "lucide-react";
+import { Upload } from "@/components/Pictos";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 

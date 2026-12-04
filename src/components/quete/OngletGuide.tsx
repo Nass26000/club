@@ -13,7 +13,7 @@ import {
   Siren,
   Sparkles,
   Target,
-} from "lucide-react";
+} from "@/components/Pictos";
 import type { ReactNode } from "react";
 
 import { TitrePanneau } from "@/components/TitrePanneau";
