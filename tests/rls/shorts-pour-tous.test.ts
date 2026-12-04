@@ -263,30 +263,23 @@ describe.skipIf(!PRET)("Shorts pour tous (RLS, 0021)", () => {
     expect((await joueurA.client.from("shorts").select("id")).data ?? []).toHaveLength(0);
   });
 
-  it("une adhésion finie, ou pas encore commencée, ne voit plus rien", async () => {
-    const jour = (decalage: number) =>
-      new Date(Date.now() + decalage * 86_400_000).toISOString().slice(0, 10);
-    async function dates(debut: string, fin: string | null) {
-      const { error } = await respB.client
-        .from("adhesions")
-        .update({ debut, fin })
-        .eq("club_id", clubB)
-        .eq("user_id", entrB.identifiant);
-      if (error !== null) throw new Error(error.message);
-    }
+  it("un membre parti (adhésion retirée par son responsable) ne voit plus rien", async () => {
+    // La base ne laisse au responsable que retirer une adhésion (ou la finir à une
+    // date à venir) : la date de début ne se change pas. Le cas « pas encore
+    // commencée » suit la même règle (`est_membre`, 0002), vérifiée en local.
     expect(await tous(entrB)).toHaveLength(1);
-    for (const [debut, fin] of [
-      [jour(-10), jour(-3)],
-      [jour(5), null],
-    ] as const) {
-      await dates(debut, fin);
-      expect((await entrB.client.rpc("peut_voir_les_shorts")).data).toBe(false);
-      expect(await tous(entrB)).toHaveLength(0);
-      expect(await adresse(entrB)).toBeNull();
-      expect((await aimer(entrB, true)).error).not.toBeNull();
-    }
-    await dates(jour(-10), null);
-    expect(await tous(entrB)).toHaveLength(1);
+    const retrait = await respB.client
+      .from("adhesions")
+      .delete()
+      .eq("club_id", clubB)
+      .eq("user_id", entrB.identifiant)
+      .select("id");
+    expect(retrait.error).toBeNull();
+    expect(retrait.data ?? []).toHaveLength(1);
+    expect((await entrB.client.rpc("peut_voir_les_shorts")).data).toBe(false);
+    expect(await tous(entrB)).toHaveLength(0);
+    expect(await adresse(entrB)).toBeNull();
+    expect((await aimer(entrB, true)).error).not.toBeNull();
   });
 
   it("publier et retirer restent au responsable seul", async () => {

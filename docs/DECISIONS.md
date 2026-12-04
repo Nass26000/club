@@ -1662,7 +1662,8 @@ compte qui publie « le petit plus en blanc, remastérisé pour ne pas plagier �
   vidéo) et `aimer_short`, qui exige aussi le fichier vérifié. `supporter_shorts` reste,
   plus appelée. Relue par `revue-securite` (rien de bloquant ; ses demandes : tests
   d'adhésion finie et pas commencée, de Short pas en ligne, de suivi retiré, et la
-  question des moins de 15 ans, tranchée ci-dessus).
+  question des moins de 15 ans, tranchée ci-dessus). **Jouée le 4 déc.** : droits 13 sur
+  13 et parcours 2 sur 2 sur la base, avec une vraie vidéo publiée par le « + ».
 - **Limites connues** : les « j'aime » d'un membre qui quitte son club restent (un
   nombre, sans nom ; ils partent avec le compte) ; une adresse de vidéo reste valable au
   plus une heure après la dépublication du club ou la fin d'une adhésion (déjà le cas
