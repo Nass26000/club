@@ -1509,8 +1509,9 @@ j'aime ».
 - **Pas de journal des visionnages** : la règle « accès aux vidéos journalisés » vise les
   vidéos privées (fiches, validation des exercices). Un Short est fait pour être vu ;
   noter chaque lecture garderait une trace de chaque supporter. L'envoi, la mise en ligne
-  et le retrait sont journalisés. **À confirmer par Nassim** (question 28 de
-  `docs/QUESTIONS-POUR-NASSIM.md`).
+  et le retrait sont journalisés. **Confirmé par Nassim le 4 décembre** (question 28 de
+  `docs/QUESTIONS-POUR-NASSIM.md`) : « si ça allège l'application et qu'elle rame
+  moins, faisons-le ». Exception écrite dans `CLAUDE.md`.
 - **Limites connues** :
   - une vidéo de téléphone peut garder le lieu de la prise de vue : la page d'envoi le
     dit au responsable (couper la localisation de l'appareil photo) ; nettoyer ces

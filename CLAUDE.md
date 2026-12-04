@@ -84,6 +84,8 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   chaque information qu'on y voit va dans le module qui lui revient. Les règles
   ci-dessus l'emportent quand elles se contredisent (pas de note, pas de radar).
 - Accès aux fiches, aux vidéos et modifications sensibles : journalisés (table `audit_log`).
+  **Exception décidée par Nassim (D89, question 28)** : le visionnage d'un Short par un
+  supporter n'est pas journalisé ; l'envoi, la mise en ligne et le retrait le sont.
 - Jamais de secret dans le code. Les clés sont dans `.env.local` (non versionné).
 - Aucune fonction hors du périmètre de `docs/PRD.md`. Si une idée sort du périmètre,
   propose-la et note-la, ne la code pas.

@@ -435,3 +435,7 @@ L'envoi, la mise en ligne et le retrait d'un Short, eux, sont bien journalisés.
 Si oui, je l'écris comme exception dans `CLAUDE.md`. Sinon, je les journalise (qui a vu
 quel Short, et quand), et il faudra l'inscrire au registre RGPD avec une durée de
 conservation.
+
+> **Réponse de Nassim, 4 déc. 2026 : oui, on ne note pas les visionnages** (« si ça
+> allège l'application et qu'elle rame moins, faisons-le »). Noté dans D89 et dans
+> `CLAUDE.md`. C'est déjà ainsi dans la 0020 : rien à changer dans la base.
