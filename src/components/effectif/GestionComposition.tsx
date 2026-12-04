@@ -227,7 +227,7 @@ export function GestionComposition({
         <label className="flex items-center gap-2 text-sm text-secondaire">
           {textes.module.formation}
           <select
-            className="champ w-auto py-2 font-semibold text-texte"
+            className="champ w-auto py-2 text-base font-semibold text-texte"
             value={etat.formation}
             disabled={!modifiable || formationImposee !== null}
             title={formationImposee === null ? undefined : textes.tactique.lienComposition}

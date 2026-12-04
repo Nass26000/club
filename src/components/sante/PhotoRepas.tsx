@@ -138,7 +138,7 @@ export function PhotoRepas({
         ) : (
           <div className="relative">
             {/* eslint-disable-next-line @next/next/no-img-element -- image locale, jamais enregistrée */}
-            <img src={apercu} alt="" className="h-44 w-full rounded-xl object-cover" data-test="apercu-photo" />
+            <img src={apercu} alt="" decoding="async" className="h-44 w-full rounded-xl object-cover" data-test="apercu-photo" />
             <div className="mt-2 flex gap-2">
               <label htmlFor="photo-repas" className="bouton-secondaire flex-1 cursor-pointer text-xs">
                 <Camera className="size-4" aria-hidden="true" />

@@ -6,8 +6,13 @@ import { useRef, useState, useTransition } from "react";
 import { enleverPhoto, envoyerPhoto, type Resultat } from "@/lib/effectif/actions";
 import { textes } from "@/textes/fr";
 
-/** Côté du carré envoyé : assez net pour la fenêtre joueur, léger à charger. */
+/**
+ * Côté du carré envoyé : la photo s'affiche au plus sur 112 points, soit 336
+ * pixels sur un iPhone à densité 3 (12 Pro Max) ; 512 px restent nets, et légers.
+ */
 const COTE = 512;
+/** Qualité de l'encodage (D91) : 0,9 garde les détails d'un visage, pour quelques Ko. */
+const QUALITE = 0.9;
 
 /**
  * Choisir ou prendre la photo d'un joueur (D65).
@@ -142,5 +147,5 @@ export async function reduire(fichier: File): Promise<Blob | null> {
 }
 
 function versBlob(toile: HTMLCanvasElement, type: string): Promise<Blob | null> {
-  return new Promise((resoudre) => toile.toBlob(resoudre, type, 0.85));
+  return new Promise((resoudre) => toile.toBlob(resoudre, type, QUALITE));
 }

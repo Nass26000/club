@@ -3,8 +3,8 @@
 
 /*
  * « large: » remplace « md: » dans l'application. Un grand écran ne suffit pas :
- * sur un ordinateur, l'application s'affiche dans un faux téléphone de 390 px
- * (D64, plus bas) ; une mise en page large y écrasait les colonnes les unes sur
+ * sur un ordinateur, l'application s'affiche dans un faux téléphone de 428 px
+ * (D64, à la taille d'un iPhone 12 Pro Max depuis D91, plus bas) ; une mise en page large y écrasait les colonnes les unes sur
  * les autres. « large: » ne s'applique donc qu'aux grands écrans SANS cadre :
  * une tablette, ou une fenêtre d'ordinateur trop basse pour le cadre.
  */
@@ -323,8 +323,10 @@
   }
 
   .appareil {
-    --hauteur: min(844px, calc(100dvh - 2rem));
-    width: 414px; /* 390 px d'écran + 12 px de bord de chaque côté */
+    /* L'écran d'un iPhone 12 Pro Max (D91) : 428 × 926 points, moins haut si la
+       fenêtre l'est. */
+    --hauteur: min(950px, calc(100dvh - 2rem)); /* 926 px d'écran + les deux bords */
+    width: 452px; /* 428 px d'écran + 12 px de bord de chaque côté */
     height: var(--hauteur);
     min-height: 0;
     overflow: hidden;
@@ -602,9 +604,9 @@
   .fenetre-fiche {
     inset: 0;
     margin: auto;
-    width: 390px;
-    height: calc(min(844px, calc(100dvh - 2rem)) - 24px);
-    max-height: calc(min(844px, calc(100dvh - 2rem)) - 24px);
+    width: 428px;
+    height: calc(min(950px, calc(100dvh - 2rem)) - 24px);
+    max-height: calc(min(950px, calc(100dvh - 2rem)) - 24px);
     border: 0;
     border-radius: 2.25rem;
   }

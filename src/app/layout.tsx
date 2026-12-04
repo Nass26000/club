@@ -41,7 +41,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   // Sans « cover », env(safe-area-inset-*) vaut zéro : sur l'application ajoutée
-  // à l'écran d'accueil, le ☰ passerait sous l'heure et la batterie.
+  // à l'écran d'accueil, le logo passerait sous l'heure et la batterie, et le
+  // cercle XI sous la barre d'accueil de l'iPhone.
   viewportFit: "cover",
 };
 

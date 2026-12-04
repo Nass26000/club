@@ -1548,8 +1548,8 @@ droit ne change (pas de relecture `revue-securite`).
   cercle complet autour d'un grand XI au milieu de l'écran (joueur 7, supporter 8,
   entraîneur 10, responsable 12). Le rayon est le plus petit où aucune tuile (icône **et**
   nom) n'en touche une autre ; on part du haut, ou d'un demi-pas à droite si le cercle y
-  gagne. S'il ne tient pas dans l'écran, tout se réduit d'une même échelle : 92 % sur un
-  iPhone de 390 px, taille pleine sur un iPhone 12 Pro Max (428 px).
+  gagne. S'il ne tient pas dans l'écran, tout se réduit d'une même échelle : 87 % sur un
+  iPhone de 390 px, 96 % sur un iPhone 12 Pro Max (428 px), pour 12 tuiles.
 - **Façon iPhone** : disque de verre flou, tuiles aux coins à 22 %, dessins blancs pleins,
   l'écran en cours en tuile verte à dessin noir ; ouverture en ressort sans rebond depuis
   le XI, fermeture par le même chemin ; « Réduire les animations » et « Réduire la
@@ -1567,3 +1567,30 @@ droit ne change (pas de relecture `revue-securite`).
 - **Trouvé en route** : sur « Réglages du club » (et trois autres formulaires), deux
   champs de date côte à côte débordaient d'un téléphone, qui dézoomait toute la page.
   Corrigé (`min-w-0`).
+
+**D91 · 4 déc. 2026 · Images nettes, et l'affichage taillé pour l'iPhone 12 Pro Max.**
+Demande de Nassim : « optimise la résolution et la qualité de l'image dans l'application
+entière, et son affichage doit se faire sur le navigateur optimisé pour un iPhone 12 Pro
+Max ». Nassim absent (« approuve ce qui semble le plus cohérent ») : choix recommandés.
+iPhone 12 Pro Max : 428 × 926 points, densité 3 (1284 × 2778 pixels). Aucune donnée ni
+aucun droit ne change.
+
+- **Sur ordinateur, le faux téléphone (D64) a la taille d'un iPhone 12 Pro Max** :
+  428 × 926 au lieu de 390 × 844 (cadre de 452 px avec les bords) ; moins haut si la
+  fenêtre l'est. La fenêtre joueur de l'Effectif suit. Le menu du cercle XI à 12 tuiles
+  y est à 96 % de sa taille (87 % à 390 px).
+- **Icône de l'écran d'accueil de l'iPhone** : vérifiée, déjà à sa taille exacte
+  (`src/app/apple-icon.png`, 180 × 180, annoncée par Next) ; rien à changer.
+- **Photos des joueurs** : affichées au plus sur 112 points, soit 336 pixels sur un écran
+  ×3 ; le carré envoyé reste à 512 px (assez), la qualité passe de 0,85 à 0,9 (visages
+  plus nets, quelques Ko de plus, loin de la limite de 1 Mo). Taille réservée d'avance
+  (`width`, `height`) : la page ne saute plus à l'arrivée de la photo ; miniatures du
+  classement de XI Quête chargées seulement près de l'écran. La photo du repas n'est pas
+  touchée (déjà l'image d'origine à l'écran ; 1 024 px pour l'estimation des kcal).
+- **Pas de zoom forcé** : l'iPhone zoome toute la page sur un champ écrit sous 16 px.
+  Trois listes déroulantes (formation de la Composition, choix de la tactique, nombre de
+  joueurs par page de la Liste) passent à 16 px. Une sonde a vérifié les 21 écrans du
+  responsable à 428 px : aucun ne déborde. Le parcours de l'Effectif teste désormais
+  aussi 428 px.
+- Les logos, le cercle XI et toutes les icônes sont dessinés en vectoriel (SVG) : nets à
+  toutes les densités, rien à faire.

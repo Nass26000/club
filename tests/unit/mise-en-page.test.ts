@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * Sur un ordinateur, l'application s'affiche dans un faux téléphone de 390 px
+ * Sur un ordinateur, l'application s'affiche dans un faux téléphone de 428 px
  * (D64) alors que la fenêtre est large : « md: », « lg: », « xl: » y
  * déclencheraient une mise en page large dans un écran étroit (colonnes
  * écrasées, texte sur les icônes). On écrit « large: » à la place (D73).

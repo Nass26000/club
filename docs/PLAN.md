@@ -37,6 +37,12 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Espace supporter (D86 à D89) | `/supporter/connexion`, `/supporter/choisir`, `/supporter/[club]`, `/supporter/compte` | **compte supporter** (e-mail, mot de passe, 15 ans et plus), jamais membre du club ; son propre menu dans le cercle XI (D90) ; il choisit un club publié par son responsable (Paramètres) et en change : Actus (Actu club calculée depuis les matchs et le classement, Actu football en liens officiels, Shorts du club avec J'aime et Partager, envoyés par le responsable depuis `/club/shorts`), dernier et prochain match, résultats, calendrier, classement, fiche publique, effectif public ; nom d'un joueur seulement avec son accord (XI Évolution → Profil), jamais avant 15 ans ; supprimer son compte ; personne n'écrit d'actu (D88) | 0018, 0019 et 0020 jouées (après la 0020 : droits 22/22 avec `shorts.test.ts`, et parcours 2/2 verts sur la base) ; étape 3 (notifications : cloche, puis push après accord sur les clés VAPID) ; renommer le club (« CLUB DÉMO »), publier dans Paramètres ; essai par des supporters |
 | Navigation | cercle XI, seul menu (D81, D90) | le ☰ a disparu ; le cercle XI ouvre un disque de verre avec toutes les entrées du rôle et Déconnexion, en arc (6 au plus) ou en cercle complet qui grandit avec leur nombre, réduit s'il ne tient pas ; icônes Phosphor façon Apple partout (D90) ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
+**Images nettes et affichage iPhone 12 Pro Max (D91, 4 décembre)** : sur ordinateur, le
+faux téléphone a la taille d'un iPhone 12 Pro Max (428 × 926) ; photos des joueurs en
+qualité 0,9 avec taille réservée ; trois listes déroulantes à 16 px (sinon l'iPhone
+zoome) ; les 21 écrans du responsable sondés
+à 428 px ×3, aucun débordement.
+
 **Le cercle XI, seul menu, et des icônes façon Apple (D90, 4 décembre)**, Nassim absent
 (« valide tout à ma place ») : le ☰ disparaît, le cercle XI porte tout le menu et la
 déconnexion (arc jusqu'à 6 tuiles, cercle complet au-delà, sans chevauchement) ;

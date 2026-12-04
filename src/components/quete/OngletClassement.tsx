@@ -73,7 +73,17 @@ function Miniature({ ligne, photo }: { ligne: LigneClassee; photo: string | null
   if (ligne.nomme && photo !== null) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- adresse signée, à ne pas mettre en cache côté serveur
-      <img src={photo} alt="" className="size-10 shrink-0 rounded-full object-cover" data-test="miniature" />
+      <img
+        src={photo}
+        alt=""
+        // Taille réservée, chargée seulement quand la ligne approche de l'écran (D91).
+        width={40}
+        height={40}
+        loading="lazy"
+        decoding="async"
+        className="size-10 shrink-0 rounded-full object-cover"
+        data-test="miniature"
+      />
     );
   }
   if (ligne.nomme) {

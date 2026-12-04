@@ -348,7 +348,7 @@ export function ListeEffectif({
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2" data-test="pagination">
           <label className="flex items-center gap-2 text-sm text-secondaire">
             {textes.module.parPage}
-            <select className="champ w-auto py-2" value={parPage} onChange={(e) => { setParPage(Number(e.target.value) as (typeof PAR_PAGE)[number]); setPage(1); }}>
+            <select className="champ w-auto py-2 text-base" value={parPage} onChange={(e) => { setParPage(Number(e.target.value) as (typeof PAR_PAGE)[number]); setPage(1); }}>
               {PAR_PAGE.map((valeur) => <option key={valeur} value={valeur}>{valeur}</option>)}
             </select>
           </label>

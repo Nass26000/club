@@ -19,7 +19,7 @@ import { CONFIGURE, creerClub, sInscrire } from "./aide";
  */
 
 const CAPTURES = process.env.CAPTURES_EFFECTIF;
-const LARGEURS = [320, 360, 375, 390, 393, 414, 430, 768, 1024, 1280, 1440, 1920] as const;
+const LARGEURS = [320, 360, 375, 390, 393, 414, 428, 430, 768, 1024, 1280, 1440, 1920] as const;
 
 let pret0009: boolean | null = null;
 let pret0010: boolean | null = null;

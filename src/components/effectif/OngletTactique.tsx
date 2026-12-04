@@ -148,10 +148,11 @@ export function OngletTactique({
       {tactiques.length > 0 || modifiable ? (
         <div className="mb-3 flex gap-2">
           {tactiques.length > 1 ? (
-            <label className="flex-1">
+            <label className="min-w-0 flex-1">
               <span className="sr-only">{textes.tactique.parcourir}</span>
+              {/* 16 px au moins : en dessous, l'iPhone zoome toute la page au toucher (D91). */}
               <select
-                className="champ py-2 text-sm"
+                className="champ py-2 text-base"
                 value={courante.id ?? ""}
                 onChange={(evenement) => onChoisir(evenement.target.value)}
                 data-test="parcourir-tactiques"

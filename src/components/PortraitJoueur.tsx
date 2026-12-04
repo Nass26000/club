@@ -41,6 +41,9 @@ export function Portrait({
         <img
           src={joueur.photo}
           alt=""
+          // Taille réservée d'avance : la page ne saute pas quand la photo arrive (D91).
+          width={taille === "grand" ? 112 : 56}
+          height={taille === "grand" ? 112 : 56}
           className={`${dimension} rounded-full border border-secondaire/30 object-cover`}
           decoding="async"
           draggable={false}

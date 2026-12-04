@@ -32,7 +32,8 @@ Jetons Tailwind (`tailwind.config`) : `fond`, `carte`, `accent`, `texte`, `secon
   bas au centre, est le **seul menu** (le ☰ a disparu). Un toucher ouvre un disque de verre
   qui porte **toutes** les entrées du rôle actif (D74), plus « Déconnexion » :
   sans club 4 tuiles, joueur 7, supporter 8, entraîneur 10, responsable 12. Sur un
-  ordinateur, l'application s'affiche dans un écran de téléphone au centre ; sur un
+  ordinateur, l'application s'affiche dans un écran de téléphone au centre, à la taille
+  d'un iPhone 12 Pro Max (428 × 926, D91) ; sur un
   téléphone, en plein écran.
 - ~~Barre latérale sur ordinateur et tablette ; 4 onglets en bas sur téléphone pour le
   joueur : Accueil, Calendrier, Progression, Profil.~~ Remplacé par D64.

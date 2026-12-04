@@ -53,10 +53,22 @@ test.describe("sur un ordinateur", () => {
   test("l'application s'affiche dans un écran de téléphone au centre", async ({ page }) => {
     await page.goto("/connexion");
     const boite = await page.getByTestId("appareil").boundingBox();
-    expect(boite?.width).toBe(414);
-    expect(boite?.x).toBe((1280 - 414) / 2);
-    expect(boite?.height).toBe(844);
-    expect(boite?.y).toBe((900 - 844) / 2);
+    // Un iPhone 12 Pro Max (D91) : 428 px d'écran et 12 px de bord de chaque côté ;
+    // 950 px de haut (926 + les bords), ramenés à la fenêtre (900 − 2 × 16).
+    expect(boite?.width).toBe(452);
+    expect(boite?.x).toBe((1280 - 452) / 2);
+    expect(boite?.height).toBe(868);
+    expect(boite?.y).toBe((900 - 868) / 2);
+  });
+
+  test("dans une fenêtre assez haute, le téléphone a la taille d'un iPhone 12 Pro Max", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/connexion");
+    const ecran = await page.getByTestId("appareil-ecran").boundingBox();
+    expect(ecran?.width).toBe(428);
+    expect(ecran?.height).toBe(926);
   });
 
   test("seul l'intérieur du téléphone défile, et un nouvel écran repart du haut", async ({
