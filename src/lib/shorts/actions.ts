@@ -4,7 +4,8 @@
  * Les actions des Shorts du club (D89) :
  *   · le responsable prépare un Short, le met en ligne une fois le fichier
  *     déposé depuis son téléphone, ou le retire ;
- *   · le supporter aime ou n'aime plus.
+ *   · quiconque voit le Short (membre du club, supporter, membre d'un autre
+ *     club si le club est publié : D92) aime ou n'aime plus.
  * La base vérifie chaque fois le rôle (migration 0020) ; le club du
  * responsable est celui de sa session, jamais celui qu'enverrait l'écran.
  */
@@ -59,6 +60,7 @@ export async function mettreEnLigneShortAction(brut: string): Promise<ResultatSh
     return { ok: false, code: codeDe(souci) };
   }
   revalidatePath("/club/shorts");
+  revalidatePath("/shorts");
   return { ok: true };
 }
 
@@ -72,6 +74,7 @@ export async function retirerShortAction(donnees: FormData): Promise<void> {
     redirect(`/club/shorts?erreur=${codeDe(souci)}`);
   }
   revalidatePath("/club/shorts");
+  revalidatePath("/shorts");
   redirect("/club/shorts?message=retire");
 }
 

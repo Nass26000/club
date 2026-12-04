@@ -4,8 +4,10 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  ailleursPourLeLien,
   DUREE_MAX_S,
   extensionDuType,
+  filDemande,
   lienDuShort,
   POIDS_MAX,
   shortDemande,
@@ -13,9 +15,8 @@ import {
   verifierVideo,
 } from "@/lib/shorts/regles";
 
-/** Les Shorts du club (D89) : les règles d'envoi et le lien de partage. */
+/** Les Shorts du club (D89, D92) : les règles d'envoi, l'onglet et le lien de partage. */
 
-const CLUB = "aaaaaaaa-0000-0000-0000-000000000000";
 const SHORT = "11111111-0000-0000-0000-000000000001";
 
 describe("le format d'une vidéo", () => {
@@ -57,15 +58,36 @@ describe("les limites d'un Short", () => {
   });
 });
 
+describe("l'onglet de la page Shorts (D92)", () => {
+  it("« Club » par défaut, « Shorts » (tous les clubs) sur demande", () => {
+    expect(filDemande(undefined)).toBe("club");
+    expect(filDemande("club")).toBe("club");
+    expect(filDemande("tous")).toBe("tous");
+    expect(filDemande("TOUS")).toBe("club");
+    expect(filDemande("shorts")).toBe("club");
+  });
+});
+
 describe("le lien du bouton Partager", () => {
-  it("ramène dans l'application, sur ce Short, sans autre donnée", () => {
-    expect(lienDuShort("https://clubxi.fr", CLUB, SHORT)).toBe(
-      `https://clubxi.fr/supporter/${CLUB}?onglet=actus&fil=shorts&short=${SHORT}`
+  it("ramène sur la page Shorts, dans le même onglet, sur ce Short, sans autre donnée", () => {
+    expect(lienDuShort("https://clubxi.fr", "club", SHORT)).toBe(
+      `https://clubxi.fr/shorts?fil=club&short=${SHORT}`
+    );
+    expect(lienDuShort("https://clubxi.fr", "tous", SHORT)).toBe(
+      `https://clubxi.fr/shorts?fil=tous&short=${SHORT}`
     );
   });
   it("refuse un identifiant mal formé", () => {
-    expect(lienDuShort("https://clubxi.fr", "x", SHORT)).toBeNull();
-    expect(lienDuShort("https://clubxi.fr", CLUB, "../../autre")).toBeNull();
+    expect(lienDuShort("https://clubxi.fr", "club", "../../autre")).toBeNull();
+    expect(lienDuShort("https://clubxi.fr", "club", "x")).toBeNull();
+  });
+  it("un Short partagé depuis l'onglet Club, absent du mien, est cherché chez tous les clubs", () => {
+    expect(ailleursPourLeLien("club", SHORT, false)).toBe(`/shorts?fil=tous&short=${SHORT}`);
+    expect(ailleursPourLeLien("club", SHORT, true)).toBeNull();
+    // Déjà dans l'onglet de tous : on n'y retourne pas (pas de boucle).
+    expect(ailleursPourLeLien("tous", SHORT, false)).toBeNull();
+    expect(ailleursPourLeLien("club", undefined, false)).toBeNull();
+    expect(ailleursPourLeLien("club", "../../autre", false)).toBeNull();
   });
   it("montre d'abord le Short du lien, s'il est dans la liste", () => {
     const liste = [{ id: SHORT }];
@@ -109,5 +131,55 @@ describe("la migration 0020 (garde-fous écrits)", () => {
 
   it("vérifie la forme d'un nom de fichier avant toute recherche (leçon de la 0009)", () => {
     expect(code).toMatch(/p_nom !~ '\^\[0-9a-f\]\{8\}/u);
+  });
+});
+
+describe("la migration 0021 (garde-fous écrits, D92)", () => {
+  const code = readFileSync(
+    join(process.cwd(), "supabase/migrations/0021_shorts_pour_tous.sql"),
+    "utf8"
+  )
+    .split("\n")
+    .filter((ligne) => !ligne.trimStart().startsWith("--"))
+    .join("\n");
+
+  it("n'ouvre rien à anon et ne donne aucun accès direct aux tables", () => {
+    expect(code).not.toMatch(/\bto\s+(public|anon)\b/iu);
+    expect(code).not.toMatch(/grant\s+(select|insert|update|delete|all)\b/iu);
+    expect(code).not.toMatch(/create policy/iu);
+  });
+
+  it("ne détruit rien et ne modifie aucune table", () => {
+    expect(code).not.toMatch(/\bdrop\b|\btruncate\b|\bdelete from public\.shorts\b/iu);
+    expect(code).not.toMatch(/\balter table\b|\bcreate table\b/iu);
+  });
+
+  it("chaque fonction est en security definer, au chemin de recherche vide", () => {
+    const fonctions = code.match(/create or replace function/giu) ?? [];
+    expect(fonctions).toHaveLength(5);
+    expect(code.match(/security definer/giu) ?? []).toHaveLength(5);
+    expect(code.match(/set search_path = ''/giu) ?? []).toHaveLength(5);
+  });
+
+  it("le fil de tous ne montre que des clubs publiés, en ligne, dans la version vérifiée", () => {
+    const tous = code.slice(code.indexOf("function public.shorts_de_tous"));
+    expect(tous).toMatch(/c\.supporter_publie_le is not null/u);
+    expect(tous).toMatch(/s\.en_ligne_le is not null/u);
+    expect(tous).toMatch(/o\.version = s\.fichier_version/u);
+    expect(tous).toMatch(/public\.peut_voir_les_shorts\(\)/u);
+  });
+
+  it("le fil de tous les clubs est fermé aux joueurs de moins de 15 ans", () => {
+    const qui = code.slice(
+      code.indexOf("function public.peut_voir_les_shorts"),
+      code.indexOf("function public.shorts_de_mon_club")
+    );
+    expect(qui).toMatch(/a\.role in \('responsable', 'entraineur'\)/u);
+    expect(qui).toMatch(/j\.date_naissance\s+<= \(public\.jour_paris\(\) - interval '15 years'\)::date/u);
+    expect(qui).toMatch(/j\.user_id = \(select auth\.uid\(\)\)/u);
+  });
+
+  it("la vidéo reste lue dans sa seule version vérifiée", () => {
+    expect(code).toMatch(/s\.fichier_version = p_version/u);
   });
 });

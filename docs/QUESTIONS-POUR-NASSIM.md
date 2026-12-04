@@ -439,3 +439,17 @@ conservation.
 > **Réponse de Nassim, 4 déc. 2026 : oui, on ne note pas les visionnages** (« si ça
 > allège l'application et qu'elle rame moins, faisons-le »). Noté dans D89 et dans
 > `CLAUDE.md`. C'est déjà ainsi dans la 0020 : rien à changer dans la base.
+
+
+## 29. Les Shorts des autres clubs (D92) : ouverts aux joueurs de moins de 15 ans ?
+
+Avec la nouvelle page Shorts, l'onglet **Club** (les vidéos de ton club) est ouvert à
+**tous** les membres du club, quel que soit leur âge. L'onglet **Shorts** montre les
+vidéos de **tous les autres clubs** publiés. L'espace supporter est réservé aux 15 ans et
+plus (D87), et l'onglet Santé aussi (D84) : par prudence, j'ai fait pareil ici. Un joueur
+de moins de 15 ans (âge lu sur sa fiche) ne voit pas les vidéos des autres clubs et ne
+peut pas y mettre de « j'aime » ; la page le lui dit. Le staff et les supporters y ont
+accès.
+
+**La question** : on garde cette limite des 15 ans pour l'onglet Shorts, ou on l'ouvre à
+tous les joueurs ? L'ouvrir ne demande qu'une petite migration (une condition à retirer).

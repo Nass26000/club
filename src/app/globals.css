@@ -1262,3 +1262,152 @@ button.carte-tactique:active {
   border-color: transparent;
   background: transparent;
 }
+
+/* ---------------------------------------------------------------------------
+   Les Shorts (D92)
+   --------------------------------------------------------------------------- */
+
+/* L'icône en haut à droite de tous les écrans : un rond de verre au bord vert. */
+.icone-shorts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  color: theme("colors.texte");
+  border: 1px solid color-mix(in srgb, theme("colors.accent") 45%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, theme("colors.texte") 12%, transparent),
+    color-mix(in srgb, theme("colors.fond") 55%, transparent)
+  );
+  box-shadow:
+    0 0 10px -3px color-mix(in srgb, theme("colors.accent") 70%, transparent),
+    inset 0 1px 0 color-mix(in srgb, theme("colors.texte") 22%, transparent);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 90ms ease-out;
+}
+
+.icone-shorts:active {
+  transform: scale(0.92);
+}
+
+.icone-shorts[aria-current="page"] {
+  color: theme("colors.fond");
+  background: theme("colors.accent");
+}
+
+/* Les deux onglets « Club » et « Shorts » : des pilules transparentes. */
+.pilule-shorts {
+  @apply rounded-full px-4 py-1.5 text-sm font-bold;
+  min-height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  color: theme("colors.texte");
+  border: 1px solid color-mix(in srgb, theme("colors.texte") 40%, transparent);
+  background: color-mix(in srgb, theme("colors.fond") 30%, transparent);
+  backdrop-filter: blur(10px);
+  text-shadow: 0 1px 3px color-mix(in srgb, theme("colors.fond") 90%, transparent);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition-property: transform, background-color, color;
+  transition-duration: 90ms;
+  transition-timing-function: ease-out;
+}
+
+.pilule-shorts:active {
+  transform: scale(0.95);
+}
+
+/* L'onglet choisi : blanc et plein, texte noir, liseré vert. */
+.pilule-shorts[aria-current="page"] {
+  color: theme("colors.fond");
+  background: theme("colors.texte");
+  border-color: theme("colors.accent");
+  text-shadow: none;
+  box-shadow: 0 0 10px -2px color-mix(in srgb, theme("colors.accent") 80%, transparent);
+}
+
+/* Le « + » du responsable : un rectangle blanc arrondi, deux ombres décalées
+   (le vert de la charte d'un côté, du blanc de l'autre). */
+.bouton-plus-short {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 2.5rem;
+  border-radius: 0.85rem;
+  color: theme("colors.fond");
+  background: theme("colors.texte");
+  box-shadow:
+    -4px 0 0 0 theme("colors.accent"),
+    4px 0 0 0 color-mix(in srgb, theme("colors.texte") 45%, transparent),
+    0 6px 18px -6px theme("colors.fond");
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 90ms ease-out;
+}
+
+.bouton-plus-short:active {
+  transform: scale(0.93);
+}
+
+/* Le panneau qui monte du bas, pour publier. */
+.feuille-shorts-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: color-mix(in srgb, theme("colors.fond") 70%, transparent);
+  animation: apparition 200ms ease-out;
+}
+
+.feuille-shorts {
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  max-height: 90%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
+  border: 1px solid color-mix(in srgb, theme("colors.accent") 35%, transparent);
+  border-bottom: 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: theme("colors.carte");
+  box-shadow: 0 -8px 30px -12px color-mix(in srgb, theme("colors.accent") 45%, transparent);
+  animation: feuille-monte 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  outline: none;
+}
+
+@keyframes feuille-monte {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feuille-shorts {
+    animation: apparition 150ms ease-out;
+  }
+  .icone-shorts,
+  .pilule-shorts,
+  .bouton-plus-short {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .icone-shorts,
+  .pilule-shorts {
+    backdrop-filter: none;
+    background: theme("colors.carte");
+  }
+}

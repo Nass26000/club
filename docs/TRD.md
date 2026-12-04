@@ -177,3 +177,11 @@ image et marque départ et arrivée ; l'app calcule et garde la vidéo liée à 
   stockage privé `shorts-club`, adresses signées d'une heure. Les « j'aime » (table
   `shorts_jaime` : qui a aimé quel Short) ne sortent jamais qu'en nombre ; ils partent
   avec le compte du supporter et avec le Short.
+- **Page Shorts (D92, migration 0021)** : lecture par `shorts_de_mon_club(club)` (les
+  membres du club, même non publié ; ses supporters s'il l'est) et `shorts_de_tous()`
+  (les clubs publiés, pour qui `peut_voir_les_shorts()` : supporter, staff, joueur de 15
+  ans et plus d'après sa fiche reliée). La vidéo (`peut_lire_short`) et le « j'aime »
+  (`aimer_short`) suivent les mêmes règles, toujours sur un Short en ligne dans sa
+  version vérifiée. Les « j'aime » des membres (de son club ou d'un autre) vont dans
+  `shorts_jaime`, même règle : seul le nombre sort ; ils restent si le membre quitte son
+  club et partent avec son compte. Visionnages non journalisés (D89, question 28).

@@ -1493,11 +1493,13 @@ j'aime ».
   les mineurs) », datée par la base et journalisée. Elle engage celui qui publie.
 - **Format** (choix recommandé) : 60 secondes au plus, 50 Mo au plus, MP4, MOV ou WebM,
   vertical de préférence. Stockage privé `shorts-club`, adresses signées d'une heure.
-- **Ce que voit le supporter** : Actus → **Shorts**, une vidéo par écran. Sur la vidéo,
+- ~~**Ce que voit le supporter** : Actus → **Shorts**, une vidéo par écran.~~ (Remplacé par
+  D92 : les Shorts ont leur page, ouverte par une icône en haut à droite.) Une vidéo par écran. Sur la vidéo,
   deux boutons seulement : **J'aime** (avec le nombre, jamais qui a aimé ; un second
   appui retire le « j'aime ») et **Partager** (le partage du téléphone, sinon le lien
   copié). Le lien ramène dans l'application, sur ce Short ; sans compte, on passe par la
   connexion supporter et on revient sur le Short. Ni titre, ni commentaire, ni vues.
+  (D92 : le lien mène à `/shorts`.)
 - **Façon TikTok** (Nassim, 4 déc. : « il faudrait que ça fasse comme TikTok ») : plein
   écran sur fond noir, une vidéo par écran, on glisse vers le haut, lecture automatique de
   la vidéo visible. Son « comme TikTok » (son choix) : avec le son si le téléphone
@@ -1506,9 +1508,10 @@ j'aime ».
 - **Base** : migration `0020_shorts_du_club.sql`, non destructive (retour en arrière en
   tête, qui efface les Shorts). Tables `shorts` (lue par le responsable, écrite par
   trois fonctions journalisées) et `shorts_jaime` (aucun accès direct : seul le nombre
-  sort) ; un « j'aime » part avec le Short et avec le compte du supporter. Les supporters
+  sort) ; un « j'aime » part avec le Short et avec le compte du supporter. ~~Les supporters
   lisent par `supporter_shorts` (club publié, Short en ligne) et aiment par
-  `aimer_short`. Le fichier est déposé du téléphone directement dans le stockage, puis
+  `aimer_short`.~~ (D92 : on lit par `shorts_de_mon_club` et `shorts_de_tous`, et
+  `aimer_short` s'ouvre à qui voit le Short.) Le fichier est déposé du téléphone directement dans le stockage, puis
   la base vérifie qu'il est là avant de mettre le Short en ligne ; pour retirer, le
   fichier part d'abord, sinon la base refuse.
 - **La vidéo vue est celle de l'accord** : à la mise en ligne, la base retient la version
@@ -1529,6 +1532,7 @@ j'aime ».
   - un entraîneur ou un joueur qui devient aussi supporter voit les Shorts publiés, comme
     tout supporter.
 - **Reste pour plus tard** : laisser aussi les entraîneurs envoyer (« pour le moment »).
+  (D92, 4 déc. : Nassim garde le responsable seul.)
 
 **D90 · 4 déc. 2026 · Le cercle XI devient le seul menu, et les icônes passent au style
 Apple.** Demandes de Nassim : « dans l'espace supporter, supprime l'onglet Changer de club,
@@ -1594,3 +1598,72 @@ aucun droit ne change.
   aussi 428 px.
 - Les logos, le cercle XI et toutes les icônes sont dessinés en vectoriel (SVG) : nets à
   toutes les densités, rien à faire.
+
+**D92 · 4 déc. 2026 · Les Shorts ont leur page, ouverte par une icône en haut à droite :
+onglet « Club » et onglet « Shorts » (tous les clubs publiés), et le « + » du
+responsable.** Remplace une partie de D89 (les Shorts dans Actus, vus des seuls
+supporters). Nassim, capture de TikTok à l'appui : « les short soit représentés par une
+petite icône comme dans Snap, Insta ou YouTube… en haut à droite, là où avant il y avait
+les 3 petits traits », « deux boutons transparents arrondis, Club et Short », et pour le
+compte qui publie « le petit plus en blanc, remastérisé pour ne pas plagier », qui ouvre
+« Importer depuis l'appareil ».
+
+- **Ses réponses** : « Club » = les Shorts de **mon club** ; « Shorts » = ceux de
+  **tous les clubs qui ont publié leur espace supporter** ; **tout le club** (joueurs,
+  staff, responsable) voit les Shorts de son club, en plus de ses supporters ; le « + »
+  est **en bas au centre** de la page Shorts ; **le responsable seul** publie, la case
+  d'accord des personnes filmées reste obligatoire.
+- **Le coût, dit en deux phrases avant de faire** : les vidéos d'un club publié
+  deviennent visibles des membres et des supporters des autres clubs, et plus seulement
+  des siens ; il faut une migration (0021) avec deux fonctions de lecture et un « j'aime »
+  plus large, sans ouvrir aucune table ni rien à `anon`.
+- **Exception écrite à « aucune donnée ne passe d'un club à l'autre »** : seuls passent,
+  pour un Short **en ligne** d'un club **publié**, l'identifiant, la vidéo (adresse signée
+  d'une heure, dans sa version vérifiée), le type, la date, le nombre de « j'aime », si
+  la personne a elle-même aimé, l'identifiant et le nom du club. Ce sont des vidéos que
+  le responsable a choisi de publier pour l'extérieur : un supporter de n'importe où les
+  voyait déjà. Rien d'autre du club ne passe ; on ne sait jamais qui a aimé.
+- **Mineurs (choix prudent de Claude, à confirmer par Nassim : question 29)** : l'onglet « Shorts »
+  (les autres clubs) est fermé aux joueurs de moins de 15 ans, comme l'espace supporter
+  (D87) et l'onglet Santé (D84). L'âge se lit sur la fiche joueur reliée au compte ; sans
+  fiche reliée, fermé. Le staff et les supporters (15 ans et plus) y ont accès. L'onglet
+  « Club » reste ouvert à **tous** les membres du club, quel que soit leur âge. La page
+  le dit au joueur concerné. Pour l'ouvrir à tous, il suffit d'enlever cette condition
+  de `peut_voir_les_shorts`.
+- **L'icône** : un clap de cinéma blanc et plein (le dessin des Shorts dans
+  l'application, Phosphor), dans un rond de verre au bord vert, à la place de l'ancien ☰,
+  sur **tous les écrans** pour qui a un club ou suit un club ; vert plein quand on est
+  sur la page. Pas d'icône pour un compte sans club.
+- **La page `/shorts`** : plein écran façon TikTok (D89 inchangé : glisser, lecture
+  automatique, son, J'aime et Partager seulement). En haut : la flèche Retour (l'écran
+  d'avant ; sinon l'accueil ou l'espace du club suivi) et deux pilules transparentes aux
+  bords arrondis, « Club » et « Shorts » ; la pilule choisie est blanche et pleine, avec
+  un liseré vert. Le nom du club est écrit sur chaque vidéo. 50 vidéos au plus, les plus
+  récentes d'abord.
+- **Le « + »** (responsable seul) : en bas au centre, un rectangle blanc aux coins
+  arrondis avec un « + » noir, et deux ombres décalées, verte (la charte) et blanche :
+  l'esprit TikTok, sans son cyan ni son rouge. Il ouvre un panneau qui monte du bas :
+  « Importer depuis l'appareil » (photothèque ou fichiers sur iPhone, explorateur sur
+  ordinateur), la durée lue, la case d'accord, « Publier le Short ». Le même envoi que
+  D89. La vidéo publiée arrive en tête de l'onglet Club.
+- **Ce qui bouge ailleurs** : Actus de l'espace supporter perd sa partie Shorts (restent
+  Actu club et Actu football) ; un ancien lien (`?onglet=actus&fil=shorts&short=…`) mène
+  à `/shorts?fil=tous&short=…`. Le lien de Partager devient `/shorts?fil=…&short=…` ;
+  sans compte, il passe par la connexion supporter et y revient. `/club/shorts` (tuile
+  « Shorts du club » du responsable) garde la liste, les « j'aime » et Retirer ; on y
+  publie par le « + » de la page Shorts.
+- **Pas de journal des visionnages** (D89, question 28) : l'exception vaut désormais pour
+  tout compte qui regarde un Short (membre du club, supporter, membre d'un autre club),
+  pas seulement les supporters. L'envoi, la mise en ligne et le retrait restent
+  journalisés.
+- **Base** : migration `0021_shorts_pour_tous.sql`, non destructive (aucune table
+  touchée ; retour en arrière en tête). Nouvelles : `peut_voir_les_shorts()`,
+  `shorts_de_mon_club(club)`, `shorts_de_tous()` ; élargies : `peut_lire_short` (la
+  vidéo) et `aimer_short`, qui exige aussi le fichier vérifié. `supporter_shorts` reste,
+  plus appelée. Relue par `revue-securite` (rien de bloquant ; ses demandes : tests
+  d'adhésion finie et pas commencée, de Short pas en ligne, de suivi retiré, et la
+  question des moins de 15 ans, tranchée ci-dessus).
+- **Limites connues** : les « j'aime » d'un membre qui quitte son club restent (un
+  nombre, sans nom ; ils partent avec le compte) ; une adresse de vidéo reste valable au
+  plus une heure après la dépublication du club ou la fin d'une adhésion (déjà le cas
+  avec D89).

@@ -64,8 +64,10 @@ export const textes = {
     supporterClassement: "Classement",
     supporterClub: "Le club",
     supporterCompte: "Mon compte",
-    // --- Les Shorts du club (D89), pour le responsable
-    shorts: "Shorts",
+    // --- Les Shorts du club (D89), pour le responsable : la liste et le retrait (D92)
+    shorts: "Shorts du club",
+    // --- L'icône des Shorts, en haut à droite de tous les écrans (D92)
+    iconeShorts: "Shorts",
     deconnexion: "Déconnexion",
   },
 
@@ -2350,12 +2352,14 @@ export const textes = {
   shorts: {
     titre: "Shorts du club",
     sousTitre: "Les vidéos de l'espace supporter",
-    aide: "Tes vidéos apparaissent dans l'onglet Actus → Shorts de l'espace supporter, si le club l'a publié. Les supporters peuvent seulement aimer et partager.",
+    aide: "Tes vidéos apparaissent sur la page Shorts (l'icône en haut à droite) : onglet Club pour tout le club et ses supporters ; onglet Shorts pour les supporters, le staff et les joueurs de 15 ans et plus de tous les clubs, si le club a publié son espace supporter. On peut seulement aimer et partager.",
     envoyerTitre: "Envoyer un Short",
+    publierDepuisPage: "Pour publier, touche le + en bas de la page Shorts.",
+    ouvrirPageShorts: "Ouvrir la page Shorts",
     regles: "60 secondes au plus, 50 Mo au plus · MP4, MOV ou WebM. Vertical de préférence.",
     regleLieu:
       "La vidéo est montrée telle quelle : si ton téléphone y enregistre le lieu de la prise de vue, il part avec. Coupe la localisation de l'appareil photo avant de filmer.",
-    choisirFichier: "Choisir une vidéo",
+    choisirFichier: "Importer depuis l'appareil",
     dureeLue: (secondes: string) => `Durée : ${secondes} s`,
     lectureImpossible: "Impossible de lire cette vidéo sur cet appareil : essaie un autre fichier.",
     accordImage: "J'ai l'accord des personnes filmées (et de leurs parents pour les mineurs).",
@@ -2370,7 +2374,30 @@ export const textes = {
     retirer: "Retirer",
     retire: "Le Short est retiré.",
     pasAJour: "Les Shorts arrivent avec la migration 0020, pas encore jouée.",
-    pasPublie: "L'espace supporter du club n'est pas publié : les supporters ne voient pas encore tes Shorts.",
+    pasPublie: "L'espace supporter du club n'est pas publié : seul le club voit tes Shorts, pas encore les supporters ni les autres clubs.",
+  },
+
+  // D92 — la page Shorts, ouverte par l'icône en haut à droite
+  pageShorts: {
+    titre: "Shorts",
+    onglets: "Choisir les Shorts à voir",
+    filClub: "Club",
+    filTous: "Shorts",
+    retour: "Retour",
+    aucunClub: "Ton club n'a pas encore publié de Short.",
+    aucunClubResponsable: "Aucun Short pour l'instant : touche le + pour publier le premier.",
+    aucunTous: "Aucun club n'a encore publié de Short.",
+    reserveQuinzeAns:
+      "Les Shorts de tous les clubs sont réservés aux 15 ans et plus (l'âge de ta fiche joueur). Ceux de ton club sont dans l'onglet Club.",
+    sansClub: "Tu ne suis aucun club : choisis-en un pour voir ses Shorts.",
+    choisirClub: "Choisir un club",
+    pasAJour: "La page Shorts arrive avec la migration 0021, pas encore jouée.",
+    shortVideo: (numero: number, club: string) => `Short ${numero}, ${club}`,
+    publier: "Publier un Short",
+    publierTitre: "Publier un Short",
+    publierQuiVoit:
+      "Tout ton club la verra. Si l'espace supporter est publié : aussi les supporters, et les autres clubs dans l'onglet Shorts.",
+    fermer: "Fermer",
   },
 
   supporter: {
@@ -2439,10 +2466,7 @@ export const textes = {
     sitesLigue: (nom: string) => `Ligue ${nom}`,
     sitesDistrict: (nom: string) => `District ${nom}`,
     ouvrirSite: "s'ouvre dans un nouvel onglet",
-    // --- Shorts (D89) : les vidéos du club ; deux boutons seulement, J'aime et Partager.
-    filShorts: "Shorts",
-    aucunShort: "Le club n'a pas encore publié de Short.",
-    shortVideo: (numero: number) => `Short ${numero} du club`,
+    // --- Shorts (D89) : deux boutons seulement, J'aime et Partager. Leur page : `pageShorts` (D92).
     jaime: "J'aime",
     jaimeRetirer: "Je n'aime plus",
     nombreJaime: (nombre: number) => `${nombre} j'aime`,
@@ -2451,7 +2475,6 @@ export const textes = {
     lienCopie: "Lien copié",
     lienNonCopie: "Copie impossible",
     toucherPourLeSon: "Touchez pour le son",
-    retourActus: "Retour aux actus",
     enPause: "Vidéo en pause",
     shortsGerer: "Gérer les Shorts du club",
     onglets: {
@@ -2519,6 +2542,7 @@ export const textes = {
   meta: {
     titreSupporter: "Espace supporter · CLUB XI",
     titreShorts: "Shorts du club · CLUB XI",
+    titrePageShorts: "Shorts · CLUB XI",
     titreSupporterConnexion: "Connexion · Espace supporter · CLUB XI",
     titreSupporterCompte: "Mon compte · Espace supporter · CLUB XI",
     titreClassement: "Classement · CLUB XI",

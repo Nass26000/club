@@ -1,10 +1,10 @@
-import { Clapperboard, Heart, Upload } from "@/components/Pictos";
+import { Clapperboard, Heart, Plus } from "@/components/Pictos";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
-import { EnvoiShort } from "@/components/shorts/EnvoiShort";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterHorodatage } from "@/lib/affichage";
 import { lireClubActif } from "@/lib/club/session";
@@ -21,8 +21,9 @@ export const dynamic = "force-dynamic";
 const T = textes.shorts;
 
 /**
- * Les Shorts du club (D89), réservés au responsable : envoyer une vidéo pour
- * l'espace supporter, voir combien de « j'aime » elle a, la retirer.
+ * Gérer les Shorts du club (D89), réservé au responsable : voir combien de
+ * « j'aime » a chaque vidéo, la retirer. Publier se fait depuis le « + » de la
+ * page Shorts (D92).
  * Le renvoi d'un autre rôle est un confort : la base refuse de toute façon.
  */
 export default async function PageShorts({
@@ -79,8 +80,11 @@ export default async function PageShorts({
             </p>
           ) : null}
           <section className="panneau mb-4" data-test="section-envoi-short">
-            <TitrePanneau icone={Upload}>{T.envoyerTitre}</TitrePanneau>
-            <EnvoiShort />
+            <TitrePanneau icone={Plus}>{T.envoyerTitre}</TitrePanneau>
+            <p className="mt-2 text-sm text-secondaire">{T.publierDepuisPage}</p>
+            <Link href="/shorts?fil=club" className="bouton-principal mt-3" data-test="ouvrir-page-shorts">
+              {T.ouvrirPageShorts}
+            </Link>
           </section>
           <section className="panneau mb-4" data-test="liste-shorts">
             <TitrePanneau icone={Clapperboard}>{T.listeTitre}</TitrePanneau>

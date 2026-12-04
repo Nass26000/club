@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import {
+  avecIconeShorts,
   DEMI_TUILE,
   dispositionDuCercle,
   ENTREES_MAX_EN_ARC,
@@ -323,5 +324,15 @@ describe("les icônes de l'application", () => {
       .filter((f) => /from "@phosphor-icons\/react/u.test(readFileSync(f, "utf8")))
       .map((f) => f.slice(f.indexOf("src")));
     expect(importeurs).toEqual(["src/components/Pictos.tsx"]);
+  });
+});
+
+describe("l'icône des Shorts en haut à droite (D92)", () => {
+  it("pour qui a un club ou est supporter, pas pour un compte sans club", () => {
+    for (const role of ["responsable", "entraineur", "joueur", "supporter"] as const) {
+      expect(avecIconeShorts(role)).toBe(true);
+    }
+    expect(avecIconeShorts(null)).toBe(false);
+    expect(avecIconeShorts("inconnu")).toBe(false);
   });
 });

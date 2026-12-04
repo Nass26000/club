@@ -1,5 +1,5 @@
 /**
- * Dépôt des Shorts du club (D89) : le seul endroit qui appelle les fonctions
+ * Dépôt des Shorts du club (D89, D92) : le seul endroit qui appelle les fonctions
  * `*_short*` de la base et le stockage `shorts-club`. Tout passe par la
  * session de la personne connectée : la base décide qui lit et qui écrit.
  */
@@ -8,7 +8,7 @@ import { leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 import { COMPARTIMENT_SHORTS_NAVIGATEUR } from "./compartiment";
-import type { ShortDuClub, ShortSupporter } from "./types";
+import type { ShortDuClub, ShortVisible } from "./types";
 
 const COMPARTIMENT_SHORTS = COMPARTIMENT_SHORTS_NAVIGATEUR;
 /** Une heure : une adresse partagée hors de l'application ne sert pas longtemps. */
@@ -30,33 +30,62 @@ async function adresses(chemins: readonly string[]): Promise<Map<string, string>
   return resultat;
 }
 
-type LigneSupporter = {
+type LigneVisible = {
   id: string;
   chemin: string;
   type_mime: string;
   en_ligne_le: string;
   jaime: number | string;
   moi: boolean;
+  club_id: string;
+  club_nom: string;
 };
 
-/** Les Shorts en ligne d'un club publié. `"pas-a-jour"` sans la 0020. */
-export async function lireShortsSupporter(
-  clubId: string
-): Promise<ShortSupporter[] | "pas-a-jour"> {
-  const supabase = await clientServeur();
-  const { data, error } = await supabase.rpc("supporter_shorts", { p_club: clubId });
-  if (tableAbsente(error)) return "pas-a-jour";
-  leverSiErreur(error);
-  const lignes = (data ?? []) as LigneSupporter[];
+async function versShorts(lignes: readonly LigneVisible[]): Promise<ShortVisible[]> {
   const liens = await adresses(lignes.map((ligne) => ligne.chemin));
   return lignes.map((ligne) => ({
     id: ligne.id,
+    clubId: ligne.club_id,
+    clubNom: ligne.club_nom,
     typeMime: ligne.type_mime,
     enLigneLe: ligne.en_ligne_le,
     jaime: Number(ligne.jaime),
     moi: ligne.moi,
     adresse: liens.get(ligne.chemin) ?? null,
   }));
+}
+
+/**
+ * Onglet « Club » (D92) : les Shorts en ligne du club, pour ses membres et ses
+ * supporters (la base vérifie). `"pas-a-jour"` sans la 0021.
+ */
+export async function lireShortsDeMonClub(clubId: string): Promise<ShortVisible[] | "pas-a-jour"> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase.rpc("shorts_de_mon_club", { p_club: clubId });
+  if (tableAbsente(error)) return "pas-a-jour";
+  leverSiErreur(error);
+  return versShorts((data ?? []) as LigneVisible[]);
+}
+
+/**
+ * L'onglet « Shorts » (tous les clubs) est-il ouvert à ce compte ? Supporter,
+ * staff, ou joueur de 15 ans et plus (D92). `false` sans la 0021.
+ */
+export async function peutVoirLesShorts(): Promise<boolean> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase.rpc("peut_voir_les_shorts");
+  if (tableAbsente(error)) return false;
+  leverSiErreur(error);
+  return data === true;
+}
+
+/** Onglet « Shorts » (D92) : les Shorts en ligne des clubs publiés. `"pas-a-jour"` sans la 0021. */
+export async function lireShortsDeTous(): Promise<ShortVisible[] | "pas-a-jour"> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase.rpc("shorts_de_tous");
+  if (tableAbsente(error)) return "pas-a-jour";
+  leverSiErreur(error);
+  return versShorts((data ?? []) as LigneVisible[]);
 }
 
 type LigneClub = {

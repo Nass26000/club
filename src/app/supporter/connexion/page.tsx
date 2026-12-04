@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 import { FormulaireAuthentification } from "@/components/FormulaireAuthentification";
 import { LogoClubXI } from "@/components/Icones";
-import { destinationSure } from "@/lib/club/destination";
+import { destinationDuSupporter } from "@/lib/club/destination";
 import { supabaseConfigure } from "@/lib/supabase/config";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
@@ -17,10 +17,9 @@ const T = textes.supporter;
 
 type Parametres = { supprime?: string | string[]; suite?: string | string[] };
 
-/** Après la connexion : l'écran demandé, s'il est dans l'espace supporter. */
+/** Après la connexion : l'écran demandé, s'il est dans l'espace supporter ou les Shorts. */
 function destinationSupporter(suite: string | string[] | undefined): string {
-  const sure = destinationSure(Array.isArray(suite) ? suite[0] : suite);
-  return sure.startsWith("/supporter/") ? sure : "/supporter";
+  return destinationDuSupporter(Array.isArray(suite) ? suite[0] : suite, "/supporter");
 }
 
 /**

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { adhesionActive, adhesionEnCours, trierAdhesions } from "@/lib/club/contexte";
-import { DESTINATION_PAR_DEFAUT, destinationSure } from "@/lib/club/destination";
+import {
+  DESTINATION_PAR_DEFAUT,
+  destinationDuSupporter,
+  destinationSure,
+} from "@/lib/club/destination";
 import {
   CODES_ERREUR_BASE,
   estCodeErreurBase,
@@ -232,5 +236,20 @@ describe("libellés affichés", () => {
 
   it("laisse passer une date illisible sans planter", () => {
     expect(formaterHorodatage("pas une date")).toBe("pas une date");
+  });
+});
+
+describe("après la connexion d'un supporter (D92)", () => {
+  it("revient dans l'espace supporter ou sur la page Shorts, jamais ailleurs", () => {
+    const id = "11111111-0000-0000-0000-000000000001";
+    expect(destinationDuSupporter(`/shorts?fil=tous&short=${id}`, "/supporter")).toBe(
+      `/shorts?fil=tous&short=${id}`
+    );
+    expect(destinationDuSupporter("/shorts", "/supporter")).toBe("/shorts");
+    expect(destinationDuSupporter(`/supporter/${id}`, "/supporter")).toBe(`/supporter/${id}`);
+    expect(destinationDuSupporter("/shortsxyz", "/supporter")).toBe("/supporter");
+    expect(destinationDuSupporter("/club/parametres", "/supporter")).toBe("/supporter");
+    expect(destinationDuSupporter("//autre-site.fr/shorts", "/supporter")).toBe("/supporter");
+    expect(destinationDuSupporter(null, "/supporter/choisir")).toBe("/supporter/choisir");
   });
 });

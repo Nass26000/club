@@ -41,17 +41,22 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
 - IMPORTANT : chaque table métier porte `club_id` et une politique RLS. Aucune donnée
   ne passe d'un club à l'autre. Les permissions sont vérifiées par le serveur (RLS),
   jamais par l'affichage seul.
-  **Espace supporter (D86 à D89), demandé par Nassim** : compte supporter obligatoire
+  **Espace supporter (D86 à D89, D92), demandé par Nassim** : compte supporter obligatoire
   (e-mail et mot de passe, 15 ans et plus), qui n'est **jamais membre** du club (aucune
   adhésion) ; il suit un club publié par son responsable (qui doit porter son numéro
   d'affiliation) et lit par des fonctions aux colonnes listées, jamais une table du
   club ; rien n'est ouvert à `anon`. Contenu : matchs, classement, fiche publique ;
   onglet Actus (D88) : Actu club calculée à la volée depuis les matchs et le classement
   (personne n'écrit d'actu), Actu football en liens vers les sites officiels (rien de
-  recopié), Shorts (D89) : vidéos du club envoyées par le responsable seul (case d'accord
-  des personnes filmées), avec J'aime (le nombre, jamais qui) et Partager seulement ;
-  notifications à venir ; le nom d'un joueur seulement avec
+  recopié) ; notifications à venir ; le nom d'un joueur seulement avec
   son propre accord, jamais avant 15 ans. Ni vidéos ni logos des grands championnats.
+  **Shorts (D89, D92)** : vidéos du club publiées par le responsable seul (case d'accord
+  des personnes filmées), sur leur page `/shorts`, ouverte par l'icône en haut à droite
+  de tous les écrans ; J'aime (le nombre, jamais qui) et Partager seulement. Onglet
+  « Club » : les membres du club et ses supporters ; onglet « Shorts » : les Shorts en
+  ligne des clubs publiés, pour les supporters, le staff et les joueurs de 15 ans et plus.
+  **Exception décidée par Nassim (D92)** : ces Shorts-là passent d'un club à l'autre, par
+  fonctions aux colonnes listées seulement (vidéo, date, nombre de J'aime, nom du club).
 - Règle L1 : tout en français. Aucun travail sur l'arabe ni le RTL. Tous les textes de
   l'interface sont dans `src/textes/fr.ts`, jamais écrits en dur dans un composant.
 - Aucune note globale, aucun score sur 100. On affiche la mesure brute + unité + marge
@@ -85,8 +90,9 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   chaque information qu'on y voit va dans le module qui lui revient. Les règles
   ci-dessus l'emportent quand elles se contredisent (pas de note, pas de radar).
 - Accès aux fiches, aux vidéos et modifications sensibles : journalisés (table `audit_log`).
-  **Exception décidée par Nassim (D89, question 28)** : le visionnage d'un Short par un
-  supporter n'est pas journalisé ; l'envoi, la mise en ligne et le retrait le sont.
+  **Exception décidée par Nassim (D89, question 28, élargie par D92)** : le visionnage
+  d'un Short n'est pas journalisé, quel que soit le compte ; l'envoi, la mise en ligne et
+  le retrait le sont.
 - Jamais de secret dans le code. Les clés sont dans `.env.local` (non versionné).
 - Aucune fonction hors du périmètre de `docs/PRD.md`. Si une idée sort du périmètre,
   propose-la et note-la, ne la code pas.

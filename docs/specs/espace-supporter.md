@@ -40,7 +40,7 @@ En haut, la carte « Mon club » avec « Changer ». Puis les onglets :
 | Onglet | Contenu |
 |---|---|
 | Accueil | dernier match (score, buteurs), prochain match (date, heure, compétition, lieu), le classement autour du club |
-| Actus | trois parties : **Actu club**, **Actu football** et **Shorts** (voir plus bas) |
+| Actus | deux parties : **Actu club** et **Actu football**. ~~Shorts~~ : ils ont leur page depuis D92 (voir plus bas) |
 | Résultats | les matchs joués, du plus récent au plus ancien |
 | Calendrier | les matchs à venir |
 | Classement | la poule de chaque équipe (une puce par équipe), recopiée de la FFF par le club |
@@ -65,17 +65,37 @@ Personne n'écrit d'actu : il n'y a plus de module pour ça.
   quand la fiche du club en nomme un que l'on connaît. Les sites de la FFF refusent la
   lecture automatique (vérifié le 3 décembre 2026) : on ne la contourne pas.
 
-## Les Shorts (D89)
+## Les Shorts (D89, puis D92)
 
-- **Le responsable seul** envoie un Short (page « Shorts du club », `/club/shorts`) : une
+**D92 (4 déc.)** : les Shorts ont leur page, `/shorts`, ouverte par une **icône en haut à
+droite de tous les écrans** (un clap blanc dans un rond de verre, à la place de l'ancien
+☰), pour qui a un club ou suit un club.
+- En haut, deux pilules transparentes arrondies : **Club** (les Shorts de mon club :
+  vus par tous ses membres, et par ses supporters s'il est publié) et **Shorts** (ceux de
+  tous les clubs publiés : supporters, staff, joueurs de 15 ans et plus ; fermé aux moins
+  de 15 ans, avec un message). Le nom du club est écrit sur chaque vidéo.
+- En bas au centre, pour le **responsable seul** : le **« + »** blanc (deux ombres
+  décalées, verte et blanche). Il ouvre un panneau : **« Importer depuis l'appareil »**
+  (photothèque ou fichiers sur iPhone, explorateur sur ordinateur), la durée, la case
+  d'accord, Publier.
+- `/club/shorts` (tuile « Shorts du club ») garde la liste, les « j'aime » et Retirer.
+- Le lien de Partager devient `/shorts?fil=…&short=…` ; un ancien lien Actus y mène.
+- Base : `0021_shorts_pour_tous.sql`.
+
+Ce qui suit (D89) reste vrai, sauf ce qui est barré.
+
+- **Le responsable seul** envoie un Short (~~page « Shorts du club », `/club/shorts`~~ le
+  « + » de la page Shorts, D92) : une
   vidéo de 60 secondes et 50 Mo au plus (MP4, MOV ou WebM, vertical de préférence), avec
   la case obligatoire « J'ai l'accord des personnes filmées (et de leurs parents pour les
   mineurs) ». Il voit le nombre de « j'aime » de chacun et peut le retirer.
-- **Le supporter** voit les Shorts en ligne d'un club publié, une vidéo par écran. Sur la
+- ~~**Le supporter** voit les Shorts en ligne d'un club publié~~ (D92 : voir plus haut),
+  une vidéo par écran. Sur la
   vidéo, deux boutons seulement :
   - **J'aime** : avec le nombre ; on ne voit jamais qui a aimé ; un second appui retire ;
   - **Partager** : le partage du téléphone (sinon le lien est copié), avec un lien qui
-    ramène dans l'application, sur ce Short (`?onglet=actus&fil=shorts&short=…`).
+    ramène dans l'application, sur ce Short (~~`?onglet=actus&fil=shorts&short=…`~~
+    `/shorts?fil=…&short=…`, D92).
 - Ni titre, ni commentaire, ni compteur de vues.
 - **Façon TikTok** (Nassim, 4 déc.) : les Shorts s'ouvrent en plein écran sur fond noir ;
   on glisse vers le haut pour la vidéo suivante (arrêt net sur chacune). La vidéo visible
@@ -84,8 +104,8 @@ Personne n'écrit d'actu : il n'y a plus de module pour ça.
   - **Son** : on lance avec le son ; si le téléphone le refuse, la vidéo part muette avec
     « Touchez pour le son » (un texte, pas un bouton). Toucher la vidéo met le son, puis
     la met en pause ou la relance.
-  - Une flèche en haut à gauche ramène à Actus : c'est la sortie du plein écran, pas un
-    bouton de la vidéo.
+  - Une flèche en haut à gauche ramène ~~à Actus~~ à l'écran d'avant (D92) : c'est la
+    sortie du plein écran, pas un bouton de la vidéo.
 
 ## Ce qu'on n'y trouve pas, exprès
 
@@ -146,3 +166,9 @@ buts ») sans dire qui.
     ligne d'un club publié, avec J'aime et Partager seulement ; il aime, n'aime plus ;
     personne ne lit qui a aimé ; le club se retire : plus rien ; un compte supprimé
     emporte ses « j'aime ».
+14. Shorts (0021, D92) : onglet Club vu par tous les membres du club (même non publié) et
+    par ses supporters (publié) ; onglet Shorts : clubs publiés seulement, pour les
+    supporters, le staff, les joueurs de 15 ans et plus ; ni un joueur de moins de 15 ans
+    (ou sans fiche reliée), ni un compte sans club, ni une adhésion finie ou pas encore
+    commencée, ni `anon` ; la vidéo et le « j'aime » suivent les mêmes règles ; publier
+    et retirer restent au responsable.

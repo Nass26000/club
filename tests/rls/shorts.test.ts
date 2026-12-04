@@ -7,6 +7,7 @@ import {
   creerClub,
   creerCompte,
   equipeDeCategorie,
+  fonctionExiste,
   inviter,
   PREFIXE_ESSAI,
   rejoindre,
@@ -25,6 +26,12 @@ import {
  */
 
 const PRET = CONFIGURE && (await tableExiste("shorts"));
+/**
+ * La 0021 (D92) ouvre la lecture et le « j'aime » aux membres du club, et aux
+ * membres d'autres clubs une fois le club publié : ce que ce fichier refusait
+ * avant elle. Ces cas-là sont vérifiés dans `shorts-pour-tous.test.ts`.
+ */
+const AVEC_0021 = PRET && (await fonctionExiste("shorts_de_tous"));
 
 if (!CONFIGURE) {
   avertirEnAttente("le projet Supabase « dev » n'est pas configuré");
@@ -167,9 +174,27 @@ describe.skipIf(!PRET)("Shorts du club (RLS, 0020)", () => {
       expect((await compte.client.rpc("shorts_du_club", { p_club: club })).data ?? []).toHaveLength(0);
       expect((await compte.client.from("shorts").select("id")).data ?? []).toHaveLength(0);
     }
-    for (const compte of [entr, joueur, resp2]) {
+    // Avant la 0021, ni le staff, ni les joueurs, ni un autre club ne lisent la vidéo.
+    for (const compte of AVEC_0021 ? [] : [entr, joueur, resp2]) {
       const adresse = await compte.client.storage.from(COMPARTIMENT).createSignedUrl(chemin, 60);
       expect(adresse.data?.signedUrl ?? null).toBeNull();
+    }
+    // Avec ou sans la 0021 : le fichier d'un Short pas en ligne reste au responsable.
+    for (const compte of [entr, joueur, resp2]) {
+      const adresse = await compte.client.storage
+        .from(COMPARTIMENT)
+        .createSignedUrl(cheminInacheve, 60);
+      expect(adresse.data?.signedUrl ?? null).toBeNull();
+    }
+    if (AVEC_0021) {
+      for (const compte of [entr, joueur]) {
+        const { data } = await compte.client.rpc("shorts_de_mon_club", { p_club: club });
+        const ids = ((data ?? []) as { id: string }[]).map((ligne) => ligne.id);
+        expect(ids).not.toContain(inacheve);
+      }
+      expect(
+        (await joueur.client.rpc("aimer_short", { p_short: inacheve, p_aime: true })).error
+      ).not.toBeNull();
     }
     // Les deux fichiers sont toujours là, et le Short inachevé toujours hors ligne.
     for (const nom of [chemin, cheminInacheve]) {
@@ -219,9 +244,11 @@ describe.skipIf(!PRET)("Shorts du club (RLS, 0020)", () => {
       (await fan2.client.from("shorts_jaime").insert({ short_id: enLigne, user_id: fan2.identifiant, club_id: club })).error
     ).not.toBeNull();
     expect((await fan.client.from("shorts_jaime").delete().eq("short_id", enLigne)).error).not.toBeNull();
-    // Un Short pas encore en ligne ne s'aime pas ; un compte qui n'est pas supporter non plus.
+    // Un Short pas encore en ligne ne s'aime pas ; avant la 0021, un joueur non plus.
     expect((await fan.client.rpc("aimer_short", { p_short: inacheve, p_aime: true })).error).not.toBeNull();
-    expect((await joueur.client.rpc("aimer_short", { p_short: enLigne, p_aime: true })).error).not.toBeNull();
+    if (!AVEC_0021) {
+      expect((await joueur.client.rpc("aimer_short", { p_short: enLigne, p_aime: true })).error).not.toBeNull();
+    }
     expect((await joueur.client.rpc("supporter_shorts", { p_club: club })).data ?? []).toHaveLength(0);
   });
 

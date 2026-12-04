@@ -16,19 +16,15 @@ import {
 } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule";
 import { MessageErreur } from "@/components/MessagesEtat";
-import { FilShorts } from "@/components/shorts/FilShorts";
 import { CarteMatch } from "@/components/supporter/CarteMatch";
 import { RejoindreSupporter, SupporterPasAJour } from "@/components/supporter/Garde";
 import { TableauClassement } from "@/components/TableauClassement";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterDate } from "@/lib/affichage";
-import { lireShortsSupporter } from "@/lib/shorts/depot";
-import { shortDemande } from "@/lib/shorts/regles";
-import type { ShortSupporter } from "@/lib/shorts/types";
 import { suivreClubAction } from "@/lib/supporter/actions";
 import {
   actusDuClub,
@@ -60,8 +56,11 @@ const ICONES = {
 
 type Parametres = { onglet?: string; equipe?: string; fil?: string; short?: string };
 
-/** Les parties de l'onglet Actus : Club et Football (D88), Shorts (D89). */
-const FILS = ["club", "football", "shorts"] as const;
+/**
+ * Les parties de l'onglet Actus : Club et Football (D88). Les Shorts (D89) ont
+ * quitté Actus pour leur propre page, ouverte par l'icône en haut à droite (D92).
+ */
+const FILS = ["club", "football"] as const;
 type Fil = (typeof FILS)[number];
 
 function aujourdhuiAParis(): string {
@@ -83,12 +82,13 @@ export default async function PageEspaceSupporter({
   const clubId = lireIdentifiantClub((await params).club);
   if (clubId === null) notFound();
   const parametres = await searchParams;
-  // Un lien partagé vers un Short (D89) garde son Short à travers la connexion.
-  const shortDuLien = lireIdentifiantClub(parametres.short ?? null);
-  const suite =
-    shortDuLien === null
-      ? `/supporter/${clubId}`
-      : `/supporter/${clubId}?onglet=actus&fil=shorts&short=${shortDuLien}`;
+  // Un ancien lien vers les Shorts (D89) mène à la page Shorts (D92), onglet
+  // de tous les clubs publiés : le club de ce lien l'est forcément.
+  if (parametres.fil === "shorts") {
+    const shortDuLien = lireIdentifiantClub(parametres.short ?? null);
+    redirect(shortDuLien === null ? "/shorts?fil=tous" : `/shorts?fil=tous&short=${shortDuLien}`);
+  }
+  const suite = `/supporter/${clubId}`;
   const { suivi } = await exigerCompteSupporter(suite);
   if (suivi === "pas-a-jour") return <SupporterPasAJour />;
   if (suivi === "non") return <RejoindreSupporter suite={suite} />;
@@ -102,12 +102,8 @@ export default async function PageEspaceSupporter({
     : "club";
 
   let espace: EspaceSupporter | null | "pas-a-jour";
-  let shorts: ShortSupporter[] | "pas-a-jour" = [];
   try {
     espace = await lireEspaceSupporter(clubId);
-    if (espace !== null && espace !== "pas-a-jour" && onglet === "actus" && fil === "shorts") {
-      shorts = await lireShortsSupporter(clubId);
-    }
   } catch (souci) {
     return (
       <CadreEcran>
@@ -161,8 +157,6 @@ export default async function PageEspaceSupporter({
           aujourdhui={aujourdhui}
           base={base}
           fil={fil}
-          shorts={shorts}
-          demande={parametres.short}
         />
       ) : null}
       {onglet === "resultats" ? (
@@ -245,29 +239,24 @@ const ICONES_ACTU: Record<ActuClub["genre"], Icone> = {
 const LIBELLES_FILS: Record<Fil, string> = {
   club: T.filClub,
   football: T.filFootball,
-  shorts: T.filShorts,
 };
 
 /**
- * L'onglet Actus, en trois parties :
+ * L'onglet Actus, en deux parties :
  *   · Actu club (D88) : tirée toute seule des matchs et du classement, personne ne l'écrit ;
- *   · Actu football (D88) : des liens vers les sites officiels, sans rien recopier ;
- *   · Shorts (D89) : les vidéos du club, avec J'aime et Partager seulement.
+ *   · Actu football (D88) : des liens vers les sites officiels, sans rien recopier.
+ * Les Shorts ont leur page (D92), par l'icône en haut à droite.
  */
 function Actus({
   espace,
   aujourdhui,
   base,
   fil,
-  shorts,
-  demande,
 }: {
   espace: EspaceSupporter;
   aujourdhui: string;
   base: string;
   fil: Fil;
-  shorts: ShortSupporter[] | "pas-a-jour";
-  demande: string | undefined;
 }) {
   return (
     <>
@@ -290,14 +279,6 @@ function Actus({
       </nav>
       {fil === "club" ? <ActuDuClub espace={espace} aujourdhui={aujourdhui} /> : null}
       {fil === "football" ? <ActuFootball espace={espace} /> : null}
-      {fil === "shorts" ? (
-        <Shorts
-          espace={espace}
-          shorts={shorts}
-          demande={demande}
-          retour={`${base}?onglet=actus`}
-        />
-      ) : null}
     </>
   );
 }
@@ -334,35 +315,6 @@ function ActuDuClub({ espace, aujourdhui }: { espace: EspaceSupporter; aujourdhu
         })}
       </ul>
     </>
-  );
-}
-
-function Shorts({
-  espace,
-  shorts,
-  demande,
-  retour,
-}: {
-  espace: EspaceSupporter;
-  shorts: ShortSupporter[] | "pas-a-jour";
-  demande: string | undefined;
-  retour: string;
-}) {
-  if (shorts === "pas-a-jour" || shorts.length === 0) {
-    return (
-      <p className="panneau text-sm text-secondaire" data-test="aucun-short">
-        {T.aucunShort}
-      </p>
-    );
-  }
-  return (
-    <FilShorts
-      shorts={shorts}
-      clubId={espace.club.id}
-      clubNom={espace.club.nom}
-      demande={shortDemande(shorts, demande)}
-      retour={retour}
-    />
   );
 }
 

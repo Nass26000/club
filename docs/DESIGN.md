@@ -28,7 +28,13 @@ Jetons Tailwind (`tailwind.config`) : `fond`, `carte`, `accent`, `texte`, `secon
 - Aucun logo de ligue, de compétition ou de club tiers, y compris sur la carte partageable.
 - Pas de test validé → « non évalué » en gris. Marge d'erreur > progrès → « incertain » en orange.
 - Mesure affichée : `4,21 s ± 0,05 s` (virgule décimale française, unité, marge).
-- Navigation (D64, D77, D81, puis **D90**) : en haut, le logo seul ; **le cercle XI**, en
+- **Shorts (D92)** : en haut à droite de tous les écrans (à la place de l'ancien ☰), un
+  rond de verre au bord vert avec un clap blanc et plein (vert plein sur la page
+  Shorts). Sur la page : deux pilules transparentes arrondies « Club » et « Shorts »
+  (choisie : blanche, texte noir, liseré vert) ; le « + » du responsable en bas au
+  centre, rectangle blanc arrondi, « + » noir, deux ombres décalées verte et blanche ;
+  panneau du bas en verre au bord vert.
+- Navigation (D64, D77, D81, puis **D90**) : en haut, le logo (et l'icône des Shorts, D92) ; **le cercle XI**, en
   bas au centre, est le **seul menu** (le ☰ a disparu). Un toucher ouvre un disque de verre
   qui porte **toutes** les entrées du rôle actif (D74), plus « Déconnexion » :
   sans club 4 tuiles, joueur 7, supporter 8, entraîneur 10, responsable 12. Sur un

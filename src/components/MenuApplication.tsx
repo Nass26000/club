@@ -36,6 +36,8 @@ type Proprietes = {
   email: string | null;
   /** Où mène la déconnexion : la porte des supporters ou celle du club (D87). */
   deconnexionVers?: string;
+  /** L'icône des Shorts en haut à droite (D92). */
+  avecShorts?: boolean;
 };
 
 const ICONES: Record<string, Icone> = {
@@ -65,10 +67,11 @@ const ICONES: Record<string, Icone> = {
 const HAUTEUR_MAXIMALE_BARRE = 120;
 
 /**
- * La barre du haut (le logo seul) et le cercle XI, seul menu de l'application
- * (D90). Le ☰ a disparu : tout ce qu'il contenait est dans le cercle.
+ * La barre du haut (le logo, et à droite l'icône des Shorts, D92) et le cercle
+ * XI, seul menu de l'application (D90). Le ☰ a disparu : tout ce qu'il
+ * contenait est dans le cercle ; sa place est prise par les Shorts.
  */
-export function MenuApplication(proprietes: Proprietes) {
+export function MenuApplication({ avecShorts = false, ...proprietes }: Proprietes) {
   const chemin = usePathname();
   const onglet = useSearchParams().get("onglet");
   const ecran = onglet === null ? chemin : `${chemin}?onglet=${onglet}`;
@@ -90,6 +93,17 @@ export function MenuApplication(proprietes: Proprietes) {
           >
             <LogoClubXI />
           </Link>
+          {avecShorts ? (
+            <Link
+              href="/shorts"
+              className="icone-shorts absolute top-1/2 right-3 -translate-y-1/2"
+              aria-label={textes.menu.iconeShorts}
+              aria-current={chemin === "/shorts" ? "page" : undefined}
+              data-test="icone-shorts"
+            >
+              <Shorts className="size-5" weight="fill" aria-hidden="true" />
+            </Link>
+          ) : null}
         </div>
       </header>
       {/* `key` : changer d'écran referme le menu. */}

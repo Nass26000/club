@@ -143,6 +143,21 @@ export async function colonneExiste(table: string, colonne: string): Promise<boo
   );
 }
 
+/**
+ * Cette FONCTION existe-t-elle ? Pour une migration qui n'ajoute que des
+ * fonctions. Un client sans session reçoit un refus (42501) si elle existe,
+ * et « introuvable dans le cache » (PGRST202) sinon.
+ */
+export async function fonctionExiste(
+  nom: string,
+  parametres: Record<string, unknown> = {}
+): Promise<boolean> {
+  if (!CONFIGURE) return false;
+  const { error } = await clientNeuf().rpc(nom, parametres);
+  if (error === null) return true;
+  return !(error.code === "PGRST202" || /schema cache|does not exist/iu.test(error.message));
+}
+
 export function avertirEnAttente(raison: string): void {
   console.warn(`\n  Tests de permissions ignorés : ${raison}\n`);
 }

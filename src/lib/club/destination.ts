@@ -20,3 +20,15 @@ export function destinationSure(suite: string | undefined | null): string {
   if (/^\/[^/]*:/u.test(suite)) return DESTINATION_PAR_DEFAUT;
   return suite;
 }
+
+/**
+ * Après la connexion ou l'inscription d'un supporter : l'écran demandé s'il
+ * est dans l'espace supporter ou sur la page Shorts (un Short partagé, D92),
+ * sinon `defaut`.
+ */
+export function destinationDuSupporter(suite: string | undefined | null, defaut: string): string {
+  const sure = destinationSure(suite);
+  const permise =
+    sure.startsWith("/supporter/") || sure === "/shorts" || sure.startsWith("/shorts?");
+  return permise ? sure : defaut;
+}

@@ -52,8 +52,9 @@ function lireDuree(fichier: File): Promise<number | null> {
  *   2. la vidéo part du téléphone directement vers le stockage du club (trop
  *      lourde pour passer par le serveur de l'application) ;
  *   3. la base vérifie le fichier et met le Short en ligne.
+ * Il vit dans le panneau du « + » de la page Shorts (D92).
  */
-export function EnvoiShort() {
+export function EnvoiShort({ surPublie }: { surPublie?: () => void } = {}) {
   const routeur = useRouter();
   const [fichier, setFichier] = useState<File | null>(null);
   const [duree, setDuree] = useState<number | null>(null);
@@ -122,6 +123,7 @@ export function EnvoiShort() {
     setDuree(null);
     setAccord(false);
     routeur.refresh();
+    surPublie?.();
   }
 
   const refus =
@@ -138,7 +140,8 @@ export function EnvoiShort() {
     <form onSubmit={envoyer} className="mt-3 space-y-3" data-test="envoi-short">
       <p className="text-xs text-secondaire">{T.regles}</p>
       <p className="text-xs text-secondaire">{T.regleLieu}</p>
-      <label className="bouton-secondaire w-full cursor-pointer">
+      {/* Sur iPhone, ce bouton propose la photothèque ou les fichiers ; sur ordinateur, l'explorateur. */}
+      <label className="bouton-secondaire w-full cursor-pointer" data-test="importer-short">
         <Upload className="size-4" aria-hidden="true" />
         {fichier === null ? T.choisirFichier : fichier.name}
         <input

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { tableExiste } from "../rls/aide";
+import { fonctionExiste, tableExiste } from "../rls/aide";
 import { compteJetable, CONFIGURE, creerClub, sInscrire } from "./aide";
 
 /**
@@ -9,10 +9,12 @@ import { compteJetable, CONFIGURE, creerClub, sInscrire } from "./aide";
  *   · le responsable publie le club (personne n'écrit d'actu : D88) ;
  *   · un supporter s'inscrit (case 15 ans), choisit le club, ouvre Actus
  *     (Actu club, Actu football), puis supprime son compte.
+ * D92 — les Shorts : l'icône en haut à droite, la page à deux onglets (Club,
+ * Shorts), le « + » du responsable, « Importer depuis l'appareil ».
  */
 
 let migration18: boolean | null = null;
-let migration20: boolean | null = null;
+let migration21: boolean | null = null;
 
 /** Une vraie petite vidéo WebM (1,5 s), filmée par le navigateur d'une toile qui change de couleur. */
 async function petiteVideo(page: Page): Promise<Buffer> {
@@ -46,7 +48,7 @@ test.describe("espace supporter (D86, D87)", () => {
 
   test.beforeEach(async () => {
     migration18 ??= await tableExiste("supporters");
-    migration20 ??= await tableExiste("shorts");
+    migration21 ??= await fonctionExiste("shorts_de_tous");
   });
 
   test("sans compte, l'espace supporter demande de se connecter", async ({ page }) => {
@@ -71,6 +73,9 @@ test.describe("espace supporter (D86, D87)", () => {
 
     // Le responsable : club, numéro d'affiliation, publication.
     await sInscrire(page, "resp-fans");
+    // Sans club, aucun Short à voir : pas d'icône en haut à droite (D92).
+    await expect(page.getByTestId("barre-application")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("icone-shorts")).toHaveCount(0);
     await creerClub(page, nomClub);
     await page.getByTestId("champ-affiliation").fill("123456");
     await page.getByTestId("enregistrer-fiche").click();
@@ -78,20 +83,54 @@ test.describe("espace supporter (D86, D87)", () => {
     await page.getByTestId("basculer-supporter").click();
     await expect(page.getByTestId("supporter-confirme")).toBeVisible();
 
-    // Les Shorts (D89) : le responsable envoie une petite vidéo, case « accord » cochée.
-    if (migration20 === true) {
-      await page.goto("/club/shorts");
+    // Les Shorts (D92) : l'icône en haut à droite mène à la page Shorts ; le
+    // « + » du responsable ouvre « Importer depuis l'appareil ».
+    if (migration21 === true) {
+      await page.goto("/accueil");
+      const icone = page.getByTestId("icone-shorts");
+      await expect(icone).toBeVisible({ timeout: 20_000 });
+      const boite = await icone.boundingBox();
+      const barre = await page.getByTestId("barre-application").boundingBox();
+      expect(boite).not.toBeNull();
+      expect(barre).not.toBeNull();
+      if (boite !== null && barre !== null) {
+        // En haut à droite : collée au bord droit de la barre, dans sa hauteur.
+        expect(barre.x + barre.width - (boite.x + boite.width)).toBeLessThan(20);
+        expect(boite.y).toBeGreaterThanOrEqual(barre.y - 1);
+        expect(boite.y + boite.height).toBeLessThanOrEqual(barre.y + barre.height + 1);
+      }
+      await icone.click();
+      await expect(page).toHaveURL(/\/shorts$/u, { timeout: 30_000 });
+      await expect(page.getByTestId("onglet-shorts-club")).toHaveAttribute("aria-current", "page");
+      await expect(page.getByTestId("aucun-short")).toBeVisible();
+      await page.getByTestId("bouton-plus-short").click();
+      await expect(page.getByTestId("panneau-publier")).toBeVisible();
+      await expect(page.getByTestId("importer-short")).toContainText("Importer depuis l'appareil");
+      // Échap referme le panneau ; le « + » le rouvre.
+      await page.keyboard.press("Escape");
+      await expect(page.getByTestId("panneau-publier")).toHaveCount(0);
+      await expect(page.getByTestId("bouton-plus-short")).toBeFocused();
+      await page.getByTestId("bouton-plus-short").click();
       await page.getByTestId("fichier-short").setInputFiles({
         name: "essai.webm",
         mimeType: "video/webm",
         buffer: await petiteVideo(page),
       });
       await expect(page.getByTestId("duree-short")).toBeVisible({ timeout: 20_000 });
+      // La case d'accord des personnes filmées reste obligatoire.
       await expect(page.getByTestId("publier-short")).toBeDisabled();
       await page.getByTestId("case-accord-image").check();
       await page.getByTestId("publier-short").click();
-      await expect(page.getByTestId("short-publie")).toBeVisible({ timeout: 30_000 });
-      await expect(page.getByTestId("short-du-club")).toHaveCount(1);
+      await expect(page.getByTestId("panneau-publier")).toHaveCount(0, { timeout: 30_000 });
+      await expect(page.getByTestId("short")).toHaveCount(1, { timeout: 20_000 });
+      await expect(page.getByTestId("club-du-short")).toHaveText(nomClub);
+      // Onglet « Shorts » : tous les clubs publiés, dont le nôtre.
+      await page.getByTestId("onglet-shorts-tous").click();
+      await expect(page).toHaveURL(/\/shorts\?fil=tous$/u, { timeout: 20_000 });
+      await expect(page.getByTestId("onglet-shorts-tous")).toHaveAttribute("aria-current", "page");
+      await expect(page.getByTestId("club-du-short").filter({ hasText: nomClub })).toHaveCount(1, {
+        timeout: 20_000,
+      });
     }
 
     // Le supporter, dans un autre navigateur.
@@ -139,11 +178,21 @@ test.describe("espace supporter (D86, D87)", () => {
     const lien = fan.getByTestId("lien-officiel").first();
     await expect(lien).toHaveAttribute("href", "https://www.fff.fr/");
     await expect(lien).toHaveAttribute("target", "_blank");
-    // Shorts (D89) : en plein écran façon TikTok, avec J'aime et Partager seulement.
-    if (migration20 === true) {
-      await fan.getByTestId("fil-shorts").click();
+    // Les Shorts ont quitté Actus (D92) ; un ancien lien mène à la page Shorts.
+    await expect(fan.getByTestId("fil-shorts")).toHaveCount(0);
+    await fan.goto(`/supporter/${crypto.randomUUID()}?onglet=actus&fil=shorts`);
+    await expect(fan).toHaveURL(/\/shorts\?fil=tous$/u, { timeout: 30_000 });
+    // Shorts (D89, D92) : en plein écran façon TikTok, avec J'aime et Partager seulement.
+    if (migration21 === true) {
+      await fan.goto("/supporter?onglet=actus");
+      await expect(fan.getByTestId("fils-actus")).toBeVisible({ timeout: 20_000 });
+      await fan.getByTestId("icone-shorts").click();
+      await expect(fan).toHaveURL(/\/shorts$/u, { timeout: 30_000 });
+      // Onglet « Club » : le club qu'il suit. Pas de « + » : il ne publie pas.
       const short = fan.getByTestId("short");
       await expect(short).toHaveCount(1, { timeout: 20_000 });
+      await expect(fan.getByTestId("club-du-short")).toHaveText(nomClub);
+      await expect(fan.getByTestId("bouton-plus-short")).toHaveCount(0);
       await expect(fan.getByTestId("plein-ecran-shorts")).toBeVisible();
       // Une vidéo occupe tout l'écran (sur ordinateur, tout le faux téléphone).
       const hauteur = (await short.boundingBox())?.height ?? 0;
@@ -176,7 +225,7 @@ test.describe("espace supporter (D86, D87)", () => {
         await fan.reload();
         await expect(fan.getByTestId("nombre-jaime")).toHaveText("1 j'aime", { timeout: 2_000 });
       }).toPass({ timeout: 20_000 });
-      // La flèche du haut ramène à Actus.
+      // La flèche du haut ramène à l'écran d'avant : Actus.
       await fan.getByTestId("fermer-shorts").click();
       await expect(fan.getByTestId("plein-ecran-shorts")).toHaveCount(0, { timeout: 20_000 });
       await expect(fan.getByTestId("fils-actus")).toBeVisible();
@@ -195,7 +244,7 @@ test.describe("espace supporter (D86, D87)", () => {
 
     // Le responsable retire son Short, puis le club. Le « j'aime » est parti
     // avec le compte supprimé du supporter.
-    if (migration20 === true) {
+    if (migration21 === true) {
       await page.goto("/club/shorts");
       await expect(page.getByTestId("jaime-du-club")).toHaveText("0 j'aime");
       await page.getByTestId("retirer-short").click();

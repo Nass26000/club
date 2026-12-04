@@ -2,23 +2,30 @@
 
 import { ArrowLeft, Heart, Play, Share2, VolumeX } from "@/components/Pictos";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { PublierShort } from "@/components/shorts/PublierShort";
 import { aimerShortAction } from "@/lib/shorts/actions";
-import { lienDuShort } from "@/lib/shorts/regles";
-import type { ShortSupporter } from "@/lib/shorts/types";
+import { FILS_SHORTS, lienDuShort, type OngletShorts } from "@/lib/shorts/regles";
+import type { ShortVisible } from "@/lib/shorts/types";
 import { textes } from "@/textes/fr";
 
 const T = textes.supporter;
+const P = textes.pageShorts;
+const LIBELLES: Record<OngletShorts, string> = { club: P.filClub, tous: P.filTous };
 
 /** Une ombre pour que les boutons restent lisibles sur une vidéo claire. */
 const OMBRE = "drop-shadow-[0_1px_3px_rgb(5_10_9/0.9)]"; // le fond de la charte
 
 /**
- * Les Shorts du club dans l'espace supporter (D89), façon TikTok : en plein
- * écran sur fond noir, une vidéo par écran, on glisse vers le haut pour la
- * suivante. La vidéo visible se lance seule, en boucle ; les autres se mettent
- * en pause.
+ * La page Shorts (D89, D92), façon TikTok : en plein écran sur fond noir, une
+ * vidéo par écran, on glisse vers le haut pour la suivante. La vidéo visible
+ * se lance seule, en boucle ; les autres se mettent en pause.
+ *
+ * En haut, deux pilules : « Club » (les Shorts de mon club) et « Shorts »
+ * (ceux de tous les clubs publiés). En bas au centre, le « + » du responsable
+ * pour publier (D92).
  *
  * Le son, comme TikTok (choix de Nassim) : on lance avec le son ; si le
  * téléphone le refuse (il exige qu'on touche l'écran), la vidéo part sans son
@@ -26,27 +33,32 @@ const OMBRE = "drop-shadow-[0_1px_3px_rgb(5_10_9/0.9)]"; // le fond de la charte
  * ensuite, toucher la met en pause ou la relance.
  *
  * Sur chaque vidéo, DEUX boutons seulement (demande de Nassim) : J'aime et
- * Partager. La flèche du haut sort du plein écran, ce n'est pas un bouton de
- * la vidéo. On ne voit jamais qui a aimé.
+ * Partager. La flèche du haut ramène à l'écran d'avant, ce n'est pas un bouton
+ * de la vidéo. On ne voit jamais qui a aimé.
  *
  * Sur ordinateur, le plein écran reste dans le faux téléphone (D64) : le cadre
  * porte un `transform`, et un élément `fixed` se place par rapport à lui.
  */
 export function FilShorts({
   shorts,
-  clubId,
-  clubNom,
+  fil,
   demande,
   retour,
+  peutPublier,
+  vide,
 }: {
-  shorts: readonly ShortSupporter[];
-  clubId: string;
-  clubNom: string;
+  shorts: readonly ShortVisible[];
+  fil: OngletShorts;
   /** Le Short d'un lien partagé : on le montre d'abord. */
   demande: string | null;
-  /** Où ramène la flèche du haut : l'onglet Actus. */
+  /** Où ramène la flèche du haut si l'on est arrivé directement (lien partagé). */
   retour: string;
+  /** Le responsable : le « + » pour publier. */
+  peutPublier: boolean;
+  /** Ce qu'on montre s'il n'y a aucun Short. */
+  vide: ReactNode;
 }) {
+  const routeur = useRouter();
   const defilement = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState<string | null>(demande ?? shorts[0]?.id ?? null);
   // `true` tant que le téléphone accepte le son ; il passe à `false` au premier refus.
@@ -77,45 +89,84 @@ export function FilShorts({
     return () => observateur.disconnect();
   }, [shorts]);
 
+  // Revenir à l'écran d'avant ; arrivé par un lien partagé, il n'y en a pas.
+  function revenir() {
+    if (window.history.length > 1) routeur.back();
+    else routeur.push(retour);
+  }
+
   return (
     <div className="fixed inset-0 z-40 bg-fond" data-test="plein-ecran-shorts">
       <div
-        className="absolute inset-x-0 top-0 z-10 flex items-center gap-2 bg-gradient-to-b from-fond/70 to-transparent px-3 pb-6 text-texte"
+        className="absolute inset-x-0 top-0 z-10 grid grid-cols-[2.75rem_1fr_2.75rem] items-center gap-2 bg-gradient-to-b from-fond/70 to-transparent px-3 pb-6 text-texte"
         style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
       >
-        <Link
-          href={retour}
-          aria-label={T.retourActus}
-          className={`flex size-10 items-center justify-center rounded-full bg-fond/50 ${OMBRE}`}
+        <button
+          type="button"
+          onClick={revenir}
+          aria-label={P.retour}
+          className={`flex size-11 items-center justify-center rounded-full bg-fond/50 ${OMBRE}`}
           data-test="fermer-shorts"
         >
           <ArrowLeft className="size-6" aria-hidden="true" />
-        </Link>
-        <p className={`truncate text-sm font-semibold ${OMBRE}`}>
-          {clubNom} · {T.filShorts}
-        </p>
+        </button>
+        <nav
+          className="flex items-center justify-center gap-2"
+          aria-label={P.onglets}
+          data-test="onglets-shorts"
+        >
+          {FILS_SHORTS.map((cle) => (
+            <Link
+              key={cle}
+              href={`/shorts?fil=${cle}`}
+              replace
+              className="pilule-shorts"
+              aria-current={cle === fil ? "page" : undefined}
+              data-test={`onglet-shorts-${cle}`}
+            >
+              {LIBELLES[cle]}
+            </Link>
+          ))}
+        </nav>
       </div>
-      <div
-        ref={defilement}
-        className="h-full snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none]"
-        role="region"
-        aria-label={T.filShorts}
-        data-test="fil-shorts"
-      >
-        {shorts.map((short, index) => (
-          <UnShort
-            key={short.id}
-            short={short}
-            numero={index + 1}
-            clubId={clubId}
-            clubNom={clubNom}
-            visible={short.id === visible}
-            sonVoulu={sonVoulu}
-            surSonRefuse={sonRefuse}
-            surSonMis={sonMis}
-          />
-        ))}
-      </div>
+      {shorts.length === 0 ? (
+        <div
+          className="flex h-full flex-col items-center justify-center gap-4 px-8 text-center text-sm text-secondaire"
+          data-test="aucun-short"
+        >
+          {vide}
+        </div>
+      ) : (
+        <div
+          ref={defilement}
+          className="h-full snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none]"
+          role="region"
+          aria-label={LIBELLES[fil]}
+          data-test="fil-shorts"
+        >
+          {shorts.map((short, index) => (
+            <UnShort
+              key={short.id}
+              short={short}
+              numero={index + 1}
+              fil={fil}
+              visible={short.id === visible}
+              sonVoulu={sonVoulu}
+              surSonRefuse={sonRefuse}
+              surSonMis={sonMis}
+            />
+          ))}
+        </div>
+      )}
+      {peutPublier ? (
+        // Pas de `translate` ici : il enfermerait le panneau `fixed` du « + ».
+        <div
+          className="pointer-events-none absolute inset-x-0 z-10 flex justify-center [&>*]:pointer-events-auto"
+          style={{ bottom: "max(1.25rem, calc(env(safe-area-inset-bottom) + 0.5rem))" }}
+        >
+          <PublierShort fil={fil} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -123,17 +174,15 @@ export function FilShorts({
 function UnShort({
   short,
   numero,
-  clubId,
-  clubNom,
+  fil,
   visible,
   sonVoulu,
   surSonRefuse,
   surSonMis,
 }: {
-  short: ShortSupporter;
+  short: ShortVisible;
   numero: number;
-  clubId: string;
-  clubNom: string;
+  fil: OngletShorts;
   visible: boolean;
   sonVoulu: boolean;
   surSonRefuse: () => void;
@@ -215,11 +264,11 @@ function UnShort({
   }
 
   async function partager() {
-    const lien = lienDuShort(window.location.origin, clubId, short.id);
+    const lien = lienDuShort(window.location.origin, fil, short.id);
     if (lien === null) return;
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: T.partageTexte(clubNom), url: lien });
+        await navigator.share({ title: T.partageTexte(short.clubNom), url: lien });
       } catch {
         // Partage annulé par la personne : on ne fait rien de plus.
       }
@@ -251,7 +300,7 @@ function UnShort({
           playsInline
           loop
           preload="metadata"
-          aria-label={T.shortVideo(numero)}
+          aria-label={P.shortVideo(numero, short.clubNom)}
           onClick={toucherVideo}
           // Au clavier aussi : Espace ou Entrée met le son, puis pause et lecture.
           tabIndex={0}
@@ -288,9 +337,16 @@ function UnShort({
           {T.toucherPourLeSon}
         </p>
       ) : null}
+      <p
+        className={`pointer-events-none absolute left-3 max-w-[60%] truncate text-sm font-semibold text-texte ${OMBRE}`}
+        style={{ bottom: "max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem))" }}
+        data-test="club-du-short"
+      >
+        {short.clubNom}
+      </p>
       <div
         className="absolute right-3 flex flex-col items-center gap-5"
-        style={{ bottom: "max(2.5rem, calc(env(safe-area-inset-bottom) + 1.5rem))" }}
+        style={{ bottom: "max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem))" }}
       >
         <button
           type="button"

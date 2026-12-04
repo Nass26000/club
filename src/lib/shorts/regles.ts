@@ -58,16 +58,39 @@ export function verifierVideo(video: {
   return null;
 }
 
+/** Les deux onglets de la page Shorts (D92) : mon club, ou tous les clubs publiés. */
+export const FILS_SHORTS = ["club", "tous"] as const;
+export type OngletShorts = (typeof FILS_SHORTS)[number];
+
+/** L'onglet demandé dans l'adresse ; « Club » par défaut. */
+export function filDemande(brut: string | undefined): OngletShorts {
+  return brut === "tous" ? "tous" : "club";
+}
+
 /**
  * Le lien que partage le bouton « Partager » : il ramène dans l'application,
- * sur ce Short (D89). Rien d'autre n'y figure (ni nom, ni compte). `null` si un
- * identifiant n'a pas la bonne forme.
+ * sur ce Short, dans le même onglet (D89, D92). Rien d'autre n'y figure (ni
+ * nom, ni compte). `null` si l'identifiant n'a pas la bonne forme.
  */
-export function lienDuShort(origine: string, clubId: string, shortId: string): string | null {
-  const club = lireIdentifiantClub(clubId);
+export function lienDuShort(origine: string, fil: OngletShorts, shortId: string): string | null {
   const short = lireIdentifiantClub(shortId);
-  if (club === null || short === null) return null;
-  return `${origine}/supporter/${club}?onglet=actus&fil=shorts&short=${short}`;
+  if (short === null) return null;
+  return `${origine}/shorts?fil=${filDemande(fil)}&short=${short}`;
+}
+
+/**
+ * Un lien partagé depuis l'onglet « Club » arrive souvent chez quelqu'un d'un
+ * autre club : s'il ne trouve pas le Short dans SON onglet Club, on le cherche
+ * dans l'onglet de tous les clubs. Rend l'adresse où aller, ou `null`.
+ */
+export function ailleursPourLeLien(
+  fil: OngletShorts,
+  demande: string | undefined,
+  trouve: boolean
+): string | null {
+  const short = lireIdentifiantClub(demande ?? null);
+  if (fil !== "club" || short === null || trouve) return null;
+  return `/shorts?fil=tous&short=${short}`;
 }
 
 /** Le Short à montrer d'abord : celui du lien partagé, s'il est dans la liste. */

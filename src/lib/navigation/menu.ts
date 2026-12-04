@@ -138,6 +138,15 @@ export function modeNavigation(
 }
 
 /**
+ * L'icône des Shorts en haut à droite (D92) : pour qui a un club ou est
+ * supporter. Un compte sans club n'a aucun Short à voir ; si la base n'a pas
+ * pu dire le rôle, on ne montre rien de plus que l'accueil.
+ */
+export function avecIconeShorts(role: ModeNavigation): boolean {
+  return role !== null && role !== "inconnu";
+}
+
+/**
  * `null` : la personne est connectée mais n'appartient à aucun club.
  * `"inconnu"` : la base n'a pas pu le dire (panne, migration manquante). On ne
  * devine pas : proposer « Créer un club » à qui en a déjà un serait faux. Il
