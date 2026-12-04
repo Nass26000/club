@@ -161,6 +161,22 @@ Les saisons, équipes, adhésions, invitations et lignes de journal de ces clubs
 avec eux. Les comptes d'essai (`@clubxi-test.fr`) se suppriment depuis
 **Authentication › Users**, en filtrant sur `clubxi-test.fr`.
 
+**Si un essai s'arrête en route** (un parcours qui échoue), il peut laisser un club
+`ESSAI…` **publié**, avec un Short en ligne que tout le monde voit dans l'onglet Shorts.
+Pour les retirer de la vue sans rien supprimer (joué par Nassim le 5 décembre 2026) :
+
+```sql
+update public.shorts
+   set en_ligne_le = null
+ where en_ligne_le is not null
+   and club_id in (select id from public.clubs where nom like 'ESSAI%');
+
+update public.clubs
+   set supporter_publie_le = null
+ where supporter_publie_le is not null
+   and nom like 'ESSAI%';
+```
+
 ---
 
 ## Si les tests disent « Request rate limit reached »
