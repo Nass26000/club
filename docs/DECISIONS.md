@@ -1623,7 +1623,7 @@ compte qui publie « le petit plus en blanc, remastérisé pour ne pas plagier �
   la personne a elle-même aimé, l'identifiant et le nom du club. Ce sont des vidéos que
   le responsable a choisi de publier pour l'extérieur : un supporter de n'importe où les
   voyait déjà. Rien d'autre du club ne passe ; on ne sait jamais qui a aimé.
-- **Mineurs (choix prudent de Claude, à confirmer par Nassim : question 29)** : l'onglet « Shorts »
+- **Mineurs (confirmé par Nassim le 4 déc. 2026 : « Garder 15 ans », question 29)** : l'onglet « Shorts »
   (les autres clubs) est fermé aux joueurs de moins de 15 ans, comme l'espace supporter
   (D87) et l'onglet Santé (D84). L'âge se lit sur la fiche joueur reliée au compte ; sans
   fiche reliée, fermé. Le staff et les supporters (15 ans et plus) y ont accès. L'onglet

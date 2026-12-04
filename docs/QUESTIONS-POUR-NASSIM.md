@@ -453,3 +453,7 @@ accès.
 
 **La question** : on garde cette limite des 15 ans pour l'onglet Shorts, ou on l'ouvre à
 tous les joueurs ? L'ouvrir ne demande qu'une petite migration (une condition à retirer).
+
+> **Réponse de Nassim, 4 déc. 2026 : garder 15 ans.** L'onglet Shorts (les autres clubs)
+> reste fermé aux joueurs de moins de 15 ans ; l'onglet Club reste ouvert à tous les
+> membres. Rien à changer : la 0021 jouée le 4 déc. applique déjà cette règle (D92).
