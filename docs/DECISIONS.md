@@ -1495,6 +1495,11 @@ j'aime ».
   appui retire le « j'aime ») et **Partager** (le partage du téléphone, sinon le lien
   copié). Le lien ramène dans l'application, sur ce Short ; sans compte, on passe par la
   connexion supporter et on revient sur le Short. Ni titre, ni commentaire, ni vues.
+- **Façon TikTok** (Nassim, 4 déc. : « il faudrait que ça fasse comme TikTok ») : plein
+  écran sur fond noir, une vidéo par écran, on glisse vers le haut, lecture automatique de
+  la vidéo visible. Son « comme TikTok » (son choix) : avec le son si le téléphone
+  l'accepte, sinon muet avec « Touchez pour le son » ; ensuite, toucher = pause et
+  lecture. Toujours deux boutons seulement ; une flèche Retour sort du plein écran.
 - **Base** : migration `0020_shorts_du_club.sql`, non destructive (retour en arrière en
   tête, qui efface les Shorts). Tables `shorts` (lue par le responsable, écrite par
   trois fonctions journalisées) et `shorts_jaime` (aucun accès direct : seul le nombre

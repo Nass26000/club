@@ -106,13 +106,13 @@ function LigneShort({ short }: { short: ShortDuClub }) {
   return (
     <li className="verre flex items-center gap-3 p-3" data-test="short-du-club">
       {short.adresse === null ? (
-        <span className="flex h-24 w-14 shrink-0 items-center justify-center rounded-lg bg-black/40">
+        <span className="flex h-24 w-14 shrink-0 items-center justify-center rounded-lg bg-fond/50">
           <Clapperboard className="size-5 text-secondaire" aria-hidden="true" />
         </span>
       ) : (
         <video
           src={short.adresse}
-          className="h-24 w-14 shrink-0 rounded-lg bg-black object-cover"
+          className="h-24 w-14 shrink-0 rounded-lg bg-fond object-cover"
           preload="metadata"
           muted
           playsInline

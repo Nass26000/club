@@ -134,12 +134,34 @@ test.describe("espace supporter (D86, D87)", () => {
     const lien = fan.getByTestId("lien-officiel").first();
     await expect(lien).toHaveAttribute("href", "https://www.fff.fr/");
     await expect(lien).toHaveAttribute("target", "_blank");
-    // Shorts (D89) : la vidéo, avec J'aime et Partager seulement.
+    // Shorts (D89) : en plein écran façon TikTok, avec J'aime et Partager seulement.
     if (migration20 === true) {
       await fan.getByTestId("fil-shorts").click();
       const short = fan.getByTestId("short");
       await expect(short).toHaveCount(1, { timeout: 20_000 });
+      await expect(fan.getByTestId("plein-ecran-shorts")).toBeVisible();
+      // Une vidéo occupe tout l'écran (sur ordinateur, tout le faux téléphone).
+      const hauteur = (await short.boundingBox())?.height ?? 0;
+      const ecran = (await fan.getByTestId("plein-ecran-shorts").boundingBox())?.height ?? -1;
+      expect(hauteur).toBeGreaterThan(400);
+      expect(Math.abs(hauteur - ecran)).toBeLessThan(2);
       await expect(short.getByRole("button")).toHaveCount(2);
+      // La vidéo visible se lance seule. Si le navigateur refuse le son, elle part
+      // muette avec « Touchez pour le son » ; toucher met le son, puis la pause.
+      const video = short.locator("video");
+      const etat = () =>
+        video.evaluate((v: HTMLVideoElement) => ({ pause: v.paused, muet: v.muted }));
+      await expect.poll(async () => (await etat()).pause, { timeout: 20_000 }).toBe(false);
+      if ((await etat()).muet) {
+        await expect(fan.getByTestId("toucher-pour-le-son")).toBeVisible();
+        await video.click();
+        await expect.poll(async () => (await etat()).muet).toBe(false);
+        await expect(fan.getByTestId("toucher-pour-le-son")).toHaveCount(0);
+      }
+      await video.click();
+      await expect.poll(async () => (await etat()).pause).toBe(true);
+      await video.click();
+      await expect.poll(async () => (await etat()).pause).toBe(false);
       await expect(fan.getByTestId("partager-short")).toBeVisible();
       await expect(fan.getByTestId("nombre-jaime")).toHaveText("0 j'aime");
       await fan.getByTestId("jaime-short").click();
@@ -149,6 +171,10 @@ test.describe("espace supporter (D86, D87)", () => {
         await fan.reload();
         await expect(fan.getByTestId("nombre-jaime")).toHaveText("1 j'aime", { timeout: 2_000 });
       }).toPass({ timeout: 20_000 });
+      // La flèche du haut ramène à Actus.
+      await fan.getByTestId("fermer-shorts").click();
+      await expect(fan.getByTestId("plein-ecran-shorts")).toHaveCount(0, { timeout: 20_000 });
+      await expect(fan.getByTestId("fils-actus")).toBeVisible();
     }
     // Plus de module pour écrire des actus (D88).
     const reponse = await page.goto("/club/actus");

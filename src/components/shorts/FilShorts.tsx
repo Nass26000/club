@@ -1,7 +1,8 @@
 "use client";
 
-import { Heart, Play, Share2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Heart, Play, Share2, VolumeX } from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { aimerShortAction } from "@/lib/shorts/actions";
 import { lienDuShort } from "@/lib/shorts/regles";
@@ -10,40 +11,112 @@ import { textes } from "@/textes/fr";
 
 const T = textes.supporter;
 
+/** Une ombre pour que les boutons restent lisibles sur une vidéo claire. */
+const OMBRE = "drop-shadow-[0_1px_3px_rgb(5_10_9/0.9)]"; // le fond de la charte
+
 /**
- * Les Shorts du club dans l'espace supporter (D89) : une vidéo par écran, et
- * sur chacune DEUX boutons seulement (demande de Nassim) : J'aime et Partager.
- * Toucher la vidéo la lance ou la met en pause. On ne voit jamais qui a aimé.
+ * Les Shorts du club dans l'espace supporter (D89), façon TikTok : en plein
+ * écran sur fond noir, une vidéo par écran, on glisse vers le haut pour la
+ * suivante. La vidéo visible se lance seule, en boucle ; les autres se mettent
+ * en pause.
+ *
+ * Le son, comme TikTok (choix de Nassim) : on lance avec le son ; si le
+ * téléphone le refuse (il exige qu'on touche l'écran), la vidéo part sans son
+ * et « Touchez pour le son » s'affiche. Toucher la vidéo met alors le son ;
+ * ensuite, toucher la met en pause ou la relance.
+ *
+ * Sur chaque vidéo, DEUX boutons seulement (demande de Nassim) : J'aime et
+ * Partager. La flèche du haut sort du plein écran, ce n'est pas un bouton de
+ * la vidéo. On ne voit jamais qui a aimé.
+ *
+ * Sur ordinateur, le plein écran reste dans le faux téléphone (D64) : le cadre
+ * porte un `transform`, et un élément `fixed` se place par rapport à lui.
  */
 export function FilShorts({
   shorts,
   clubId,
   clubNom,
   demande,
+  retour,
 }: {
   shorts: readonly ShortSupporter[];
   clubId: string;
   clubNom: string;
   /** Le Short d'un lien partagé : on le montre d'abord. */
   demande: string | null;
+  /** Où ramène la flèche du haut : l'onglet Actus. */
+  retour: string;
 }) {
+  const defilement = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState<string | null>(demande ?? shorts[0]?.id ?? null);
+  // `true` tant que le téléphone accepte le son ; il passe à `false` au premier refus.
+  const [sonVoulu, setSonVoulu] = useState(true);
+  const sonRefuse = useCallback(() => setSonVoulu(false), []);
+  const sonMis = useCallback(() => setSonVoulu(true), []);
+
   useEffect(() => {
     if (demande === null) return;
-    document.getElementById(`short-${demande}`)?.scrollIntoView({ block: "center" });
+    document.getElementById(`short-${demande}`)?.scrollIntoView({ block: "start" });
   }, [demande]);
 
+  // La vidéo visible aux trois cinquièmes est celle qui joue.
+  useEffect(() => {
+    const racine = defilement.current;
+    if (racine === null) return;
+    const observateur = new IntersectionObserver(
+      (entrees) => {
+        for (const entree of entrees) {
+          if (entree.isIntersecting) {
+            setVisible((entree.target as HTMLElement).dataset.short ?? null);
+          }
+        }
+      },
+      { root: racine, threshold: 0.6 }
+    );
+    racine.querySelectorAll("[data-short]").forEach((element) => observateur.observe(element));
+    return () => observateur.disconnect();
+  }, [shorts]);
+
   return (
-    <ul className="space-y-6" data-test="fil-shorts">
-      {shorts.map((short, index) => (
-        <UnShort
-          key={short.id}
-          short={short}
-          numero={index + 1}
-          clubId={clubId}
-          clubNom={clubNom}
-        />
-      ))}
-    </ul>
+    <div className="fixed inset-0 z-40 bg-fond" data-test="plein-ecran-shorts">
+      <div
+        className="absolute inset-x-0 top-0 z-10 flex items-center gap-2 bg-gradient-to-b from-fond/70 to-transparent px-3 pb-6 text-texte"
+        style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+      >
+        <Link
+          href={retour}
+          aria-label={T.retourActus}
+          className={`flex size-10 items-center justify-center rounded-full bg-fond/50 ${OMBRE}`}
+          data-test="fermer-shorts"
+        >
+          <ArrowLeft className="size-6" aria-hidden="true" />
+        </Link>
+        <p className={`truncate text-sm font-semibold ${OMBRE}`}>
+          {clubNom} · {T.filShorts}
+        </p>
+      </div>
+      <div
+        ref={defilement}
+        className="h-full snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none]"
+        role="region"
+        aria-label={T.filShorts}
+        data-test="fil-shorts"
+      >
+        {shorts.map((short, index) => (
+          <UnShort
+            key={short.id}
+            short={short}
+            numero={index + 1}
+            clubId={clubId}
+            clubNom={clubNom}
+            visible={short.id === visible}
+            sonVoulu={sonVoulu}
+            surSonRefuse={sonRefuse}
+            surSonMis={sonMis}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -52,21 +125,79 @@ function UnShort({
   numero,
   clubId,
   clubNom,
+  visible,
+  sonVoulu,
+  surSonRefuse,
+  surSonMis,
 }: {
   short: ShortSupporter;
   numero: number;
   clubId: string;
   clubNom: string;
+  visible: boolean;
+  sonVoulu: boolean;
+  surSonRefuse: () => void;
+  surSonMis: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [enPause, setEnPause] = useState(true);
+  const [muet, setMuet] = useState(false);
+  // Une vidéo verticale remplit l'écran ; une horizontale est montrée entière.
+  const [verticale, setVerticale] = useState(false);
   const [aime, setAime] = useState(short.moi);
   const [nombre, setNombre] = useState(short.jaime);
   const [copie, setCopie] = useState<"copie" | "impossible" | null>(null);
 
-  function basculerLecture() {
+  // Lancer la vidéo quand elle devient visible, l'arrêter quand on la quitte.
+  useEffect(() => {
     const element = video.current;
     if (element === null) return;
+    if (!visible) {
+      element.pause();
+      return;
+    }
+    // « Réduire les animations » : pas de lecture automatique, on touche pour lancer.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let abandon = false;
+    async function lancer(lecteur: HTMLVideoElement) {
+      lecteur.muted = !sonVoulu;
+      try {
+        await lecteur.play();
+        if (!abandon) setMuet(lecteur.muted);
+      } catch (souci) {
+        // Le téléphone refuse le son tant qu'on n'a pas touché l'écran : on
+        // recommence sans le son. (Une pause pendant le lancement n'est pas un refus.)
+        const refus = souci instanceof DOMException && souci.name === "NotAllowedError";
+        if (abandon || !refus || lecteur.muted) return;
+        lecteur.muted = true;
+        try {
+          await lecteur.play();
+          if (!abandon) {
+            setMuet(true);
+            surSonRefuse();
+          }
+        } catch {
+          // Même sans le son, le téléphone refuse : on attend que la personne touche.
+        }
+      }
+    }
+    void lancer(element);
+    return () => {
+      abandon = true;
+    };
+  }, [visible, sonVoulu, surSonRefuse]);
+
+  function toucherVideo() {
+    const element = video.current;
+    if (element === null) return;
+    if (element.muted) {
+      // Le premier toucher met le son (et le garde pour les vidéos suivantes).
+      element.muted = false;
+      setMuet(false);
+      surSonMis();
+      if (element.paused) void element.play();
+      return;
+    }
     if (element.paused) void element.play();
     else element.pause();
   }
@@ -105,43 +236,72 @@ function UnShort({
   }
 
   return (
-    <li
+    <section
       id={`short-${short.id}`}
-      className="relative mx-auto aspect-[9/16] max-h-[75vh] w-full max-w-sm scroll-mt-24 overflow-hidden rounded-2xl border border-accent/30 bg-black"
+      data-short={short.id}
+      className="relative h-full w-full snap-start snap-always overflow-hidden bg-fond"
       data-test="short"
     >
       {short.adresse === null ? null : (
         <video
           ref={video}
-          src={short.adresse}
-          className="size-full object-contain"
+          // `#t=0.1` : sans cela, Safari (iPhone) montre un rectangle noir avant la lecture.
+          src={`${short.adresse}#t=0.1`}
+          className={`absolute inset-0 size-full ${verticale ? "object-cover" : "object-contain"}`}
           playsInline
           loop
           preload="metadata"
           aria-label={T.shortVideo(numero)}
-          onClick={basculerLecture}
+          onClick={toucherVideo}
+          // Au clavier aussi : Espace ou Entrée met le son, puis pause et lecture.
+          tabIndex={0}
+          onKeyDown={(evenement) => {
+            if (evenement.key === " " || evenement.key === "Enter") {
+              evenement.preventDefault();
+              toucherVideo();
+            }
+          }}
+          onLoadedMetadata={(evenement) => {
+            const lecteur = evenement.currentTarget;
+            setVerticale(lecteur.videoHeight > lecteur.videoWidth);
+          }}
           onPlay={() => setEnPause(false)}
           onPause={() => setEnPause(true)}
         />
       )}
       {enPause ? (
         <Play
-          className="pointer-events-none absolute top-1/2 left-1/2 size-14 -translate-x-1/2 -translate-y-1/2 text-white/80"
+          className={`pointer-events-none absolute top-1/2 left-1/2 size-16 -translate-x-1/2 -translate-y-1/2 fill-texte/30 text-texte/80 ${OMBRE}`}
           aria-hidden="true"
         />
       ) : null}
-      <div className="absolute right-3 bottom-6 flex flex-col items-center gap-5">
+      <span className="sr-only" role="status">
+        {enPause ? T.enPause : ""}
+      </span>
+      {muet && !enPause ? (
+        <p
+          className="pointer-events-none absolute top-20 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-fond/70 px-3 py-1.5 text-xs font-semibold text-texte"
+          data-test="toucher-pour-le-son"
+        >
+          <VolumeX className="size-4" aria-hidden="true" />
+          {T.toucherPourLeSon}
+        </p>
+      ) : null}
+      <div
+        className="absolute right-3 flex flex-col items-center gap-5"
+        style={{ bottom: "max(2.5rem, calc(env(safe-area-inset-bottom) + 1.5rem))" }}
+      >
         <button
           type="button"
           onClick={() => void basculerJaime()}
           aria-pressed={aime}
           aria-label={`${aime ? T.jaimeRetirer : T.jaime} · ${T.nombreJaime(nombre)}`}
-          className="flex flex-col items-center gap-1 text-white"
+          className={`flex flex-col items-center gap-1 text-texte ${OMBRE}`}
           data-test="jaime-short"
         >
-          <span className="flex size-12 items-center justify-center rounded-full bg-black/50">
+          <span className="flex size-12 items-center justify-center rounded-full bg-fond/50">
             <Heart
-              className={aime ? "size-6 fill-accent text-accent" : "size-6"}
+              className={aime ? "size-7 fill-accent text-accent" : "size-7"}
               aria-hidden="true"
             />
           </span>
@@ -153,17 +313,17 @@ function UnShort({
           type="button"
           onClick={() => void partager()}
           aria-label={T.partager}
-          className="flex flex-col items-center gap-1 text-white"
+          className={`flex flex-col items-center gap-1 text-texte ${OMBRE}`}
           data-test="partager-short"
         >
-          <span className="flex size-12 items-center justify-center rounded-full bg-black/50">
-            <Share2 className="size-6" aria-hidden="true" />
+          <span className="flex size-12 items-center justify-center rounded-full bg-fond/50">
+            <Share2 className="size-7" aria-hidden="true" />
           </span>
           <span className="text-xs font-semibold" role="status">
             {copie === "copie" ? T.lienCopie : copie === "impossible" ? T.lienNonCopie : T.partager}
           </span>
         </button>
       </div>
-    </li>
+    </section>
   );
 }

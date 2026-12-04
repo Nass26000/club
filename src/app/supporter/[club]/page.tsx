@@ -290,7 +290,14 @@ function Actus({
       </nav>
       {fil === "club" ? <ActuDuClub espace={espace} aujourdhui={aujourdhui} /> : null}
       {fil === "football" ? <ActuFootball espace={espace} /> : null}
-      {fil === "shorts" ? <Shorts espace={espace} shorts={shorts} demande={demande} /> : null}
+      {fil === "shorts" ? (
+        <Shorts
+          espace={espace}
+          shorts={shorts}
+          demande={demande}
+          retour={`${base}?onglet=actus`}
+        />
+      ) : null}
     </>
   );
 }
@@ -334,10 +341,12 @@ function Shorts({
   espace,
   shorts,
   demande,
+  retour,
 }: {
   espace: EspaceSupporter;
   shorts: ShortSupporter[] | "pas-a-jour";
   demande: string | undefined;
+  retour: string;
 }) {
   if (shorts === "pas-a-jour" || shorts.length === 0) {
     return (
@@ -352,6 +361,7 @@ function Shorts({
       clubId={espace.club.id}
       clubNom={espace.club.nom}
       demande={shortDemande(shorts, demande)}
+      retour={retour}
     />
   );
 }

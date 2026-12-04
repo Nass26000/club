@@ -2458,6 +2458,9 @@ export const textes = {
     partageTexte: (club: string) => `Un Short de ${club} sur CLUB XI`,
     lienCopie: "Lien copié",
     lienNonCopie: "Copie impossible",
+    toucherPourLeSon: "Touchez pour le son",
+    retourActus: "Retour aux actus",
+    enPause: "Vidéo en pause",
     shortsGerer: "Gérer les Shorts du club",
     onglets: {
       accueil: "Accueil",

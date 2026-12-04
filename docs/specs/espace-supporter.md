@@ -78,6 +78,15 @@ Personne n'écrit d'actu : il n'y a plus de module pour ça.
   - **Partager** : le partage du téléphone (sinon le lien est copié), avec un lien qui
     ramène dans l'application, sur ce Short (`?onglet=actus&fil=shorts&short=…`).
 - Ni titre, ni commentaire, ni compteur de vues.
+- **Façon TikTok** (Nassim, 4 déc.) : les Shorts s'ouvrent en plein écran sur fond noir ;
+  on glisse vers le haut pour la vidéo suivante (arrêt net sur chacune). La vidéo visible
+  se lance seule, en boucle ; les autres se mettent en pause. Une vidéo verticale remplit
+  l'écran, une horizontale est montrée entière, centrée.
+  - **Son** : on lance avec le son ; si le téléphone le refuse, la vidéo part muette avec
+    « Touchez pour le son » (un texte, pas un bouton). Toucher la vidéo met le son, puis
+    la met en pause ou la relance.
+  - Une flèche en haut à gauche ramène à Actus : c'est la sortie du plein écran, pas un
+    bouton de la vidéo.
 
 ## Ce qu'on n'y trouve pas, exprès
 

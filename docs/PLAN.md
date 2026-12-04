@@ -175,7 +175,11 @@ en local, droits vérifiés). **La 0020 est jouée** le 4 décembre : sur la bas
 `shorts.test.ts`, `supporter.test.ts` et `supporter-compte.test.ts` 22 sur 22, et le
 parcours `supporter.spec.ts` 2 sur 2 (il envoie une vraie petite vidéo, l'aime, la
 retire). Captures téléphone faites, puis ménage (Short retiré, compte supprimé, club
-d'essai dépublié). Question 28 tranchée le 4 décembre : les visionnages ne sont pas
+d'essai dépublié). **Façon TikTok** (4 décembre, demande de Nassim) : plein écran,
+glisser vers le haut, lecture automatique, son au premier toucher si le téléphone le
+refuse ; essayé avec le vrai Short du FCM (Chrome, lecture stricte). Piège : une vidéo
+d'iPhone en HEVC ne se lit pas dans le Chromium de Playwright (pas de codec) ; l'essai
+passe par le vrai Chrome (`channel: "chrome"`). Question 28 tranchée le 4 décembre : les visionnages ne sont pas
 journalisés (déjà le cas dans la 0020). Plus tard, si
 Nassim le veut : les entraîneurs aussi. Piège : `/supporter?onglet=…` ne garde que
 l'onglet (pas `fil=`) ; le lien partagé, lui, va droit à `/supporter/<club>`.
