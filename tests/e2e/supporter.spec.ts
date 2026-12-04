@@ -178,6 +178,37 @@ test.describe("espace supporter (D86, D87)", () => {
     const lien = fan.getByTestId("lien-officiel").first();
     await expect(lien).toHaveAttribute("href", "https://www.fff.fr/");
     await expect(lien).toHaveAttribute("target", "_blank");
+    // Actu football (D93) : À la une, classements, journées. Chaque partie
+    // montre ses données ou dit « indisponible » (service coupé, pas de clé).
+    for (const partie of ["a-la-une", "classements", "journees"]) {
+      const bloc = fan.getByTestId(partie);
+      await expect(bloc).toBeVisible();
+      await expect(
+        bloc.locator(
+          `[data-test="article-lequipe"], [data-test^="classement-"], [data-test^="journees-"], [data-test="${partie}-indisponible"]`
+        )
+      ).not.toHaveCount(0);
+    }
+    for (const article of await fan.getByTestId("article-lequipe").all()) {
+      await expect(article).toHaveAttribute("href", /^https:\/\/www\.lequipe\.fr\//u);
+      await expect(article).toHaveAttribute("target", "_blank");
+    }
+    // Aucun logo : les seules images de la page sont les photos des articles.
+    for (const image of await fan.locator("main img").all()) {
+      await expect(image).toHaveAttribute("src", /^https:\/\/medias\.lequipe\.fr\//u);
+    }
+    await expect(fan.getByTestId("lien-europa-league")).toHaveAttribute(
+      "href",
+      /^https:\/\/fr\.uefa\.com\//u
+    );
+    if ((await fan.getByTestId("classement-FL1").getByTestId("voir-tout-classement").count()) > 0) {
+      const ligue1 = fan.getByTestId("classement-FL1");
+      const visibles = ligue1.getByTestId("ligne-ligue").filter({ visible: true });
+      await expect(visibles).toHaveCount(3);
+      await ligue1.getByTestId("voir-tout-classement").click();
+      await expect(visibles).toHaveCount(await ligue1.getByTestId("ligne-ligue").count());
+      expect(await visibles.count()).toBeGreaterThan(3);
+    }
     // Les Shorts ont quitté Actus (D92) ; un ancien lien mène à la page Shorts.
     await expect(fan.getByTestId("fil-shorts")).toHaveCount(0);
     await fan.goto(`/supporter/${crypto.randomUUID()}?onglet=actus&fil=shorts`);

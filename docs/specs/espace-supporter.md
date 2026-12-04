@@ -1,4 +1,4 @@
-# Espace supporter (D86, D87, D88, D89)
+# Espace supporter (D86, D87, D88, D89, D92, D93)
 
 Demandes de Nassim du 3 décembre 2026, avec une maquette. Décisions : `docs/DECISIONS.md`,
 D86 (contenu, accord des joueurs), D87 (compte obligatoire, interface à lui, vidéos,
@@ -60,10 +60,24 @@ Personne n'écrit d'actu : il n'y a plus de module pour ça.
     contre X », buteurs nommés seulement s'ils l'ont accepté), les matchs annulés du
     dernier mois, la place de chaque équipe dans sa poule (recopiée de la FFF, avec la
     journée et la date du relevé).
-- **Actu football** : des liens vers les sites officiels, qui s'ouvrent dans un nouvel
-  onglet ; rien n'est recopié, aucun logo. La FFF toujours ; la Ligue et le District
-  quand la fiche du club en nomme un que l'on connaît. Les sites de la FFF refusent la
-  lecture automatique (vérifié le 3 décembre 2026) : on ne la contourne pas.
+- **Actu football** (D93, remplace « des liens seulement » de D88), de haut en bas :
+  1. **À la une** : les 3 derniers articles football du **flux officiel** de L'Équipe
+     (RSS) : photo (affichée depuis leur serveur, jamais copiée ; pas de logo), titre,
+     heure ; un toucher ouvre l'article sur leur site. Le site lui-même refuse la lecture
+     automatique : on ne le lit pas.
+  2. **Classements** (football-data.org) : Ligue 1, Premier League, Liga, Serie A,
+     Bundesliga, Ligue des champions ; les 3 premiers (place, équipe, matchs joués,
+     points), le reste dans « Voir tout le classement ». Europa League : un lien vers le
+     site de l'UEFA (hors de l'offre gratuite du service).
+  3. **Résultats et prochains matchs** : un rectangle par grand championnat, la dernière
+     journée jouée (scores) et la prochaine (jour et heure de Paris), 3 matchs visibles,
+     le reste dans un menu ; « en cours » quand la journée a commencé.
+  4. **Sites officiels** : des liens qui s'ouvrent dans un nouvel onglet ; rien n'est
+     recopié, aucun logo. La FFF toujours ; la Ligue et le District quand la fiche du
+     club en nomme un que l'on connaît. Les sites de la FFF refusent la lecture
+     automatique (vérifié le 3 décembre 2026) : on ne la contourne pas.
+  Aucun logo d'équipe ni de compétition. Une source muette n'efface que sa partie
+  (« momentanément indisponible »).
 
 ## Les Shorts (D89, puis D92)
 
@@ -152,7 +166,11 @@ buts ») sans dire qui.
 6. Personne n'écrit d'actu, pas même le responsable (0019).
 7. Actu club : les prochains matchs, les résultats, les matchs annulés et la place au
    classement apparaissent tout seuls ; un buteur sans accord n'y est pas nommé.
-   Actu football : des liens vers la FFF (et la Ligue, le District connus), rien de recopié.
+   Actu football (D93) : 3 actus de L'Équipe (photo, titre, lien vers leur site), les 6
+   classements (3 premiers et menu), un rectangle par grand championnat (dernière
+   journée, prochaine), le lien Europa League, puis les liens FFF (et Ligue, District
+   connus). Sans clé ou service coupé : « momentanément indisponible », rien d'autre ne
+   casse.
 8. Un joueur adulte accepte : son nom apparaît dans l'effectif et parmi les buteurs ; il
    retire : il disparaît aussitôt.
 9. Un joueur de moins de 15 ans ne peut pas accepter, et n'apparaît jamais.

@@ -21,10 +21,16 @@ import { notFound, redirect } from "next/navigation";
 import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule";
 import { MessageErreur } from "@/components/MessagesEtat";
 import { CarteMatch } from "@/components/supporter/CarteMatch";
+import {
+  ALaUne,
+  Classements as ClassementsFootball,
+  JourneesChampionnats,
+} from "@/components/supporter/ActuFootball";
 import { RejoindreSupporter, SupporterPasAJour } from "@/components/supporter/Garde";
 import { TableauClassement } from "@/components/TableauClassement";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterDate } from "@/lib/affichage";
+import { lireActusLequipe, lireClassements, lireJournees } from "@/lib/football/donnees";
 import { suivreClubAction } from "@/lib/supporter/actions";
 import {
   actusDuClub,
@@ -244,7 +250,7 @@ const LIBELLES_FILS: Record<Fil, string> = {
 /**
  * L'onglet Actus, en deux parties :
  *   · Actu club (D88) : tirée toute seule des matchs et du classement, personne ne l'écrit ;
- *   · Actu football (D88) : des liens vers les sites officiels, sans rien recopier.
+ *   · Actu football (D93) : actus de L'Équipe, classements et journées, liens officiels.
  * Les Shorts ont leur page (D92), par l'icône en haut à droite.
  */
 function Actus({
@@ -318,32 +324,51 @@ function ActuDuClub({ espace, aujourdhui }: { espace: EspaceSupporter; aujourdhu
   );
 }
 
-function ActuFootball({ espace }: { espace: EspaceSupporter }) {
+/**
+ * Actu football (D93) : À la une (flux officiel de L'Équipe), les classements
+ * et les journées des grands championnats (football-data.org), puis les liens
+ * des sites officiels du football amateur (D88). Les trois sources sont lues
+ * en même temps ; une source muette n'efface que sa partie.
+ */
+async function ActuFootball({ espace }: { espace: EspaceSupporter }) {
+  const [articles, classements, journees] = await Promise.all([
+    lireActusLequipe(),
+    lireClassements(),
+    lireJournees(new Date()),
+  ]);
   return (
-    <>
-      <p className="mb-3 text-xs text-secondaire">{T.footballAide}</p>
-      <ul className="space-y-3" data-test="actus-football">
-        {liensFootball(espace.club).map((lien) => (
-          <li key={lien.cle}>
-            <a
-              href={lien.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="panneau flex items-center justify-between gap-3"
-              data-test="lien-officiel"
-            >
-              <span className="min-w-0">
-                <span className="block font-semibold text-texte">{lien.libelle}</span>
-                <span className="block truncate text-xs text-secondaire">
-                  {lien.url.replace(/^https:\/\//u, "").replace(/\/$/u, "")}
+    <div className="space-y-4">
+      <ALaUne articles={articles} />
+      <ClassementsFootball classements={classements} />
+      <JourneesChampionnats journees={journees} />
+      <section className="panneau" aria-labelledby="titre-sites-officiels">
+        <TitrePanneau icone={ExternalLink} className="mb-3" id="titre-sites-officiels">
+          {textes.football.sitesOfficiels}
+        </TitrePanneau>
+        <p className="mb-3 text-xs text-secondaire">{T.footballAide}</p>
+        <ul className="space-y-3" data-test="actus-football">
+          {liensFootball(espace.club).map((lien) => (
+            <li key={lien.cle}>
+              <a
+                href={lien.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="verre flex items-center justify-between gap-3 p-3"
+                data-test="lien-officiel"
+              >
+                <span className="min-w-0">
+                  <span className="block font-semibold text-texte">{lien.libelle}</span>
+                  <span className="block truncate text-xs text-secondaire">
+                    {lien.url.replace(/^https:\/\//u, "").replace(/\/$/u, "")}
+                  </span>
                 </span>
-              </span>
-              <ExternalLink className="size-5 shrink-0 text-accent" aria-label={T.ouvrirSite} />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </>
+                <ExternalLink className="size-5 shrink-0 text-accent" aria-label={T.ouvrirSite} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }
 

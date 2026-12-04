@@ -47,8 +47,10 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   d'affiliation) et lit par des fonctions aux colonnes listées, jamais une table du
   club ; rien n'est ouvert à `anon`. Contenu : matchs, classement, fiche publique ;
   onglet Actus (D88) : Actu club calculée à la volée depuis les matchs et le classement
-  (personne n'écrit d'actu), Actu football en liens vers les sites officiels (rien de
-  recopié) ; notifications à venir ; le nom d'un joueur seulement avec
+  (personne n'écrit d'actu) ; Actu football (D93) : 3 actus du flux officiel de L'Équipe
+  (titre et photo affichée depuis leur serveur, jamais leur site lu ni copié),
+  classements et journées des grands championnats par football-data.org (clé côté
+  serveur seulement), Europa League et sites officiels en liens ; notifications à venir ; le nom d'un joueur seulement avec
   son propre accord, jamais avant 15 ans. Ni vidéos ni logos des grands championnats.
   **Shorts (D89, D92)** : vidéos du club publiées par le responsable seul (case d'accord
   des personnes filmées), sur leur page `/shorts`, ouverte par l'icône en haut à droite

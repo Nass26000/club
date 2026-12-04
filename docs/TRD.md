@@ -18,6 +18,12 @@ Supabase (région UE)
    └─ Edge Functions : envoi des notifications web, e-mails
 ```
 
+- Sources extérieures (D93, Actu football, côté serveur seulement) : le flux RSS officiel
+  de L'Équipe (15 min en cache) et l'API football-data.org v4 (clé
+  `FOOTBALL_DATA_API_KEY`, jamais `NEXT_PUBLIC_`, 10 min en cache, 8 appels au plus par
+  affichage, plus aucun appel pendant une minute après une erreur ou un 429). Les photos
+  des articles sont chargées chez L'Équipe : l'adresse IP du visiteur leur parvient (à
+  inscrire au registre RGPD). Code : `src/lib/football/`.
 - Trois environnements séparés : **dev** (Next.js en local + projet Supabase « dev »
   hébergé en région UE, D14), **test** et **production**, créés au moment de la mise en
   ligne (D13). Jamais de données réelles hors production.

@@ -34,6 +34,12 @@ Jetons Tailwind (`tailwind.config`) : `fond`, `carte`, `accent`, `texte`, `secon
   (choisie : blanche, texte noir, liseré vert) ; le « + » du responsable en bas au
   centre, rectangle blanc arrondi, « + » noir, deux ombres décalées verte et blanche ;
   panneau du bas en verre au bord vert.
+- **Actu football (D93)** : cartes d'articles en verre (`.carte-article`), la première en
+  pleine largeur, les deux suivantes côte à côte ; photo 3:2 en haut, titre sur 3 lignes
+  au plus ; sans photo, l'icône journal (jamais le logo de L'Équipe). Classements et
+  journées dans des cadres `.verre`, points en vert gras ; « Voir tout le classement »
+  et « Voir les n matchs » en menus déroulants verts (`.menu-deroulant`, petit chevron
+  qui se retourne). Aucun logo d'équipe ni de compétition.
 - Navigation (D64, D77, D81, puis **D90**) : en haut, le logo (et l'icône des Shorts, D92) ; **le cercle XI**, en
   bas au centre, est le **seul menu** (le ☰ a disparu). Un toucher ouvre un disque de verre
   qui porte **toutes** les entrées du rôle actif (D74), plus « Déconnexion » :

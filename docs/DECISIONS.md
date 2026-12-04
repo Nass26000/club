@@ -1448,8 +1448,8 @@ qu'il ait accès aux actus comme onglet : actu club, actu football et les shorts
 
 - **Le coût, dit en deux phrases** : on retire un module tout juste construit, et une
   petite migration (0019) ferme l'écriture des actus dans la base, sans rien détruire.
-  « Actu football » ne montre que des liens, pas les titres eux-mêmes, tant que la FFF
-  ne donne pas d'accès officiel.
+  ~~« Actu football » ne montre que des liens, pas les titres eux-mêmes, tant que la FFF
+  ne donne pas d'accès officiel.~~ (remplacé par D93.)
 - **Actu club** : personne ne l'écrit. Elle est calculée à la volée (rien n'est stocké) à
   partir des données que l'espace supporter lit déjà :
   - les matchs des 14 prochains jours ;
@@ -1460,8 +1460,10 @@ qu'il ait accès aux actus comme onglet : actu club, actu football et les shorts
     calculé.
 - **Actu football** : Nassim a choisi les sources officielles (FFF, Ligue, District). Le
   3 décembre, les trois sites répondent « accès interdit » (403) à toute lecture
-  automatique ; on ne contourne pas ce blocage. On affiche donc des **liens** vers leurs
-  sites, sans texte recopié ni logo : la FFF toujours, la Ligue et le District seulement
+  automatique ; on ne contourne pas ce blocage. ~~On affiche donc des **liens** vers leurs
+  sites, sans texte recopié ni logo~~ (D93 : les liens restent, en bas de l'Actu football,
+  sous les actus de L'Équipe, les classements et les journées des grands championnats) :
+  la FFF toujours, la Ligue et le District seulement
   quand la fiche du club en nomme un que l'on connaît (Auvergne-Rhône-Alpes,
   Drôme-Ardèche). Les adresses sont écrites dans le code, jamais tirées d'une saisie. Si
   la Ligue ouvre un jour un accès officiel, on pourra afficher les titres.
@@ -1668,3 +1670,50 @@ compte qui publie « le petit plus en blanc, remastérisé pour ne pas plagier �
   nombre, sans nom ; ils partent avec le compte) ; une adresse de vidéo reste valable au
   plus une heure après la dépublication du club ou la fin d'une adhésion (déjà le cas
   avec D89).
+
+**D93 · 5 déc. 2026 · Actu football : 3 actus de L'Équipe, les classements et les journées
+des grands championnats.** Remplace la partie « Actu football = des liens seulement,
+rien de recopié » de D88 ; les liens officiels (FFF, Ligue, District) restent, en bas.
+Demande de Nassim : « dans actu football met des miniatures d'articles extraits du site
+de L'Équipe […] 3 actualités en miniature, plus le classement des championnats anglais,
+français, espagnol, italien et allemand, ainsi que celui de la Ligue des champions et de
+l'Europa League ; affiche les 3 premières places, le reste en menu déroulant ; fais un
+rectangle dédié au résultat du dernier match et à la prochaine rencontre des 5 plus
+grands championnats européens ».
+
+- **Le coût, dit en deux phrases** : l'Actu football montre désormais des titres et des
+  photos de L'Équipe et des données d'un service tiers, au lieu de simples liens. Les
+  photos appartiennent à L'Équipe ou à des agences : si L'Équipe s'y oppose un jour, on
+  repasse aux titres seuls en une ligne.
+- **Le site de L'Équipe** refuse toute lecture automatique (403, vérifié le 4 déc.) : on
+  ne le lit pas et on ne contourne rien. On lit son **flux officiel d'actus** (RSS,
+  `dwh.lequipe.fr`, fait pour être repris) : titre, lien et photo des 3 derniers articles
+  football. **Choix de Nassim : titre + photo.** La photo est affichée depuis le serveur
+  de L'Équipe (jamais copiée chez nous), un toucher ouvre l'article sur leur site, la
+  source est écrite. Quand L'Équipe met son logo faute de photo, on ne le montre pas.
+  Liens acceptés seulement en `https://www.lequipe.fr/Football/Actualites/` (les
+  vidéos de L'Équipe sont écartées : ni vidéos des grands championnats), photos en
+  `https://medias.lequipe.fr/`. **Vie privée** : la photo étant chargée chez L'Équipe,
+  l'adresse IP du supporter leur parvient ; à inscrire au registre RGPD (TRD §9).
+- **Classements et matchs** : service **football-data.org**, offre gratuite. Nassim a
+  créé le compte et rangé la clé dans `.env.local` (`FOOTBALL_DATA_API_KEY`, lue côté
+  serveur seulement, jamais envoyée au navigateur). Ligue 1, Premier League, Liga,
+  Serie A, Bundesliga et Ligue des champions : les 3 premiers, le reste dans un menu
+  déroulant (place, équipe, matchs joués, points). **L'Europa League n'est pas dans
+  l'offre gratuite** (403) : elle est un **lien** vers la page officielle de l'UEFA.
+  Données gardées 10 minutes en cache (8 appels au plus : sous la limite de 10 par
+  minute) ; après une erreur ou une limite atteinte, plus aucun appel pendant une
+  minute (Next ne garde pas les erreurs en cache).
+- **Le rectangle de chaque grand championnat** (choix par défaut de Claude, Nassim n'a
+  pas tranché : question 30) : la dernière journée jouée (scores) et la prochaine (jour et heure de
+  Paris), 3 matchs visibles et le reste en menu déroulant. Une journée commencée reste
+  « en cours » tout le week-end ; un match en retard ne remplace jamais une journée.
+- **Aucun logo** d'équipe ni de compétition (charte), même si le service en donne. Si
+  une source ne répond pas, seule sa partie dit « momentanément indisponible » ; si une
+  des deux demandes de matchs manque, toute la partie le dit (jamais un faux « pas de
+  match »).
+- **Ni base ni droits touchés** : aucune migration. Code : `src/lib/football/`,
+  `src/components/supporter/ActuFootball.tsx`. Tests : `tests/unit/football.test.ts`
+  (26, sans réseau, dont l'affichage « indisponible ») et le parcours `supporter.spec.ts` (sur les vraies données le
+  5 déc.). Planche : `docs/maquettes/D93-actu-football.png`. Relu par `verificateur` :
+  panne partielle, pause après erreur, vidéos écartées et tests ajoutés à sa demande.

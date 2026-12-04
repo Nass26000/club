@@ -1411,3 +1411,62 @@ button.carte-tactique:active {
     background: theme("colors.carte");
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Actu football (D93) : cartes d'articles et menus déroulants.        */
+/* ------------------------------------------------------------------ */
+
+/* Une carte d'article de L'Équipe : la photo en haut, le titre dessous. */
+.carte-article {
+  @apply block overflow-hidden rounded-2xl;
+  border: 1px solid color-mix(in srgb, theme("colors.texte") 14%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, theme("colors.texte") 6%, transparent),
+    color-mix(in srgb, theme("colors.fond") 35%, transparent)
+  );
+  transition: transform 120ms ease-out, border-color 120ms ease-out;
+}
+
+.carte-article:active {
+  transform: scale(0.98);
+}
+
+.carte-article:focus-visible {
+  outline: 2px solid theme("colors.accent");
+  outline-offset: 2px;
+}
+
+.carte-article-sans-photo {
+  @apply flex aspect-[3/2] w-full items-center justify-center text-secondaire;
+  background: color-mix(in srgb, theme("colors.carte") 80%, transparent);
+}
+
+/* « Voir tout le classement », « Voir les 9 matchs » : un menu qui se déplie. */
+.menu-deroulant {
+  @apply flex min-h-11 cursor-pointer list-none items-center justify-center gap-1.5 text-xs font-semibold text-accent;
+}
+
+.menu-deroulant::-webkit-details-marker {
+  display: none;
+}
+
+.menu-deroulant::after {
+  content: "";
+  @apply size-1.5;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 150ms ease-out;
+}
+
+details[open] > .menu-deroulant::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carte-article,
+  .menu-deroulant::after {
+    transition: none;
+  }
+}

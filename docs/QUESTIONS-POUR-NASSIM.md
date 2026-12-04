@@ -457,3 +457,15 @@ tous les joueurs ? L'ouvrir ne demande qu'une petite migration (une condition à
 > **Réponse de Nassim, 4 déc. 2026 : garder 15 ans.** L'onglet Shorts (les autres clubs)
 > reste fermé aux joueurs de moins de 15 ans ; l'onglet Club reste ouvert à tous les
 > membres. Rien à changer : la 0021 jouée le 4 déc. applique déjà cette règle (D92).
+
+## 30. Actu football (D93) : que montre le rectangle de chaque grand championnat ?
+
+Tu as demandé « le résultat du dernier match et la prochaine rencontre » des 5 grands
+championnats. J'ai fait, pour chacun (Ligue 1, Premier League, Liga, Serie A,
+Bundesliga), **la dernière journée jouée** (tous ses scores) et **la prochaine journée**
+(jour et heure de Paris) : 3 matchs visibles, le reste dans un menu déroulant. Quand la
+journée a commencé (vendredi soir), elle s'affiche « en cours » tout le week-end.
+
+**La question** : ça te va, ou tu préfères que chaque supporter choisisse **une équipe**
+(par exemple l'OM) et ne voie que son dernier match et le prochain ?
+
