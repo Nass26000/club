@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { EnvoiShort } from "@/components/shorts/EnvoiShort";
 import type { OngletShorts } from "@/lib/shorts/regles";
+import type { DestinationShort } from "@/lib/shorts/types";
 import { textes } from "@/textes/fr";
 
 const P = textes.pageShorts;
@@ -65,10 +66,11 @@ export function PublierShort({ fil }: { fil: OngletShorts }) {
     return () => window.removeEventListener("keydown", echap);
   }, [ouvert]);
 
-  // Publié : le panneau se ferme, et la vidéo apparaît en tête de l'onglet Club.
-  function publie() {
+  // Publié : le panneau se ferme, et l'on va à l'onglet choisi (D99), où la
+  // vidéo apparaît en tête.
+  function publie(destination: DestinationShort) {
     setOuvert(false);
-    if (fil !== "club") routeur.replace("/shorts?fil=club");
+    if (fil !== destination) routeur.replace(`/shorts?fil=${destination}`);
   }
 
   return (

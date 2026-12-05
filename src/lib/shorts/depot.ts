@@ -8,7 +8,7 @@ import { leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 import { COMPARTIMENT_SHORTS_NAVIGATEUR } from "./compartiment";
-import type { ShortDuClub, ShortVisible } from "./types";
+import { estDestinationShort, type DestinationShort, type ShortDuClub, type ShortVisible } from "./types";
 
 const COMPARTIMENT_SHORTS = COMPARTIMENT_SHORTS_NAVIGATEUR;
 /** Une heure : une adresse partagée hors de l'application ne sert pas longtemps. */
@@ -96,6 +96,8 @@ type LigneClub = {
   cree_le: string;
   en_ligne_le: string | null;
   jaime: number | string;
+  /** Absente avant la 0023. */
+  destination?: string;
 };
 
 /** Les Shorts du club, pour son responsable. `"pas-a-jour"` sans la 0020. */
@@ -117,6 +119,7 @@ export async function listerShortsDuClub(clubId: string): Promise<ShortDuClub[] 
     enLigneLe: ligne.en_ligne_le,
     jaime: Number(ligne.jaime),
     adresse: liens.get(ligne.chemin) ?? null,
+    destination: estDestinationShort(ligne.destination) ? ligne.destination : null,
   }));
 }
 
@@ -142,9 +145,23 @@ export async function preparerShort(entree: {
   return String(data);
 }
 
-export async function mettreEnLigneShort(id: string): Promise<void> {
+/**
+ * Met en ligne un Short dans l'onglet choisi (D99, migration 0023) : la base
+ * vérifie le fichier et la destination en une seule fois. Sans la 0023, la
+ * fonction manque : l'erreur dit que la base n'est pas à jour, et rien n'est
+ * mis en ligne (on ne retombe pas sur l'ancienne mise en ligne, qui mettrait
+ * le Short dans les deux onglets).
+ */
+export async function publierShort(id: string, destination: DestinationShort): Promise<void> {
   const supabase = await clientServeur();
-  const { error } = await supabase.rpc("mettre_en_ligne_short", { p_id: id });
+  const { error } = await supabase.rpc("publier_short", { p_id: id, p_destination: destination });
+  leverSiErreur(error);
+}
+
+/** Change d'onglet un Short déjà en ligne (D99). Journalisé par la base. */
+export async function deplacerShort(id: string, destination: DestinationShort): Promise<void> {
+  const supabase = await clientServeur();
+  const { error } = await supabase.rpc("deplacer_short", { p_id: id, p_destination: destination });
   leverSiErreur(error);
 }
 

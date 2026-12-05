@@ -58,6 +58,8 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   de tous les écrans ; J'aime (le nombre, jamais qui) et Partager seulement. Onglet
   « Club » : les membres du club et ses supporters ; onglet « Shorts » : les Shorts en
   ligne des clubs publiés, pour les supporters, le staff et les joueurs de 15 ans et plus.
+  **Un Short va dans un seul des deux onglets (D99)**, choisi par le responsable en le
+  publiant (rien coché d'avance), changeable ensuite ; journalisé (migration 0023).
   **Exception décidée par Nassim (D92)** : ces Shorts-là passent d'un club à l'autre, par
   fonctions aux colonnes listées seulement (vidéo, date, nombre de J'aime, nom du club).
 - Règle L1 : tout en français. Aucun travail sur l'arabe ni le RTL. Tous les textes de

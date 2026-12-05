@@ -9,6 +9,7 @@ import { messageErreurBase } from "@/lib/messages";
 import { mettreEnLigneShortAction, preparerShortAction } from "@/lib/shorts/actions";
 import { COMPARTIMENT_SHORTS_NAVIGATEUR } from "@/lib/shorts/compartiment";
 import { typeDeLaVideo, verifierVideo } from "@/lib/shorts/regles";
+import type { DestinationShort } from "@/lib/shorts/types";
 import { clientNavigateur } from "@/lib/supabase/navigateur";
 import { textes } from "@/textes/fr";
 
@@ -53,12 +54,17 @@ function lireDuree(fichier: File): Promise<number | null> {
  *      lourde pour passer par le serveur de l'application) ;
  *   3. la base vérifie le fichier et met le Short en ligne.
  * Il vit dans le panneau du « + » de la page Shorts (D92).
+ *
+ * D99 : le responsable choisit l'onglet, « Club » ou « Shorts », jamais les
+ * deux. Rien n'est coché d'avance : faire sortir une vidéo du club est une
+ * décision, pas un réglage par défaut.
  */
-export function EnvoiShort({ surPublie }: { surPublie?: () => void } = {}) {
+export function EnvoiShort({ surPublie }: { surPublie?: (destination: DestinationShort) => void } = {}) {
   const routeur = useRouter();
   const [fichier, setFichier] = useState<File | null>(null);
   const [duree, setDuree] = useState<number | null>(null);
   const [accord, setAccord] = useState(false);
+  const [destination, setDestination] = useState<DestinationShort | null>(null);
   const [etat, setEtat] = useState<"pret" | "envoi" | "publie">("pret");
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -85,6 +91,10 @@ export function EnvoiShort({ surPublie }: { surPublie?: () => void } = {}) {
   async function envoyer(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
     if (fichier === null || duree === null) return;
+    if (destination === null) {
+      setErreur(message("SHORT_DESTINATION"));
+      return;
+    }
     setErreur(null);
     setEtat("envoi");
     const id = crypto.randomUUID();
@@ -111,7 +121,7 @@ export function EnvoiShort({ surPublie }: { surPublie?: () => void } = {}) {
       routeur.refresh();
       return;
     }
-    const enLigne = await mettreEnLigneShortAction(id);
+    const enLigne = await mettreEnLigneShortAction(id, destination);
     if (!enLigne.ok) {
       setErreur(message(enLigne.code));
       setEtat("pret");
@@ -122,8 +132,9 @@ export function EnvoiShort({ surPublie }: { surPublie?: () => void } = {}) {
     setFichier(null);
     setDuree(null);
     setAccord(false);
+    setDestination(null);
     routeur.refresh();
-    surPublie?.();
+    surPublie?.(destination);
   }
 
   const refus =
@@ -134,7 +145,13 @@ export function EnvoiShort({ surPublie }: { surPublie?: () => void } = {}) {
           poids: fichier.size,
           duree,
         });
-  const pret = fichier !== null && duree !== null && refus === null && accord && etat !== "envoi";
+  const pret =
+    fichier !== null &&
+    duree !== null &&
+    refus === null &&
+    accord &&
+    destination !== null &&
+    etat !== "envoi";
 
   return (
     <form onSubmit={envoyer} className="mt-3 space-y-3" data-test="envoi-short">
@@ -157,6 +174,34 @@ export function EnvoiShort({ surPublie }: { surPublie?: () => void } = {}) {
           {T.dureeLue(duree.toFixed(1).replace(".", ","))}
         </p>
       )}
+      <fieldset className="space-y-2" data-test="destination-short">
+        <legend className="text-sm font-semibold text-texte">{T.destinationTitre}</legend>
+        {(
+          [
+            ["club", T.destinationClub, T.destinationClubAide],
+            ["tous", T.destinationTous, T.destinationTousAide],
+          ] as const
+        ).map(([valeur, nom, aide]) => (
+          <label
+            key={valeur}
+            className={`verre flex cursor-pointer items-start gap-3 p-3 ${destination === valeur ? "ring-1 ring-accent" : ""}`}
+          >
+            <input
+              type="radio"
+              name="destination-short"
+              value={valeur}
+              checked={destination === valeur}
+              onChange={() => setDestination(valeur)}
+              className="mt-1 size-5 shrink-0 accent-accent"
+              data-test={`destination-${valeur}`}
+            />
+            <span>
+              <span className="block text-sm font-semibold text-texte">{nom}</span>
+              <span className="mt-0.5 block text-xs text-secondaire">{aide}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
       <label className="flex items-start gap-3 text-sm text-texte">
         <input
           type="checkbox"

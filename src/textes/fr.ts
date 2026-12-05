@@ -166,6 +166,10 @@ export const textes = {
     shortFormat: "Ce format de vidéo n'est pas accepté : envoie un fichier MP4, MOV ou WebM.",
     shortFichierAbsent: "La vidéo n'est pas arrivée jusqu'au club : recommence l'envoi.",
     shortFichierPresent: "La vidéo n'a pas pu être effacée du stockage : recommence le retrait.",
+    shortDestination: "Choisis où publier le Short : dans l'onglet Club ou dans l'onglet Shorts.",
+    shortDejaEnLigne:
+      "Ce Short est déjà en ligne dans l'autre onglet. Pour le changer d'onglet, utilise « Déplacer » dans la liste des Shorts.",
+    shortPasEnLigne: "Ce Short n'est pas encore en ligne : publie-le d'abord, en choisissant son onglet.",
     exerciceInvalide:
       "Cet exercice ne peut pas être enregistré : vérifiez le titre, le déroulement, la durée (1 à 120 min) et le nombre de joueurs (le minimum ne dépasse pas le maximum).",
     tactiqueInvalide: "Cette tactique ne peut pas être enregistrée : un réglage est manquant ou inconnu.",
@@ -2358,7 +2362,7 @@ export const textes = {
   shorts: {
     titre: "Shorts du club",
     sousTitre: "Les vidéos de l'espace supporter",
-    aide: "Tes vidéos apparaissent sur la page Shorts (l'icône en haut à droite) : onglet Club pour tout le club et ses supporters ; onglet Shorts pour les supporters, le staff et les joueurs de 15 ans et plus de tous les clubs, si le club a publié son espace supporter. On peut seulement aimer et partager.",
+    aide: "Chaque Short va dans UN onglet de la page Shorts (l'icône en haut à droite), jamais les deux : Club, pour tout le club et ses supporters ; ou Shorts, pour les supporters, le staff et les joueurs de 15 ans et plus de tous les clubs, si le club a publié son espace supporter. On peut seulement aimer et partager.",
     envoyerTitre: "Envoyer un Short",
     publierDepuisPage: "Pour publier, touche le + en bas de la page Shorts.",
     ouvrirPageShorts: "Ouvrir la page Shorts",
@@ -2381,6 +2385,22 @@ export const textes = {
     retire: "Le Short est retiré.",
     pasAJour: "Les Shorts arrivent avec la migration 0020, pas encore jouée.",
     pasPublie: "L'espace supporter du club n'est pas publié : seul le club voit tes Shorts, pas encore les supporters ni les autres clubs.",
+    // D99 : un Short va dans « Club » OU dans « Shorts ».
+    destinationTitre: "Où publier ?",
+    destinationClub: "Club",
+    destinationClubAide: "Ton club et ses supporters.",
+    destinationTous: "Shorts",
+    destinationTousAide:
+      "Le fil de tous les clubs : supporters, staff et joueurs de 15 ans et plus, si l'espace supporter du club est publié. Pas dans l'onglet Club.",
+    destinationTousNonPublie:
+      "L'espace supporter du club n'est pas publié : un Short mis dans Shorts ne sera vu par personne d'autre que toi tant qu'il ne l'est pas.",
+    dansClub: "Dans l'onglet Club",
+    dansTous: "Dans l'onglet Shorts",
+    deplacerVersClub: "Mettre dans Club",
+    deplacerVersTous: "Mettre dans Shorts",
+    deplace: "Le Short a changé d'onglet.",
+    destinationPasAJour:
+      "Le choix Club ou Shorts arrive avec la migration 0023, pas encore jouée : publier un Short attend qu'elle le soit.",
   },
 
   // D92 — la page Shorts, ouverte par l'icône en haut à droite
@@ -2402,7 +2422,7 @@ export const textes = {
     publier: "Publier un Short",
     publierTitre: "Publier un Short",
     publierQuiVoit:
-      "Tout ton club la verra. Si l'espace supporter est publié : aussi les supporters, et les autres clubs dans l'onglet Shorts.",
+      "Choisis l'onglet : Club (ton club et ses supporters) ou Shorts (tous les clubs, si ton espace supporter est publié). Jamais les deux.",
     fermer: "Fermer",
   },
 

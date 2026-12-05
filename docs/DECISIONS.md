@@ -1855,3 +1855,36 @@ module Statistiques du club ». Il m'a demandé de décider à sa place.
   Tests : `menu.test.ts`, parcours `classement.spec.ts`, `menu.spec.ts`,
   `joueurs.spec.ts`.
 
+**D99 · 5 déc. 2026 · Un Short va dans l'onglet « Club » OU dans l'onglet « Shorts »,
+jamais les deux.** Précise D92 (qui mettait chaque Short dans les deux onglets). Nassim :
+« quand le staff publie le Short, il doit avoir le choix de le mettre dans la partie Club
+ou Shorts ; il ne peut pas apparaître dans les deux ». Décidé à sa place :
+
+- **Qui choisit** : le responsable, seul à publier (D89). Le choix est obligatoire et
+  rien n'est coché d'avance : faire sortir une vidéo du club est une décision (droit à
+  l'image), pas un réglage par défaut. Il peut ensuite changer un Short d'onglet depuis
+  `/club/shorts` (« Mettre dans Shorts » / « Mettre dans Club »).
+- **Qui voit quoi** : « Club » = les membres du club et les supporters qui le suivent
+  (club publié) ; « Shorts » = club publié, et supporters, staff d'un club, joueurs de
+  15 ans et plus (D92). Un Short « Shorts » n'est plus dans l'onglet « Club », même pour
+  les membres du club ; un joueur de moins de 15 ans ne le voit donc plus.
+- **Les Shorts déjà en ligne** passent dans « Club » : le public le plus étroit, rien ne
+  sort du club sans que le responsable le décide.
+- **Journal** : le choix à la publication et chaque changement d'onglet (`audit_log`) ;
+  les visionnages, toujours pas (D89).
+- **Après la revue de sécurité** : un seul chemin de mise en ligne, celui qui fait choisir
+  l'onglet (`publier_short`) ; publier dans l'autre onglet un Short déjà en ligne est
+  refusé (il faut le déplacer), et on ne déplace qu'un Short en ligne. Retirer son propre
+  « j'aime » reste toujours possible, même si le Short est passé dans un onglet qu'on ne
+  voit plus. **À savoir** : « Club » n'est pas un cercle fermé (tout supporter peut suivre
+  un club publié) ; et une adresse de vidéo déjà donnée reste valable au plus une heure
+  après un changement d'onglet. Le retour en arrière de la 0023 doit d'abord mettre hors
+  ligne les Shorts « Club » (écrit dans son en-tête).
+- **Le coût** : une migration, `0023_shorts_destination.sql` (non destructive : une
+  colonne avec une valeur par défaut, des fonctions remplacées). Avant qu'elle soit
+  jouée, publier un Short affiche « migration pas jouée » et rien n'est mis en ligne.
+- Code : `src/lib/shorts/`, `src/components/shorts/EnvoiShort.tsx` et `PublierShort.tsx`,
+  `src/app/club/shorts/page.tsx`. Tests : `tests/rls/shorts-destination.test.ts` (10 tests,
+  en attente de la 0023), `shorts.test.ts` et `shorts-pour-tous.test.ts` adaptés,
+  parcours `supporter.spec.ts`.
+

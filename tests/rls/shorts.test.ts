@@ -32,6 +32,15 @@ const PRET = CONFIGURE && (await tableExiste("shorts"));
  * avant elle. Ces cas-là sont vérifiés dans `shorts-pour-tous.test.ts`.
  */
 const AVEC_0021 = PRET && (await fonctionExiste("shorts_de_tous"));
+// Avec la 0023 (D99), le Short d'essai est mis dans l'onglet « Shorts » : le
+// supporter qui ne suit pas le club le lit, comme avant (sa règle à elle est
+// vérifiée dans `shorts-destination.test.ts`).
+const AVEC_0023 =
+  PRET &&
+  (await fonctionExiste("publier_short", {
+    p_id: "00000000-0000-0000-0000-000000000000",
+    p_destination: "club",
+  }));
 
 if (!CONFIGURE) {
   avertirEnAttente("le projet Supabase « dev » n'est pas configuré");
@@ -142,11 +151,13 @@ describe.skipIf(!PRET)("Shorts du club (RLS, 0020)", () => {
     chemin = String(prepare.data);
     expect(chemin).toBe(`${club}/${enLigne}.webm`);
     // Sans fichier, pas de mise en ligne.
-    expect((await resp.client.rpc("mettre_en_ligne_short", { p_id: enLigne })).error?.message).toContain(
-      "shorts_fichier_absent"
-    );
+    const mettreEnLigne = () =>
+      AVEC_0023
+        ? resp.client.rpc("publier_short", { p_id: enLigne, p_destination: "tous" })
+        : resp.client.rpc("mettre_en_ligne_short", { p_id: enLigne });
+    expect((await mettreEnLigne()).error?.message).toContain("shorts_fichier_absent");
     expect((await deposer(resp, chemin)).error).toBeNull();
-    expect((await resp.client.rpc("mettre_en_ligne_short", { p_id: enLigne })).error).toBeNull();
+    expect((await mettreEnLigne()).error).toBeNull();
 
     // Un Short préparé mais jamais envoyé reste invisible.
     const second = await preparer(resp, inacheve);
@@ -260,10 +271,19 @@ describe.skipIf(!PRET)("Shorts du club (RLS, 0020)", () => {
     expect(
       (await fan.client.storage.from(COMPARTIMENT).createSignedUrl(chemin, 60)).data?.signedUrl ?? null
     ).toBeNull();
-    expect((await fan.client.rpc("aimer_short", { p_short: enLigne, p_aime: false })).error).not.toBeNull();
+    // Ajouter un « j'aime » : refusé. Le retirer : refusé avant la 0023 ; depuis
+    // la 0023, toujours permis (sa propre donnée), sans rien révéler.
+    expect((await fan.client.rpc("aimer_short", { p_short: enLigne, p_aime: true })).error).not.toBeNull();
+    const retrait = await fan.client.rpc("aimer_short", { p_short: enLigne, p_aime: false });
+    if (AVEC_0023) expect(retrait.error).toBeNull();
+    else expect(retrait.error).not.toBeNull();
     expect(
       (await resp.client.rpc("publier_espace_supporter", { p_club: club, p_publie: true })).error
     ).toBeNull();
+    // Le club revenu, le supporter remet son « j'aime » (la suite le compte).
+    if (AVEC_0023) {
+      expect((await fan.client.rpc("aimer_short", { p_short: enLigne, p_aime: true })).error).toBeNull();
+    }
   });
 
   it("supprimer son compte supporter efface ses « j'aime »", async () => {

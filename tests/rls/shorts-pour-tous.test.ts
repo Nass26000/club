@@ -27,9 +27,21 @@ import {
  * En attente tant que la 0021 n'est pas jouée.
  */
 
-const PRET = CONFIGURE && (await fonctionExiste("shorts_de_tous"));
+// Après la 0023 (D99), un Short n'est plus dans les deux onglets à la fois :
+// ces cas sont repris onglet par onglet dans `shorts-destination.test.ts`.
+const AVEC_0023 =
+  CONFIGURE &&
+  (await fonctionExiste("publier_short", {
+    p_id: "00000000-0000-0000-0000-000000000000",
+    p_destination: "club",
+  }));
+const PRET = CONFIGURE && !AVEC_0023 && (await fonctionExiste("shorts_de_tous"));
 
-if (!CONFIGURE) {
+if (AVEC_0023) {
+  avertirEnAttente(
+    "0023 jouée : les règles de la 0021 sont vérifiées par shorts-destination.test.ts (D99)"
+  );
+} else if (!CONFIGURE) {
   avertirEnAttente("le projet Supabase « dev » n'est pas configuré");
 } else if (!PRET) {
   avertirEnAttente(

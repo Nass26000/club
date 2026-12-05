@@ -17,9 +17,9 @@ import { codeDe } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { lireIdentifiantClub } from "@/lib/supporter/calculs";
 
-import { aimerShort, mettreEnLigneShort, preparerShort, retirerShort } from "./depot";
+import { aimerShort, deplacerShort, preparerShort, publierShort, retirerShort } from "./depot";
 import { typeDeLaVideo, verifierVideo } from "./regles";
-import type { ResultatShort } from "./types";
+import { estDestinationShort, type ResultatShort } from "./types";
 
 export async function preparerShortAction(entree: {
   id: string;
@@ -51,11 +51,16 @@ export async function preparerShortAction(entree: {
   }
 }
 
-export async function mettreEnLigneShortAction(brut: string): Promise<ResultatShort> {
+/** Met en ligne dans l'onglet choisi : « club » ou « tous » (D99), jamais les deux. */
+export async function mettreEnLigneShortAction(
+  brut: string,
+  destination: string
+): Promise<ResultatShort> {
   const id = lireIdentifiantClub(brut);
   if (id === null) return { ok: false, code: "ACCES_REFUSE" };
+  if (!estDestinationShort(destination)) return { ok: false, code: "SHORT_DESTINATION" };
   try {
-    await mettreEnLigneShort(id);
+    await publierShort(id, destination);
   } catch (souci) {
     return { ok: false, code: codeDe(souci) };
   }
@@ -76,6 +81,22 @@ export async function retirerShortAction(donnees: FormData): Promise<void> {
   revalidatePath("/club/shorts");
   revalidatePath("/shorts");
   redirect("/club/shorts?message=retire");
+}
+
+/** Le responsable change un Short d'onglet (D99). */
+export async function deplacerShortAction(donnees: FormData): Promise<void> {
+  const brut = donnees.get("id");
+  const id = lireIdentifiantClub(typeof brut === "string" ? brut : null);
+  const destination = donnees.get("destination");
+  if (id === null || !estDestinationShort(destination)) redirect("/club/shorts");
+  try {
+    await deplacerShort(id, destination);
+  } catch (souci) {
+    redirect(`/club/shorts?erreur=${codeDe(souci)}`);
+  }
+  revalidatePath("/club/shorts");
+  revalidatePath("/shorts");
+  redirect("/club/shorts?message=deplace");
 }
 
 export async function aimerShortAction(brut: string, aime: boolean): Promise<ResultatShort> {

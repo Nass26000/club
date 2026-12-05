@@ -16,6 +16,7 @@ import { compteJetable, CONFIGURE, creerClub, sInscrire } from "./aide";
 
 let migration18: boolean | null = null;
 let migration21: boolean | null = null;
+let migration23: boolean | null = null;
 
 /** Une vraie petite vidéo WebM (1,5 s), filmée par le navigateur d'une toile qui change de couleur. */
 async function petiteVideo(page: Page): Promise<Buffer> {
@@ -50,6 +51,10 @@ test.describe("espace supporter (D86, D87)", () => {
   test.beforeEach(async () => {
     migration18 ??= await tableExiste("supporters");
     migration21 ??= await fonctionExiste("shorts_de_tous");
+    migration23 ??= await fonctionExiste("publier_short", {
+      p_id: "00000000-0000-0000-0000-000000000000",
+      p_destination: "club",
+    });
   });
 
   test("sans compte, l'espace supporter demande de se connecter", async ({ page }) => {
@@ -123,17 +128,34 @@ test.describe("espace supporter (D86, D87)", () => {
       // La case d'accord des personnes filmées reste obligatoire.
       await expect(page.getByTestId("publier-short")).toBeDisabled();
       await page.getByTestId("case-accord-image").check();
+      // Et le choix de l'onglet (D99) : rien n'est coché d'avance.
+      await expect(page.getByTestId("destination-club")).not.toBeChecked();
+      await expect(page.getByTestId("destination-tous")).not.toBeChecked();
+      await expect(page.getByTestId("publier-short")).toBeDisabled();
+      await page.getByTestId("destination-club").check();
       await page.getByTestId("publier-short").click();
-      await expect(page.getByTestId("panneau-publier")).toHaveCount(0, { timeout: 30_000 });
-      await expect(page.getByTestId("short")).toHaveCount(1, { timeout: 20_000 });
-      await expect(page.getByTestId("club-du-short")).toHaveText(nomClub);
-      // Onglet « Shorts » : tous les clubs publiés, dont le nôtre.
-      await page.getByTestId("onglet-shorts-tous").click();
-      await expect(page).toHaveURL(/\/shorts\?fil=tous$/u, { timeout: 20_000 });
-      await expect(page.getByTestId("onglet-shorts-tous")).toHaveAttribute("aria-current", "page");
-      await expect(page.getByTestId("club-du-short").filter({ hasText: nomClub })).toHaveCount(1, {
-        timeout: 20_000,
-      });
+      if (migration23 === true) {
+        await expect(page.getByTestId("panneau-publier")).toHaveCount(0, { timeout: 30_000 });
+        await expect(page.getByTestId("short")).toHaveCount(1, { timeout: 20_000 });
+        await expect(page.getByTestId("club-du-short")).toHaveText(nomClub);
+        // Onglet « Shorts » : le Short mis dans « Club » n'y est pas (D99).
+        await page.getByTestId("onglet-shorts-tous").click();
+        await expect(page).toHaveURL(/\/shorts\?fil=tous$/u, { timeout: 20_000 });
+        await expect(page.getByTestId("onglet-shorts-tous")).toHaveAttribute("aria-current", "page");
+        await expect(page.getByTestId("club-du-short").filter({ hasText: nomClub })).toHaveCount(0);
+        // Le responsable voit l'onglet de chaque Short, et peut le changer.
+        await page.goto("/club/shorts");
+        await expect(page.getByTestId("onglet-du-short")).toHaveText("Dans l'onglet Club");
+        await expect(page.getByTestId("deplacer-short")).toHaveText("Mettre dans Shorts");
+      } else {
+        // Sans la 0023, rien n'est mis en ligne : l'écran dit qu'il manque la migration.
+        await expect(page.getByTestId("erreur-short")).toContainText("migration", { timeout: 30_000 });
+        test.info().annotations.push({
+          type: "en attente",
+          description: "migration 0023 pas jouée : publication d'un Short vérifiée sans base",
+        });
+        await page.keyboard.press("Escape");
+      }
     }
 
     // Le supporter, dans un autre navigateur.
@@ -247,7 +269,8 @@ test.describe("espace supporter (D86, D87)", () => {
     await fan.goto(`/supporter/${crypto.randomUUID()}?onglet=actus&fil=shorts`);
     await expect(fan).toHaveURL(/\/shorts\?fil=tous$/u, { timeout: 30_000 });
     // Shorts (D89, D92) : en plein écran façon TikTok, avec J'aime et Partager seulement.
-    if (migration21 === true) {
+    // Le Short n'est en ligne qu'avec la 0023 (D99) : dans l'onglet « Club ».
+    if (migration21 === true && migration23 === true) {
       await fan.goto("/supporter?onglet=actus");
       await expect(fan.getByTestId("fils-actus")).toBeVisible({ timeout: 20_000 });
       await fan.getByTestId("icone-shorts").click();

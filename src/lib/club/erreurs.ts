@@ -119,6 +119,12 @@ export const CODES_ERREUR_BASE = [
   "SHORT_FICHIER_ABSENT",
   /** Retrait refusé : le fichier est encore dans le stockage. */
   "SHORT_FICHIER_PRESENT",
+  /** Ni « Club » ni « Shorts » choisi à la publication (D99). */
+  "SHORT_DESTINATION",
+  /** Publier dans un autre onglet un Short déjà en ligne : il faut le déplacer (D99). */
+  "SHORT_DEJA_EN_LIGNE",
+  /** Déplacer un Short pas encore en ligne : il faut le publier (D99). */
+  "SHORT_PAS_EN_LIGNE",
   "TROP_DE_CLUBS",
   "NOM_DE_CLUB_INVALIDE",
   "NOM_DE_SAISON_INVALIDE",
@@ -206,6 +212,9 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("shorts_format")) return "SHORT_FORMAT";
   if (texte.includes("shorts_fichier_absent")) return "SHORT_FICHIER_ABSENT";
   if (texte.includes("shorts_fichier_present")) return "SHORT_FICHIER_PRESENT";
+  if (texte.includes("shorts_destination")) return "SHORT_DESTINATION";
+  if (texte.includes("shorts_deja_en_ligne")) return "SHORT_DEJA_EN_LIGNE";
+  if (texte.includes("shorts_pas_en_ligne")) return "SHORT_PAS_EN_LIGNE";
   if (texte.includes("nom_public_trop_jeune")) return "NOM_PUBLIC_TROP_JEUNE";
   if (
     /classement_ligne_bilan|classement_une_ligne_nous|classement_lignes_invalides|classement_ligne_ordre_unique|classement_lignes_\w+_check|classements_\w+_check/u.test(

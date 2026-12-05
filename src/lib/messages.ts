@@ -79,6 +79,12 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.shortFichierAbsent;
     case "SHORT_FICHIER_PRESENT":
       return textes.erreurs.shortFichierPresent;
+    case "SHORT_DESTINATION":
+      return textes.erreurs.shortDestination;
+    case "SHORT_DEJA_EN_LIGNE":
+      return textes.erreurs.shortDejaEnLigne;
+    case "SHORT_PAS_EN_LIGNE":
+      return textes.erreurs.shortPasEnLigne;
     case "TACTIQUE_INVALIDE":
       return textes.erreurs.tactiqueInvalide;
     case "TACTIQUE_NOM_EN_DOUBLE":

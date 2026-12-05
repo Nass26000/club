@@ -17,6 +17,17 @@ export type ShortVisible = {
   adresse: string | null;
 };
 
+/**
+ * L'onglet où va un Short (D99) : « Club » (le club et ses supporters) ou
+ * « Shorts » (le fil de tous les clubs publiés). Jamais les deux.
+ */
+export const DESTINATIONS_SHORT = ["club", "tous"] as const;
+export type DestinationShort = (typeof DESTINATIONS_SHORT)[number];
+
+export function estDestinationShort(valeur: unknown): valeur is DestinationShort {
+  return typeof valeur === "string" && (DESTINATIONS_SHORT as readonly string[]).includes(valeur);
+}
+
 /** Un Short tel que le voit le responsable du club. */
 export type ShortDuClub = {
   id: string;
@@ -28,6 +39,8 @@ export type ShortDuClub = {
   enLigneLe: string | null;
   jaime: number;
   adresse: string | null;
+  /** `null` : la migration 0023 n'est pas jouée (le Short est alors dans les deux onglets). */
+  destination: DestinationShort | null;
 };
 
 export type ResultatShort = { ok: true; chemin?: string } | { ok: false; code: string };

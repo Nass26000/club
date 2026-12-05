@@ -103,6 +103,16 @@ droite de tous les écrans** (un clap blanc dans un rond de verre, à la place d
 - Le lien de Partager devient `/shorts?fil=…&short=…` ; un ancien lien Actus y mène.
 - Base : `0021_shorts_pour_tous.sql`.
 
+**D99 (5 déc.)** : **un Short va dans UN onglet, jamais les deux.** En publiant, le
+responsable choisit « Club » (son club et ses supporters qui le suivent) ou « Shorts »
+(le fil de tous les clubs publiés) ; rien n'est coché d'avance. Après la publication,
+l'écran va à l'onglet choisi. Dans `/club/shorts`, chaque Short dit son onglet
+(« Dans l'onglet Club ») et un bouton le change (« Mettre dans Shorts »). La vidéo et le
+« j'aime » suivent l'onglet : un Short « Club » n'est jamais lu hors du club et de ses
+supporters ; un Short « Shorts » ne l'est que par qui peut voir le fil de tous (pas un
+joueur de moins de 15 ans, même du club). Les Shorts déjà en ligne passent dans « Club ».
+Base : `0023_shorts_destination.sql`.
+
 Ce qui suit (D89) reste vrai, sauf ce qui est barré.
 
 - **Le responsable seul** envoie un Short (~~page « Shorts du club », `/club/shorts`~~ le

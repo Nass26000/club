@@ -8,7 +8,7 @@ import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/Mess
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterHorodatage } from "@/lib/affichage";
 import { lireClubActif } from "@/lib/club/session";
-import { retirerShortAction } from "@/lib/shorts/actions";
+import { deplacerShortAction, retirerShortAction } from "@/lib/shorts/actions";
 import { listerShortsDuClub } from "@/lib/shorts/depot";
 import type { ShortDuClub } from "@/lib/shorts/types";
 import { personneConnectee } from "@/lib/supabase/serveur";
@@ -67,6 +67,11 @@ export default async function PageShorts({
           {T.retire}
         </p>
       ) : null}
+      {message === "deplace" ? (
+        <p className="message-succes mb-4 text-sm" role="status" data-test="short-deplace">
+          {T.deplace}
+        </p>
+      ) : null}
       {shorts === "pas-a-jour" ? (
         <p className="message-attention text-sm" data-test="shorts-pas-a-jour">
           {T.pasAJour}
@@ -77,6 +82,12 @@ export default async function PageShorts({
           {publieLe === null ? (
             <p className="message-attention mb-4 text-sm" data-test="shorts-non-publie">
               {T.pasPublie}
+            </p>
+          ) : null}
+          {/* Sans la 0023, la base ne rend pas l'onglet de chaque Short (D99). */}
+          {shorts.some((short) => short.destination === null) ? (
+            <p className="message-attention mb-4 text-sm" data-test="destination-pas-a-jour">
+              {T.destinationPasAJour}
             </p>
           ) : null}
           <section className="panneau mb-4" data-test="section-envoi-short">
@@ -127,10 +138,28 @@ function LigneShort({ short }: { short: ShortDuClub }) {
         <p className="text-sm text-texte">
           {short.enLigneLe === null ? T.envoiInacheve : T.enLigneLe(formaterHorodatage(short.enLigneLe))}
         </p>
+        {short.destination === null ? null : (
+          <p className="mt-1 text-xs font-semibold text-accent" data-test="onglet-du-short">
+            {short.destination === "club" ? T.dansClub : T.dansTous}
+          </p>
+        )}
         <p className="mt-1 flex items-center gap-1 text-xs text-secondaire" data-test="jaime-du-club">
           <Heart className="size-3.5" aria-hidden="true" />
           {T.nombreJaime(short.jaime)}
         </p>
+        {short.destination === null || short.enLigneLe === null ? null : (
+          <form action={deplacerShortAction} className="mt-2">
+            <input type="hidden" name="id" value={short.id} />
+            <input
+              type="hidden"
+              name="destination"
+              value={short.destination === "club" ? "tous" : "club"}
+            />
+            <button type="submit" className="text-xs text-texte underline underline-offset-4" data-test="deplacer-short">
+              {short.destination === "club" ? T.deplacerVersTous : T.deplacerVersClub}
+            </button>
+          </form>
+        )}
       </div>
       <form action={retirerShortAction}>
         <input type="hidden" name="id" value={short.id} />
