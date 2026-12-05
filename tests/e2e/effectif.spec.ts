@@ -398,6 +398,11 @@ test.describe("module Effectif", () => {
     const roleApercu = await page.getByTestId("nom-role").textContent();
     await page.getByTestId("role-suivant").click();
     await expect(page.getByTestId("nom-role")).not.toHaveText(roleApercu ?? "");
+    // L'objectif du rôle se règle ici aussi (l'onglet « Rôles » des Consignes
+    // a été retiré le 5 déc. : il faisait doublon avec ce panneau).
+    await page.getByTestId("objectif-suivant").click();
+    await expect(page.getByTestId("nom-objectif")).toHaveText("Attaquer");
+    await expect(page.getByTestId("panneau-role")).toContainText("✓");
     await capturer(page, "tactique-edition-390", true);
 
     // Sur ordinateur (le faux téléphone, D64) : une seule colonne, des cartes
@@ -483,24 +488,9 @@ test.describe("module Effectif", () => {
     await expect(page.getByTestId("consigne-chercher_pivot")).toBeDisabled();
     await capturer(page, "consignes-390", true);
 
-    // ---- Rôles : sélection en cyan, zone d'activité en vert, panneau à côté ----
-    await page.getByTestId("sous-consignes-roles").click();
-    // Un joueur est déjà sélectionné : son rôle est expliqué, pas un message d'attente.
-    await expect(page.getByTestId("panneau-role-vide")).toHaveCount(0);
-    await expect(page.getByTestId("panneau-role")).toBeVisible();
-    expect(await page.getByTestId("terrain-roles").getByTestId("zone-active").count()).toBeGreaterThan(0);
-    const terrain = page.getByTestId("terrain-roles");
-    await terrain.getByTestId("carte-tactique").nth(5).click();
-    await expect(terrain.getByTestId("carte-tactique").nth(5)).toHaveAttribute("aria-pressed", "true");
-    const zonesAvant = await terrain.getByTestId("zone-active").count();
-    expect(zonesAvant).toBeGreaterThan(0);
-    const roleAvant = await page.getByTestId("nom-role").textContent();
-    await page.getByTestId("role-suivant").click();
-    await expect(page.getByTestId("nom-role")).not.toHaveText(roleAvant ?? "");
-    await page.getByTestId("objectif-suivant").click();
-    await expect(page.getByTestId("nom-objectif")).toHaveText("Attaquer");
-    await expect(page.getByTestId("panneau-role")).toContainText("✓");
-    await capturer(page, "roles-390", true);
+    // Plus d'onglet « Rôles » à côté des consignes d'équipe (Nassim, 5 déc.) :
+    // les rôles se règlent dans l'onglet Tactique.
+    await expect(page.getByTestId("sous-consignes-roles")).toHaveCount(0);
     await expect(page.getByTestId("barre-consignes")).toBeVisible();
 
     // ---- Enregistrement (migration 0011) ----
@@ -509,7 +499,8 @@ test.describe("module Effectif", () => {
     await page.getByTestId("sauvegarder-consignes").click();
     await expect(page.getByTestId("message-tactique")).toHaveText("Tactique enregistrée.", { timeout: 20_000 });
     await page.reload();
-    await page.getByTestId("sous-consignes-equipe").click();
+    // L'adresse garde l'onglet : Consignes est déjà ouvert après le rechargement.
+    await expect(page.getByTestId("onglet-actif")).toHaveText("Consignes");
     await expect(page.getByTestId("consigne-rester_en_position")).toBeChecked();
     // Le dispositif de la tactique active est devenu la formation de la composition.
     await page.getByTestId("onglet-gestion").click();

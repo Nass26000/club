@@ -358,7 +358,6 @@ export const textes = {
     caseLibre: "Libre",
     // Consignes
     sousEquipe: "Consignes d'équipe",
-    sousRoles: "Rôles",
     consignesAide: "Proposées selon le style de construction. Cochées, elles déplacent les joueurs sur le terrain.",
     consigneIndisponible: "Non proposée avec ce style de construction",
     rolesAide: "Le joueur sélectionné est en bleu, sa zone d'activité en vert. Touchez un autre joueur pour voir la sienne.",

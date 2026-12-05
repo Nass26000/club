@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 import type { JoueurEffectif } from "@/lib/effectif/depot";
 import {
   basculerConsigne,
@@ -10,7 +8,6 @@ import {
   OBJECTIFS_ROLE,
   positionsTactiques,
   rolesPour,
-  zonesActivite,
   type Tactique,
 } from "@/lib/effectif/tactique";
 import { formaterNombre } from "@/lib/metier";
@@ -18,15 +15,14 @@ import { textes } from "@/textes/fr";
 
 import { Portrait } from "../PortraitJoueur";
 
-import { joueurCentral, TerrainTactique } from "./TerrainTactique";
+import { TerrainTactique } from "./TerrainTactique";
 
 type CleRole = keyof typeof textes.rolesTactiques;
 
 /**
- * L'onglet « Consignes » (capture « Rôles ») : les consignes d'équipe, qui
- * déplacent les joueurs, et le rôle de chaque case. Toucher un joueur le
- * sélectionne (cyan) et allume sa zone d'activité en vert ; ses réglages
- * s'affichent dans un panneau à côté — pas de pop-up.
+ * L'onglet « Consignes » : les consignes d'équipe, qui déplacent les joueurs,
+ * avec l'aperçu du terrain. Le rôle de chaque case se règle dans l'onglet
+ * Tactique (le sous-onglet « Rôles » d'ici a été retiré le 5 déc. 2026).
  */
 export function OngletConsignes({
   courante,
@@ -39,106 +35,62 @@ export function OngletConsignes({
   joueurParCase: ReadonlyMap<number, JoueurEffectif>;
   modifiable: boolean;
 }) {
-  const [sous, setSous] = useState<"equipe" | "roles">("equipe");
   const positions = positionsTactiques(courante);
-  // Toujours un joueur sélectionné (capture « Rôles ») : son rôle est expliqué
-  // sous le terrain. Toucher un autre joueur change la sélection.
-  const [selection, setSelection] = useState<number>(() => joueurCentral(positions));
-  const zones = zonesActivite(selection, courante);
   const proposees = CONSIGNES_PAR_STYLE[courante.style];
 
+  // Plus de sous-onglet « Rôles » (Nassim, 5 déc. : « il ne sert à rien ») :
+  // les rôles se règlent dans l'onglet Tactique, sous l'aperçu du dispositif.
   return (
     <div data-test="onglet-consignes">
-      <div className="mb-3 grid grid-cols-2 gap-2">
-        {(["equipe", "roles"] as const).map((valeur) => (
-          <button
-            key={valeur}
-            type="button"
-            className={`onglet-module ${sous === valeur ? "onglet-module-actif" : ""}`}
-            onClick={() => setSous(valeur)}
-            aria-pressed={sous === valeur}
-            data-test={`sous-consignes-${valeur}`}
-          >
-            {valeur === "equipe" ? textes.tactique.sousEquipe : textes.tactique.sousRoles}
-          </button>
-        ))}
-      </div>
-
-      {sous === "equipe" ? (
-        <div className="grid gap-4 large:grid-cols-2">
-          <section className="rounded-2xl border border-accent/50 bg-fond/60 p-3" data-test="consignes-equipe">
-            <h2 className="text-base text-texte">{textes.tactique.sousEquipe}</h2>
-            <p className="mt-1 text-xs text-secondaire">
-              {textes.styles[courante.style]} · {textes.tactique.consignesAide}
-            </p>
-            <ul className="mt-3 divide-y divide-secondaire/15">
-              {CONSIGNES.map((consigne) => {
-                const proposee = proposees.includes(consigne);
-                const cochee = courante.consignes.includes(consigne);
-                return (
-                  <li key={consigne}>
-                    <label className={`flex min-h-12 items-center gap-3 py-2 ${proposee ? "" : "opacity-40"}`}>
-                      <input
-                        type="checkbox"
-                        role="switch"
-                        className="interrupteur"
-                        checked={cochee}
-                        disabled={!modifiable || !proposee}
-                        onChange={() =>
-                          setCourante({
-                            ...courante,
-                            preselection: null,
-                            consignes: basculerConsigne(courante.consignes, consigne, courante.style),
-                          })
-                        }
-                        data-test={`consigne-${consigne}`}
-                      />
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-texte">{textes.consignes[consigne].nom}</span>
-                        <span className="block text-xs text-secondaire">
-                          {proposee ? textes.consignes[consigne].description : textes.tactique.consigneIndisponible}
-                        </span>
+      <div className="grid gap-4 large:grid-cols-2">
+        <section className="rounded-2xl border border-accent/50 bg-fond/60 p-3" data-test="consignes-equipe">
+          <h2 className="text-base text-texte">{textes.tactique.sousEquipe}</h2>
+          <p className="mt-1 text-xs text-secondaire">
+            {textes.styles[courante.style]} · {textes.tactique.consignesAide}
+          </p>
+          <ul className="mt-3 divide-y divide-secondaire/15">
+            {CONSIGNES.map((consigne) => {
+              const proposee = proposees.includes(consigne);
+              const cochee = courante.consignes.includes(consigne);
+              return (
+                <li key={consigne}>
+                  <label className={`flex min-h-12 items-center gap-3 py-2 ${proposee ? "" : "opacity-40"}`}>
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      className="interrupteur"
+                      checked={cochee}
+                      disabled={!modifiable || !proposee}
+                      onChange={() =>
+                        setCourante({
+                          ...courante,
+                          preselection: null,
+                          consignes: basculerConsigne(courante.consignes, consigne, courante.style),
+                        })
+                      }
+                      data-test={`consigne-${consigne}`}
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-texte">{textes.consignes[consigne].nom}</span>
+                      <span className="block text-xs text-secondaire">
+                        {proposee ? textes.consignes[consigne].description : textes.tactique.consigneIndisponible}
                       </span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-          <div>
-            <h3 className="mb-2 text-sm text-secondaire">{textes.tactique.apercu}</h3>
-            <TerrainTactique positions={positions} joueurParCase={joueurParCase} roles={courante.roles} zones={null} selection={null} compact test="terrain-consignes" />
-          </div>
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        <div>
+          <h3 className="mb-2 text-sm text-secondaire">{textes.tactique.apercu}</h3>
+          <TerrainTactique positions={positions} joueurParCase={joueurParCase} roles={courante.roles} zones={null} selection={null} compact test="terrain-consignes" />
         </div>
-      ) : (
-        <div className="grid gap-4 large:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-          <div>
-            <p className="mb-2 text-xs text-secondaire">{textes.tactique.rolesAide}</p>
-            <TerrainTactique
-              positions={positions}
-              joueurParCase={joueurParCase}
-              roles={courante.roles}
-              zones={zones}
-              selection={selection}
-              onChoisir={setSelection}
-              test="terrain-roles"
-            />
-          </div>
-          <PanneauRole
-            courante={courante}
-            setCourante={setCourante}
-            selection={selection}
-            joueur={joueurParCase.get(selection)}
-            poste={positions[selection]?.poste ?? null}
-            modifiable={modifiable}
-          />
-        </div>
-      )}
+      </div>
     </div>
   );
 }
 
-/** Le panneau du joueur choisi (capture « Rôles ») : partagé avec l'onglet Tactique. */
 export function PanneauRole({
   courante,
   setCourante,
