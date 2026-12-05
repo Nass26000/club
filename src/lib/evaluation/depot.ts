@@ -10,6 +10,7 @@
 import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 
+import type { MesureEnCours } from "./mesurer";
 import {
   type Atelier,
   type Groupe,
@@ -719,6 +720,38 @@ export async function listerTentatives(atelierId: string): Promise<Tentative[]> 
     .returns<LigneTentative[]>();
   leverSiErreur(error);
   return (data ?? []).map(enTentative);
+}
+
+/**
+ * Les mesures lancées et pas encore publiées (D101) : une ligne par atelier
+ * d'une journée non publiée, avec le nombre de joueurs déjà mesurés. C'est la
+ * seule entrée vers la saisie depuis que l'onglet « Journées » n'existe plus.
+ */
+export async function listerMesuresEnCours(clubId: string): Promise<MesureEnCours[]> {
+  const { journees } = await listerJournees(clubId);
+  const ouvertes = journees.filter((journee) => journee.statut !== "publiee");
+  const parJournee = await Promise.all(
+    ouvertes.map(async (journee) => {
+      const ateliers = await listerAteliers(journee.id);
+      return Promise.all(
+        ateliers.map(async (atelier): Promise<MesureEnCours> => {
+          const tentatives = await listerTentatives(atelier.id);
+          return {
+            journeeId: journee.id,
+            atelierId: atelier.id,
+            date: journee.date,
+            protocoleId: atelier.protocoleId,
+            protocoleNom: atelier.protocoleNom,
+            evaluateurId: atelier.evaluateurId,
+            evaluateurNom: atelier.evaluateurNom,
+            aMoi: atelier.aMoi,
+            joueursMesures: new Set(tentatives.map((tentative) => tentative.joueurId)).size,
+          };
+        })
+      );
+    })
+  );
+  return parJournee.flat();
 }
 
 export async function listerVideos(atelierId: string): Promise<Map<string, VideoMesure>> {

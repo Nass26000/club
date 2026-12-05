@@ -24,7 +24,9 @@ Claude met ce fichier à jour à la fin de chaque session.
 > (un Short dans « Club » OU « Shorts »), styles de jeu écrits en toutes lettres sur la
 > carte, D100 (onglet « Événements » et score comportemental sur la carte, question 32),
 > cercle XI agrandi d'un tiers. **0022, 0023 et 0024 jouées le même jour**, tests de
-> droits et parcours verts sur la base.
+> droits et parcours verts sur la base. Puis **D101** (réponse à la question 31) : un
+> bouton « Mesurer » sur chaque test, sans migration ; question 33 posée (actus reprises
+> de Facebook, hors PRD, rien de codé).
 
 Pour la voir : `npm run dev`, puis `http://localhost:3000` sur l'ordinateur
 (`npm run adresse` donne l'adresse et la marche à suivre pour le téléphone).
@@ -40,7 +42,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Effectif et fiches | E06, E07 | onglets **Composition** (formation, terrain, échanges, capitaine, composition enregistrée), **Liste de l'effectif**, **Tactique** (tactiques nommées, présélections, dispositif, style, approche, aperçu), **Consignes** (consignes d'équipe qui déplacent les joueurs ; les rôles par case et leur zone d'activité se règlent dans Tactique) et **Événements** (D100 : comportement du joueur, staff seulement, score comportemental expliqué sur la carte) ; pop-up sportive ; fenêtre de fiche à sections (D67 à D72) ; sur ordinateur, mise en page de téléphone dans le cadre, joueur touché en bleu avec sa zone dans Tactique aussi (D73) | Événements (D100) : 0024 jouée, question 32 en attente ; essai sur un vrai téléphone ; un joueur archivé reste proposé sur la feuille de match |
 | Calendrier et Entraînement | E13, E16 (`/entrainement`) | grille mensuelle ; onglet **Programme** : entraînements à venir et passés, « Programmer un entraînement », lieu, objectif, bilan, annulation (D74) ; onglet **Exercices** : 46 exercices à durée fixe, groupe du jour (joueurs, intensité), entraînement proposé avec durée totale, filtres par catégorie, exercices du coach (D75, migration 0012 jouée) | notifications de rappel (question 25) ; essai avec un vrai entraînement |
 | Feuille de match | E18 | composition sur le terrain, minutes, buts, passes, cartons, score | bandeau « Remplaçants » et « Réservistes », essai sur un match réel |
-| Centre d'évaluation | E09 à E12, E17, E19 | ~~onglets Journées et Tests (D74)~~ **un seul écran, Tests (D97, 5 déc.)** : les journées ne sont plus montrées (saisie des mesures en attente de la question 31), tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
+| Centre d'évaluation | E09 à E12, E17, E19 | ~~onglets Journées et Tests (D74)~~ **un seul écran, Tests (D97, 5 déc.)** : les journées ne sont plus montrées ; **bouton « Mesurer » sur chaque test et « Mesures en cours » (D101, réponse à la question 31)**, tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
 | Statistiques du club | — | buteurs, passeurs, temps de jeu, cartons, bilan ; pour le staff, range aussi le **Calendrier** et le **Classement** (rangée en tête, D98, 5 déc.) | — (voir les éléments écartés, plus bas) |
 | Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
 | Espace joueur « XI Évolution » | `/evolution`, `/demo/evolution` (D78) | profil, évaluations, progression (courbes, rangs, points forts), entraînement, statistiques ; maquette avec défis, conseils et recommandations (hors V1) | liste nominative du classement (D63) ; essai par un vrai joueur |
@@ -399,8 +401,9 @@ proposition ; Nassim décide (D43).
       n'a été trouvé. À préciser : est-ce attendu ?
 - [ ] Dans `docs/QUESTIONS-POUR-NASSIM.md`, restent aussi à trancher ou à confirmer les
       questions **3, 7, 8, 9, 13, 17, 18, 19 et 23**, et depuis le 5 décembre la
-      **31** (saisir une mesure sans journées, D97) et la **32** (cartons repris de la
-      feuille de match ? barème des événements, D100). La 21 a sa réponse (D63) ; la 16
+      **32** (cartons repris de la feuille de match ? barème des événements, D100) et la
+      **33** (actus reprises de la page Facebook du club, hors PRD). La 31 a sa réponse
+      (D101). La 21 a sa réponse (D63) ; la 16
       est réglée (migration jouée).
 
 ### Un piège des parcours navigateur
@@ -566,6 +569,8 @@ D74 ; les données déjà en base sont gardées, invisibles.*
 - [ ] Recette validée
 
 ### Après la V1
+- [ ] Proposition (question 33, hors PRD) : actus du club reprises de la page Facebook,
+      par la Meta Graph API, en brouillon validé par le responsable
 - [ ] **Semaine 0 : 3 mars 2027** — première journée réelle, rapport généré
 - [ ] XI-01 classement interne et XI-02 carte partageable (dans les 2 semaines)
 - [ ] Retest 1 : 14 avril · Retest 2 : 26 mai

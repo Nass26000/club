@@ -16,6 +16,9 @@ import { redirect } from "next/navigation";
 import { codeDe, type CodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { estIdentifiant } from "@/lib/forme";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
+import { personneConnectee } from "@/lib/supabase/serveur";
+import { textes } from "@/textes/fr";
 
 import {
   changerStatutJournee,
@@ -25,10 +28,13 @@ import {
   creerProtocole,
   creerVersionSuivante,
   enregistrerMesure,
+  lireProtocole,
+  listerMesuresEnCours,
   mesurerErreurType,
   modifierJournee,
   modifierProtocole,
   nommerEvaluateur,
+  protocolesUtilises,
   supprimerAtelier,
   supprimerJournee,
   supprimerProtocole,
@@ -44,6 +50,7 @@ import {
   estTypeJournee,
 } from "./types";
 import { decimal, entier, lireValeurMesure, texte } from "./formulaire";
+import { mesureDejaLancee, typeDeLaMesure } from "./mesurer";
 
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
 
@@ -161,6 +168,89 @@ export async function retirerProtocole(donnees: FormData): Promise<void> {
   const identifiant = texte(donnees, "protocoleId", 40);
   await tenter(() => supprimerProtocole(identifiant), "/evaluations/tests");
   retour("/evaluations/tests");
+}
+
+// ---------------------------------------------------------------------------
+// « Mesurer » un test (D101) : la journée et l'atelier se créent sans se montrer
+// ---------------------------------------------------------------------------
+
+const RETOUR_TESTS = "/evaluations/tests";
+
+/**
+ * Le responsable lance la mesure d'un test, et choisit l'entraîneur qui mesure.
+ * S'il se choisit lui-même, il arrive sur la saisie ; sinon il revient aux Tests,
+ * où l'entraîneur retrouve la mesure (« Mesures en cours », bouton « Saisir »).
+ * Seul le responsable lance (il nomme l'évaluateur, D48) : on refuse tout de suite
+ * un autre, sinon il laisserait une journée vide qu'il n'a pas le droit d'effacer.
+ * La base reste la vraie garde.
+ */
+export async function lancerUneMesure(donnees: FormData): Promise<void> {
+  const { clubId, estResponsable } = await lireClubActif();
+  if (clubId === null) retour("/accueil");
+  if (!estResponsable) retour(RETOUR_TESTS, "ACCES_REFUSE");
+
+  const protocoleId = texte(donnees, "protocoleId", 40);
+  const evaluateurId = texte(donnees, "evaluateurId", 40);
+  if (!estIdentifiant(protocoleId) || !estIdentifiant(evaluateurId)) {
+    retour(RETOUR_TESTS, "JOURNEE_INVALIDE");
+  }
+
+  const protocole = await tenter(() => lireProtocole(protocoleId, clubId), RETOUR_TESTS);
+  // Un test remplacé par sa version suivante ne se mesure plus : on mesure la nouvelle.
+  if (protocole === null || protocole.remplacePar !== null) retour(RETOUR_TESTS, "JOURNEE_INVALIDE");
+
+  const date = aujourdhuiAParis();
+  const enCours = await tenter(() => listerMesuresEnCours(clubId), RETOUR_TESTS);
+  let atelierId = mesureDejaLancee(enCours, protocoleId, evaluateurId, date)?.atelierId ?? null;
+
+  if (atelierId === null) {
+    const dejaMesures = await tenter(() => protocolesUtilises(clubId), RETOUR_TESTS);
+    const journeeId = await tenter(
+      () =>
+        creerJournee(clubId, {
+          libelle: textes.protocoles.mesureLibelle(protocole.nom).slice(0, 80),
+          date,
+          type: typeDeLaMesure(protocoleId, dejaMesures),
+          lieu: null,
+          conditions: null,
+        }),
+      RETOUR_TESTS
+    );
+    try {
+      await changerStatutJournee(journeeId, "en_cours");
+      const cree = await creerAtelier(clubId, journeeId, protocoleId, "tous");
+      // Posé par la fonction de la base : seul le responsable nomme (D48).
+      await nommerEvaluateur(cree, evaluateurId);
+      atelierId = cree;
+    } catch (souci) {
+      // Pas de demi-mesure : la journée vide repart (ses ateliers d'abord).
+      await supprimerJournee(journeeId).catch(() => undefined);
+      retour(RETOUR_TESTS, codeDe(souci));
+    }
+  }
+
+  const personne = await personneConnectee();
+  if (personne?.id === evaluateurId) retour(`/ateliers/${atelierId}`);
+  retour(RETOUR_TESTS, undefined, "mesure=lancee");
+}
+
+/** Publier les résultats : chaque joueur voit alors sa mesure (comme une journée publiée). */
+export async function publierUneMesure(donnees: FormData): Promise<void> {
+  const journeeId = texte(donnees, "journeeId", 40);
+  if (!estIdentifiant(journeeId)) retour(RETOUR_TESTS, "JOURNEE_INVALIDE");
+  await tenter(() => changerStatutJournee(journeeId, "publiee"), RETOUR_TESTS);
+  retour(RETOUR_TESTS, undefined, "mesure=publiee");
+}
+
+/** Annuler une mesure où personne n'a encore été mesuré (la base refuse sinon). */
+export async function annulerUneMesure(donnees: FormData): Promise<void> {
+  // Le responsable seul efface une journée : un autre n'emporterait que l'atelier.
+  const { estResponsable } = await lireClubActif();
+  if (!estResponsable) retour(RETOUR_TESTS, "ACCES_REFUSE");
+  const journeeId = texte(donnees, "journeeId", 40);
+  if (!estIdentifiant(journeeId)) retour(RETOUR_TESTS, "JOURNEE_INVALIDE");
+  await tenter(() => supprimerJournee(journeeId), RETOUR_TESTS);
+  retour(RETOUR_TESTS, undefined, "mesure=annulee");
 }
 
 // ---------------------------------------------------------------------------

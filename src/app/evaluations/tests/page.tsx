@@ -3,20 +3,27 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
+import { BoutonEnvoi } from "@/components/entrainement/BoutonEnvoi";
 import { CadreEvaluations } from "@/components/OngletsEvaluations";
 import { lireClubActif } from "@/lib/club/session";
 import { formaterNombre } from "@/lib/metier";
-import { libelleMethode, libelleSens, libelleVersion } from "@/lib/affichage";
+import { formaterDate, libelleMethode, libelleSens, libelleVersion } from "@/lib/affichage";
 import {
+  annulerUneMesure,
   creerLaVersionSuivante,
+  lancerUneMesure,
   noterErreurTypeMesuree,
+  publierUneMesure,
   retirerProtocole,
 } from "@/lib/evaluation/actions";
 import {
   estStaffDuClub,
+  listerEntraineurs,
+  listerMesuresEnCours,
   listerProtocoles,
   protocolesUtilises,
 } from "@/lib/evaluation/depot";
+import { entraineursPourMesurer, type MesureEnCours } from "@/lib/evaluation/mesurer";
 import type { Protocole } from "@/lib/evaluation/types";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
@@ -24,7 +31,7 @@ import { textes } from "@/textes/fr";
 export const metadata: Metadata = { title: textes.meta.titreProtocoles };
 export const dynamic = "force-dynamic";
 
-type Parametres = { erreur?: string; enregistre?: string };
+type Parametres = { erreur?: string; enregistre?: string; mesure?: string };
 
 /** Évaluations, onglet « Tests » : les tests du club (EVAL-F02, D74). */
 export default async function PageProtocoles({
@@ -36,7 +43,7 @@ export default async function PageProtocoles({
   if (personne === null) redirect("/connexion");
 
   const parametres = await searchParams;
-  const { clubId, contexte } = await lireClubActif();
+  const { clubId, contexte, estResponsable } = await lireClubActif();
 
   if (contexte.basePasAJour) return <Cadre><BasePasAJour /></Cadre>;
   if (clubId === null) redirect("/accueil");
@@ -47,6 +54,8 @@ export default async function PageProtocoles({
 
   let protocoles: Protocole[] = [];
   let utilises = new Set<string>();
+  let enCours: MesureEnCours[] = [];
+  let entraineurs: { userId: string; nom: string }[] = [];
   let basePasAJour = false;
   let souci: unknown = null;
 
@@ -54,7 +63,14 @@ export default async function PageProtocoles({
     const lu = await listerProtocoles(clubId);
     protocoles = lu.protocoles;
     basePasAJour = lu.basePasAJour;
-    if (!basePasAJour) utilises = await protocolesUtilises(clubId);
+    if (!basePasAJour) {
+      [utilises, enCours, entraineurs] = await Promise.all([
+        protocolesUtilises(clubId),
+        listerMesuresEnCours(clubId),
+        // Seul le responsable lance une mesure (il nomme l'évaluateur, D48).
+        estResponsable ? listerEntraineurs(clubId) : Promise.resolve([]),
+      ]);
+    }
   } catch (probleme) {
     souci = probleme;
   }
@@ -70,7 +86,10 @@ export default async function PageProtocoles({
         </p>
       ) : null}
 
+      <MessageMesure code={parametres.mesure} />
       <ErreurDeLAdresse code={parametres.erreur} />
+
+      <MesuresEnCours mesures={enCours} estResponsable={estResponsable} />
 
       <Link href="/evaluations/tests/nouveau" className="bouton-principal" data-test="nouveau-protocole">
         {textes.protocoles.nouveau}
@@ -122,6 +141,14 @@ export default async function PageProtocoles({
                   {textes.protocoles.remplacePar}
                 </p>
               )}
+
+              {estResponsable && protocole.remplacePar === null ? (
+                <FormulaireMesurer
+                  protocoleId={protocole.id}
+                  entraineurs={entraineursPourMesurer(entraineurs, personne.id)}
+                  moi={personne.id}
+                />
+              ) : null}
 
               {ferme ? (
                 <>
@@ -199,6 +226,154 @@ export default async function PageProtocoles({
         </ul>
       )}
     </Cadre>
+  );
+}
+
+const MESSAGES_MESURE: Record<string, string> = {
+  lancee: textes.protocoles.mesureLancee,
+  publiee: textes.protocoles.mesurePubliee,
+  annulee: textes.protocoles.mesureAnnulee,
+};
+
+function MessageMesure({ code }: { code: string | undefined }) {
+  const message = code === undefined ? undefined : MESSAGES_MESURE[code];
+  if (message === undefined) return null;
+  return (
+    <p className="panneau mb-4 text-sm text-accent" data-test="message-mesure">
+      {message}
+    </p>
+  );
+}
+
+/**
+ * Les mesures lancées et pas encore publiées (D101). L'évaluateur seul saisit ;
+ * le staff publie dès qu'un joueur est mesuré ; le responsable annule une
+ * mesure où personne ne l'a encore été.
+ */
+function MesuresEnCours({
+  mesures,
+  estResponsable,
+}: {
+  mesures: readonly MesureEnCours[];
+  estResponsable: boolean;
+}) {
+  if (mesures.length === 0) return null;
+
+  // Publier ou annuler porte sur toute la journée : on compte donc par journée.
+  const mesuresParJournee = new Map<string, number>();
+  for (const mesure of mesures) {
+    mesuresParJournee.set(
+      mesure.journeeId,
+      (mesuresParJournee.get(mesure.journeeId) ?? 0) + mesure.joueursMesures
+    );
+  }
+
+  return (
+    <section className="panneau mb-4" data-test="mesures-en-cours">
+      <h2 className="font-semibold text-texte">{textes.protocoles.enCoursTitre}</h2>
+      <p className="mt-1 text-xs text-secondaire">{textes.protocoles.enCoursAide}</p>
+      <ul className="mt-3 space-y-3">
+        {mesures.map((mesure) => {
+          const totalJournee = mesuresParJournee.get(mesure.journeeId) ?? 0;
+          return (
+            <li
+              key={mesure.atelierId}
+              className="rounded-xl border border-secondaire/30 p-3"
+              data-test="mesure-en-cours"
+            >
+              <p className="font-semibold text-texte" data-test="mesure-en-cours-test">
+                {mesure.protocoleNom}
+              </p>
+              <p className="mt-1 text-sm text-secondaire">
+                {formaterDate(mesure.date)} ·{" "}
+                {textes.protocoles.enCoursParQui(
+                  mesure.evaluateurId === null ? null : mesure.evaluateurNom ?? ""
+                )}
+              </p>
+              <p className="mt-1 text-sm text-secondaire" data-test="mesure-en-cours-joueurs">
+                {textes.protocoles.enCoursJoueurs(mesure.joueursMesures)}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                {mesure.aMoi ? (
+                  <Link
+                    href={`/ateliers/${mesure.atelierId}`}
+                    className="bouton-principal flex-1"
+                    data-test="saisir-mesure"
+                  >
+                    {textes.protocoles.saisir}
+                  </Link>
+                ) : null}
+                {totalJournee > 0 ? (
+                  <form action={publierUneMesure} className="flex-1">
+                    <input type="hidden" name="journeeId" value={mesure.journeeId} />
+                    <button type="submit" className="bouton-secondaire w-full" data-test="publier-mesure">
+                      {textes.protocoles.publierResultats}
+                    </button>
+                  </form>
+                ) : null}
+                {estResponsable && totalJournee === 0 ? (
+                  <form action={annulerUneMesure} className="flex-1">
+                    <input type="hidden" name="journeeId" value={mesure.journeeId} />
+                    <button type="submit" className="bouton-secondaire w-full" data-test="annuler-mesure">
+                      {textes.protocoles.annulerMesure}
+                    </button>
+                  </form>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** « Qui mesure ? » puis « Mesurer », pour le responsable, sur chaque test actif. */
+function FormulaireMesurer({
+  protocoleId,
+  entraineurs,
+  moi,
+}: {
+  protocoleId: string;
+  entraineurs: readonly { userId: string; nom: string }[];
+  moi: string;
+}) {
+  if (entraineurs.length === 0) {
+    return (
+      <div className="mt-3" data-test="mesurer-sans-entraineur">
+        <p className="message-attention">{textes.protocoles.aucunEntraineur}</p>
+        <Link href="/club/parametres" className="bouton-secondaire mt-3 w-full">
+          {textes.protocoles.versParametres}
+        </Link>
+      </div>
+    );
+  }
+  const champ = `qui-mesure-${protocoleId}`;
+  return (
+    <form action={lancerUneMesure} className="mt-3" data-test="formulaire-mesurer">
+      <input type="hidden" name="protocoleId" value={protocoleId} />
+      <label className="etiquette" htmlFor={champ}>
+        {textes.protocoles.quiMesure}
+      </label>
+      <select id={champ} name="evaluateurId" className="champ" data-test="qui-mesure">
+        {entraineurs.map((entraineur) => (
+          <option key={entraineur.userId} value={entraineur.userId}>
+            {entraineur.userId === moi
+              ? textes.protocoles.moi
+              : entraineur.nom || textes.protocoles.entraineurSansNom}
+          </option>
+        ))}
+      </select>
+      <p className="mt-1 text-xs text-secondaire">{textes.protocoles.quiMesureAide}</p>
+      {/* Bloqué dès le premier appui : pas de seconde mesure par un double appui. */}
+      <div className="mt-3">
+        <BoutonEnvoi
+          libelle={textes.protocoles.mesurer}
+          libelleEnCours={textes.protocoles.mesurerEnCours}
+          dataTest="mesurer"
+        />
+      </div>
+    </form>
   );
 }
 

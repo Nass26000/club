@@ -110,6 +110,12 @@ isolement entre clubs ; vidéos qui suivent leur tentative.
 **Parcours** : créer un protocole, une journée, trois ateliers, saisir des mesures,
 publier, et vérifier qu'un joueur voit alors sa mesure et son rang — et rien d'autre.
 
+**Depuis D97 et D101, le chemin de saisie** : l'écran Tests, sur un test actif, « Qui
+mesure ? » puis **Mesurer** (le responsable). L'application crée seule la journée du jour
+(« Mesure · <test> ») et un atelier « tous les joueurs » tenu par l'entraîneur choisi.
+L'entraîneur la retrouve dans « Mesures en cours », appuie sur **Saisir** (l'écran
+`/ateliers/[id]` d'avant), puis **Publier les résultats**. La base ne change pas.
+
 ---
 
 ## Ce qui a été construit (27 novembre 2026)
@@ -117,7 +123,8 @@ publier, et vérifier qu'un joueur voit alors sa mesure et son rang — et rien 
 | Écran | Adresse | Qui |
 |---|---|---|
 | E08 onglet « Tests » de l'écran Évaluations | `/evaluations/tests` (anciennes adresses supprimées par D74) | staff |
-| E09 journées | `/evaluations`, `/evaluations/nouvelle`, `/evaluations/[id]` | staff |
+| E09 journées | ~~`/evaluations`, `/evaluations/nouvelle`~~ (D97 : mènent aux Tests), `/evaluations/[id]` | staff |
+| Bouton « Mesurer » et « Mesures en cours » (D101) | `/evaluations/tests` | lancer : le responsable ; saisir : l'évaluateur ; publier : le staff |
 | E10, E11 et E17 saisie, duel, marquage vidéo | `/ateliers/[id]` | **l'évaluateur de l'atelier, lui seul** |
 | E12 rapport collectif | `/evaluations/[id]/rapport` (+ export `…/rapport/csv`) | staff, joueur (le sien) |
 | E12 rapport individuel, E19 carte | bloc « Résultats » de `/joueurs/[id]` | staff, joueur (la sienne) |

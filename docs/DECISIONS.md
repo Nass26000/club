@@ -1936,3 +1936,40 @@ Décidé à sa place :
   (8 tests), `tests/rls/comportement.test.ts` (5 tests, en attente de la 0024 ; relus par
   `revue-securite`, ses corrections appliquées), parcours
   « événements de comportement » de `tests/e2e/effectif.spec.ts`.
+
+
+**D101 · 5 déc. 2026 · Évaluations : un bouton « Mesurer » sur chaque test (réponse à la
+question 31).** Nassim : « mesurer sur chaque test ». D97 reste valable : l'onglet
+« Journées » n'est pas remis. La journée existe toujours dans la base, mais l'écran ne la
+montre plus : le bouton la crée tout seul.
+
+**Ce que ça coûte** : rien dans la base, aucune migration, aucun droit changé. Les règles
+d'avant tiennent : seul l'évaluateur d'un atelier saisit (PRD §2), c'est un entraîneur du
+club, seul le responsable le nomme (D48), le joueur ne voit sa mesure qu'à la publication.
+
+Décidé à sa place :
+- **Qui lance** : le responsable, sur chaque test actif (pas sur un test remplacé par sa
+  version suivante). Il choisit « Qui mesure ? » parmi les entraîneurs du club (lui-même
+  en premier s'il l'est aussi), puis appuie sur **Mesurer**. Sans entraîneur dans le
+  club, l'écran le dit et mène aux Paramètres pour en inviter un.
+- **Ce que crée le bouton, sans le montrer** : une journée « Mesure · <test> » à la date
+  du jour à Paris (« référence » la première fois que le test est mesuré dans le club,
+  « re-test » ensuite), en cours, avec un seul atelier « tous les joueurs » tenu par
+  l'entraîneur choisi. Si une étape échoue, la journée vide est retirée : pas de
+  demi-mesure. Un second appui (même test, même entraîneur, même jour) rouvre la mesure
+  au lieu d'en créer une seconde.
+- **« Mesures en cours »**, en haut de l'écran Tests, pour le staff : test, date, qui
+  mesure, nombre de joueurs mesurés. **Saisir** (l'évaluateur seul) ouvre l'écran de
+  saisie qui existait déjà (`/ateliers/[id]`) ; **Publier les résultats** (le staff, dès
+  qu'un joueur est mesuré) rend chaque mesure visible à son joueur ; **Annuler** (le
+  responsable, tant que personne n'est mesuré). Les anciennes journées pas encore
+  publiées, créées avant D97, y apparaissent aussi : elles redeviennent saisissables.
+- Si le responsable se choisit lui-même, il arrive directement sur la saisie.
+- Un entraîneur ne lance plus de mesure depuis l'écran (la matrice du PRD lui ouvre la
+  création d'une journée) : sans pouvoir se nommer évaluateur (D48), elle ne servirait à rien.
+- Limites connues : sur une ancienne journée à plusieurs ateliers, Publier et Annuler
+  valent pour toute la journée ; un atelier ancien sans évaluateur ne se saisit pas d'ici.
+- Code : `src/lib/evaluation/mesurer.ts` (règles pures), `listerMesuresEnCours` dans
+  `depot.ts`, `lancerUneMesure`, `publierUneMesure`, `annulerUneMesure` dans
+  `actions.ts`, `src/app/evaluations/tests/page.tsx`. Tests : `tests/unit/mesurer.test.ts`
+  (5 tests), parcours « Mesurer » de `tests/e2e/evaluation.spec.ts`.

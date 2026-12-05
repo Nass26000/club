@@ -1329,6 +1329,29 @@ export const textes = {
     mesurerErreur: "Noter la valeur mesurée",
     methodeVideoAide:
       "Un test mesuré en vidéo refuse le chronométrage à la main, et la vidéo doit faire au moins 120 images par seconde.",
+    // D101 : « Mesurer » sur chaque test (réponse à la question 31)
+    mesureLibelle: (nom: string) => `Mesure · ${nom}`,
+    mesurer: "Mesurer",
+    mesurerEnCours: "Lancement…",
+    quiMesure: "Qui mesure ?",
+    moi: "Moi",
+    entraineurSansNom: "Un entraîneur",
+    quiMesureAide: "Seul un entraîneur du club saisit les mesures. Les joueurs voient la leur une fois les résultats publiés.",
+    aucunEntraineur:
+      "Pour mesurer, il faut un entraîneur dans le club : seul un entraîneur saisit les mesures. Invite-le depuis les Paramètres.",
+    versParametres: "Inviter un entraîneur",
+    mesureLancee: "Mesure lancée : l'entraîneur choisi la retrouve ici, dans « Mesures en cours ».",
+    mesurePubliee: "Résultats publiés : chaque joueur voit maintenant sa mesure.",
+    mesureAnnulee: "Mesure annulée.",
+    enCoursTitre: "Mesures en cours",
+    enCoursAide: "Pas encore publiées : les joueurs ne voient rien tant que les résultats ne le sont pas.",
+    enCoursParQui: (nom: string | null) =>
+      nom === null ? "Évaluateur pas encore choisi" : nom === "" ? "Mesurée par un entraîneur" : `Mesurée par ${nom}`,
+    enCoursJoueurs: (nombre: number) =>
+      nombre === 0 ? "Aucun joueur mesuré" : nombre === 1 ? "1 joueur mesuré" : `${nombre} joueurs mesurés`,
+    saisir: "Saisir",
+    publierResultats: "Publier les résultats",
+    annulerMesure: "Annuler",
   },
 
   journees: {

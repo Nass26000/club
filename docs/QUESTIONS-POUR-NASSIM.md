@@ -474,7 +474,7 @@ journée a commencé (vendredi soir), elle s'affiche « en cours » tout le week
 > le prochain sur un tableau d'affichage (diagonale verte, score et heure dans un
 > hexagone). L'équipe est retenue par le téléphone, rien dans la base (D94).
 
-## 31. Évaluations (D97) : comment saisir une mesure, maintenant qu'il n'y a plus de journées ?
+## 31. Évaluations (D97) : comment saisir une mesure, maintenant qu'il n'y a plus de journées ? — répondue (D101)
 
 Tu m'as demandé de supprimer l'onglet « Journées » et de ne garder que « Tests ». C'est
 fait. Mais une mesure (un sprint, une détente…) se saisissait **dans l'atelier d'une
@@ -487,6 +487,10 @@ restent.
    l'application crée la journée toute seule, sans la montrer (ma recommandation).
 2. **Remettre l'onglet « Journées »** tel qu'il était (une ligne à remettre).
 3. **Ne plus mesurer pour l'instant** : on laisse comme c'est.
+
+> **Réponse de Nassim, 5 déc. 2026 : « mesurer sur chaque test ».** Le responsable choisit
+> l'entraîneur qui mesure et appuie sur « Mesurer » ; l'entraîneur saisit depuis « Mesures
+> en cours » et publie les résultats (D101).
 
 
 ## 32. Événements de comportement (D100) : reprendre les cartons de la feuille de match ?
@@ -504,3 +508,19 @@ connaît déjà les cartons d'un match.
 
 Et une question liée : **le barème** (absence non prévenue 2 points, comportement
 inadapté 3, carton jaune 1, carton rouge 3) te convient-il ?
+
+
+## 33. Actus du club : les reprendre de la page Facebook du club ? (proposition, hors PRD)
+
+Tu as demandé si les actus du club pouvaient partir **toutes seules** de la page Facebook
+du club. Je n'ai pas accès à Facebook, et lire la page en la copiant est interdit par
+Meta. La seule route propre :
+- un **administrateur de la page Facebook du FCM** la relie à l'application (Meta Graph
+  API) ; il faut une application Meta validée par Meta, et la clé reste dans
+  `.env.local` ;
+- les publications arrivent **en brouillon** dans « Actus du club », et le responsable
+  valide chacune avant qu'elle soit lue par les supporters (photos de personnes
+  comprises).
+
+C'est hors du périmètre du PRD : **rien n'est codé**. **La question** : veux-tu qu'on
+l'ajoute après la V1 ? Si oui, il faudra que tu sois administrateur de la page du club.
