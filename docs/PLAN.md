@@ -16,6 +16,16 @@ Claude met ce fichier à jour à la fin de chaque session.
 > `.env.local`) ; D94 : « Mon équipe », son dernier match et le prochain** ; étape 3 : notifications). La base « dev » attend la 0015 (après l'avis HDS). **La V1 n'est pas terminée.** L'application tourne
 > seulement en local : rien n'est en ligne, rien n'est poussé, aucune recette n'est
 > validée.
+>
+> **Le 5 décembre (Nassim absent), ses 9 demandes faites dans l'ordre** : D96 (le staff
+> écrit les actus du club, `/club/actus`), zone d'activité dès qu'on touche la case du
+> joueur (Tactique), onglet « Rôles » retiré de Consignes, D97 (Évaluations : seulement
+> « Tests », question 31), D98 (Calendrier et Classement rangés dans Statistiques), D99
+> (un Short dans « Club » OU « Shorts »), styles de jeu écrits en toutes lettres sur la
+> carte, D100 (onglet « Événements » et score comportemental sur la carte, question 32),
+> cercle XI agrandi d'un tiers. **Migrations à jouer, dans l'ordre : 0022, 0023, 0024**
+> (chacune relue par `revue-securite`, corrections appliquées) ; leurs tests de droits
+> attendent qu'elles soient jouées.
 
 Pour la voir : `npm run dev`, puis `http://localhost:3000` sur l'ordinateur
 (`npm run adresse` donne l'adresse et la marche à suivre pour le téléphone).
@@ -28,7 +38,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Module | Écrans | Ce qui marche | Ce qui manque |
 |---|---|---|---|
 | Comptes et clubs | E01, E05 | inscription, invitation par lien (déjà connecté : « Connecté avec … » et « Utiliser un autre compte », pour créer le compte d'un joueur dans le même navigateur, 5 déc.), équipes, saison, rôles, journal ; rôle le plus élevé pris automatiquement (D74) | une issue pour un club sans responsable (question 14) |
-| Effectif et fiches | E06, E07 | onglets **Composition** (formation, terrain, échanges, capitaine, composition enregistrée), **Liste de l'effectif**, **Tactique** (tactiques nommées, présélections, dispositif, style, approche, aperçu), **Consignes** (consignes d'équipe qui déplacent les joueurs, rôles par case avec zone d'activité) et **Événements** (D100 : comportement du joueur, staff seulement, score comportemental expliqué sur la carte) ; pop-up sportive ; fenêtre de fiche à sections (D67 à D72) ; sur ordinateur, mise en page de téléphone dans le cadre, joueur touché en bleu avec sa zone dans Tactique aussi (D73) | **0024 à jouer** (Événements, D100 ; question 32) ; essai sur un vrai téléphone ; un joueur archivé reste proposé sur la feuille de match |
+| Effectif et fiches | E06, E07 | onglets **Composition** (formation, terrain, échanges, capitaine, composition enregistrée), **Liste de l'effectif**, **Tactique** (tactiques nommées, présélections, dispositif, style, approche, aperçu), **Consignes** (consignes d'équipe qui déplacent les joueurs ; les rôles par case et leur zone d'activité se règlent dans Tactique) et **Événements** (D100 : comportement du joueur, staff seulement, score comportemental expliqué sur la carte) ; pop-up sportive ; fenêtre de fiche à sections (D67 à D72) ; sur ordinateur, mise en page de téléphone dans le cadre, joueur touché en bleu avec sa zone dans Tactique aussi (D73) | **0024 à jouer** (Événements, D100 ; question 32) ; essai sur un vrai téléphone ; un joueur archivé reste proposé sur la feuille de match |
 | Calendrier et Entraînement | E13, E16 (`/entrainement`) | grille mensuelle ; onglet **Programme** : entraînements à venir et passés, « Programmer un entraînement », lieu, objectif, bilan, annulation (D74) ; onglet **Exercices** : 46 exercices à durée fixe, groupe du jour (joueurs, intensité), entraînement proposé avec durée totale, filtres par catégorie, exercices du coach (D75, migration 0012 jouée) | notifications de rappel (question 25) ; essai avec un vrai entraînement |
 | Feuille de match | E18 | composition sur le terrain, minutes, buts, passes, cartons, score | bandeau « Remplaçants » et « Réservistes », essai sur un match réel |
 | Centre d'évaluation | E09 à E12, E17, E19 | ~~onglets Journées et Tests (D74)~~ **un seul écran, Tests (D97, 5 déc.)** : les journées ne sont plus montrées (saisie des mesures en attente de la question 31), tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
@@ -38,7 +48,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; journées et tests privés au joueur ; **classement** (D80) par équipe ou club, nommé seulement pour qui l'accepte, les autres anonymes mais classés ; le staff voit le classement, les exercices et le guide ; 0013 et 0014 jouées, droits testés ; **onglet Santé** (D83, D84) : repas et total du jour, kcal estimées par photo (second accord, 8 par jour), historique, poids et courbe avec l'IMC, nombre de pas, au joueur seul après son accord, fermé aux moins de 15 ans, effacé après 12 mois et au départ | l'avis sur l'hébergement (question 27, A.2), **puis** jouer la 0015 ; la clé Anthropic dans `.env.local` ; essai par de vrais joueurs sur leur téléphone |
 | Fiche du club et Classement (D85) | Paramètres, `/classement` | fiche du FCM (affiliation, ligue, district, siège, couleurs, e-mail officiel), stades, bureau (noms et rôles seulement) ; compétition d'un match ; classement de la poule de chaque équipe, visible de tout le club, mis à jour à la main par le responsable ; données réelles du FCM relevées le 3 déc. (50 matchs, deux classements) dans `supabase/donnees/fcm-2026-2027.sql` | **jouer la 0016, taper 528941 dans la fiche, puis le fichier de données** ; ensuite seulement, les tests de droits `tests/rls/classement.test.ts` et le 2e parcours de `tests/e2e/classement.spec.ts` tournent (sautés avant) ; captures du classement rempli ; l'effectif du FCM à saisir ; essai au club |
 | Espace supporter (D86 à D89, D92 à D94) | `/supporter/connexion`, `/supporter/choisir`, `/supporter/[club]`, `/supporter/compte` | **compte supporter** (e-mail, mot de passe, 15 ans et plus), jamais membre du club ; son propre menu dans le cercle XI (D90) ; il choisit un club publié par son responsable (Paramètres) et en change : Actus (Actu club calculée depuis les matchs et le classement ; Actu football, D93 : 3 actus de L'Équipe, classements des grands championnats et de la Ligue des champions, dernière et prochaine journée, « Mon équipe » sur un tableau d'affichage (D94), liens officiels), dernier et prochain match, résultats, calendrier, classement, fiche publique, effectif public ; nom d'un joueur seulement avec son accord (XI Évolution → Profil), jamais avant 15 ans ; supprimer son compte ; actus écrites par le staff (`/club/actus`, D96) en tête de l'Actu club | 0018, 0019 et 0020 jouées (après la 0020 : droits 22/22 avec `shorts.test.ts`, et parcours 2/2 verts sur la base) ; 0021 jouée (Shorts pour tous, D92 : droits 13/13, parcours 2/2 sur la base) ; **0022 à jouer** (actus écrites, D96) ; **0023 à jouer** (un Short dans « Club » OU « Shorts », D99) ; Actu football (D93, D94 « Mon équipe ») : photos de L'Équipe au registre RGPD ; étape 3 (notifications : cloche, puis push après accord sur les clés VAPID) ; renommer le club (« CLUB DÉMO »), publier dans Paramètres ; essai par des supporters |
-| Shorts (D89, D92) | `/shorts` (icône en haut à droite de tous les écrans), `/club/shorts` | page plein écran façon TikTok, onglet **Club** (mon club : ses membres et ses supporters) et onglet **Shorts** (tous les clubs publiés : supporters, staff, joueurs de 15 ans et plus) ; J'aime et Partager seulement ; « + » du responsable en bas au centre : « Importer depuis l'appareil », case d'accord, Publier ; `/club/shorts` : liste, J'aime, Retirer | 0021 jouée le 4 déc. (droits 13/13 et parcours 2/2 sur la base, planche `docs/maquettes/D92-page-shorts.png`) ; essai sur un vrai iPhone (photothèque) |
+| Shorts (D89, D92, D99) | `/shorts` (icône en haut à droite de tous les écrans), `/club/shorts` | page plein écran façon TikTok, onglet **Club** (mon club : ses membres et ses supporters) et onglet **Shorts** (tous les clubs publiés : supporters, staff, joueurs de 15 ans et plus) ; **chaque Short dans un seul des deux, choisi par le responsable en publiant et changeable ensuite (D99, 0023 à jouer)** ; J'aime et Partager seulement ; « + » du responsable en bas au centre : « Importer depuis l'appareil », case d'accord, Publier ; `/club/shorts` : liste, J'aime, Retirer | 0021 jouée le 4 déc. (droits 13/13 et parcours 2/2 sur la base, planche `docs/maquettes/D92-page-shorts.png`) ; essai sur un vrai iPhone (photothèque) |
 | Navigation | cercle XI, seul menu (D81, D90) | le ☰ a disparu ; le cercle XI ouvre un disque de verre avec toutes les entrées du rôle et Déconnexion, en arc (6 au plus) ou en cercle complet qui grandit avec leur nombre, réduit s'il ne tient pas ; icônes Phosphor façon Apple partout (D90) ; écran de téléphone sur ordinateur | essai sur un vrai iPhone |
 
 **Images nettes et affichage iPhone 12 Pro Max (D91, 4 décembre)** : sur ordinateur, le
@@ -208,6 +218,12 @@ l'onglet (pas `fil=`) ; le lien partagé, lui, va droit à `/supporter/<club>`.
 
 ### L'état de la base
 
+**À jouer, dans l'ordre (5 décembre) : la 0022 (actus écrites par le staff, D96), la 0023
+(un Short dans « Club » OU « Shorts », D99), la 0024 (événements de comportement, D100).**
+Chacune a été relue par `revue-securite` ; leurs tests de droits (`supporter-compte`,
+`shorts-destination`, `comportement`) attendent qu'elles soient jouées.
+**La 0021 (Shorts pour tous, D92) est jouée** le 4 décembre (droits 13 sur 13, parcours
+2 sur 2 sur la base).
 **La 0020 (Shorts du club, D89) est jouée** le 4 décembre (tests de droits 22 sur 22,
 dont `shorts.test.ts` 7 sur 7, et parcours 2 sur 2 verts sur la base).
 **La 0019 (actus fermées, D88) est jouée** le 3 décembre (tests de droits 15 sur 15
@@ -382,7 +398,9 @@ proposition ; Nassim décide (D43).
 - [ ] « Calendrier synchronisé » (PRD, M05) : aucun export vers l'agenda du téléphone
       n'a été trouvé. À préciser : est-ce attendu ?
 - [ ] Dans `docs/QUESTIONS-POUR-NASSIM.md`, restent aussi à trancher ou à confirmer les
-      questions **3, 7, 8, 9, 13, 17, 18, 19 et 23**. La 21 a sa réponse (D63) ; la 16
+      questions **3, 7, 8, 9, 13, 17, 18, 19 et 23**, et depuis le 5 décembre la
+      **31** (saisir une mesure sans journées, D97) et la **32** (cartons repris de la
+      feuille de match ? barème des événements, D100). La 21 a sa réponse (D63) ; la 16
       est réglée (migration jouée).
 
 ### Un piège des parcours navigateur

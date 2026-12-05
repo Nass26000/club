@@ -55,7 +55,7 @@ export function ModuleEffectif({
   estResponsable: boolean;
   demoPermise: boolean;
   /** Les événements de comportement lisibles (D100) ; `"pas-a-jour"` sans la 0024. */
-  evenements: EvenementComportement[] | "pas-a-jour";
+  evenements: EvenementComportement[] | "pas-a-jour" | "erreur";
 }) {
   const router = useRouter();
   const peutCreer = estResponsable || donnees.equipesEncadrees.length > 0;
@@ -245,7 +245,7 @@ export function ModuleEffectif({
             onOuvrirFiche={setFiche}
             onChangement={signalerChangement}
             formationImposee={tactiques.find((t) => t.active)?.dispositif ?? null}
-            evenements={evenements === "pas-a-jour" ? null : evenements}
+            evenements={Array.isArray(evenements) ? evenements : null}
           />
         )
       ) : onglet === "tactique" || onglet === "consignes" ? (

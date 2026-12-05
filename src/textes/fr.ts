@@ -2450,6 +2450,8 @@ export const textes = {
     baremeLigne: (libelle: string, points: number) => `${libelle} : ${points} point${points > 1 ? "s" : ""}`,
     pasAJour:
       "Les événements de comportement arrivent avec la migration 0024, pas encore jouée.",
+    erreurLecture:
+      "Les événements n'ont pas pu être lus. Recharge la page ; si ça continue, vérifie ta connexion.",
   },
 
   // D92 — la page Shorts, ouverte par l'icône en haut à droite

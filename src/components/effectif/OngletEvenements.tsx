@@ -34,7 +34,7 @@ export function OngletEvenements({
 }: {
   /** Les joueurs de l'équipe choisie, non archivés. */
   joueurs: readonly JoueurEffectif[];
-  evenements: readonly EvenementComportement[] | "pas-a-jour";
+  evenements: readonly EvenementComportement[] | "pas-a-jour" | "erreur";
 }) {
   const router = useRouter();
   const aujourdhui = aujourdhuiAParis();
@@ -46,7 +46,7 @@ export function OngletEvenements({
   const [enCours, demarrer] = useTransition();
 
   const parJoueur = useMemo(() => {
-    const liste = evenements === "pas-a-jour" ? [] : evenements;
+    const liste = evenements === "pas-a-jour" || evenements === "erreur" ? [] : evenements;
     return joueurs
       .map((joueur) => {
         const siens = liste.filter((evenement) => evenement.joueurId === joueur.id);
@@ -59,6 +59,13 @@ export function OngletEvenements({
     return (
       <p className="message-attention text-sm" data-test="evenements-pas-a-jour">
         {T.pasAJour}
+      </p>
+    );
+  }
+  if (evenements === "erreur") {
+    return (
+      <p className="message-erreur text-sm" role="alert" data-test="evenements-erreur">
+        {T.erreurLecture}
       </p>
     );
   }
@@ -187,7 +194,7 @@ export function OngletEvenements({
                   <span className="truncate font-semibold text-texte">
                     {joueur.prenom} {joueur.nom}
                   </span>
-                  <span className="shrink-0 text-sm text-incertain" data-test="score-joueur">
+                  <span className="shrink-0 text-sm font-semibold text-texte" data-test="score-joueur">
                     {T.scorePoints(score.points)}
                   </span>
                 </p>

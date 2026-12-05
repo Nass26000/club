@@ -90,7 +90,8 @@ export default async function PageEffectif({
   }
   // Les événements de comportement (D100) : la base ne rend que ceux des
   // joueurs que la personne encadre ; un joueur n'en lit aucun.
-  const evenements = await lireEvenementsComportement(clubId).catch(() => [] as const);
+  // Une panne n'est pas « aucun événement » : l'écran le dit (D100).
+  const evenements = await lireEvenementsComportement(clubId).catch(() => "erreur" as const);
 
   const ongletDemande = (["liste", "tactique", "consignes", "evenements"] as const).find(
     (o) => o === parametres.onglet
@@ -109,7 +110,7 @@ export default async function PageEffectif({
         tactiques={tactiques}
         estResponsable={estResponsable}
         demoPermise={estResponsable && process.env.NODE_ENV !== "production"}
-        evenements={evenements === "pas-a-jour" ? "pas-a-jour" : [...evenements]}
+        evenements={Array.isArray(evenements) ? [...evenements] : evenements}
       />
     </Cadre>
   );

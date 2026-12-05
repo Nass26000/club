@@ -98,7 +98,8 @@ export async function lireEspaceSupporter(clubId: string): Promise<EspaceSupport
   };
   return {
     club: ficheClub,
-    // Seul le refus d'avant la 0022 est toléré ; une vraie panne se signale.
+    // Avant la 0022 (refus) comme en cas de panne : pas d'actu écrite, et l'Actu
+    // club calculée (matchs, classement) reste affichée. Rien ne casse l'écran.
     actus:
       actus.error !== null && /permission denied/iu.test(actus.error.message)
         ? []
