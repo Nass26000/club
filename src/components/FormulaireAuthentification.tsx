@@ -11,15 +11,12 @@ import {
 } from "@/lib/comptes/erreurs";
 import { messageErreurCompte } from "@/lib/messages";
 import { Champ } from "@/components/Champ";
-import { ConnexionAuto } from "@/components/ConnexionAuto";
-import type { ComptesRenseignes } from "@/lib/comptes/essai";
 import { clientNavigateur } from "@/lib/supabase/navigateur";
 import { textes } from "@/textes/fr";
 
 const ONGLETS = [
   ["connexion", textes.connexion.ongletConnexion],
   ["inscription", textes.connexion.ongletInscription],
-  ["auto", textes.connexion.ongletAuto],
 ] as const;
 
 type Mode = (typeof ONGLETS)[number][0];
@@ -30,7 +27,6 @@ export function FormulaireAuthentification({
   baseConfiguree,
   destination = "/accueil",
   espaceSupporter = false,
-  connexionAuto = null,
 }: {
   baseConfiguree: boolean;
   /** Où aller après la connexion. Sert aux liens d'invitation (S-01). */
@@ -40,11 +36,6 @@ export function FormulaireAuthentification({
    * plus » est obligatoire, et le compte devient aussitôt supporter.
    */
   espaceSupporter?: boolean;
-  /**
-   * Onglet « Auto » (D95), développement seulement : quels comptes d'essai sont
-   * renseignés. `null` : pas d'onglet (en ligne, pendant les tests).
-   */
-  connexionAuto?: ComptesRenseignes | null;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("connexion");
@@ -109,125 +100,115 @@ export function FormulaireAuthentification({
   return (
     <section className="panneau" data-test="formulaire-authentification">
       <div className="mb-5 flex gap-2 rounded-xl border border-secondaire/20 p-1">
-        {ONGLETS.filter(([valeur]) => valeur !== "auto" || connexionAuto !== null).map(
-          ([valeur, libelle]) => (
-            <button
-              key={valeur}
-              type="button"
-              onClick={() => changerMode(valeur)}
-              aria-pressed={mode === valeur}
-              data-test={`onglet-${valeur}`}
-              className={`bouton-onglet ${
-                mode === valeur ? "bg-accent text-fond" : "text-secondaire"
-              }`}
-            >
-              {libelle}
-            </button>
-          )
-        )}
+        {ONGLETS.map(([valeur, libelle]) => (
+          <button
+            key={valeur}
+            type="button"
+            onClick={() => changerMode(valeur)}
+            aria-pressed={mode === valeur}
+            data-test={`onglet-${valeur}`}
+            className={`bouton-onglet ${
+              mode === valeur ? "bg-accent text-fond" : "text-secondaire"
+            }`}
+          >
+            {libelle}
+          </button>
+        ))}
       </div>
 
-      {mode === "auto" && connexionAuto !== null ? (
-        <ConnexionAuto comptes={connexionAuto} />
-      ) : (
-        <form onSubmit={envoyer} noValidate className="space-y-4">
-          {inscription ? (
-            <Champ
-              id="nom"
-              libelle={textes.connexion.champNom}
-              aide={
-                <p className={AIDE}>
-                  {espaceSupporter
-                    ? textes.supporter.champNomAide
-                    : textes.connexion.champNomAide}
-                </p>
-              }
-            >
-              <input
-                id="nom"
-                name="nom"
-                type="text"
-                autoComplete="name"
-                className="champ"
-                value={nom}
-                onChange={(evenement) => setNom(evenement.target.value)}
-              />
-            </Champ>
-          ) : null}
-
-          <Champ id="email" libelle={textes.connexion.champEmail}>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              autoCapitalize="none"
-              className="champ"
-              value={email}
-              onChange={(evenement) => setEmail(evenement.target.value)}
-            />
-          </Champ>
-
+      <form onSubmit={envoyer} noValidate className="space-y-4">
+        {inscription ? (
           <Champ
-            id="mot-de-passe"
-            libelle={textes.connexion.champMotDePasse}
+            id="nom"
+            libelle={textes.connexion.champNom}
             aide={
-              inscription ? (
-                <p className={AIDE}>{textes.connexion.champMotDePasseAide}</p>
-              ) : null
+              <p className={AIDE}>
+                {espaceSupporter ? textes.supporter.champNomAide : textes.connexion.champNomAide}
+              </p>
             }
           >
             <input
-              id="mot-de-passe"
-              name="mot-de-passe"
-              type="password"
-              autoComplete={inscription ? "new-password" : "current-password"}
+              id="nom"
+              name="nom"
+              type="text"
+              autoComplete="name"
               className="champ"
-              value={motDePasse}
-              onChange={(evenement) => setMotDePasse(evenement.target.value)}
+              value={nom}
+              onChange={(evenement) => setNom(evenement.target.value)}
             />
           </Champ>
+        ) : null}
 
-          {inscription && espaceSupporter ? (
-            <label className="flex items-start gap-3 text-sm text-texte">
-              <input
-                type="checkbox"
-                name="quinze-ans"
-                className="mt-1 size-5 accent-accent"
-                checked={quinzeAns}
-                onChange={(evenement) => setQuinzeAns(evenement.target.checked)}
-                data-test="case-quinze-ans"
-              />
-              <span>
-                {textes.supporter.quinzeAns}
-                <span className={`block ${AIDE}`}>{textes.supporter.quinzeAnsAide}</span>
-              </span>
-            </label>
-          ) : null}
+        <Champ id="email" libelle={textes.connexion.champEmail}>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            className="champ"
+            value={email}
+            onChange={(evenement) => setEmail(evenement.target.value)}
+          />
+        </Champ>
 
-          {erreur !== null ? (
-            <p className="message-erreur" role="alert" data-test="erreur">
-              {messageErreurCompte(erreur)}
-            </p>
-          ) : null}
+        <Champ
+          id="mot-de-passe"
+          libelle={textes.connexion.champMotDePasse}
+          aide={
+            inscription ? <p className={AIDE}>{textes.connexion.champMotDePasseAide}</p> : null
+          }
+        >
+          <input
+            id="mot-de-passe"
+            name="mot-de-passe"
+            type="password"
+            autoComplete={inscription ? "new-password" : "current-password"}
+            className="champ"
+            value={motDePasse}
+            onChange={(evenement) => setMotDePasse(evenement.target.value)}
+          />
+        </Champ>
 
-          <button
-            type="submit"
-            className="bouton-principal"
-            disabled={enCours}
-            data-test="envoyer"
-          >
-            {enCours
-              ? textes.connexion.enCours
-              : inscription
-                ? textes.connexion.boutonInscription
-                : textes.connexion.boutonConnexion}
-          </button>
-        </form>
-      )}
+        {inscription && espaceSupporter ? (
+          <label className="flex items-start gap-3 text-sm text-texte">
+            <input
+              type="checkbox"
+              name="quinze-ans"
+              className="mt-1 size-5 accent-accent"
+              checked={quinzeAns}
+              onChange={(evenement) => setQuinzeAns(evenement.target.checked)}
+              data-test="case-quinze-ans"
+            />
+            <span>
+              {textes.supporter.quinzeAns}
+              <span className={`block ${AIDE}`}>{textes.supporter.quinzeAnsAide}</span>
+            </span>
+          </label>
+        ) : null}
 
-      {mode === "connexion" ? (
+        {erreur !== null ? (
+          <p className="message-erreur" role="alert" data-test="erreur">
+            {messageErreurCompte(erreur)}
+          </p>
+        ) : null}
+
+        <button
+          type="submit"
+          className="bouton-principal"
+          disabled={enCours}
+          data-test="envoyer"
+        >
+          {enCours
+            ? textes.connexion.enCours
+            : inscription
+              ? textes.connexion.boutonInscription
+              : textes.connexion.boutonConnexion}
+        </button>
+      </form>
+
+      {!inscription ? (
         <div className="mt-4 text-center">
           <button
             type="button"

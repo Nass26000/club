@@ -1750,38 +1750,45 @@ une figure géométrique applicable aux informations à afficher dedans ». Ses 
   classement manquant, effacement, coupes écartées et tests ajoutés à sa demande.
   Planche : `docs/maquettes/D94-mon-equipe.png`.
 
-**D95 · 5 déc. 2026 · Connexion d'essai : onglet « Auto » sur l'écran de connexion,
-TEMPORAIRE, développement seulement.** Nassim : « pour faciliter l'accès aux trois types
-de profil, ajoute un onglet Auto avec 3 boutons staff / joueur / supporter ; quand on
-clique, pas besoin de mail ni d'id, juste un bouton qui me connecte, c'est pour les tests
-temporaires ». Son choix : les boutons ouvrent **ses vrais comptes**, sans en créer.
+~~**D95 · 5 déc. 2026 · Connexion d'essai : onglet « Auto » sur l'écran de connexion,~~
+~~TEMPORAIRE, développement seulement.** Nassim : « pour faciliter l'accès aux trois types~~
+~~de profil, ajoute un onglet Auto avec 3 boutons staff / joueur / supporter ; quand on~~
+~~clique, pas besoin de mail ni d'id, juste un bouton qui me connecte, c'est pour les tests~~
+~~temporaires ». Son choix : les boutons ouvrent **ses vrais comptes**, sans en créer.~~
 
-- **Une connexion ordinaire** : l'e-mail et le mot de passe de chaque compte sont dans
-  `.env.local` (non versionné), écrits par Nassim lui-même (`ESSAI_STAFF_EMAIL`,
-  `ESSAI_STAFF_MOT_DE_PASSE`, et de même pour `JOUEUR` et `SUPPORTER`). **Aucune clé
-  administrateur** n'est ajoutée : elle passerait au-dessus de la RLS. Les droits sont
-  ceux du compte, la RLS s'applique comme d'habitude.
-- **Le mot de passe ne quitte jamais le serveur** : le navigateur n'envoie que le nom du
-  profil, et l'écran ne reçoit que « renseigné ou non ». Un compte non renseigné laisse
-  son bouton grisé.
-- **Deux verrous** : l'onglet n'est affiché qu'avec `npm run dev`, et l'action refuse
-  ailleurs (en ligne, dans les tests unitaires). Le verrou lit `process.env.NODE_ENV`
-  écrit tel quel, que la construction fige à `"production"` ; sur Vercel, refus en plus
-  (`VERCEL=1`). **Ne jamais poser les variables `ESSAI_…` sur Vercel.** Les parcours
-  Playwright tournent sous `npm run dev` : le dernier test de `acces.spec.ts` se connecte
-  donc au vrai compte staff, s'il est renseigné. L'arrivée se fait sur `/accueil`, qui envoie
-  déjà le supporter vers son espace.
-- **Le prix** (précisé par `revue-securite`) : `npm run dev` écoute tout le réseau
-  (`-H 0.0.0.0`, pour l'iPhone ; le port 3100 des parcours aussi). Pendant qu'il tourne,
-  n'importe qui sur le même Wi-Fi (maison, club-house, café) peut cliquer « Staff » ou
-  envoyer la demande à la main, et repartir avec une session du vrai compte. Cette
-  session **reste valable après l'arrêt du serveur**, jusqu'à une déconnexion de tous
-  les appareils ou un changement de mot de passe. Le bouton « Joueur » ouvre aussi
-  l'onglet Santé de ce compte. Accepté par Nassim pour des essais chez lui ; à ne pas
-  lancer sur un Wi-Fi public. Parade possible s'il le veut : n'écouter que l'ordinateur
-  (l'iPhone ne peut plus ouvrir l'application).
-- **À retirer avant toute mise en ligne** : supprimer l'onglet, les fichiers ci-dessous
-  et les 6 lignes de `.env.local` (case au PLAN, section 4).
-- Code : `src/lib/comptes/essai.ts`, `actions-essai.ts`, `src/components/ConnexionAuto.tsx`,
-  l'onglet dans `FormulaireAuthentification.tsx`, `src/app/connexion/page.tsx`. Tests :
-  `tests/unit/connexion-auto.test.ts` (11) et le dernier parcours de `acces.spec.ts`.
+- ~~**Une connexion ordinaire** : l'e-mail et le mot de passe de chaque compte sont dans~~
+  ~~`.env.local` (non versionné), écrits par Nassim lui-même (`ESSAI_STAFF_EMAIL`,~~
+  ~~`ESSAI_STAFF_MOT_DE_PASSE`, et de même pour `JOUEUR` et `SUPPORTER`). **Aucune clé~~
+  ~~administrateur** n'est ajoutée : elle passerait au-dessus de la RLS. Les droits sont~~
+  ~~ceux du compte, la RLS s'applique comme d'habitude.~~
+- ~~**Le mot de passe ne quitte jamais le serveur** : le navigateur n'envoie que le nom du~~
+  ~~profil, et l'écran ne reçoit que « renseigné ou non ». Un compte non renseigné laisse~~
+  ~~son bouton grisé.~~
+- ~~**Deux verrous** : l'onglet n'est affiché qu'avec `npm run dev`, et l'action refuse~~
+  ~~ailleurs (en ligne, dans les tests unitaires). Le verrou lit `process.env.NODE_ENV`~~
+  ~~écrit tel quel, que la construction fige à `"production"` ; sur Vercel, refus en plus~~
+  ~~(`VERCEL=1`). **Ne jamais poser les variables `ESSAI_…` sur Vercel.** Les parcours~~
+  ~~Playwright tournent sous `npm run dev` : le dernier test de `acces.spec.ts` se connecte~~
+  ~~donc au vrai compte staff, s'il est renseigné. L'arrivée se fait sur `/accueil`, qui envoie~~
+  ~~déjà le supporter vers son espace.~~
+- ~~**Le prix** (précisé par `revue-securite`) : `npm run dev` écoute tout le réseau~~
+  ~~(`-H 0.0.0.0`, pour l'iPhone ; le port 3100 des parcours aussi). Pendant qu'il tourne,~~
+  ~~n'importe qui sur le même Wi-Fi (maison, club-house, café) peut cliquer « Staff » ou~~
+  ~~envoyer la demande à la main, et repartir avec une session du vrai compte. Cette~~
+  ~~session **reste valable après l'arrêt du serveur**, jusqu'à une déconnexion de tous~~
+  ~~les appareils ou un changement de mot de passe. Le bouton « Joueur » ouvre aussi~~
+  ~~l'onglet Santé de ce compte. Accepté par Nassim pour des essais chez lui ; à ne pas~~
+  ~~lancer sur un Wi-Fi public. Parade possible s'il le veut : n'écouter que l'ordinateur~~
+  ~~(l'iPhone ne peut plus ouvrir l'application).~~
+- ~~**À retirer avant toute mise en ligne** : supprimer l'onglet, les fichiers ci-dessous~~
+  ~~et les 6 lignes de `.env.local` (case au PLAN, section 4).~~
+- ~~Code : `src/lib/comptes/essai.ts`, `actions-essai.ts`, `src/components/ConnexionAuto.tsx`,~~
+  ~~l'onglet dans `FormulaireAuthentification.tsx`, `src/app/connexion/page.tsx`. Tests :~~
+  ~~`tests/unit/connexion-auto.test.ts` (11) et le dernier parcours de `acces.spec.ts`.~~
+
+
+**D95 abandonnée · 5 déc. 2026.** Nassim : « abandonnons cette idée ». L'onglet « Auto »,
+ses fichiers et ses tests sont retirés le jour même ; les 6 lignes `ESSAI_…` de
+`.env.local`, si elles y sont, ne servent plus et peuvent être effacées. Pour se
+connecter en joueur : un lien d'invitation au rôle Joueur (Paramètres), ouvert dans une
+fenêtre de navigation privée, puis la fiche liée au compte (« Compte du joueur »).

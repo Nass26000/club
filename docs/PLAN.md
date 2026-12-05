@@ -13,7 +13,7 @@ Claude met ce fichier à jour à la fin de chaque session.
 > ont leur page, icône en haut à droite, onglets Club et Shorts, « + » du responsable ;
 > la 0021 est jouée** ; **D93 : l'Actu football montre 3 actus de L'Équipe, les
 > classements et les journées des grands championnats (football-data.org, clé dans
-> `.env.local`) ; D94 : « Mon équipe », son dernier match et le prochain** ; **D95 : onglet « Auto » de la connexion, outil d'essai temporaire, développement seulement, à retirer avant toute mise en ligne** ; étape 3 : notifications). La base « dev » attend la 0015 (après l'avis HDS). **La V1 n'est pas terminée.** L'application tourne
+> `.env.local`) ; D94 : « Mon équipe », son dernier match et le prochain** ; étape 3 : notifications). La base « dev » attend la 0015 (après l'avis HDS). **La V1 n'est pas terminée.** L'application tourne
 > seulement en local : rien n'est en ligne, rien n'est poussé, aucune recette n'est
 > validée.
 
@@ -355,9 +355,6 @@ proposition ; Nassim décide (D43).
 - [ ] La **liste des tests signée** par les trois éducateurs (question 4).
 - [ ] Les scénarios **T05 et T06** : encore « À COMPLÉTER » dans le PRD.
 - [ ] Sauvegardes.
-- [ ] **Retirer l'onglet « Auto » de la connexion (D95)** avant toute mise en ligne :
-      l'onglet, `src/lib/comptes/essai.ts`, `actions-essai.ts`, `ConnexionAuto.tsx`,
-      leurs tests, et les 6 lignes `ESSAI_…` de `.env.local`.
 - [ ] Mesurer à l'essai à blanc l'erreur type de chaque test : sans elle, aucun
       « progrès » n'est affirmable.
 
