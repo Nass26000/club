@@ -231,7 +231,7 @@ export const DEMI_TUILE = 2.45;
 const ARC_DEBUT = 170;
 const ARC_FIN = 10;
 const RAYON_MIN_ARC = 7.8;
-/** Assez pour laisser le grand XI du centre (4,75 rem) respirer. */
+/** Assez pour laisser le grand XI du centre (6,33 rem) respirer. */
 const RAYON_MIN_CERCLE = 7;
 
 export type DispositionCercle = {

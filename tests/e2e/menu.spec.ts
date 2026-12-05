@@ -137,7 +137,9 @@ test.describe("le menu du cercle XI", () => {
     // Le cercle reste petit, en bas au centre.
     const boite = await bouton.boundingBox();
     const taille = page.viewportSize();
-    expect(boite?.width ?? 999).toBeLessThanOrEqual(64);
+    // 5 rem (80 px) : agrandi d'un tiers le 5 déc. 2026 (avant : 3,75 rem, 60 px).
+    expect(boite?.width ?? 0).toBeGreaterThanOrEqual(78);
+    expect(boite?.width ?? 999).toBeLessThanOrEqual(82);
     expect(Math.abs((boite?.x ?? 0) + (boite?.width ?? 0) / 2 - (taille?.width ?? 0) / 2)).toBeLessThan(4);
     expect((boite?.y ?? 0) + (boite?.height ?? 0)).toBeGreaterThan((taille?.height ?? 0) - 40);
 

@@ -834,7 +834,7 @@ button.carte-tactique:active {
  * le cercle est là ; l'écran garde en bas juste la place de le contourner.
  */
 .appareil:has(.cercle-raccourcis) {
-  --hauteur-raccourcis: calc(4.75rem + env(safe-area-inset-bottom));
+  --hauteur-raccourcis: calc(6rem + env(safe-area-inset-bottom));
 }
 
 .appareil:has(.cercle-raccourcis) .appareil-ecran {
@@ -863,8 +863,9 @@ button.carte-tactique:active {
   left: 50%;
   bottom: max(0.6rem, env(safe-area-inset-bottom));
   z-index: 31;
-  width: 3.75rem;
-  height: 3.75rem;
+  /* Agrandi d'un tiers le 5 déc. 2026 (3,75 → 5 rem), à la demande de Nassim. */
+  width: 5rem;
+  height: 5rem;
   transform: translateX(-50%);
 }
 
@@ -920,7 +921,8 @@ button.carte-tactique:active {
 .menu-cercle {
   --ressort: cubic-bezier(0.22, 1, 0.36, 1);
   --duree-ressort: 420ms;
-  --centre-xi: calc(max(0.6rem, env(safe-area-inset-bottom)) + 1.875rem);
+  /* Le centre du XI du bas : sa marge, plus la moitié de ses 5 rem. */
+  --centre-xi: calc(max(0.6rem, env(safe-area-inset-bottom)) + 2.5rem);
   position: fixed;
   inset: 0;
   z-index: 32;
@@ -1129,8 +1131,9 @@ button.carte-tactique:active {
   position: absolute;
   left: 0;
   top: 0;
-  width: 4.75rem;
-  height: 4.75rem;
+  /* Un tiers de plus lui aussi (4,75 → 6,33 rem), comme le XI du bas. */
+  width: 6.33rem;
+  height: 6.33rem;
   translate: -50% -50%;
   pointer-events: auto;
   animation: xi-monte var(--duree-ressort) var(--ressort) both;

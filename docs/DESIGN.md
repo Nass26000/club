@@ -84,7 +84,8 @@ les classes communes de `src/app/globals.css`.
   l'onglet ne changent pas.
 - **Navigation** : barre du haut avec le logo seul ; fil d'Ariane « Accueil ›
   Module » ; **cercle XI** en bas au centre (D81, modèle `docs/maquettes/D81-modele-cercle.webp`) :
-  3,75 rem, anneau argenté et vert, « XI » blanc entre une virgule orange et une verte
+  5 rem (agrandi d'un tiers le 5 déc. 2026, avant 3,75 rem ; le grand XI au centre du
+  disque, 6,33 rem), anneau argenté et vert, « XI » blanc entre une virgule orange et une verte
   (l'orange de la charte remplace le jaune du modèle). **Menu du cercle (D90)** :
   - un toucher fait sortir du XI un **disque de verre** (flou, bord vert lumineux), avec
     un mouvement de ressort sans rebond (~0,4 s), les tuiles l'une après l'autre ; il
