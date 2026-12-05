@@ -5,6 +5,7 @@ import { useCallback, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import type { Equipe } from "@/lib/club/types";
+import type { EvenementComportement } from "@/lib/comportement/types";
 import { sauverTactique, supprimerTactique } from "@/lib/effectif/actions";
 import { changerFormation } from "@/lib/effectif/composition";
 import type { DonneesEffectif, JoueurEffectif } from "@/lib/effectif/depot";
@@ -18,10 +19,12 @@ import { GestionComposition } from "./GestionComposition";
 import { MessageRetour, type Retour } from "./Indicateurs";
 import { ListeEffectif } from "./ListeEffectif";
 import { OngletConsignes } from "./OngletConsignes";
+import { OngletEvenements } from "./OngletEvenements";
 import { OngletTactique } from "./OngletTactique";
 
-export type Onglet = "gestion" | "liste" | "tactique" | "consignes";
-const ONGLETS: readonly Onglet[] = ["gestion", "liste", "tactique", "consignes"];
+export type Onglet = "gestion" | "liste" | "tactique" | "consignes" | "evenements";
+/** D100 : « Événements », pour le staff seulement, à la place de l'ancien « Rôles ». */
+const ONGLETS: readonly Onglet[] = ["gestion", "liste", "tactique", "consignes", "evenements"];
 
 /**
  * Le module Effectif : quatre onglets sur UNE source de données. Tous
@@ -41,6 +44,7 @@ export function ModuleEffectif({
   estResponsable,
   demoPermise,
   tactiques,
+  evenements,
 }: {
   donnees: DonneesEffectif;
   equipe: Equipe | null;
@@ -50,15 +54,20 @@ export function ModuleEffectif({
   ongletInitial: Onglet;
   estResponsable: boolean;
   demoPermise: boolean;
+  /** Les événements de comportement lisibles (D100) ; `"pas-a-jour"` sans la 0024. */
+  evenements: EvenementComportement[] | "pas-a-jour";
 }) {
   const router = useRouter();
-  const [onglet, setOnglet] = useState<Onglet>(ongletInitial);
+  const peutCreer = estResponsable || donnees.equipesEncadrees.length > 0;
+  // Un joueur n'a pas d'onglet « Événements » (D100) : il retombe sur la Composition.
+  const [onglet, setOnglet] = useState<Onglet>(
+    ongletInitial === "evenements" && !peutCreer ? "gestion" : ongletInitial
+  );
   const [fiche, setFiche] = useState<string | "nouveau" | null>(null);
   const compositionModifiee = useRef(false);
   const signalerChangement = useCallback((modifie: boolean) => {
     compositionModifiee.current = modifie;
   }, []);
-  const peutCreer = estResponsable || donnees.equipesEncadrees.length > 0;
   const encadre = equipe !== null && donnees.equipesEncadrees.includes(equipe.id);
 
   // ---- La tactique : partagée par les onglets Tactique et Consignes ----
@@ -194,7 +203,7 @@ export function ModuleEffectif({
           </label>
         ) : null}
         <div className="grid w-full grid-cols-2 gap-2" role="tablist">
-          {ONGLETS.map((valeur) => (
+          {ONGLETS.filter((valeur) => valeur !== "evenements" || peutCreer).map((valeur) => (
             <button
               key={valeur}
               type="button"
@@ -202,7 +211,7 @@ export function ModuleEffectif({
               id={`onglet-${valeur}`}
               aria-controls="panneau-effectif"
               aria-selected={onglet === valeur}
-              className={`onglet-module ${onglet === valeur ? "onglet-module-actif" : ""}`}
+              className={`onglet-module ${onglet === valeur ? "onglet-module-actif" : ""} ${valeur === "evenements" ? "col-span-2" : ""}`}
               onClick={() => changerOnglet(valeur)}
               data-test={onglet === valeur ? "onglet-actif" : `onglet-${valeur}`}
             >
@@ -212,7 +221,9 @@ export function ModuleEffectif({
                   ? textes.module.ongletListe
                   : valeur === "tactique"
                     ? textes.tactique.ongletTactique
-                    : textes.tactique.ongletConsignes}
+                    : valeur === "consignes"
+                      ? textes.tactique.ongletConsignes
+                      : textes.comportement.onglet}
             </button>
           ))}
         </div>
@@ -234,6 +245,7 @@ export function ModuleEffectif({
             onOuvrirFiche={setFiche}
             onChangement={signalerChangement}
             formationImposee={tactiques.find((t) => t.active)?.dispositif ?? null}
+            evenements={evenements === "pas-a-jour" ? null : evenements}
           />
         )
       ) : onglet === "tactique" || onglet === "consignes" ? (
@@ -296,6 +308,8 @@ export function ModuleEffectif({
             ) : null}
           </>
         )
+      ) : onglet === "evenements" ? (
+        <OngletEvenements joueurs={joueursEquipe} evenements={evenements} />
       ) : (
         <ListeEffectif
           joueurs={donnees.joueurs}

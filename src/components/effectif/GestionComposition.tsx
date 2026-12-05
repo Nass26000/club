@@ -29,6 +29,7 @@ import { messageErreurBase } from "@/lib/messages";
 import { textes } from "@/textes/fr";
 
 import { CarteJoueur } from "./CarteJoueur";
+import type { EvenementComportement } from "@/lib/comportement/types";
 import { FenetreSportive } from "./FenetreSportive";
 import { MessageRetour, type Retour } from "./Indicateurs";
 
@@ -52,8 +53,14 @@ export function GestionComposition({
   onOuvrirFiche,
   onChangement,
   formationImposee,
+  evenements = null,
 }: {
   equipeId: string;
+  /**
+   * Les événements de comportement lisibles (D100) : ceux des joueurs que la
+   * personne encadre. `null` : pas de bouton « Événements » sur la carte.
+   */
+  evenements?: readonly EvenementComportement[] | null;
   /** Les joueurs de l'équipe, archivés exclus. */
   joueurs: readonly JoueurEffectif[];
   initiale: Composition;
@@ -462,6 +469,11 @@ export function GestionComposition({
         <FenetreSportive
           key={joueurOuvert.id}
           joueur={joueurOuvert}
+          evenements={
+            evenements === null || !joueurOuvert.peutModifier
+              ? null
+              : evenements.filter((fait) => fait.joueurId === joueurOuvert.id)
+          }
           apercu={ouvert?.apercu ?? Promise.resolve(null)}
           posteAffiche={
             ligneOuverte?.statut === "titulaire" && ligneOuverte.emplacement !== null

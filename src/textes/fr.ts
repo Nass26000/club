@@ -170,6 +170,9 @@ export const textes = {
     shortDejaEnLigne:
       "Ce Short est déjà en ligne dans l'autre onglet. Pour le changer d'onglet, utilise « Déplacer » dans la liste des Shorts.",
     shortPasEnLigne: "Ce Short n'est pas encore en ligne : publie-le d'abord, en choisissant son onglet.",
+    comportementInvalide: "Choisis le joueur et le type, et décris le fait (500 caractères au plus).",
+    comportementDate: "La date doit être aujourd'hui ou dans les 12 derniers mois.",
+    comportementCoordonnees: "Pas d'adresse e-mail ni de numéro de téléphone dans la description.",
     exerciceInvalide:
       "Cet exercice ne peut pas être enregistré : vérifiez le titre, le déroulement, la durée (1 à 120 min) et le nombre de joueurs (le minimum ne dépasse pas le maximum).",
     tactiqueInvalide: "Cette tactique ne peut pas être enregistrée : un réglage est manquant ou inconnu.",
@@ -2401,6 +2404,52 @@ export const textes = {
     deplace: "Le Short a changé d'onglet.",
     destinationPasAJour:
       "Le choix Club ou Shorts arrive avec la migration 0023, pas encore jouée : publier un Short attend qu'elle le soit.",
+  },
+
+  /** Les événements de comportement d'un joueur (D100), staff du joueur seulement. */
+  comportement: {
+    onglet: "Événements",
+    titre: "Événements de comportement",
+    aide: "Les faits qui comptent pour la vie du groupe, datés et décrits. Vus par le staff du joueur seulement, jamais par les joueurs. Gardés 12 mois, puis effacés.",
+    ajouterTitre: "Noter un événement",
+    champJoueur: "Joueur",
+    choisirJoueur: "Choisir un joueur",
+    champType: "Type",
+    champDate: "Date",
+    champDescription: "Description",
+    champDescriptionAide:
+      "Des faits, sans jugement sur la personne. Ni e-mail ni numéro de téléphone. 500 caractères au plus.",
+    ajouter: "Enregistrer l'événement",
+    ajoute: "Événement enregistré.",
+    efface: "Événement effacé.",
+    effacer: "Effacer",
+    confirmerEffacement: "Effacer cet événement ? Il reste une trace au journal du club.",
+    listeTitre: "Les 12 derniers mois",
+    aucun: "Aucun événement sur les 12 derniers mois.",
+    aucunJoueur: "Aucun joueur dans cette équipe.",
+    types: {
+      absence_non_prevenue: "Absence à l'entraînement non prévenue",
+      comportement_inadapte: "Comportement inadapté",
+      carton_jaune: "Carton jaune reçu",
+      carton_rouge: "Carton rouge reçu",
+    },
+    // Sur la carte du joueur
+    bouton: "Événements",
+    boutonAvecNombre: (nombre: number) => `Événements (${nombre})`,
+    panneauTitre: (nom: string) => `Événements · ${nom}`,
+    retourCarte: "Retour à la carte",
+    scoreTitre: "Score comportemental",
+    scorePoints: (points: number) => (points <= 1 ? `${points} point` : `${points} points`),
+    scoreAucun: "0 point : aucun événement sur les 12 derniers mois.",
+    scorePeriode: (depuis: string) => `Depuis le ${depuis}, sur 12 mois.`,
+    scoreLigne: (nombre: number, libelle: string, points: number, unitaire: number) =>
+      `${nombre} × ${libelle} (${unitaire} pt${unitaire > 1 ? "s" : ""}) = ${points} pt${points > 1 ? "s" : ""}`,
+    scoreExplication:
+      "Le score additionne les points de chaque fait des 12 derniers mois, selon le barème ci-dessous. Plus il est bas, mieux c'est : 0 veut dire aucun événement. Ce n'est ni une note ni un classement : il ne se compare pas entre joueurs.",
+    baremeTitre: "Barème",
+    baremeLigne: (libelle: string, points: number) => `${libelle} : ${points} point${points > 1 ? "s" : ""}`,
+    pasAJour:
+      "Les événements de comportement arrivent avec la migration 0024, pas encore jouée.",
   },
 
   // D92 — la page Shorts, ouverte par l'icône en haut à droite

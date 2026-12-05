@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { formaterDate } from "@/lib/affichage";
+import type { EvenementComportement } from "@/lib/comportement/types";
 import { sauverNotes, sauverRole } from "@/lib/effectif/actions";
 import type { JoueurEffectif } from "@/lib/effectif/depot";
 import { ageCalcule } from "@/lib/effectif/fiche";
@@ -26,6 +27,9 @@ import { messageErreurBase } from "@/lib/messages";
 import { textes } from "@/textes/fr";
 
 import { Portrait } from "../PortraitJoueur";
+import { ChevronRight } from "@/components/Pictos";
+
+import { PanneauEvenements } from "./PanneauEvenements";
 
 import {
   IconeDisponibilite, IconeForme, IconeMoral, ListeMesures, NoteGenerale, Options,
@@ -53,8 +57,14 @@ export function FenetreSportive({
   onRemplacer,
   onCapitaine,
   onFiche,
+  evenements = null,
 }: {
   joueur: JoueurEffectif;
+  /**
+   * Les événements de comportement du joueur (D100), pour son staff ; `null` :
+   * pas de bouton (un joueur, ou la migration 0024 pas jouée).
+   */
+  evenements?: readonly EvenementComportement[] | null;
   /** Les mesures du centre d'évaluation, demandées dès le toucher de la carte. */
   apercu: Promise<ApercuJoueur | null>;
   posteAffiche: string | null;
@@ -68,6 +78,12 @@ export function FenetreSportive({
 }) {
   const [etat, setEtat] = useState<"entree" | "ouvert" | "sortie">("entree");
   const [editionRole, setEditionRole] = useState(false);
+  const [voirEvenements, setVoirEvenements] = useState(false);
+  const evenementsOuverts = useRef(false);
+  useEffect(() => {
+    evenementsOuverts.current = voirEvenements;
+  }, [voirEvenements]);
+  const boutonEvenements = useRef<HTMLButtonElement>(null);
 
   const fermer = useRef<HTMLButtonElement>(null);
   const enSortie = useRef(false);
@@ -91,7 +107,14 @@ export function FenetreSportive({
     document.body.style.overflow = "hidden";
     if (ecran !== null) ecran.style.overflow = "hidden";
     const surTouche = (evenement: KeyboardEvent) => {
-      if (evenement.key === "Escape") refermer();
+      if (evenement.key !== "Escape") return;
+      // Échap referme d'abord le panneau « Événements », puis la carte.
+      if (evenementsOuverts.current) {
+        setVoirEvenements(false);
+        boutonEvenements.current?.focus({ preventScroll: true });
+        return;
+      }
+      refermer();
     };
     document.addEventListener("keydown", surTouche);
     return () => {
@@ -158,6 +181,24 @@ export function FenetreSportive({
           </header>
 
           <div className="px-4 pb-4">
+            {/* D100 : les événements de comportement, à droite de la carte. */}
+            {evenements === null ? null : (
+              <div className="mb-3 flex justify-end">
+                <button
+                  ref={boutonEvenements}
+                  type="button"
+                  className="verre flex min-h-11 items-center gap-1 px-4 text-sm font-semibold text-texte"
+                  onClick={() => setVoirEvenements(true)}
+                  aria-expanded={voirEvenements}
+                  data-test="bouton-evenements"
+                >
+                  {evenements.length === 0
+                    ? textes.comportement.bouton
+                    : textes.comportement.boutonAvecNombre(evenements.length)}
+                  <ChevronRight className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
             {/* Disponibilité, toujours en tête : c'est la première question du staff. */}
             <p className="mb-3 flex items-center gap-2 rounded-xl border border-secondaire/20 bg-fond px-3 py-2 text-sm" data-test="disponibilite-fenetre">
               <IconeDisponibilite disponibilite={joueur.disponibilite} />
@@ -224,6 +265,18 @@ export function FenetreSportive({
             ) : null}
           </div>
         </div>
+
+        {evenements === null ? null : (
+          <PanneauEvenements
+            nom={`${joueur.prenom} ${joueur.nom}`}
+            evenements={evenements}
+            ouvert={voirEvenements}
+            onFermer={() => {
+              setVoirEvenements(false);
+              boutonEvenements.current?.focus({ preventScroll: true });
+            }}
+          />
+        )}
 
         {/* Les actions : collées en bas, toujours visibles. */}
         <footer className="grid grid-cols-3 gap-2 border-t border-secondaire/20 bg-carte px-3 pt-3 pb-3">

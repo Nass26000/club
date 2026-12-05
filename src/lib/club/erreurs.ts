@@ -125,6 +125,13 @@ export const CODES_ERREUR_BASE = [
   "SHORT_DEJA_EN_LIGNE",
   /** Déplacer un Short pas encore en ligne : il faut le publier (D99). */
   "SHORT_PAS_EN_LIGNE",
+  /* --- Événements de comportement (D100) --- */
+  /** Type inconnu, joueur absent, description vide ou trop longue. */
+  "COMPORTEMENT_INVALIDE",
+  /** Date dans le futur, ou de plus de 12 mois. */
+  "COMPORTEMENT_DATE",
+  /** Une adresse e-mail ou un numéro de téléphone dans la description. */
+  "COMPORTEMENT_COORDONNEES",
   "TROP_DE_CLUBS",
   "NOM_DE_CLUB_INVALIDE",
   "NOM_DE_SAISON_INVALIDE",
@@ -215,6 +222,14 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("shorts_destination")) return "SHORT_DESTINATION";
   if (texte.includes("shorts_deja_en_ligne")) return "SHORT_DEJA_EN_LIGNE";
   if (texte.includes("shorts_pas_en_ligne")) return "SHORT_PAS_EN_LIGNE";
+  if (texte.includes("comportement_date")) return "COMPORTEMENT_DATE";
+  if (texte.includes("comportement_sans_coordonnees")) return "COMPORTEMENT_COORDONNEES";
+  if (
+    texte.includes("evenements_comportement_description_check") ||
+    texte.includes("evenements_comportement_type_check")
+  ) {
+    return "COMPORTEMENT_INVALIDE";
+  }
   if (texte.includes("nom_public_trop_jeune")) return "NOM_PUBLIC_TROP_JEUNE";
   if (
     /classement_ligne_bilan|classement_une_ligne_nous|classement_lignes_invalides|classement_ligne_ordre_unique|classement_lignes_\w+_check|classements_\w+_check/u.test(

@@ -488,3 +488,19 @@ restent.
 2. **Remettre l'onglet « Journées »** tel qu'il était (une ligne à remettre).
 3. **Ne plus mesurer pour l'instant** : on laisse comme c'est.
 
+
+## 32. Événements de comportement (D100) : reprendre les cartons de la feuille de match ?
+
+L'onglet « Événements » d'Effectif est fait. Les cartons jaunes et rouges s'y saisissent
+**à la main**, comme les absences et les comportements inadaptés. Or la feuille de match
+connaît déjà les cartons d'un match.
+
+**La question**, deux réponses possibles :
+1. **Garder la saisie à la main** : le staff choisit ce qui compte (un carton pour une
+   faute de jeu n'est pas forcément un souci de comportement). C'est ma recommandation
+   pour commencer.
+2. **Reprendre tout seul chaque carton de la feuille de match** comme événement, avec une
+   description à compléter.
+
+Et une question liée : **le barème** (absence non prévenue 2 points, comportement
+inadapté 3, carton jaune 1, carton rouge 3) te convient-il ?

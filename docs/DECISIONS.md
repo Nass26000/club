@@ -1888,3 +1888,51 @@ ou Shorts ; il ne peut pas apparaître dans les deux ». Décidé à sa place :
   en attente de la 0023), `shorts.test.ts` et `shorts-pour-tous.test.ts` adaptés,
   parcours `supporter.spec.ts`.
 
+
+**D100 · 5 déc. 2026 · Effectif : un onglet « Événements » (comportement du joueur) et un
+score comportemental sur sa carte.** Nassim : dans Effectif, à la place de « Rôles », un
+onglet « Événements » : « la description d'un comportement inadéquat, non-présence à
+l'entraînement non prévenue, comportement inadapté, carton reçu » ; les événements sont
+rattachés à la fiche du joueur ; sur sa carte (comme celle de Kvara), un bouton
+« Événements » qui ouvre, à droite de la carte, la liste et « un score comportemental »
+expliqué.
+
+**Ce que ça coûte (deux phrases)** : le score est une exception à la règle « aucun score »
+de `CLAUDE.md`, comme D67 pour les notes ; et noter le comportement d'une personne est une
+donnée sensible pour elle, qui demande des droits serrés, un journal et une durée de
+conservation. Il faut aussi une migration, `0024_evenements_comportement.sql`.
+
+Décidé à sa place :
+- **Quatre types** : absence à l'entraînement non prévenue, comportement inadapté, carton
+  jaune reçu, carton rouge reçu. Chaque événement : un joueur, une date, une description
+  (500 caractères au plus, ni e-mail ni téléphone : des faits, pas un jugement).
+- **Le score** : la somme des points des 12 derniers mois, selon un barème affiché sur la
+  carte (absence non prévenue 2, comportement inadapté 3, carton jaune 1, carton rouge 3).
+  Plus il est bas, mieux c'est ; 0 = aucun événement. **Pas sur 100, pas une note du
+  joueur, pas un classement** : il ne se compare pas entre joueurs, n'apparaît ni dans la
+  liste ni ailleurs que sur la carte et dans l'onglet. **Calculé à la volée** depuis la
+  liste (`src/lib/comportement/score.ts`), jamais stocké. Il est expliqué ligne par ligne
+  sous le chiffre (« 2 × Absence… (2 pts) = 4 pts »), avec le barème.
+- **Qui voit** : le staff du joueur seulement (le responsable du club, l'entraîneur d'une
+  équipe du joueur), qui lit, ajoute et efface. **Jamais le joueur dans l'application**,
+  ni un autre joueur, un supporter, un autre club. Le droit d'accès RGPD du joueur passe
+  par le responsable, sur demande (le registre le dira). Pas de modification : une erreur
+  s'efface et se ressaisit ; ajout et effacement sont au journal (`audit_log`), **sans
+  la description** (qui, quel type, quelle date). La lecture n'est pas journalisée, comme
+  les notes D67. Un entraîneur peut effacer un fait écrit par le responsable : le journal
+  le garde.
+- **Conservation** : 12 mois. Plus vieux, un fait ne se lit plus et s'efface au prochain
+  ajout dans le club, avec ses lignes de journal ; la fiche du joueur effacée emporte ses
+  événements. Inscrit au TRD §9 (RGPD).
+- **Les cartons se saisissent à la main** pour l'instant (question 32 : les reprendre de la
+  feuille de match ?).
+- **L'écran** : onglet « Événements » d'Effectif (staff qui modifie l'équipe), sur toute la
+  largeur sous les quatre autres ; sur la carte du joueur (Composition), le bouton
+  « Événements (n) » sous l'en-tête, et un panneau qui glisse depuis la droite par-dessus
+  la carte (« Retour à la carte » ou Échap pour revenir).
+- Code : `supabase/migrations/0024_evenements_comportement.sql`, `src/lib/comportement/`,
+  `src/components/effectif/OngletEvenements.tsx` et `PanneauEvenements.tsx`,
+  `FenetreSportive.tsx`, `ModuleEffectif.tsx`. Tests : `tests/unit/comportement.test.ts`
+  (8 tests), `tests/rls/comportement.test.ts` (5 tests, en attente de la 0024 ; relus par
+  `revue-securite`, ses corrections appliquées), parcours
+  « événements de comportement » de `tests/e2e/effectif.spec.ts`.

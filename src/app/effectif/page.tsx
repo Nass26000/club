@@ -5,6 +5,7 @@ import { ModuleEffectif, type Onglet } from "@/components/effectif/ModuleEffecti
 import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { lireTactiques } from "@/lib/effectif/depotTactiques";
 import { lireClubActif } from "@/lib/club/session";
+import { lireEvenementsComportement } from "@/lib/comportement/depot";
 import { changerFormation, proposer, reconcilier } from "@/lib/effectif/composition";
 import { lireCompositionEnregistree, lireEffectif, type JoueurEffectif } from "@/lib/effectif/depot";
 import type { Composition, LigneComposition } from "@/lib/effectif/types";
@@ -87,7 +88,13 @@ export default async function PageEffectif({
       lignes: changerFormation(composition.lignes, active.dispositif, postesDe),
     };
   }
-  const ongletDemande = (["liste", "tactique", "consignes"] as const).find((o) => o === parametres.onglet);
+  // Les événements de comportement (D100) : la base ne rend que ceux des
+  // joueurs que la personne encadre ; un joueur n'en lit aucun.
+  const evenements = await lireEvenementsComportement(clubId).catch(() => [] as const);
+
+  const ongletDemande = (["liste", "tactique", "consignes", "evenements"] as const).find(
+    (o) => o === parametres.onglet
+  );
   const ongletInitial: Onglet = ongletDemande ?? "gestion";
 
   return (
@@ -102,6 +109,7 @@ export default async function PageEffectif({
         tactiques={tactiques}
         estResponsable={estResponsable}
         demoPermise={estResponsable && process.env.NODE_ENV !== "production"}
+        evenements={evenements === "pas-a-jour" ? "pas-a-jour" : [...evenements]}
       />
     </Cadre>
   );

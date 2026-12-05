@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { colonneExiste } from "../rls/aide";
+import { colonneExiste, tableExiste } from "../rls/aide";
 import { CONFIGURE, creerClub, sInscrire } from "./aide";
 
 /**
@@ -13,7 +13,9 @@ import { CONFIGURE, creerClub, sInscrire } from "./aide";
  *      les largeurs ;
  *   2. ce qui écrit dans les tables de la 0010 : création complète, notes,
  *      composition enregistrée et relue après rechargement, capitaine,
- *      archivage, restauration, suppression confirmée.
+ *      archivage, restauration, suppression confirmée ;
+ *   3. l'onglet « Événements » (D100, migration 0024) : noter un fait, le score
+ *      comportemental, le bouton « Événements » de la carte et son panneau.
  *
  * `CAPTURES_EFFECTIF=<dossier>` enregistre les captures d'écran.
  */
@@ -23,6 +25,7 @@ const LARGEURS = [320, 360, 375, 390, 393, 414, 428, 430, 768, 1024, 1280, 1440,
 
 let pret0009: boolean | null = null;
 let pret0010: boolean | null = null;
+let pret0024: boolean | null = null;
 
 async function capturer(page: Page, nom: string, pleinePage = false): Promise<void> {
   if (CAPTURES === undefined) return;
@@ -320,6 +323,89 @@ test.describe("module Effectif", () => {
     await expect(page.getByTestId("aucun-joueur")).toBeVisible({ timeout: 20_000 });
     await page.reload();
     await expect(page.getByTestId("compte")).toContainText("40");
+  });
+
+  test("événements de comportement : noter, score, bouton et panneau de la carte (D100)", async ({ page }) => {
+    test.setTimeout(240_000);
+    pret0010 ??= await colonneExiste("joueurs", "archive_le");
+    test.skip(!pret0010, "migration 0010 pas encore jouée");
+    await clubAvecEffectif(page, "eff-evt");
+
+    // Un titulaire du terrain : c'est sa carte qu'on ouvrira.
+    await page.getByTestId("onglet-gestion").click();
+    const terrain = page.getByTestId("terrain-titulaires");
+    const carte = terrain.getByTestId("carte-joueur").nth(2);
+    const idJoueur = await carte.getAttribute("data-joueur");
+    expect(idJoueur).toBeTruthy();
+
+    // L'onglet est là pour le responsable, sur toute la largeur.
+    await page.getByTestId("onglet-evenements").click();
+    await expect(page.getByTestId("onglet-actif")).toHaveText("Événements");
+
+    pret0024 ??= await tableExiste("evenements_comportement");
+    if (!pret0024) {
+      await expect(page.getByTestId("evenements-pas-a-jour")).toContainText("0024");
+      test.info().annotations.push({
+        type: "en attente",
+        description: "migration 0024 pas encore jouée : seul l'avis « pas à jour » est vérifié",
+      });
+      await capturer(page, "evenements-pas-a-jour");
+      return;
+    }
+
+    await expect(page.getByTestId("aucun-evenement")).toBeVisible();
+    const ajouter = page.getByTestId("ajouter-evenement");
+    await expect(ajouter).toBeDisabled();
+    await page.getByTestId("evenement-joueur").selectOption(idJoueur!);
+    await page.getByTestId("evenement-type").selectOption("carton_jaune");
+    // Pas de coordonnées dans la description : la base refuse.
+    await page.getByTestId("evenement-description").fill("Contestation, appeler le 06 12 34 56 78");
+    await ajouter.click();
+    await expect(page.getByTestId("message-evenement")).toContainText("téléphone", { timeout: 20_000 });
+    await page.getByTestId("evenement-description").fill("Carton pour contestation en fin de match.");
+    await ajouter.click();
+    await expect(page.getByTestId("message-evenement")).toContainText("enregistré", { timeout: 20_000 });
+    await page.getByTestId("evenement-joueur").selectOption(idJoueur!);
+    await page.getByTestId("evenement-type").selectOption("absence_non_prevenue");
+    await page.getByTestId("evenement-description").fill("Absent à l'entraînement de mardi, sans prévenir.");
+    await ajouter.click();
+    await expect(page.getByTestId("evenement")).toHaveCount(2, { timeout: 20_000 });
+    await expect(page.getByTestId("evenements-joueur")).toHaveCount(1);
+    // Barème : carton jaune 1 point, absence non prévenue 2 points.
+    await expect(page.getByTestId("score-joueur")).toHaveText("3 points");
+    await capturer(page, "evenements-onglet", true);
+
+    // ---- La carte du joueur : bouton « Événements », panneau à droite ----
+    await page.getByTestId("onglet-gestion").click();
+    await terrain.locator(`[data-joueur="${idJoueur}"]`).first().click();
+    const popup = page.getByTestId("fenetre-joueur");
+    const panneau = popup.getByTestId("panneau-evenements");
+    await expect(panneau).toHaveAttribute("data-ouvert", "false");
+    await expect(popup.getByTestId("bouton-evenements")).toContainText("Événements (2)");
+    await popup.getByTestId("bouton-evenements").click();
+    await expect(panneau).toHaveAttribute("data-ouvert", "true");
+    await expect(panneau.getByTestId("score-points")).toHaveText("3 points");
+    await expect(panneau.getByTestId("score-detail").locator("li")).toHaveCount(2);
+    await expect(panneau.getByTestId("bareme").locator("li")).toHaveCount(4);
+    await expect(panneau.getByTestId("evenement-carte")).toHaveCount(2);
+    await capturer(page, "evenements-panneau");
+    // Échap referme d'abord le panneau, puis la carte.
+    await page.keyboard.press("Escape");
+    await expect(panneau).toHaveAttribute("data-ouvert", "false");
+    await expect(popup).toBeVisible();
+    await popup.getByTestId("bouton-evenements").click();
+    await panneau.getByTestId("retour-carte").click();
+    await expect(panneau).toHaveAttribute("data-ouvert", "false");
+    await page.keyboard.press("Escape");
+    await expect(popup).toHaveCount(0);
+
+    // ---- Effacer : il en reste un, le score suit ----
+    await page.getByTestId("onglet-evenements").click();
+    page.once("dialog", (dialogue) => void dialogue.accept());
+    await page.getByTestId("effacer-evenement").first().click();
+    await expect(page.getByTestId("evenement")).toHaveCount(1, { timeout: 20_000 });
+    await page.reload();
+    await expect(page.getByTestId("evenement")).toHaveCount(1);
   });
 
   test("tactique et consignes : réglages, aperçu, zones d'activité (D72)", async ({ page }) => {

@@ -193,3 +193,12 @@ image et marque départ et arrivée ; l'app calcule et garde la vidéo liée à 
   version vérifiée. Les « j'aime » des membres (de son club ou d'un autre) vont dans
   `shorts_jaime`, même règle : seul le nombre sort ; ils restent si le membre quitte son
   club et partent avec son compte. Visionnages non journalisés (D89, question 28).
+- **Événements de comportement (D100, migration 0024)** : table `evenements_comportement`
+  (absence non prévenue, comportement inadapté, carton ; date, description sans
+  coordonnées, auteur), joueurs mineurs compris. Finalité : la vie du groupe et la
+  discipline au club. Lue, ajoutée et effacée par le staff du joueur seulement, jamais
+  par le joueur dans l'application. Conservée 12 mois (lecture filtrée, purge à chaque
+  ajout dans le club) et effacée avec la fiche du joueur. Le journal garde qui, quel
+  type, quelle date, jamais la description, 12 mois aussi. Lecture non journalisée,
+  comme les notes D67. **Droit d'accès** : le joueur n'en a pas l'export dans
+  l'application ; le responsable les lui communique sur demande (à écrire au registre).

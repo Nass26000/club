@@ -70,6 +70,11 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   qualité et une note générale, **saisies** par le staff (datées, signées, historisées),
   jamais calculées depuis les mesures. Note générale : gestion d'équipe et pop-up sportive
   seulement, jamais dans la liste ni la fenêtre de modification.
+  **Événements de comportement (D100), demandés par Nassim, module Effectif** : absences
+  non prévenues, comportements inadaptés, cartons, au staff du joueur seul (jamais le
+  joueur, journalisés, gardés 12 mois) ; un score comportemental = somme de points d'un
+  barème affiché sur 12 mois, calculé à la volée, jamais sur 100, jamais un classement,
+  seulement sur la carte du joueur et dans l'onglet (migration 0024).
   **Module XI Quête (D79, D80), demandé par Nassim** : XP, paliers et rangs E à S y
   comptent les jours de travail faits (jamais une note du joueur), recalculés à la volée ;
   le détail (journées, tests) est visible du joueur seul, ses totaux entrent dans le
