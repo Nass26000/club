@@ -194,12 +194,10 @@ test.describe("le menu du cercle XI", () => {
     const attendus = {
       accueil: "/accueil",
       effectif: "/effectif",
-      calendrier: "/calendrier",
-      classement: "/classement",
+      statistiques: "/statistiques", // range aussi Calendrier et Classement (D98)
       actus: "/club/actus", // D96
       entrainement: "/entrainement",
       evaluations: "/evaluations/tests",
-      statistiques: "/statistiques",
       quete: "/quete",
       labo: "/labo/video",
       shorts: "/club/shorts",

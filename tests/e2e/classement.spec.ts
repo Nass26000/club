@@ -24,14 +24,29 @@ test.describe("classement et fiche du club (D85)", () => {
     migration16 ??= await tableExiste("classement_lignes");
   });
 
-  test("le menu mène au classement ; un match se crée et s'affiche, avec ou sans la 0016", async ({ page }) => {
+  test("Statistiques mène au classement et au calendrier ; un match se crée et s'affiche, avec ou sans la 0016", async ({ page }) => {
     await sInscrire(page, "classement");
     await creerClub(page, "ESSAI CLUB CLASSEMENT");
 
+    // D98 : pour le staff, Calendrier et Classement sont rangés dans Statistiques.
     await ouvrirMenu(page);
-    await page.getByTestId("lien-classement").click();
+    await expect(page.getByTestId("lien-classement")).toHaveCount(0);
+    await expect(page.getByTestId("lien-calendrier")).toHaveCount(0);
+    await page.getByTestId("lien-statistiques").click();
+    await expect(page).toHaveURL(/\/statistiques/u);
+    const sections = page.getByTestId("sections-statistiques");
+    await expect(sections.getByTestId("section-active")).toHaveText("Statistiques");
+    await sections.getByTestId("section").filter({ hasText: "Calendrier" }).click();
+    await expect(page).toHaveURL(/\/calendrier/u);
+    await expect(sections.getByTestId("section-active")).toHaveText("Calendrier");
+    await sections.getByTestId("section").filter({ hasText: "Classement" }).click();
     await expect(page).toHaveURL(/\/classement/u);
+    await expect(sections.getByTestId("section-active")).toHaveText("Classement");
     await expect(page.getByTestId("titre-module")).toHaveText("Classement");
+    // Le cercle XI allume Statistiques sur ces écrans.
+    await ouvrirMenu(page);
+    await expect(page.getByTestId("lien-statistiques")).toHaveAttribute("aria-current", "page");
+    await page.keyboard.press("Escape");
     if (migration16 === true) {
       await expect(page.getByTestId("classement-vide")).toBeVisible();
     } else {

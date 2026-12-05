@@ -93,6 +93,11 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(pageJoueur.getByTestId("lien-evolution")).toBeVisible();
     await expect(pageJoueur.getByTestId("email-personne")).toHaveText(compte.email);
 
+    // Son calendrier reste une entrée à part : pas de rangée Statistiques (D98).
+    await pageJoueur.goto("/calendrier");
+    await expect(pageJoueur.getByTestId("titre-module")).toBeVisible();
+    await expect(pageJoueur.getByTestId("sections-statistiques")).toHaveCount(0);
+
     // L'effectif, pour lui, se réduit à lui-même.
     await pageJoueur.goto("/effectif?onglet=liste");
     await expect(pageJoueur.getByTestId("joueur")).toHaveCount(1);

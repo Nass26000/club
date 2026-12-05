@@ -1837,3 +1837,21 @@ Journées et laisse que Tests ». Il m'a demandé de décider à sa place.
 - **Retour en arrière** : remettre les deux pages depuis le commit `6b7c340` et
   l'élément de menu `/evaluations` ; rien à faire dans la base.
 
+**D98 · 5 déc. 2026 · Calendrier et Classement sont rangés dans « Statistiques du
+club », pour le staff.** Nassim : « déplace le module Calendrier et Classement dans le
+module Statistiques du club ». Il m'a demandé de décider à sa place.
+
+- **Ce qui change** : le cercle XI du staff n'a plus d'entrées Calendrier ni Classement
+  (entraîneur 8 entrées, responsable 10) ; l'entrée Statistiques monte juste après
+  Effectif. En tête des trois écrans, une rangée « Statistiques · Calendrier ·
+  Classement » passe de l'un à l'autre ; le cercle allume Statistiques sur ces écrans,
+  comme sur un match ou un entraînement (`/evenements`).
+- **Les adresses ne bougent pas** (`/calendrier`, `/classement`, `/evenements/…`) : les
+  liens de l'accueil, des feuilles de match et des parcours continuent de marcher.
+  Aucune migration, aucun droit changé.
+- **Le joueur garde ses entrées** Calendrier et Classement, sans la rangée : son menu
+  n'a pas de Statistiques du club, et je ne la lui ouvre pas sans que tu le décides.
+- Code : `src/components/SectionsStatistiques.tsx`, `src/lib/navigation/menu.ts`.
+  Tests : `menu.test.ts`, parcours `classement.spec.ts`, `menu.spec.ts`,
+  `joueurs.spec.ts`.
+

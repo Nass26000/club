@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
+import { SectionsStatistiques, avecSectionsStatistiques } from "@/components/SectionsStatistiques";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { TableauClassement } from "@/components/TableauClassement";
 import { TitrePanneau } from "@/components/TitrePanneau";
@@ -44,10 +45,12 @@ export default async function PageClassement({
 
   const parametres = await searchParams;
   const { clubId, estResponsable, contexte } = await lireClubActif();
+  // D98 : pour le staff, ce module est rangé dans « Statistiques du club ».
+  const sections = avecSectionsStatistiques(contexte.active?.role);
 
   if (contexte.basePasAJour) {
     return (
-      <Cadre>
+      <Cadre sections={sections}>
         <BasePasAJour />
       </Cadre>
     );
@@ -79,14 +82,14 @@ export default async function PageClassement({
 
   if (souci !== null) {
     return (
-      <Cadre>
+      <Cadre sections={sections}>
         <MessageErreur souci={souci} />
       </Cadre>
     );
   }
   if (equipe === undefined) {
     return (
-      <Cadre>
+      <Cadre sections={sections}>
         <p className="panneau text-sm text-secondaire" data-test="aucune-equipe">
           {T.aucuneEquipe}
         </p>
@@ -95,7 +98,7 @@ export default async function PageClassement({
   }
 
   return (
-    <Cadre>
+    <Cadre sections={sections}>
       <ErreurDeLAdresse code={parametres.erreur} />
       {parametres.enregistre === "1" ? (
         <p className="message-succes mb-4 text-sm" role="status" data-test="classement-enregistre">
@@ -184,9 +187,10 @@ export default async function PageClassement({
   );
 }
 
-function Cadre({ children }: { children: React.ReactNode }) {
+function Cadre({ children, sections }: { children: React.ReactNode; sections: boolean }) {
   return (
     <CadreEcran>
+      {sections ? <SectionsStatistiques actif="classement" /> : null}
       <EnTeteModule module={T.titre} sousTitre={T.sousTitre} />
       {children}
     </CadreEcran>

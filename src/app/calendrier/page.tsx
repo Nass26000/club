@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { EnTeteModule, CadreEcran } from "@/components/EnTeteModule";
+import { SectionsStatistiques, avecSectionsStatistiques } from "@/components/SectionsStatistiques";
 import { GrilleCalendrier } from "@/components/GrilleCalendrier";
 import { MarqueEvenement } from "@/components/Icones";
 import { TitrePanneau } from "@/components/TitrePanneau";
@@ -42,10 +43,12 @@ export default async function PageCalendrier({
 
   const parametres = await searchParams;
   const { clubId, contexte } = await lireClubActif();
+  // D98 : pour le staff, ce module est rangé dans « Statistiques du club ».
+  const sections = avecSectionsStatistiques(contexte.active?.role);
 
   if (contexte.basePasAJour) {
     return (
-      <Cadre>
+      <Cadre sections={sections}>
         <BasePasAJour />
       </Cadre>
     );
@@ -70,14 +73,14 @@ export default async function PageCalendrier({
 
   if (pasAJour) {
     return (
-      <Cadre>
+      <Cadre sections={sections}>
         <BasePasAJour />
       </Cadre>
     );
   }
   if (souci !== null) {
     return (
-      <Cadre>
+      <Cadre sections={sections}>
         <MessageErreur souci={souci} />
       </Cadre>
     );
@@ -105,7 +108,7 @@ export default async function PageCalendrier({
   };
 
   return (
-    <Cadre mois={mois}>
+    <Cadre sections={sections} mois={mois}>
       <ErreurDeLAdresse code={parametres.erreur} />
 
       <form className="panneau mb-4" method="get" data-test="filtre-equipe">
@@ -213,9 +216,18 @@ function CarteEvenement({ evenement }: { evenement: Evenement }) {
   );
 }
 
-function Cadre({ children, mois }: { children: React.ReactNode; mois?: string }) {
+function Cadre({
+  children,
+  mois,
+  sections,
+}: {
+  children: React.ReactNode;
+  mois?: string;
+  sections: boolean;
+}) {
   return (
     <CadreEcran>
+      {sections ? <SectionsStatistiques actif="calendrier" /> : null}
       <EnTeteModule
         module={textes.evenements.titreCalendrier}
         sousTitre={

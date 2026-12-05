@@ -65,19 +65,25 @@ const EFFECTIF: EntreeMenu = {
   href: "/effectif",
   aussi: ["/joueurs"],
 };
+/**
+ * Pour le staff, « Statistiques du club » range aussi le calendrier (et ses
+ * événements) et le classement (D98) : la ligne reste allumée sur ces écrans.
+ */
 const STATISTIQUES: EntreeMenu = {
   cle: "statistiques",
   libelle: textes.menu.statistiques,
   href: "/statistiques",
+  aussi: ["/calendrier", "/evenements", "/classement"],
 };
 
 /** Les actus du club, écrites par le staff, lues par les supporters (D87, rouvert par D96). */
 const ACTUS: EntreeMenu = { cle: "actus", libelle: textes.menu.actus, href: "/club/actus" };
 
+// D98 (5 déc. 2026) : Calendrier et Classement ne sont plus des entrées du menu
+// du staff, ils sont rangés dans Statistiques (rangée en tête de ses écrans).
 const MODULES_DU_STAFF: readonly EntreeMenu[] = [
   EFFECTIF,
-  CALENDRIER,
-  CLASSEMENT,
+  STATISTIQUES,
   ACTUS,
   ENTRAINEMENT,
   {
@@ -87,7 +93,6 @@ const MODULES_DU_STAFF: readonly EntreeMenu[] = [
     href: "/evaluations/tests",
     aussi: ["/evaluations", "/ateliers"],
   },
-  STATISTIQUES,
   // Le staff n'y voit que les exercices et le guide, jamais la quête d'un joueur (D79).
   QUETE,
 ];

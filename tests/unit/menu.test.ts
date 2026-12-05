@@ -20,15 +20,14 @@ import {
 const cles = (role: Parameters<typeof entreesDuMenu>[0]) =>
   entreesDuMenu(role).map((entree) => entree.cle);
 
+// D98 : Calendrier et Classement sont rangés dans Statistiques pour le staff.
 const DU_STAFF = [
   "accueil",
   "effectif",
-  "calendrier",
-  "classement",
+  "statistiques",
   "actus",
   "entrainement",
   "evaluations",
-  "statistiques",
   "quete",
   "labo",
 ];
@@ -59,9 +58,13 @@ describe("le menu selon le rôle actif", () => {
     ]);
   });
 
-  it("donne le classement à tout le club, jamais sans club (D85)", () => {
-    for (const role of ["responsable", "entraineur", "joueur"] as const) {
-      expect(cles(role)).toContain("classement");
+  it("donne le classement à tout le club, jamais sans club (D85, rangé par D98)", () => {
+    // Le joueur a son entrée ; le staff l'ouvre par Statistiques (D98).
+    expect(cles("joueur")).toContain("classement");
+    for (const role of ["responsable", "entraineur"] as const) {
+      expect(cles(role)).not.toContain("classement");
+      expect(cles(role)).not.toContain("calendrier");
+      expect(cles(role)).toContain("statistiques");
     }
     expect(cles(null)).not.toContain("classement");
     expect(cles("inconnu")).not.toContain("classement");
@@ -184,7 +187,10 @@ describe("la ligne allumée", () => {
     ["/accueil", "accueil"],
     ["/effectif", "effectif"],
     ["/joueurs/abc", "effectif"],
-    ["/evenements/abc/feuille", "calendrier"],
+    // D98 : pour le staff, le calendrier et le classement allument Statistiques.
+    ["/evenements/abc/feuille", "statistiques"],
+    ["/calendrier", "statistiques"],
+    ["/classement/modifier", "statistiques"],
     ["/ateliers/abc", "evaluations"],
     ["/evaluations/abc/rapport", "evaluations"],
     ["/evaluations/tests/nouveau", "evaluations"],
@@ -236,7 +242,7 @@ describe("la disposition du cercle XI", () => {
     Math.abs(a.x - b.x) >= LARGEUR_TUILE * echelle - 0.02 ||
     Math.abs(a.y - b.y) >= HAUTEUR_TUILE * echelle - 0.02;
   /** Les entrées de chaque rôle, plus la tuile « Se déconnecter ». */
-  const NOMBRES = { inconnu: 2, sansClub: 4, joueur: 7, supporter: 8, entraineur: 11, responsable: 13 };
+  const NOMBRES = { inconnu: 2, sansClub: 4, joueur: 7, supporter: 8, entraineur: 9, responsable: 11 };
 
   it("compte bien les tuiles de chaque rôle (entrées + déconnexion)", () => {
     expect(entreesDuMenu("inconnu").length + 1).toBe(NOMBRES.inconnu);

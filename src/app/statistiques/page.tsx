@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
+import { SectionsStatistiques, avecSectionsStatistiques } from "@/components/SectionsStatistiques";
 import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { lireClubActif } from "@/lib/club/session";
 import {
@@ -59,10 +60,12 @@ export default async function PageStatistiques({
     : "buteurs";
 
   const { clubId, contexte } = await lireClubActif();
+  // D98 : pour le staff, ce module est rangé dans « Statistiques du club ».
+  const sections = avecSectionsStatistiques(contexte.active?.role);
 
   if (contexte.basePasAJour) {
     return (
-      <Cadre classement={classement}>
+      <Cadre sections={sections} classement={classement}>
         <BasePasAJour />
       </Cadre>
     );
@@ -89,14 +92,14 @@ export default async function PageStatistiques({
 
   if (souci !== null) {
     return (
-      <Cadre classement={classement}>
+      <Cadre sections={sections} classement={classement}>
         <MessageErreur souci={souci} />
       </Cadre>
     );
   }
   if (basePasAJour) {
     return (
-      <Cadre classement={classement}>
+      <Cadre sections={sections} classement={classement}>
         <BasePasAJour />
       </Cadre>
     );
@@ -106,7 +109,7 @@ export default async function PageStatistiques({
   const total = totalClub(lignes, classement);
 
   return (
-    <Cadre classement={classement}>
+    <Cadre sections={sections} classement={classement}>
       {bilan === null || bilan.joues === 0 ? (
         <p className="panneau text-sm text-secondaire" data-test="aucun-match">
           {textes.statistiques.aucunMatch}
@@ -233,12 +236,15 @@ function Chiffre({
 function Cadre({
   children,
   classement,
+  sections,
 }: {
   children: React.ReactNode;
   classement: Classement;
+  sections: boolean;
 }) {
   return (
     <CadreEcran>
+      {sections ? <SectionsStatistiques actif="statistiques" /> : null}
       <EnTeteModule
         module={textes.statistiques.titre}
         sousTitre={textes.statistiques.sousTitre}
