@@ -1053,6 +1053,10 @@ export const textes = {
     inviteA: "Vous êtes invité à rejoindre",
     commeRole: "avec le rôle",
     boutonRejoindre: "Rejoindre ce club",
+    connecteAvec: "Connecté avec",
+    autreCompte: "Utiliser un autre compte",
+    autreCompteAide:
+      "Pour créer le compte d'une autre personne : ce navigateur se déconnecte, puis vous revenez ici.",
     boutonConnexion: "Se connecter pour rejoindre",
     boutonConnexionAide:
       "Créez votre compte ou connectez-vous : vous reviendrez ici automatiquement.",

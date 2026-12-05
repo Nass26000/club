@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { rejoindre } from "@/lib/club/actions";
+import { changerDeComptePourInvitation, rejoindre } from "@/lib/club/actions";
 import { lireLienInvitation } from "@/lib/club/depot";
 import { estErreurBase } from "@/lib/club/erreurs";
 import type { ResultatAdhesion } from "@/lib/club/types";
@@ -121,12 +121,30 @@ export default async function PageInvitation({
             </p>
           </>
         ) : (
-          <form action={rejoindre} className="mt-4">
-            <input type="hidden" name="jeton" value={jeton} />
-            <button type="submit" className="bouton-principal" data-test="bouton-rejoindre">
-              {textes.invitation.boutonRejoindre}
-            </button>
-          </form>
+          <>
+            {/* Qui va rejoindre : le responsable qui essaie son propre lien doit le voir. */}
+            <p className="mt-4 truncate text-xs text-secondaire" data-test="compte-connecte">
+              {textes.invitation.connecteAvec}{" "}
+              <span className="text-texte">{personne.email}</span>
+            </p>
+            <form action={rejoindre} className="mt-2">
+              <input type="hidden" name="jeton" value={jeton} />
+              <button type="submit" className="bouton-principal" data-test="bouton-rejoindre">
+                {textes.invitation.boutonRejoindre}
+              </button>
+            </form>
+            <form action={changerDeComptePourInvitation} className="mt-3">
+              <input type="hidden" name="jeton" value={jeton} />
+              <button
+                type="submit"
+                className="bouton-secondaire w-full"
+                data-test="autre-compte"
+              >
+                {textes.invitation.autreCompte}
+              </button>
+            </form>
+            <p className="mt-2 text-xs text-secondaire">{textes.invitation.autreCompteAide}</p>
+          </>
         )}
       </section>
     </Cadre>

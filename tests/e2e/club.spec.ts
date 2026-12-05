@@ -146,6 +146,53 @@ test.describe("club et rôles", () => {
     await autre.close();
   });
 
+  test("le responsable ouvre son propre lien : « Utiliser un autre compte », dans le même navigateur", async ({
+    page,
+  }) => {
+    const responsable = await sInscrire(page, "inviteur-meme");
+    await creerClub(page, "ESSAI PARCOURS AUTRE COMPTE");
+    await page.getByTestId("invitation-role").selectOption("joueur");
+    await page.getByTestId("creer-invitation").click();
+    const lien = await page.getByTestId("lien-invitation").first().textContent();
+    expect(lien).toContain("/invitation/");
+
+    // Toujours connecté en responsable : la page dit avec quel compte on rejoindrait.
+    await page.goto(lien ?? "");
+    await expect(page.getByTestId("compte-connecte")).toContainText(responsable.email);
+    await page.getByTestId("autre-compte").click();
+
+    // Déconnecté, puis l'inscription ramène sur l'invitation.
+    await expect(page).toHaveURL(/\/connexion\?suite=%2Finvitation%2F/u);
+    const joueur = compteJetable("joueur-meme");
+    await expect(async () => {
+      await page.getByTestId("onglet-inscription").click();
+      await expect(page.getByLabel("Nom et prénom")).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    await page.getByLabel("Nom et prénom").fill(joueur.nom);
+    await page.getByLabel("Adresse e-mail").fill(joueur.email);
+    await page.getByLabel("Mot de passe").fill(joueur.motDePasse);
+    await page.getByTestId("envoyer").click();
+    await expect(page.getByTestId("compte-connecte")).toContainText(joueur.email);
+    await page.getByTestId("bouton-rejoindre").click();
+    await expect(page.getByTestId("message-invitation")).toContainText("C'est fait");
+
+    // Retour au responsable : il l'est toujours, et le nouveau membre est Joueur.
+    await page.goto("/accueil");
+    await ouvrirMenu(page);
+    await page.getByTestId("deconnexion").click();
+    await expect(page).toHaveURL(/\/connexion/u);
+    await page.getByLabel("Adresse e-mail").fill(responsable.email);
+    await page.getByLabel("Mot de passe").fill(responsable.motDePasse);
+    await page.getByTestId("envoyer").click();
+    await expect(page).toHaveURL(/\/accueil$/u);
+    await page.goto("/club/parametres");
+    await expect(page).toHaveURL(/\/club\/parametres/u);
+    const membre = page.getByTestId("membre").filter({ hasText: joueur.nom });
+    await expect(membre.locator('select[name="role"]')).toHaveValue("joueur");
+    const moi = page.getByTestId("membre").filter({ hasText: responsable.nom });
+    await expect(moi.locator('select[name="role"]')).toHaveValue("responsable");
+  });
+
   test("un lien d'invitation révoqué est refusé en français", async ({ page, browser }) => {
     await sInscrire(page, "revocateur");
     await creerClub(page, "ESSAI PARCOURS RÉVOCATION");

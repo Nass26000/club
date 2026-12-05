@@ -391,3 +391,27 @@ export async function rejoindre(donnees: FormData): Promise<void> {
   // membre »). Un renvoi muet vers l'accueil laisse un doute.
   retour(`/invitation/${jeton}`, undefined, `etat=${resultat.etat}`);
 }
+
+/**
+ * S-01 — « Utiliser un autre compte » sur la page d'invitation. Quelqu'un de déjà
+ * connecté (le responsable qui essaie son propre lien, par exemple) ne doit pas
+ * rejoindre par erreur avec SON compte : il ferme la session de ce navigateur
+ * et repasse par la connexion, qui le ramène sur l'invitation.
+ *
+ * `scope: "local"` : seule la session de ce navigateur se ferme ; avec le défaut
+ * (`global`), le responsable serait déconnecté de tous ses appareils.
+ */
+export async function changerDeComptePourInvitation(donnees: FormData): Promise<void> {
+  const jeton = texte(donnees, "jeton", 60);
+  try {
+    const supabase = await clientServeur();
+    await supabase.auth.signOut({ scope: "local" });
+  } catch {
+    // Déjà déconnecté, ou pas de réseau : on va quand même à la connexion.
+  }
+  revalidatePath("/", "layout");
+  // Le jeton reste un morceau de chemin, et l'écran de connexion filtre de
+  // toute façon la suite (`destinationSure`).
+  const suite = `/invitation/${encodeURIComponent(jeton)}`;
+  redirect(`/connexion?suite=${encodeURIComponent(suite)}`);
+}
