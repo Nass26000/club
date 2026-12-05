@@ -68,8 +68,13 @@ export type ActuClub = {
 /** Une carte « Actu football » (D88) : un lien vers un site officiel, sans logo. */
 export type LienOfficiel = { cle: "fff" | "ligue" | "district"; libelle: string; url: string };
 
+/** Une actu publiée du club, écrite par le staff, telle que les supporters la lisent (D96). */
+export type ActuPublique = { id: string; titre: string; texte: string; publieLe: string };
+
 export type EspaceSupporter = {
   club: FichePublique;
+  /** Les actus écrites par le staff (D96), les plus récentes d'abord ; vide sans la 0022. */
+  actus: ActuPublique[];
   matchs: MatchPublic[];
   buteurs: ButeurPublic[];
   classements: ClassementPublic[];

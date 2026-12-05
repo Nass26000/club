@@ -298,7 +298,7 @@ function Actus({
 
 function ActuDuClub({ espace, aujourdhui }: { espace: EspaceSupporter; aujourdhui: string }) {
   const actus = actusDuClub(espace, aujourdhui);
-  if (actus.length === 0) {
+  if (actus.length === 0 && espace.actus.length === 0) {
     return (
       <p className="panneau text-sm text-secondaire" data-test="aucune-actu">
         {T.aucuneActu}
@@ -307,7 +307,26 @@ function ActuDuClub({ espace, aujourdhui }: { espace: EspaceSupporter; aujourdhu
   }
   return (
     <>
-      <p className="mb-3 text-xs text-secondaire">{T.actuClubAide}</p>
+      {/* Les actus écrites par le staff (D96), avant celles qui se font toutes seules. */}
+      {espace.actus.length === 0 ? null : (
+        <ul className="mb-3 space-y-3" data-test="actus-ecrites">
+          {espace.actus.map((actu) => (
+            <li key={actu.id} className="panneau flex gap-3" data-test="actu-ecrite">
+              <Newspaper className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-xs text-secondaire">
+                  {textes.actus.duClub} · {formaterDate(actu.publieLe.slice(0, 10))}
+                </p>
+                <h2 className="mt-1 text-base font-semibold text-texte">{actu.titre}</h2>
+                <p className="mt-1 whitespace-pre-line text-sm text-texte/90">{actu.texte}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {actus.length === 0 ? null : (
+        <p className="mb-3 text-xs text-secondaire">{T.actuClubAide}</p>
+      )}
       <ul className="space-y-3" data-test="actus-club">
         {actus.map((actu) => {
           const Icone = ICONES_ACTU[actu.genre];

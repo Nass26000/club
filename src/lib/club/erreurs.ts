@@ -105,6 +105,10 @@ export const CODES_ERREUR_BASE = [
   "SUPPORTER_TROP_JEUNE",
   /** Un compte membre d'un club ne se supprime pas d'ici : il passe par son club. */
   "COMPTE_MEMBRE",
+  /** Actu refusée : titre ou texte vide ou trop long (D87, rouvert par D96). */
+  "ACTU_INVALIDE",
+  /** Actu refusée : elle contient une adresse e-mail ou un numéro de téléphone. */
+  "ACTU_COORDONNEES",
   /* --- Shorts du club (D89) --- */
   /** La case « J'ai l'accord des personnes filmées » n'est pas cochée. */
   "SHORT_ACCORD_IMAGE",
@@ -193,6 +197,8 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("supporter_refuse")) return "ACCES_REFUSE";
   if (texte.includes("supporter_trop_jeune")) return "SUPPORTER_TROP_JEUNE";
   if (texte.includes("compte_membre")) return "COMPTE_MEMBRE";
+  if (texte.includes("actualite_sans_coordonnees")) return "ACTU_COORDONNEES";
+  if (texte.includes("actualite_titre") || texte.includes("actualite_texte")) return "ACTU_INVALIDE";
   if (texte.includes("shorts_refuse")) return "ACCES_REFUSE";
   if (texte.includes("shorts_accord_image")) return "SHORT_ACCORD_IMAGE";
   if (texte.includes("shorts_trop_long")) return "SHORT_TROP_LONG";

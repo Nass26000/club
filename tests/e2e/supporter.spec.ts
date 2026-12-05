@@ -6,7 +6,8 @@ import { compteJetable, CONFIGURE, creerClub, sInscrire } from "./aide";
 /**
  * D86, D87 puis D88 — l'espace supporter, avec son compte à lui.
  *   · sans compte, on arrive sur la connexion de l'espace supporter ;
- *   · le responsable publie le club (personne n'écrit d'actu : D88) ;
+ *   · le responsable publie le club ; l'Actu club se fait toute seule (D88), et
+ *     le staff peut y ajouter une actu écrite (D96) ;
  *   · un supporter s'inscrit (case 15 ans), choisit le club, ouvre Actus
  *     (Actu club, Actu football), puis supprime son compte.
  * D92 — les Shorts : l'icône en haut à droite, la page à deux onglets (Club,
@@ -293,9 +294,28 @@ test.describe("espace supporter (D86, D87)", () => {
       await expect(fan.getByTestId("plein-ecran-shorts")).toHaveCount(0, { timeout: 20_000 });
       await expect(fan.getByTestId("fils-actus")).toBeVisible();
     }
-    // Plus de module pour écrire des actus (D88).
-    const reponse = await page.goto("/club/actus");
-    expect(reponse?.status()).toBe(404);
+    // Le staff écrit une actu (D96) ; le supporter la lit dans Actu club.
+    await page.goto("/club/actus");
+    await page.getByTestId("actu-titre").fill("Assemblée du club");
+    await page.getByTestId("actu-texte").fill("Rendez-vous samedi au stade.");
+    await page.getByTestId("enregistrer-actu").click();
+    await expect(
+      page.getByTestId("actu-confirmee").or(page.getByTestId("message-erreur"))
+    ).toBeVisible({ timeout: 20_000 });
+    if ((await page.getByTestId("actu-confirmee").count()) === 0) {
+      // La 0022 n'est pas jouée : la base refuse, et l'écran le dit en français.
+      await expect(page.getByTestId("message-erreur")).toContainText("migration");
+      test.info().annotations.push({
+        type: "Actu écrite non exercée",
+        description: "la migration 0022_actus_ecrites.sql n'est pas encore jouée",
+      });
+    } else {
+      await expect(page.getByTestId("actu-staff").first()).toContainText("Assemblée du club");
+      await fan.goto("/supporter?onglet=actus");
+      await expect(fan.getByTestId("actu-ecrite").first()).toContainText("Assemblée du club", {
+        timeout: 20_000,
+      });
+    }
 
     // Il supprime son compte : retour à la connexion, avec un mot.
     await fan.goto("/supporter/compte");

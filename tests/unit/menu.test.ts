@@ -25,6 +25,7 @@ const DU_STAFF = [
   "effectif",
   "calendrier",
   "classement",
+  "actus",
   "entrainement",
   "evaluations",
   "statistiques",
@@ -96,8 +97,10 @@ describe("le menu selon le rôle actif", () => {
     expect(cles("inconnu")).toEqual(["accueil"]);
   });
 
-  it("n'a plus de module pour écrire des actus : elles se font toutes seules (D88)", () => {
-    for (const role of ["responsable", "entraineur", "joueur", null, "inconnu", "supporter"] as const) {
+  it("donne les actus du club au staff seulement (D87, rouvert par D96)", () => {
+    expect(cles("responsable")).toContain("actus");
+    expect(cles("entraineur")).toContain("actus");
+    for (const role of ["joueur", null, "inconnu", "supporter"] as const) {
       expect(entreesDuMenu(role).some((entree) => entree.href === "/club/actus")).toBe(false);
     }
   });
@@ -227,7 +230,7 @@ describe("la disposition du cercle XI", () => {
     Math.abs(a.x - b.x) >= LARGEUR_TUILE * echelle - 0.02 ||
     Math.abs(a.y - b.y) >= HAUTEUR_TUILE * echelle - 0.02;
   /** Les entrées de chaque rôle, plus la tuile « Se déconnecter ». */
-  const NOMBRES = { inconnu: 2, sansClub: 4, joueur: 7, supporter: 8, entraineur: 10, responsable: 12 };
+  const NOMBRES = { inconnu: 2, sansClub: 4, joueur: 7, supporter: 8, entraineur: 11, responsable: 13 };
 
   it("compte bien les tuiles de chaque rôle (entrées + déconnexion)", () => {
     expect(entreesDuMenu("inconnu").length + 1).toBe(NOMBRES.inconnu);

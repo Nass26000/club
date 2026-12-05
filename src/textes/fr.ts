@@ -53,6 +53,7 @@ export const textes = {
     evolution: "Évolution",
     quete: "Quête",
     classement: "Classement",
+    actus: "Actus du club",
     labo: "Labo vidéo",
     creerClub: "Créer un club",
     parametres: "Réglages",
@@ -154,6 +155,10 @@ export const textes = {
       "L'espace supporter est ouvert à partir de 15 ans : coche la case « J'ai 15 ans ou plus » pour continuer.",
     compteMembre:
       "Ce compte est aussi celui d'un membre d'un club (joueur ou staff) : il ne se supprime pas d'ici. Demande au responsable de ton club.",
+    actuInvalide:
+      "Cette actu ne peut pas être enregistrée : un titre (120 caractères au plus) et un texte (2 000 au plus) sont nécessaires.",
+    actuCoordonnees:
+      "Une actu est lue hors du club : ni adresse e-mail ni numéro de téléphone dedans.",
     shortAccordImage:
       "Coche la case : tu dois avoir l'accord des personnes filmées (et de leurs parents pour les mineurs) avant de publier.",
     shortTropLong: "Ce Short dure plus de 60 secondes : raccourcis-le avant de l'envoyer.",
@@ -2404,6 +2409,40 @@ export const textes = {
     fermer: "Fermer",
   },
 
+  /** Les actus du club, écrites par le staff, lues par les supporters (D87, rouvert par D96). */
+  actus: {
+    titre: "Actus du club",
+    sousTitre: "Infos, annonces et vie du club, lues par tes supporters dans Actu club.",
+    nouvelle: "Nouvelle actu",
+    champTitre: "Titre",
+    champTexte: "Texte",
+    champTexteAide:
+      "Lue hors du club : ni adresse e-mail ni numéro de téléphone. Ne nomme un joueur qu'avec son accord, jamais un joueur de moins de 15 ans.",
+    publierMaintenant: "Publier tout de suite",
+    publierAide: "Sinon, elle reste en brouillon : seul le staff la voit.",
+    enregistrer: "Enregistrer l'actu",
+    enregistree: "Actu enregistrée.",
+    liste: "Les actus",
+    aucune: "Aucune actu pour l'instant.",
+    etatPubliee: "Publiée",
+    etatBrouillon: "Brouillon",
+    etatArchivee: "Archivée",
+    publier: "Publier",
+    archiver: "Archiver",
+    supprimer: "Supprimer",
+    supprimee: "Actu supprimée.",
+    modifiee: "Actu mise à jour.",
+    lectureSeule: "Seuls le responsable et les entraîneurs écrivent les actus du club.",
+    pasPublie:
+      "L'espace supporter du club n'est pas publié : les actus ne seront lues par les supporters qu'une fois l'espace publié (Réglages du club).",
+    pasAJour:
+      "Écrire une actu arrive avec la migration 0022, pas encore jouée. En attendant, l'Actu club se remplit toute seule.",
+    creeeLe: (date: string) => `Écrite le ${date}`,
+    // Dans l'Actu club du supporter : l'actu écrite par le staff, avant les actus calculées.
+    duClub: "Le mot du club",
+    publieeLe: (date: string) => `Publiée le ${date}`,
+  },
+
   supporter: {
     titre: "Espace supporter",
     accroche: "Suis ton club au quotidien : actus, résultats, prochains matchs et classement.",
@@ -2600,6 +2639,7 @@ export const textes = {
   meta: {
     titreSupporter: "Espace supporter · CLUB XI",
     titreShorts: "Shorts du club · CLUB XI",
+    titreActus: "Actus du club · CLUB XI",
     titrePageShorts: "Shorts · CLUB XI",
     titreSupporterConnexion: "Connexion · Espace supporter · CLUB XI",
     titreSupporterCompte: "Mon compte · Espace supporter · CLUB XI",

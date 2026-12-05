@@ -46,8 +46,8 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   adhésion) ; il suit un club publié par son responsable (qui doit porter son numéro
   d'affiliation) et lit par des fonctions aux colonnes listées, jamais une table du
   club ; rien n'est ouvert à `anon`. Contenu : matchs, classement, fiche publique ;
-  onglet Actus (D88) : Actu club calculée à la volée depuis les matchs et le classement
-  (personne n'écrit d'actu) ; Actu football (D93) : 3 actus du flux officiel de L'Équipe
+  onglet Actus (D88) : Actu club calculée à la volée depuis les matchs et le classement,
+  plus les actus écrites par le staff (responsable, entraîneurs : D96, migration 0022) ; Actu football (D93) : 3 actus du flux officiel de L'Équipe
   (titre et photo affichée depuis leur serveur, jamais leur site lu ni copié),
   classements et journées des grands championnats par football-data.org (clé côté
   serveur seulement), « Mon équipe » du supporter retenue par son téléphone (D94, rien

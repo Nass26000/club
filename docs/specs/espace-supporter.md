@@ -51,7 +51,9 @@ puis le push sur téléphone après accord de Nassim sur les clés).
 
 ## Les actus (D88)
 
-Personne n'écrit d'actu : il n'y a plus de module pour ça.
+~~Personne n'écrit d'actu : il n'y a plus de module pour ça.~~ D96 : le staff (responsable,
+entraîneurs) écrit des actus dans « Actus du club » (`/club/actus`) ; publiées, elles
+viennent en tête de l'Actu club, avant les actus calculées.
 
 - **Actu club** : calculée à la volée à partir de ce que l'espace lit déjà (rien n'est
   stocké) :

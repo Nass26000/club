@@ -1450,7 +1450,8 @@ qu'il ait accès aux actus comme onglet : actu club, actu football et les shorts
   petite migration (0019) ferme l'écriture des actus dans la base, sans rien détruire.
   ~~« Actu football » ne montre que des liens, pas les titres eux-mêmes, tant que la FFF
   ne donne pas d'accès officiel.~~ (remplacé par D93.)
-- **Actu club** : personne ne l'écrit. Elle est calculée à la volée (rien n'est stocké) à
+- **Actu club** : ~~personne ne l'écrit.~~ (D96 : le staff peut de nouveau y ajouter
+  une actu écrite.) Elle est calculée à la volée (rien n'est stocké) à
   partir des données que l'espace supporter lit déjà :
   - les matchs des 14 prochains jours ;
   - les 10 derniers résultats (« Victoire 3-0 contre X »), avec les buteurs nommés
@@ -1792,3 +1793,28 @@ ses fichiers et ses tests sont retirés le jour même ; les 6 lignes `ESSAI_…`
 `.env.local`, si elles y sont, ne servent plus et peuvent être effacées. Pour se
 connecter en joueur : un lien d'invitation au rôle Joueur (Paramètres), ouvert dans une
 fenêtre de navigation privée, puis la fiche liée au compte (« Compte du joueur »).
+
+**D96 · 5 déc. 2026 · Actu club : le staff peut de nouveau écrire une actu.** Remplace
+« personne n'écrit d'actu » de D88 ; le reste de D88 tient (les actus calculées restent).
+Nassim : « dans FCM / Actus / Actu club, crée la possibilité de créer une actu ». Il
+travaille sans être devant l'écran et m'a demandé de décider à sa place.
+
+- **Le coût, dit en deux phrases** : on revient sur une partie de D88 (Nassim ne voulait
+  plus d'interface d'écriture le 3 décembre). Une migration (0022) rouvre l'écriture
+  fermée par la 0019, sans rien détruire ; la table, ses garde-fous et le journal n'ont
+  jamais bougé.
+- **Qui écrit** : le responsable et les entraîneurs du club, comme D87 (la base le
+  vérifie, RLS). Ni un joueur, ni un supporter, ni un autre club.
+- **Où** : le module « Actus du club » (`/club/actus`) revient dans le menu du staff :
+  écrire (titre 120 caractères, texte 2 000), publier tout de suite ou garder en
+  brouillon, publier, archiver, supprimer. Ni e-mail ni téléphone dans une actu (refus
+  de la base) ; nommer un joueur seulement avec son accord, jamais avant 15 ans.
+- **Ce que voit le supporter** : dans Actus → Actu club, les actus publiées et non
+  archivées du club, en tête (« Le mot du club »), puis les actus calculées (D88). Lues
+  par la fonction `supporter_actualites` (colonnes listées), jamais la table.
+- **Avant la 0022** : l'écran du staff le dit (« la migration 0022 n'est pas encore
+  jouée ») ; l'Actu club garde ses actus calculées.
+- Code : `src/lib/actus/` et `src/app/club/actus/page.tsx` (repris de D87), la lecture
+  dans `src/lib/supporter/depot.ts`, l'affichage dans `src/app/supporter/[club]/page.tsx`.
+  Tests : `tests/rls/supporter-compte.test.ts` (3 tests en attente de la 0022),
+  `tests/unit/actus.test.ts`, `menu.test.ts`, le parcours `supporter.spec.ts`.

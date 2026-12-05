@@ -156,6 +156,7 @@ describe("l'Actu club, tirée des données du club", () => {
         nombreEquipes: null,
         stades: [],
       },
+      actus: [],
       matchs,
       buteurs: [],
       classements: [],

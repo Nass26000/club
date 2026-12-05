@@ -12,6 +12,7 @@ import { clientServeur } from "@/lib/supabase/serveur";
 import { aQuinzeAns, regrouperClassements, type LigneClassementPublic } from "./calculs";
 import type {
   ButeurPublic,
+  ActuPublique,
   ClubPublic,
   EspaceSupporter,
   FichePublique,
@@ -59,6 +60,8 @@ function heure(valeur: string | null): string | null {
   return valeur === null ? null : valeur.slice(0, 5);
 }
 
+type LigneActu = { id: string; titre: string; texte: string; publie_le: string };
+
 /**
  * Tout l'espace d'un club publié. `null` si le club n'existe pas ou n'a pas
  * publié (les deux répondent pareil, exprès) ; `"pas-a-jour"` sans la 0017.
@@ -66,12 +69,15 @@ function heure(valeur: string | null): string | null {
 export async function lireEspaceSupporter(clubId: string): Promise<EspaceSupporter | null | "pas-a-jour"> {
   const supabase = await clientServeur();
   const parametre = { p_club: clubId };
-  const [fiche, matchs, classements, joueurs, buteurs] = await Promise.all([
+  const [fiche, matchs, classements, joueurs, buteurs, actus] = await Promise.all([
     supabase.rpc("supporter_club", parametre),
     supabase.rpc("supporter_matchs", parametre),
     supabase.rpc("supporter_classements", parametre),
     supabase.rpc("supporter_joueurs", parametre),
     supabase.rpc("supporter_buteurs", parametre),
+    // Les actus écrites par le staff (D96). Fermées tant que la 0022 n'est pas
+    // jouée (refus de la base) : l'Actu club garde alors ses actus calculées.
+    supabase.rpc("supporter_actualites", parametre),
   ]);
   for (const reponse of [fiche, matchs, classements, joueurs, buteurs]) {
     if (tableAbsente(reponse.error)) return "pas-a-jour";
@@ -92,6 +98,18 @@ export async function lireEspaceSupporter(clubId: string): Promise<EspaceSupport
   };
   return {
     club: ficheClub,
+    // Seul le refus d'avant la 0022 est toléré ; une vraie panne se signale.
+    actus:
+      actus.error !== null && /permission denied/iu.test(actus.error.message)
+        ? []
+        : ((actus.data ?? []) as LigneActu[]).map(
+            (ligne): ActuPublique => ({
+              id: ligne.id,
+              titre: ligne.titre,
+              texte: ligne.texte,
+              publieLe: ligne.publie_le,
+            })
+          ),
     matchs: ((matchs.data ?? []) as LigneMatch[]).map(
       (ligne): MatchPublic => ({
         id: ligne.id,
