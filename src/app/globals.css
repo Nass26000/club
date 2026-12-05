@@ -641,7 +641,7 @@
   --demi-carte: clamp(1.8rem, 9.5cqw, 2.8rem);
   z-index: 1;
   width: calc(var(--demi-carte) * 2);
-  transition: background-color 150ms ease-out, transform 120ms ease-out;
+  transition: background-color 150ms ease-out;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -650,9 +650,12 @@
   z-index: 2;
 }
 
+/* Retour d'appui SANS changer la taille : rétrécie sous le doigt, la case
+   laissait un appui près du bord finir dehors, et le clic était perdu (la zone
+   d'activité ne venait pas). On éclaircit, la cible ne bouge pas. */
 .case-terrain:active,
 button.carte-tactique:active {
-  transform: translate(-50%, -50%) scale(0.95);
+  filter: brightness(1.25);
 }
 
 /* Interrupteur des consignes : une case à cocher habillée, 44 px de cible. */

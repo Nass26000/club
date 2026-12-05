@@ -355,6 +355,19 @@ test.describe("module Effectif", () => {
     await expect(vue.locator('[data-test="carte-tactique"][aria-pressed="true"]')).toHaveCount(1);
     await expect(page.getByTestId("nom-role")).toHaveText("Gardien");
     expect(zonesDepart).toBeGreaterThan(0);
+    // Toucher n'importe où sur la case suffit (Nassim, 5 déc.) : le joueur est
+    // choisi DÈS L'APPUI, avant que le doigt se lève, et sa zone s'allume.
+    const coin = vue.getByTestId("carte-tactique").nth(5);
+    const boite = (await coin.boundingBox())!;
+    await page.mouse.move(boite.x + 2, boite.y + 2);
+    await page.mouse.down();
+    await expect(coin).toHaveAttribute("aria-pressed", "true", { timeout: 1_000 });
+    expect(await vue.getByTestId("zone-active").count()).toBeGreaterThan(0);
+    await page.mouse.up();
+    await vue.getByTestId("carte-tactique").nth(6).click({ position: { x: 3, y: 3 } });
+    await expect(vue.getByTestId("carte-tactique").nth(6)).toHaveAttribute("aria-pressed", "true", {
+      timeout: 1_000,
+    });
     await expect(page.getByTestId("role-suivant")).toBeDisabled(); // vue : consultation seulement
 
     await page.getByTestId("modifier-tactique").click();

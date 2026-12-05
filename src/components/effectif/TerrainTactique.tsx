@@ -58,7 +58,7 @@ export function TerrainTactique({
       {zones === null ? null : (
         <div
           aria-hidden
-          className="absolute inset-0 grid"
+          className="pointer-events-none absolute inset-0 grid"
           style={{ gridTemplateColumns: `repeat(${COLONNES}, 1fr)`, gridTemplateRows: `repeat(${LIGNES}, 1fr)` }}
         >
           {Array.from({ length: COLONNES * LIGNES }, (_, index) => {
@@ -66,7 +66,8 @@ export function TerrainTactique({
             return (
               <span
                 key={cle}
-                className={`border border-texte/10 transition-colors duration-200 ${zones.has(cle) ? "bg-accent/45" : ""}`}
+                // Sans fondu : la zone s'allume dès que le joueur est touché.
+                className={`border border-texte/10 ${zones.has(cle) ? "bg-accent/45" : ""}`}
                 data-test={zones.has(cle) ? "zone-active" : undefined}
               />
             );
@@ -123,6 +124,11 @@ export function TerrainTactique({
             type="button"
             className={classes}
             style={style}
+            // Choisi dès l'appui (pas au relâché) : la zone s'allume sous le
+            // doigt, où qu'on touche la case. `onClick` reste pour le clavier.
+            onPointerDown={(evenement) => {
+              if (evenement.button === 0) onChoisir(emplacement);
+            }}
             onClick={() => onChoisir(emplacement)}
             aria-pressed={choisi}
             aria-label={`${joueur === undefined ? textes.tactique.caseLibre : `${joueur.prenom} ${joueur.nom}`} · ${laCase.poste}`}
