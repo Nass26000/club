@@ -286,6 +286,9 @@ test.describe("module Effectif", () => {
     await expect(popup.getByTestId("note-generale")).toHaveText("–");
     await expect(popup.getByTestId("infos-joueur")).toContainText("86");
     await expect(popup.getByTestId("pays-fenetre")).toHaveText("Algérie");
+    // En bas de la carte, les styles de jeu écrits en toutes lettres, sans icône (5 déc.).
+    await expect(popup.getByTestId("style-ecrit")).toHaveText(["Vitesse"]);
+    await expect(popup.getByTestId("styles-jeu").locator("svg")).toHaveCount(0);
     await popup.getByTestId("action-role").click();
     await popup.getByLabel("Rôle", { exact: true }).fill("Ailier");
     await popup.getByTestId("saisie-note-generale").fill("78");

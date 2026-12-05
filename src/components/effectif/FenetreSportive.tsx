@@ -28,7 +28,7 @@ import { textes } from "@/textes/fr";
 import { Portrait } from "../PortraitJoueur";
 
 import {
-  IconeDisponibilite, IconeForme, IconeMoral, ListeMesures, NoteGenerale, Options, PictoStyle,
+  IconeDisponibilite, IconeForme, IconeMoral, ListeMesures, NoteGenerale, Options,
 } from "./Indicateurs";
 
 const DUREE = 220;
@@ -326,37 +326,30 @@ function LigneEtoiles({ joueur }: { joueur: JoueurEffectif }) {
   );
 }
 
+/**
+ * Les styles de jeu, en bas de la carte (Nassim, 5 déc. 2026) : écrits en
+ * toutes lettres à la place des icônes, comme sur la carte de Kvara mais
+ * lisibles sans deviner un dessin.
+ */
 function StylesDeJeu({ styles }: { styles: readonly StyleJeu[] }) {
-  const [choisi, setChoisi] = useState<StyleJeu | null>(styles[0] ?? null);
+  const presents = STYLES_JEU.filter((style) => styles.includes(style));
   return (
     <section className="mt-4" data-test="styles-jeu">
       <h3 className="mb-2 text-sm text-texte">{textes.module.stylesJeu}</h3>
-      {styles.length === 0 ? (
+      {presents.length === 0 ? (
         <p className="text-sm text-secondaire">{textes.module.aucunStyle}</p>
       ) : (
-        <>
-          <ul className="flex flex-wrap gap-2">
-            {STYLES_JEU.filter((style) => styles.includes(style)).map((style) => (
-              <li key={style}>
-                <button
-                  type="button"
-                  className={`flex size-11 items-center justify-center rounded-lg p-1 ${choisi === style ? "text-accent ring-1 ring-accent" : "text-secondaire"}`}
-                  onClick={() => setChoisi(style)}
-                  aria-label={textes.stylesJeu[style]}
-                  aria-pressed={choisi === style}
-                  title={textes.stylesJeu[style]}
-                >
-                  <PictoStyle style={style} />
-                </button>
-              </li>
-            ))}
-          </ul>
-          {choisi === null ? null : (
-            <p className="mt-1 text-xs text-accent" aria-live="polite" data-test="style-choisi">
-              {textes.stylesJeu[choisi]}
-            </p>
-          )}
-        </>
+        <ul className="flex flex-wrap gap-2">
+          {presents.map((style) => (
+            <li
+              key={style}
+              className="rounded-full border border-accent/60 bg-accent/10 px-3 py-1.5 text-sm font-semibold text-texte"
+              data-test="style-ecrit"
+            >
+              {textes.stylesJeu[style]}
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );
