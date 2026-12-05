@@ -22,6 +22,10 @@ export const CODES_ERREUR_COMPTE = [
 
 export type CodeErreurCompte = (typeof CODES_ERREUR_COMPTE)[number];
 
+export function estCodeErreurCompte(valeur: unknown): valeur is CodeErreurCompte {
+  return CODES_ERREUR_COMPTE.some((code) => code === valeur);
+}
+
 export class ErreurCompte extends Error {
   readonly code: CodeErreurCompte;
 

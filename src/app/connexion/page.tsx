@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { AideIphone } from "@/components/AideIphone";
 import { FormulaireAuthentification } from "@/components/FormulaireAuthentification";
 import { destinationSure } from "@/lib/club/destination";
+import { comptesRenseignes } from "@/lib/comptes/essai";
 import { supabaseConfigure } from "@/lib/supabase/config";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
@@ -43,10 +44,16 @@ export default async function PageConnexion({
       <FormulaireAuthentification
         baseConfiguree={supabaseConfigure()}
         destination={destination}
+        // Onglet « Auto » (D95) : `null` hors de `npm run dev`, donc pas d'onglet.
+        connexionAuto={comptesRenseignes()}
       />
       <AideIphone />
       {/* L'espace supporter (D87) : sa propre porte, avec un compte supporter. */}
-      <Link href="/supporter/connexion" className="bouton-secondaire mt-4 w-full" data-test="lien-supporter">
+      <Link
+        href="/supporter/connexion"
+        className="bouton-secondaire mt-4 w-full"
+        data-test="lien-supporter"
+      >
         <Megaphone className="size-4" aria-hidden="true" />
         {textes.connexion.espaceSupporter}
       </Link>

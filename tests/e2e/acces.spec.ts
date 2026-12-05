@@ -47,4 +47,34 @@ test.describe("accès aux écrans", () => {
     );
     expect(debordement).toBeLessThanOrEqual(0);
   });
+
+  // Onglet « Auto » (D95) : les parcours tournent avec `npm run dev`, donc il est là.
+  test("E01 propose l'onglet Auto : trois boutons, un clic connecte au compte d'essai", async ({
+    page,
+  }) => {
+    await page.goto("/connexion");
+    await expect(async () => {
+      await page.getByTestId("onglet-auto").click();
+      await expect(page.getByTestId("connexion-auto")).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 60_000 });
+    for (const profil of ["staff", "joueur", "supporter"]) {
+      await expect(page.getByTestId(`auto-${profil}`)).toBeVisible();
+    }
+    // Ni e-mail ni mot de passe dans la page, renseignés ou non.
+    await expect(page.getByTestId("connexion-auto")).not.toContainText("@");
+
+    const renseigne =
+      (process.env.ESSAI_STAFF_EMAIL ?? "").trim().length > 0 &&
+      (process.env.ESSAI_STAFF_MOT_DE_PASSE ?? "").length > 0;
+    if (!renseigne) {
+      await expect(page.getByTestId("auto-staff")).toBeDisabled();
+      test.info().annotations.push({
+        type: "Connexion Auto non exercée",
+        description: "compte staff non renseigné dans .env.local",
+      });
+      return;
+    }
+    await page.getByTestId("auto-staff").click();
+    await expect(page).toHaveURL(/\/accueil$/u, { timeout: 30_000 });
+  });
 });

@@ -37,6 +37,16 @@ export const textes = {
     ],
     aideIphoneNote:
       "Sur iPhone, les rappels d'entraînement n'arrivent que si CLUB XI est sur l'écran d'accueil. Les rappels eux-mêmes arrivent au palier 4.",
+    // Onglet « Auto » (D95) : connexion d'essai, développement seulement, temporaire.
+    ongletAuto: "Auto",
+    autoTitre: "Connexion d'essai, sur cet ordinateur seulement.",
+    autoProfils: { staff: "Staff", joueur: "Joueur", supporter: "Supporter" },
+    autoNonRenseigne: "Compte non renseigné dans .env.local",
+    autoErreurs: {
+      NON_PERMISE: "La connexion d'essai ne marche qu'avec « npm run dev ».",
+      PROFIL_INCONNU: "Ce profil n'existe pas.",
+      NON_RENSEIGNE: "Ce compte n'est pas renseigné dans .env.local.",
+    },
   },
 
   // Le menu du cercle XI (D90) : un nom court par tuile, comme sous une icône d'iPhone.
