@@ -60,9 +60,7 @@ test.describe("Captures de tous les écrans", () => {
       ["10-exercice-nouveau", "/entrainement/exercices/nouveau"],
       ["11-evenement-nouveau", "/evenements/nouveau"],
       ["12-effectif", "/effectif"],
-      ["13-evaluations", "/evaluations"],
       ["14-evaluations-tests", "/evaluations/tests"],
-      ["15-evaluation-nouvelle", "/evaluations/nouvelle"],
       ["16-statistiques", "/statistiques"],
       ["17-labo-video", "/labo/video"],
     ];

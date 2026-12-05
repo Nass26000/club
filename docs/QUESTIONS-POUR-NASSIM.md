@@ -473,3 +473,18 @@ journée a commencé (vendredi soir), elle s'affiche « en cours » tout le week
 > « Mon équipe » s'ajoute au-dessus : il choisit son équipe, et voit son dernier match et
 > le prochain sur un tableau d'affichage (diagonale verte, score et heure dans un
 > hexagone). L'équipe est retenue par le téléphone, rien dans la base (D94).
+
+## 31. Évaluations (D97) : comment saisir une mesure, maintenant qu'il n'y a plus de journées ?
+
+Tu m'as demandé de supprimer l'onglet « Journées » et de ne garder que « Tests ». C'est
+fait. Mais une mesure (un sprint, une détente…) se saisissait **dans l'atelier d'une
+journée** : sans journées, le staff ne peut plus entrer de nouvelle mesure, et
+l'Évolution des joueurs n'avance plus. Rien n'est perdu : les mesures déjà saisies
+restent.
+
+**La question**, trois réponses possibles :
+1. **Un bouton « Mesurer » sur chaque test** : on choisit les joueurs, on saisit,
+   l'application crée la journée toute seule, sans la montrer (ma recommandation).
+2. **Remettre l'onglet « Journées »** tel qu'il était (une ligne à remettre).
+3. **Ne plus mesurer pour l'instant** : on laisse comme c'est.
+

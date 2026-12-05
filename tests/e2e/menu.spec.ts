@@ -178,7 +178,7 @@ test.describe("le menu du cercle XI", () => {
     }
   });
 
-  test("responsable : douze tuiles en cercle complet, sans chevauchement, chacune au bon écran", async ({
+  test("responsable : toutes ses tuiles en cercle complet, sans chevauchement, chacune au bon écran", async ({
     page,
   }) => {
     // Onze écrans ouverts l'un après l'autre : chacun compile au premier passage.
@@ -196,8 +196,9 @@ test.describe("le menu du cercle XI", () => {
       effectif: "/effectif",
       calendrier: "/calendrier",
       classement: "/classement",
+      actus: "/club/actus", // D96
       entrainement: "/entrainement",
-      evaluations: "/evaluations",
+      evaluations: "/evaluations/tests",
       statistiques: "/statistiques",
       quete: "/quete",
       labo: "/labo/video",
@@ -215,7 +216,7 @@ test.describe("le menu du cercle XI", () => {
     // Deux tuiles ne se touchent jamais.
     await page.waitForTimeout(600); // la fin de l'ouverture
     const tuiles = await boitesDesTuiles(page);
-    expect(tuiles).toHaveLength(12);
+    expect(tuiles).toHaveLength(Object.keys(attendus).length + 1); // + Déconnexion
     for (let i = 0; i < tuiles.length; i += 1) {
       for (let j = i + 1; j < tuiles.length; j += 1) {
         const a = tuiles[i]!;

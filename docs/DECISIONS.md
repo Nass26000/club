@@ -1818,3 +1818,22 @@ travaille sans être devant l'écran et m'a demandé de décider à sa place.
   dans `src/lib/supporter/depot.ts`, l'affichage dans `src/app/supporter/[club]/page.tsx`.
   Tests : `tests/rls/supporter-compte.test.ts` (3 tests en attente de la 0022),
   `tests/unit/actus.test.ts`, `menu.test.ts`, le parcours `supporter.spec.ts`.
+
+**D97 · 5 déc. 2026 · Évaluations : l'onglet « Journées » disparaît, il ne reste que
+« Tests ».** Remplace, pour l'écran, « onglets Journées et Tests » de D74 (les tests
+restent rangés dans Évaluations, comme D74 l'avait décidé). Nassim : « supprime
+Journées et laisse que Tests ». Il m'a demandé de décider à sa place.
+
+- **Le coût, dit en deux phrases** : une mesure de test se saisit dans l'atelier d'une
+  journée ; sans écran des journées, le staff ne peut plus saisir de nouvelle mesure, et
+  l'Évolution des joueurs n'avance plus tant qu'une autre façon de saisir n'est pas
+  décidée (question 31). Rien n'est effacé : les journées, ateliers et mesures déjà
+  saisis restent dans la base et dans l'Évolution, et aucune migration n'est jouée.
+- **Ce qui change** : le menu mène droit à `/evaluations/tests` ; `/evaluations` et
+  `/evaluations/nouvelle` y renvoient ; plus d'onglets en tête de l'écran ; l'accueil
+  du staff n'affiche plus les alertes « journées non publiées » et « ateliers sans
+  évaluateur ». Les écrans d'une journée existante (`/evaluations/<id>`, son rapport,
+  ses ateliers) restent dans le code, sans lien pour y aller.
+- **Retour en arrière** : remettre les deux pages depuis le commit `6b7c340` et
+  l'élément de menu `/evaluations` ; rien à faire dans la base.
+

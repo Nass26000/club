@@ -194,6 +194,12 @@ describe("la ligne allumée", () => {
     expect(allumees(chemin)).toEqual([attendue]);
   });
 
+  it("Évaluations mène droit aux tests, seul onglet restant (D97)", () => {
+    const evaluations = entreesDuMenu("responsable").find((entree) => entree.cle === "evaluations");
+    expect(evaluations?.href).toBe("/evaluations/tests");
+    expect(allumees("/evaluations")).toEqual(["evaluations"]);
+  });
+
   it("n'allume rien sur un écran qui n'est rangé nulle part", () => {
     expect(allumees("/invitation/abc")).toEqual([]);
   });

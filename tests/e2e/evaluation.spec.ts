@@ -44,15 +44,19 @@ test.describe("les écrans d'évaluation sur un téléphone", () => {
     await creerClub(page, "ESSAI CLUB EVAL E2E");
   });
 
-  test("les journées et les tests s'ouvrent, en français, par leurs onglets (D74)", async ({ page }) => {
+  test("l'écran Évaluations ne montre que les tests (D97)", async ({ page }) => {
+    // Nassim, 5 déc. 2026 : « supprime Journées et laisse que Tests ».
     await page.goto("/evaluations");
-    await expect(page.getByRole("heading", { name: "Évaluations" })).toBeVisible();
-    await expect(page.getByTestId("onglet-evaluations-journees")).toHaveAttribute("aria-current", "page");
-
-    await page.getByTestId("onglet-evaluations-tests").click();
     await expect(page).toHaveURL(/\/evaluations\/tests$/u);
-    await expect(page.getByTestId("onglet-evaluations-tests")).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("heading", { name: "Évaluations" })).toBeVisible();
     await expect(page.getByTestId("nouveau-protocole")).toBeVisible();
+    await expect(page.getByTestId("onglet-evaluations-journees")).toHaveCount(0);
+    await expect(page.getByTestId("onglet-evaluations-tests")).toHaveCount(0);
+
+    // On ne crée plus de journée : l'ancienne adresse mène aux tests.
+    await page.goto("/evaluations/nouvelle");
+    await expect(page).toHaveURL(/\/evaluations\/tests$/u);
+    await expect(page.getByTestId("formulaire-journee")).toHaveCount(0);
 
     // L'ancienne adresse de la bibliothèque n'existe plus.
     expect((await page.goto("/protocoles"))?.status()).toBe(404);
@@ -73,23 +77,8 @@ test.describe("les écrans d'évaluation sur un téléphone", () => {
     await expect(bouton).toHaveCSS("color", "rgb(5, 10, 9)");
   });
 
-  test("le formulaire d'une journée aussi", async ({ page }) => {
-    await page.goto("/evaluations/nouvelle");
-    await expect(page.getByTestId("formulaire-journee")).toBeVisible();
-
-    const bouton = page.getByTestId("enregistrer-journee");
-    await bouton.scrollIntoViewIfNeeded();
-    await expect(bouton).toBeVisible();
-    await expect(bouton).toBeEnabled();
-  });
-
   test("rien ne dépasse en largeur sur les écrans d'évaluation", async ({ page }) => {
-    for (const adresse of [
-      "/evaluations/tests",
-      "/evaluations/tests/nouveau",
-      "/evaluations",
-      "/evaluations/nouvelle",
-    ]) {
+    for (const adresse of ["/evaluations/tests", "/evaluations/tests/nouveau"]) {
       await page.goto(adresse);
       const debordement = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -102,6 +91,6 @@ test.describe("les écrans d'évaluation sur un téléphone", () => {
     await page.goto("/accueil");
     await ouvrirMenu(page);
     await page.getByTestId("lien-evaluations").click();
-    await expect(page).toHaveURL(/\/evaluations$/u);
+    await expect(page).toHaveURL(/\/evaluations\/tests$/u);
   });
 });

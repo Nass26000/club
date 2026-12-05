@@ -83,8 +83,9 @@ const MODULES_DU_STAFF: readonly EntreeMenu[] = [
   {
     cle: "evaluations",
     libelle: textes.menu.evaluations,
-    href: "/evaluations",
-    aussi: ["/ateliers"],
+    // D97 : l'écran Évaluations ne garde que les tests.
+    href: "/evaluations/tests",
+    aussi: ["/evaluations", "/ateliers"],
   },
   STATISTIQUES,
   // Le staff n'y voit que les exercices et le guide, jamais la quête d'un joueur (D79).

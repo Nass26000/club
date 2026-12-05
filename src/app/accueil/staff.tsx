@@ -28,27 +28,15 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
   if (accueil.basePasAJour) return <BasePasAJour className="mt-4" />;
 
   // Seules les alertes qui comptent quelque chose s'affichent, dans cet ordre.
+  // D97 (5 déc. 2026) : plus d'alerte sur les journées d'évaluation ni leurs
+  // ateliers, l'écran Évaluations ne montre plus que les tests.
   const alertes = [
-    {
-      test: "alerte-journees",
-      lien: "/evaluations",
-      nombre: accueil.journeesNonPubliees.length,
-      texte: textes.accueil.journeesNonPubliees,
-      aide: textes.accueil.journeesNonPublieesAide,
-    },
     {
       test: "alerte-jamais-evalues",
       lien: "/effectif",
       nombre: accueil.joueursJamaisEvalues,
       texte: textes.accueil.joueursJamaisEvalues,
       aide: textes.accueil.joueursJamaisEvaluesAide,
-    },
-    {
-      test: "alerte-ateliers",
-      lien: "/evaluations",
-      nombre: accueil.ateliersSansEvaluateur,
-      texte: textes.accueil.ateliersSansEvaluateur,
-      aide: textes.accueil.ateliersSansEvaluateurAide,
     },
   ].filter((alerte) => alerte.nombre > 0);
 

@@ -1327,8 +1327,6 @@ export const textes = {
   journees: {
     titre: "Évaluations",
     sousTitre: "Une journée, trois ateliers, un évaluateur par atelier.",
-    ongletJournees: "Journées",
-    ongletTests: "Tests",
     aucune: "Aucune journée d'évaluation. La première vous attend.",
     nouvelle: "Nouvelle journée",
     modifier: "Modifier cette journée",
