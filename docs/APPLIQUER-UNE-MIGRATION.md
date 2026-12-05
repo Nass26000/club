@@ -163,7 +163,7 @@ avec eux. Les comptes d'essai (`@clubxi-test.fr`) se suppriment depuis
 
 **Si un essai s'arrête en route** (un parcours qui échoue), il peut laisser un club
 `ESSAI…` **publié**, avec un Short en ligne que tout le monde voit dans l'onglet Shorts.
-Pour les retirer de la vue sans rien supprimer (joué par Nassim le 5 décembre 2026) :
+Pour les retirer de la vue sans rien supprimer (joué par Nassim le 5 décembre 2026, deux fois : la seconde après les essais de D94) :
 
 ```sql
 update public.shorts
