@@ -2580,6 +2580,18 @@ export const textes = {
     sourceDonnees: "Données : football-data.org",
     indisponible: "Momentanément indisponible. Réessayez dans quelques minutes.",
     sitesOfficiels: "Sites officiels",
+    // --- Mon équipe (D94) : son dernier match et le prochain, sur un tableau d'affichage.
+    monEquipe: "Mon équipe",
+    choisisTonEquipe: "Choisis ton équipe pour voir son dernier match et le prochain.",
+    menuEquipe: "Ton équipe",
+    aucuneEquipe: "Aucune équipe",
+    choisir: "Choisir",
+    changerEquipe: "Changer d'équipe",
+    dernierMatch: "Dernier match",
+    prochainMatch: "Prochain match",
+    issues: { victoire: "Victoire", nul: "Nul", defaite: "Défaite" },
+    pasDeMatchEquipe: "Pas de match dans les 10 jours.",
+    equipeIndisponible: "Les matchs de ton équipe sont momentanément indisponibles.",
   },
   meta: {
     titreSupporter: "Espace supporter · CLUB XI",

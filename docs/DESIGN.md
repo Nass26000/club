@@ -40,6 +40,10 @@ Jetons Tailwind (`tailwind.config`) : `fond`, `carte`, `accent`, `texte`, `secon
   journées dans des cadres `.verre`, points en vert gras ; « Voir tout le classement »
   et « Voir les n matchs » en menus déroulants verts (`.menu-deroulant`, petit chevron
   qui se retourne). Aucun logo d'équipe ni de compétition.
+- **Mon équipe (D94)** : `.tableau-affichage`, rectangle de verre au bord vert coupé en
+  deux par une diagonale verte de 2 px (dégradé en biais à 100°). Titres des moitiés en
+  petites capitales vertes ; score dans un `.hexagone-plein` (vert, texte noir), heure
+  dans un `.hexagone-vide` (vert pâle, texte vert) ; l'équipe suivie écrite en vert.
 - Navigation (D64, D77, D81, puis **D90**) : en haut, le logo (et l'icône des Shorts, D92) ; **le cercle XI**, en
   bas au centre, est le **seul menu** (le ☰ a disparu). Un toucher ouvre un disque de verre
   qui porte **toutes** les entrées du rôle actif (D74), plus « Déconnexion » :

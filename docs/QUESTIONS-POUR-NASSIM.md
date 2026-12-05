@@ -458,7 +458,7 @@ tous les joueurs ? L'ouvrir ne demande qu'une petite migration (une condition à
 > reste fermé aux joueurs de moins de 15 ans ; l'onglet Club reste ouvert à tous les
 > membres. Rien à changer : la 0021 jouée le 4 déc. applique déjà cette règle (D92).
 
-## 30. Actu football (D93) : que montre le rectangle de chaque grand championnat ?
+## 30. Actu football (D93) : que montre le rectangle de chaque grand championnat ? — répondue (D94)
 
 Tu as demandé « le résultat du dernier match et la prochaine rencontre » des 5 grands
 championnats. J'ai fait, pour chacun (Ligue 1, Premier League, Liga, Serie A,
@@ -469,3 +469,7 @@ journée a commencé (vendredi soir), elle s'affiche « en cours » tout le week
 **La question** : ça te va, ou tu préfères que chaque supporter choisisse **une équipe**
 (par exemple l'OM) et ne voie que son dernier match et le prochain ?
 
+> **Réponse de Nassim, 5 déc. 2026 : les deux.** Les 5 rectangles restent, et une carte
+> « Mon équipe » s'ajoute au-dessus : il choisit son équipe, et voit son dernier match et
+> le prochain sur un tableau d'affichage (diagonale verte, score et heure dans un
+> hexagone). L'équipe est retenue par le téléphone, rien dans la base (D94).

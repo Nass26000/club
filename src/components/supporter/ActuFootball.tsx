@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { CalendarClock, ExternalLink, ListOrdered, Newspaper } from "@/components/Pictos";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import {
@@ -309,12 +311,20 @@ function RectangleChampionnat({ journees }: { journees: Journees }) {
   );
 }
 
-export function JourneesChampionnats({ journees }: { journees: Journees[] | null }) {
+export function JourneesChampionnats({
+  journees,
+  enTete = null,
+}: {
+  journees: Journees[] | null;
+  /** « Mon équipe » (D94), au-dessus des 5 championnats. */
+  enTete?: ReactNode;
+}) {
   return (
     <section className="panneau" aria-labelledby="titre-journees" data-test="journees">
       <TitrePanneau icone={CalendarClock} className="mb-3" id="titre-journees">
         {T.journees}
       </TitrePanneau>
+      {enTete === null ? null : <div className="mb-3">{enTete}</div>}
       {journees === null ? (
         <Indisponible test="journees-indisponible" />
       ) : (

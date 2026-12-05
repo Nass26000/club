@@ -1470,3 +1470,62 @@ details[open] > .menu-deroulant::after {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Mon équipe (D94) : le tableau d'affichage.                          */
+/* ------------------------------------------------------------------ */
+
+/* Un rectangle de verre au bord vert, coupé en deux par une diagonale verte. */
+.tableau-affichage {
+  @apply block overflow-hidden rounded-2xl;
+  border: 1px solid color-mix(in srgb, theme("colors.accent") 40%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, theme("colors.accent") 8%, transparent),
+    color-mix(in srgb, theme("colors.fond") 40%, transparent)
+  );
+  box-shadow: 0 0 22px -10px color-mix(in srgb, theme("colors.accent") 60%, transparent);
+}
+
+.tableau-moities {
+  @apply grid grid-cols-2;
+  /* La diagonale : un trait vert de 2 px, en biais, au milieu du tableau. */
+  background: linear-gradient(
+    100deg,
+    transparent calc(50% - 1px),
+    color-mix(in srgb, theme("colors.accent") 70%, transparent) calc(50% - 1px),
+    color-mix(in srgb, theme("colors.accent") 70%, transparent) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+
+.moitie-tableau {
+  @apply min-w-0 px-3 py-3;
+}
+
+.moitie-tableau:first-child {
+  @apply pr-5;
+}
+
+.moitie-tableau:last-child {
+  @apply pl-5;
+}
+
+.titre-moitie {
+  @apply text-[11px] font-semibold tracking-wide text-accent uppercase;
+}
+
+/* L'hexagone : le score (plein, vert, texte noir) ou l'heure (vide, texte vert). */
+.hexagone {
+  @apply flex h-9 min-w-20 items-center justify-center px-4 text-sm font-bold tabular-nums;
+  clip-path: polygon(14% 0, 86% 0, 100% 50%, 86% 100%, 14% 100%, 0 50%);
+}
+
+.hexagone-plein {
+  @apply bg-accent text-fond;
+}
+
+.hexagone-vide {
+  @apply text-accent;
+  background: color-mix(in srgb, theme("colors.accent") 16%, transparent);
+}

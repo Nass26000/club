@@ -98,14 +98,17 @@ export async function lireClassements(): Promise<ClassementCompetition[]> {
   );
 }
 
+export type Matchs = { journees: Journees[]; matchs: MatchCourt[] };
+
 /**
  * La dernière journée et la prochaine des 5 championnats, en deux appels :
  * les 10 jours passés et les 10 jours à venir (le service limite l'écart entre
  * deux dates). `null` si l'un des deux ne répond pas : une moitié manquante
  * ferait dire « pas de match » à tort.
  */
-export async function lireJournees(maintenant: Date): Promise<Journees[] | null> {
-  const codes = CHAMPIONNATS.join(",");
+export async function lireJournees(maintenant: Date): Promise<Matchs | null> {
+  // La Ligue des champions vient avec (même demande) : « Mon équipe » (D94).
+  const codes = [...CHAMPIONNATS, "CL"].join(",");
   // Les deux périodes se chevauchent d'un jour (aujourd'hui) : aucun match du
   // jour ne tombe entre les deux. Un match lu deux fois n'est gardé qu'une fois.
   const [passe, avenir] = await Promise.all([
@@ -120,5 +123,5 @@ export async function lireJournees(maintenant: Date): Promise<Journees[] | null>
   const parId = new Map<number, MatchCourt>();
   for (const match of [...lireMatchs(passe), ...lireMatchs(avenir)]) parId.set(match.id, match);
   const matchs = [...parId.values()];
-  return CHAMPIONNATS.map((code) => journeesDe(matchs, code));
+  return { journees: CHAMPIONNATS.map((code) => journeesDe(matchs, code)), matchs };
 }

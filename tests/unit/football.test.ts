@@ -9,6 +9,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import { ALaUne, Classements, JourneesChampionnats } from "@/components/supporter/ActuFootball";
+import { MonEquipe } from "@/components/supporter/MonEquipe";
 import {
   lireActusLequipe,
   lireClassements,
@@ -16,14 +17,22 @@ import {
   oublierLaPause,
 } from "@/lib/football/donnees";
 import {
+  classementsComplets,
+  equipeRetenue,
+  equipesConnues,
+  identifiantEquipe,
+} from "@/lib/football/equipe";
+import {
   adresseSure,
   decoderEntites,
   formaterCoupDEnvoi,
+  issuePour,
   journeesDe,
   jourDeParis,
   lireClassement,
   lireFlux,
   lireMatchs,
+  matchsDeLEquipe,
   type MatchCourt,
 } from "@/lib/football/lecture";
 
@@ -113,8 +122,8 @@ const CLASSEMENT = {
     {
       type: "TOTAL",
       table: [
-        { position: 2, team: { name: "Paris FC", shortName: "Paris FC" }, playedGames: 13, points: 23 },
-        { position: 1, team: { name: "Paris Saint-Germain FC", shortName: "PSG" }, playedGames: 13, points: 32 },
+        { position: 2, team: { id: 1045, name: "Paris FC", shortName: "Paris FC" }, playedGames: 13, points: 23 },
+        { position: 1, team: { id: 524, name: "Paris Saint-Germain FC", shortName: "PSG" }, playedGames: 13, points: 32 },
         { position: 3, team: { name: "Olympique de Marseille" }, playedGames: 13, points: 21 },
         { position: 4, team: {}, playedGames: 13, points: 20 },
         { position: "5", team: { shortName: "Lyon" }, playedGames: 13, points: 19 },
@@ -126,9 +135,9 @@ const CLASSEMENT = {
 describe("Actu football : les classements", () => {
   it("lit le classement général, rangé par place, nom court sinon nom complet", () => {
     expect(lireClassement(CLASSEMENT)).toEqual([
-      { place: 1, equipe: "PSG", joues: 13, points: 32 },
-      { place: 2, equipe: "Paris FC", joues: 13, points: 23 },
-      { place: 3, equipe: "Olympique de Marseille", joues: 13, points: 21 },
+      { place: 1, equipe: "PSG", equipeId: 524, joues: 13, points: 32 },
+      { place: 2, equipe: "Paris FC", equipeId: 1045, joues: 13, points: 23 },
+      { place: 3, equipe: "Olympique de Marseille", equipeId: null, joues: 13, points: 21 },
     ]);
   });
 
@@ -172,11 +181,27 @@ describe("Actu football : la dernière journée et la prochaine", () => {
       match(7, 15, "TIMED", "2026-12-07T18:00:00Z", "PD"),
       match(8, 13, "POSTPONED", "2026-12-06T18:00:00Z"),
       match(9, 13, "TIMED", "2026-12-06T18:00:00Z", "CL"),
+      // Une coupe nationale : écartée.
+      match(11, 5, "TIMED", "2026-12-06T18:00:00Z", "FAC"),
     ],
   });
 
-  it("garde les 5 championnats, écarte les matchs reportés et les coupes", () => {
-    expect(matchs.map((m) => m.id).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  it("garde les 5 championnats et la Ligue des champions, écarte les matchs reportés", () => {
+    expect(matchs.map((m) => m.id).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 9]);
+  });
+
+  it("un match de Ligue des champions sans numéro de journée (phase finale) est gardé, journée 0", () => {
+    const [finale] = lireMatchs({
+      matches: [{ ...match(12, 1, "TIMED", "2027-05-29T19:00:00Z", "CL"), matchday: null }],
+    });
+    expect(finale).toMatchObject({ championnat: "CL", journee: 0 });
+    expect(lireMatchs({ matches: [{ ...match(13, 1, "TIMED", "2027-05-29T19:00:00Z"), matchday: null }] })).toEqual([]);
+  });
+
+  it("les journées des championnats ne mélangent jamais la Ligue des champions", () => {
+    expect(journeesDe(matchs, "FL1").prochaine?.matchs.some((m) => m.championnat === "CL")).toBe(
+      false
+    );
   });
 
   it("donne la journée jouée juste avant la prochaine, les matchs par heure", () => {
@@ -242,6 +267,141 @@ describe("Actu football : la dernière journée et la prochaine", () => {
       etat: "en_cours",
       butsDomicile: 1,
     });
+  });
+});
+
+describe("Actu football : Mon équipe (D94)", () => {
+  function avecEquipes(
+    id: number,
+    status: string,
+    utcDate: string,
+    domicile: number,
+    exterieur: number,
+    code = "FL1",
+    score: [number, number] | null = null
+  ) {
+    return {
+      ...match(id, code === "CL" ? 6 : 13, status, utcDate, code, score),
+      homeTeam: { id: domicile, shortName: `Équipe ${domicile}` },
+      awayTeam: { id: exterieur, shortName: `Équipe ${exterieur}` },
+    };
+  }
+  const OM = 516;
+  const matchs = lireMatchs({
+    matches: [
+      avecEquipes(1, "FINISHED", "2026-11-22T20:00:00Z", OM, 2),
+      avecEquipes(2, "FINISHED", "2026-11-29T20:00:00Z", 3, OM, "FL1", [1, 2]),
+      avecEquipes(3, "TIMED", "2026-12-10T20:00:00Z", OM, 4, "CL"),
+      avecEquipes(4, "TIMED", "2026-12-06T20:00:00Z", 5, OM),
+      avecEquipes(5, "TIMED", "2026-12-06T18:00:00Z", 6, 7),
+    ],
+  });
+
+  it("le dernier match joué (le plus récent) et le prochain (le plus proche)", () => {
+    const { dernier, prochain } = matchsDeLEquipe(matchs, OM);
+    expect(dernier?.id).toBe(2);
+    expect(prochain?.id).toBe(4);
+  });
+
+  it("un match de Ligue des champions compte, et un match en cours passe devant", () => {
+    const sansChampionnat = matchs.filter((m) => m.id !== 4);
+    expect(matchsDeLEquipe(sansChampionnat, OM).prochain?.championnat).toBe("CL");
+    const enCours = lireMatchs({
+      matches: [avecEquipes(9, "IN_PLAY", "2026-12-05T19:00:00Z", 8, OM, "FL1", [0, 0])],
+    });
+    expect(matchsDeLEquipe([...matchs, ...enCours], OM).prochain?.id).toBe(9);
+  });
+
+  it("une équipe sans match : rien, sans erreur", () => {
+    expect(matchsDeLEquipe(matchs, 999)).toEqual({ dernier: null, prochain: null });
+  });
+
+  it("l'issue se lit du côté de l'équipe, à domicile comme à l'extérieur", () => {
+    const [aDomicile] = lireMatchs({ matches: [avecEquipes(10, "FINISHED", "2026-11-01T20:00:00Z", OM, 2, "FL1", [0, 1])] });
+    const dehors = matchs.find((m) => m.id === 2);
+    expect(aDomicile && issuePour(aDomicile, OM)).toBe("defaite");
+    expect(dehors && issuePour(dehors, OM)).toBe("victoire");
+    expect(dehors && issuePour(dehors, 3)).toBe("defaite");
+    expect(dehors && issuePour(dehors, 999)).toBeNull();
+  });
+
+  it("le cookie ne garde qu'un identifiant entier positif", () => {
+    expect(identifiantEquipe("516")).toBe(516);
+    for (const piege of ["", "0", "-5", "5.2", "516abc", "<script>", "99999999999", undefined, 516]) {
+      expect(identifiantEquipe(piege)).toBeNull();
+    }
+  });
+
+  it("le menu liste les équipes des 5 championnats ; une équipe inconnue est ignorée", () => {
+    const classements = [
+      { code: "FL1" as const, lignes: [{ place: 1, equipe: "OM", equipeId: OM, joues: 13, points: 30 }] },
+      { code: "PL" as const, lignes: null },
+      { code: "CL" as const, lignes: [{ place: 1, equipe: "Arsenal", equipeId: 57, joues: 6, points: 18 }] },
+    ];
+    const equipes = equipesConnues(classements);
+    expect(equipes).toEqual([{ id: OM, nom: "OM", championnat: "FL1" }]);
+    expect(equipeRetenue(OM, equipes)?.nom).toBe("OM");
+    expect(equipeRetenue(57, equipes)).toBeNull();
+    expect(equipeRetenue(null, equipes)).toBeNull();
+  });
+
+  it("la carte : deux moitiés, le score dans un hexagone, l'équipe en vert, aucun logo", () => {
+    const html = renderToStaticMarkup(
+      createElement(MonEquipe, {
+        equipe: { id: OM, nom: "OM", championnat: "FL1" },
+        equipes: [{ id: OM, nom: "OM", championnat: "FL1" }],
+        matchs,
+      })
+    );
+    expect(html).toContain('data-test="dernier-match"');
+    expect(html).toContain('data-test="prochain-match"');
+    expect(html).toContain("1 – 2");
+    expect(html).toContain(textes.football.issues.victoire);
+    expect(html).toContain("hexagone-plein");
+    expect(html).not.toContain("<img");
+  });
+
+  it("une moitié sans match dit « pas de match dans les 10 jours »", () => {
+    const equipe = { id: OM, nom: "OM", championnat: "FL1" as const };
+    const html = renderToStaticMarkup(
+      createElement(MonEquipe, {
+        equipe,
+        equipes: [equipe],
+        matchs: matchs.filter((m) => m.etat === "joue"),
+      })
+    );
+    expect(html.split(textes.football.pasDeMatchEquipe)).toHaveLength(2);
+    expect(html).toContain('data-test="prochain-match"');
+  });
+
+  it("équipe choisie mais classement manquant : « indisponible », jamais « choisis ton équipe »", () => {
+    const html = renderToStaticMarkup(
+      createElement(MonEquipe, {
+        equipe: null,
+        equipes: [],
+        matchs,
+        choix: OM,
+        classementsComplets: false,
+      })
+    );
+    expect(html).toContain('data-test="mon-equipe-indisponible"');
+    expect(html).not.toContain('data-test="menu-equipe"');
+    expect(
+      classementsComplets([
+        { code: "FL1", lignes: [] },
+        { code: "PL", lignes: null },
+      ])
+    ).toBe(false);
+  });
+
+  it("sans équipe : le menu pour choisir ; service coupé : « indisponible »", () => {
+    const equipes = [{ id: OM, nom: "OM", championnat: "FL1" as const }];
+    const vide = renderToStaticMarkup(createElement(MonEquipe, { equipe: null, equipes, matchs }));
+    expect(vide).toContain('data-test="menu-equipe"');
+    const coupe = renderToStaticMarkup(
+      createElement(MonEquipe, { equipe: equipes[0] ?? null, equipes, matchs: null })
+    );
+    expect(coupe).toContain('data-test="mon-equipe-indisponible"');
   });
 });
 
@@ -329,7 +489,10 @@ describe("Actu football : sans clé, ou service en panne", () => {
       createElement(Classements, {
         classements: [
           { code: "FL1", lignes: null },
-          { code: "PL", lignes: [{ place: 1, equipe: "Arsenal", joues: 13, points: 30 }] },
+          {
+            code: "PL",
+            lignes: [{ place: 1, equipe: "Arsenal", equipeId: 57, joues: 13, points: 30 }],
+          },
         ],
       })
     );

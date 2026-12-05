@@ -1,4 +1,4 @@
-# Espace supporter (D86, D87, D88, D89, D92, D93)
+# Espace supporter (D86, D87, D88, D89, D92, D93, D94)
 
 Demandes de Nassim du 3 décembre 2026, avec une maquette. Décisions : `docs/DECISIONS.md`,
 D86 (contenu, accord des joueurs), D87 (compte obligatoire, interface à lui, vidéos,
@@ -69,7 +69,12 @@ Personne n'écrit d'actu : il n'y a plus de module pour ça.
      Bundesliga, Ligue des champions ; les 3 premiers (place, équipe, matchs joués,
      points), le reste dans « Voir tout le classement ». Europa League : un lien vers le
      site de l'UEFA (hors de l'offre gratuite du service).
-  3. **Résultats et prochains matchs** : un rectangle par grand championnat, la dernière
+  3. **Résultats et prochains matchs** : en tête, **« Mon équipe »** (D94) : le
+     supporter choisit son équipe (menu par championnat, retenue par son téléphone, rien
+     dans la base) ; un tableau d'affichage coupé par une diagonale verte montre son
+     dernier match (score dans un hexagone plein, Victoire/Nul/Défaite) et le prochain
+     (heure dans un hexagone vide), Ligue des champions comprise. Puis un rectangle par
+     grand championnat, la dernière
      journée jouée (scores) et la prochaine (jour et heure de Paris), 3 matchs visibles,
      le reste dans un menu ; « en cours » quand la journée a commencé.
   4. **Sites officiels** : des liens qui s'ouvrent dans un nouvel onglet ; rien n'est
@@ -169,7 +174,8 @@ buts ») sans dire qui.
    Actu football (D93) : 3 actus de L'Équipe (photo, titre, lien vers leur site), les 6
    classements (3 premiers et menu), un rectangle par grand championnat (dernière
    journée, prochaine), le lien Europa League, puis les liens FFF (et Ligue, District
-   connus). Sans clé ou service coupé : « momentanément indisponible », rien d'autre ne
+   connus). Mon équipe (D94) : il choisit une équipe, la carte montre son dernier match
+   et le prochain ; le choix tient après rechargement ; « Aucune équipe » l'efface. Sans clé ou service coupé : « momentanément indisponible », rien d'autre ne
    casse.
 8. Un joueur adulte accepte : son nom apparaît dans l'effectif et parmi les buteurs ; il
    retire : il disparaît aussitôt.

@@ -1,9 +1,10 @@
 import {
-  CHAMPIONNATS,
+  CLASSEMENTS,
   CHEMIN_ARTICLES,
   DOMAINE_ARTICLES,
   DOMAINE_PHOTOS,
   type CodeChampionnat,
+  type CodeCompetition,
 } from "@/lib/football/competitions";
 
 /**
@@ -23,6 +24,8 @@ export type Article = {
 export type LigneTable = {
   place: number;
   equipe: string;
+  /** L'identifiant de l'équipe chez football-data.org (pour « Mon équipe », D94). */
+  equipeId: number | null;
   joues: number;
   points: number;
 };
@@ -31,12 +34,16 @@ export type EtatMatch = "joue" | "en_cours" | "a_venir";
 
 export type MatchCourt = {
   id: number;
-  championnat: CodeChampionnat;
+  /** Un des 5 championnats, ou la Ligue des champions (pour « Mon équipe », D94). */
+  championnat: CodeCompetition;
+  /** 0 quand le service n'en donne pas (phase finale de la Ligue des champions). */
   journee: number;
   debut: string;
   etat: EtatMatch;
   domicile: string;
   exterieur: string;
+  domicileId: number | null;
+  exterieurId: number | null;
   butsDomicile: number | null;
   butsExterieur: number | null;
 };
@@ -184,7 +191,8 @@ export function lireClassement(json: unknown): LigneTable[] {
     const points = typeof ligne.points === "number" && Number.isInteger(ligne.points) ? ligne.points : null;
     const equipe = nomEquipe(ligne.team);
     if (place === null || place === 0 || joues === null || points === null || equipe === null) continue;
-    lignes.push({ place, equipe, joues, points });
+    const equipeId = entier(objet(ligne.team)?.id);
+    lignes.push({ place, equipe, equipeId: equipeId === 0 ? null : equipeId, joues, points });
   }
   return lignes.sort((a, b) => a.place - b.place);
 }
@@ -197,11 +205,19 @@ const ETATS: Record<string, EtatMatch> = {
   SCHEDULED: "a_venir",
 };
 
-function estChampionnat(code: unknown): code is CodeChampionnat {
-  return typeof code === "string" && (CHAMPIONNATS as readonly string[]).includes(code);
+function estCompetition(code: unknown): code is CodeCompetition {
+  return typeof code === "string" && (CLASSEMENTS as readonly string[]).includes(code);
 }
 
-/** Les matchs des 5 championnats. Reportés, annulés et suspendus sont écartés. */
+function identifiant(equipe: unknown): number | null {
+  const id = entier(objet(equipe)?.id);
+  return id === null || id === 0 ? null : id;
+}
+
+/**
+ * Les matchs des 5 championnats et de la Ligue des champions. Reportés,
+ * annulés et suspendus sont écartés.
+ */
 export function lireMatchs(json: unknown): MatchCourt[] {
   const racine = objet(json);
   const liste = Array.isArray(racine?.matches) ? racine.matches : [];
@@ -211,14 +227,14 @@ export function lireMatchs(json: unknown): MatchCourt[] {
     if (match === null) continue;
     const id = entier(match.id);
     const championnat = objet(match.competition)?.code;
-    const journee = entier(match.matchday);
+    const journee = championnat === "CL" ? (entier(match.matchday) ?? 0) : entier(match.matchday);
     const debut = typeof match.utcDate === "string" ? match.utcDate : "";
     const etat = typeof match.status === "string" ? ETATS[match.status] : undefined;
     const domicile = nomEquipe(match.homeTeam);
     const exterieur = nomEquipe(match.awayTeam);
     if (
       id === null ||
-      !estChampionnat(championnat) ||
+      !estCompetition(championnat) ||
       journee === null ||
       Number.isNaN(Date.parse(debut)) ||
       etat === undefined ||
@@ -237,6 +253,8 @@ export function lireMatchs(json: unknown): MatchCourt[] {
       etat,
       domicile,
       exterieur,
+      domicileId: identifiant(match.homeTeam),
+      exterieurId: identifiant(match.awayTeam),
       butsDomicile: avecScore ? entier(score?.home) : null,
       butsExterieur: avecScore ? entier(score?.away) : null,
     });
@@ -300,6 +318,40 @@ export function journeesDe(matchs: readonly MatchCourt[], championnat: CodeChamp
     derniere: journee(joues, derniere),
     prochaine: journee(siens, prochaine),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Mon équipe (D94) : son dernier match et le prochain
+// ---------------------------------------------------------------------------
+
+export type MatchsDeLEquipe = { dernier: MatchCourt | null; prochain: MatchCourt | null };
+
+function joue(match: MatchCourt, equipeId: number): boolean {
+  return match.domicileId === equipeId || match.exterieurId === equipeId;
+}
+
+/**
+ * Le dernier match joué de l'équipe (le plus récent) et le prochain (celui
+ * qui se joue, sinon le plus proche à venir), championnat et Ligue des
+ * champions confondus.
+ */
+export function matchsDeLEquipe(matchs: readonly MatchCourt[], equipeId: number): MatchsDeLEquipe {
+  const siens = matchs.filter((m) => joue(m, equipeId));
+  const joues = siens.filter((m) => m.etat === "joue").sort((a, b) => b.debut.localeCompare(a.debut));
+  const enCours = siens.find((m) => m.etat === "en_cours");
+  const avenir = siens.filter((m) => m.etat === "a_venir").sort((a, b) => a.debut.localeCompare(b.debut));
+  return { dernier: joues[0] ?? null, prochain: enCours ?? avenir[0] ?? null };
+}
+
+export type Issue = "victoire" | "nul" | "defaite";
+
+/** L'issue d'un match joué, du point de vue de l'équipe. */
+export function issuePour(match: MatchCourt, equipeId: number): Issue | null {
+  if (match.etat !== "joue" || match.butsDomicile === null || match.butsExterieur === null) return null;
+  if (!joue(match, equipeId)) return null;
+  const pour = match.domicileId === equipeId ? match.butsDomicile : match.butsExterieur;
+  const contre = match.domicileId === equipeId ? match.butsExterieur : match.butsDomicile;
+  return pour > contre ? "victoire" : pour === contre ? "nul" : "defaite";
 }
 
 // ---------------------------------------------------------------------------

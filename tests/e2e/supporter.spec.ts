@@ -69,6 +69,8 @@ test.describe("espace supporter (D86, D87)", () => {
     browser,
   }) => {
     test.skip(migration18 !== true, "migration 0018_supporter_compte.sql pas encore jouée");
+    // Le plus long parcours : club, Short, supporter, Actu football, Mon équipe (D94).
+    test.setTimeout(150_000);
     const nomClub = `ESSAI CLUB FANS ${Date.now()}`;
 
     // Le responsable : club, numéro d'affiliation, publication.
@@ -208,6 +210,36 @@ test.describe("espace supporter (D86, D87)", () => {
       await ligue1.getByTestId("voir-tout-classement").click();
       await expect(visibles).toHaveCount(await ligue1.getByTestId("ligne-ligue").count());
       expect(await visibles.count()).toBeGreaterThan(3);
+    }
+    // Mon équipe (D94) : il choisit une équipe ; le tableau d'affichage montre
+    // son dernier match et le prochain, et le choix tient après rechargement.
+    const menuEquipe = fan.getByTestId("menu-equipe");
+    if ((await menuEquipe.count()) === 0) {
+      // Le service des classements ne répond pas : le dire, ne pas réussir en silence.
+      await expect(fan.getByTestId("classement-indisponible").first()).toBeVisible();
+      test.info().annotations.push({
+        type: "Mon équipe non exercé",
+        description: "classements indisponibles (football-data.org)",
+      });
+    } else {
+      await menuEquipe.first().selectOption({ label: "Marseille" });
+      const carte = fan.getByTestId("mon-equipe");
+      await expect(carte).toBeVisible({ timeout: 20_000 });
+      await expect(fan.getByTestId("nom-mon-equipe")).toHaveText("Marseille");
+      await expect(carte.getByTestId("dernier-match")).toBeVisible();
+      await expect(carte.getByTestId("prochain-match")).toBeVisible();
+      await expect(carte.locator("img")).toHaveCount(0);
+      await fan.reload();
+      await expect(fan.getByTestId("nom-mon-equipe")).toHaveText("Marseille", { timeout: 20_000 });
+      await fan.getByTestId("changer-equipe").click();
+      await fan.getByTestId("menu-equipe").selectOption({ label: "PSG" });
+      await expect(fan.getByTestId("nom-mon-equipe")).toHaveText("PSG", { timeout: 20_000 });
+      // « Aucune équipe » efface le choix : retour au menu.
+      await fan.getByTestId("changer-equipe").click();
+      await fan.getByTestId("menu-equipe").selectOption({ value: "" });
+      await expect(fan.getByTestId("mon-equipe-vide")).toBeVisible({ timeout: 20_000 });
+      await fan.reload();
+      await expect(fan.getByTestId("mon-equipe-vide")).toBeVisible({ timeout: 20_000 });
     }
     // Les Shorts ont quitté Actus (D92) ; un ancien lien mène à la page Shorts.
     await expect(fan.getByTestId("fil-shorts")).toHaveCount(0);

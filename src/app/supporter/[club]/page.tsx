@@ -27,10 +27,17 @@ import {
   JourneesChampionnats,
 } from "@/components/supporter/ActuFootball";
 import { RejoindreSupporter, SupporterPasAJour } from "@/components/supporter/Garde";
+import { MonEquipe } from "@/components/supporter/MonEquipe";
 import { TableauClassement } from "@/components/TableauClassement";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterDate } from "@/lib/affichage";
 import { lireActusLequipe, lireClassements, lireJournees } from "@/lib/football/donnees";
+import {
+  classementsComplets,
+  equipeRetenue,
+  equipesConnues,
+  lireEquipeChoisie,
+} from "@/lib/football/equipe";
 import { suivreClubAction } from "@/lib/supporter/actions";
 import {
   actusDuClub,
@@ -331,16 +338,29 @@ function ActuDuClub({ espace, aujourdhui }: { espace: EspaceSupporter; aujourdhu
  * en même temps ; une source muette n'efface que sa partie.
  */
 async function ActuFootball({ espace }: { espace: EspaceSupporter }) {
-  const [articles, classements, journees] = await Promise.all([
+  const [articles, classements, matchs, choix] = await Promise.all([
     lireActusLequipe(),
     lireClassements(),
     lireJournees(new Date()),
+    lireEquipeChoisie(),
   ]);
+  const equipes = equipesConnues(classements);
   return (
     <div className="space-y-4">
       <ALaUne articles={articles} />
       <ClassementsFootball classements={classements} />
-      <JourneesChampionnats journees={journees} />
+      <JourneesChampionnats
+        journees={matchs?.journees ?? null}
+        enTete={
+          <MonEquipe
+            equipe={equipeRetenue(choix, equipes)}
+            equipes={equipes}
+            matchs={matchs?.matchs ?? null}
+            choix={choix}
+            classementsComplets={classementsComplets(classements)}
+          />
+        }
+      />
       <section className="panneau" aria-labelledby="titre-sites-officiels">
         <TitrePanneau icone={ExternalLink} className="mb-3" id="titre-sites-officiels">
           {textes.football.sitesOfficiels}

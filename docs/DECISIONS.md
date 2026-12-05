@@ -1704,8 +1704,8 @@ grands championnats européens ».
   Données gardées 10 minutes en cache (8 appels au plus : sous la limite de 10 par
   minute) ; après une erreur ou une limite atteinte, plus aucun appel pendant une
   minute (Next ne garde pas les erreurs en cache).
-- **Le rectangle de chaque grand championnat** (choix par défaut de Claude, Nassim n'a
-  pas tranché : question 30) : la dernière journée jouée (scores) et la prochaine (jour et heure de
+- **Le rectangle de chaque grand championnat** (choix par défaut de Claude ; question 30,
+  répondue : D94 garde ces rectangles et ajoute « Mon équipe » au-dessus) : la dernière journée jouée (scores) et la prochaine (jour et heure de
   Paris), 3 matchs visibles et le reste en menu déroulant. Une journée commencée reste
   « en cours » tout le week-end ; un match en retard ne remplace jamais une journée.
 - **Aucun logo** d'équipe ni de compétition (charte), même si le service en donne. Si
@@ -1717,3 +1717,35 @@ grands championnats européens ».
   (26, sans réseau, dont l'affichage « indisponible ») et le parcours `supporter.spec.ts` (sur les vraies données le
   5 déc.). Planche : `docs/maquettes/D93-actu-football.png`. Relu par `verificateur` :
   panne partielle, pause après erreur, vidéos écartées et tests ajoutés à sa demande.
+
+**D94 · 5 déc. 2026 · Actu football : « Mon équipe », le dernier match et le prochain de
+l'équipe choisie, sur un tableau d'affichage.** Répond à la question 30 et complète D93
+(rien n'est remplacé). Nassim : « oui, ça serait bien de le mettre dans un rectangle sur
+une figure géométrique applicable aux informations à afficher dedans ». Ses choix :
+
+- **On garde les deux** : en haut du panneau « Résultats et prochains matchs », la carte
+  de l'équipe choisie ; en dessous, les 5 rectangles des championnats, inchangés.
+- **Forme « tableau d'affichage »** : un rectangle de verre au bord vert, coupé en deux
+  par une diagonale verte. À gauche le **dernier match** : les deux équipes (la sienne en
+  vert), le score dans un **hexagone plein** (vert, texte noir), « Victoire / Nul /
+  Défaite » et la date. À droite le **prochain** : l'heure de Paris dans un **hexagone
+  vide** et le jour ; si le match se joue, son score dans l'hexagone plein et « En
+  cours » dessous. Le championnat de chaque match est écrit ; la Ligue
+  des champions compte (même demande au service, aucun appel en plus). Aucun logo.
+- **L'équipe est retenue par le téléphone** (cookie `clubxi_equipe_foot`, un identifiant
+  entier seul, 1 an, `httpOnly`) : **rien dans la base, aucune migration** ; sur un autre
+  appareil, il la rechoisit. Le menu « Ton équipe » range les équipes des 5 championnats
+  par championnat et dans l'ordre du classement ; « Aucune équipe » efface le choix ; une
+  équipe absente des classements est ignorée ; si elle manque parce qu'un classement ne
+  répond pas, la carte dit « indisponible » (le choix n'est pas perdu). Pas de journal :
+  ni fiche ni donnée du club.
+- **Pas de vidage du cache au choix** : `revalidatePath` aurait vidé aussi le cache des
+  données de football, et chaque choix aurait renvoyé 8 demandes au service (limite : 10
+  par minute). Poser le cookie suffit pour réafficher la page.
+- Code : `src/lib/football/equipe.ts`, `actions.ts`, `matchsDeLEquipe` et `issuePour`
+  dans `lecture.ts`, `src/components/supporter/MonEquipe.tsx` et `ChoixEquipe.tsx`,
+  styles `.tableau-affichage`, `.hexagone`. Tests : `tests/unit/football.test.ts` (38) et
+  `football-action.test.ts` (2), le parcours `supporter.spec.ts` (choisir Marseille,
+  recharger, changer pour le PSG, revenir à « Aucune équipe »). Relu par `verificateur` :
+  classement manquant, effacement, coupes écartées et tests ajoutés à sa demande.
+  Planche : `docs/maquettes/D94-mon-equipe.png`.
