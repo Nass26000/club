@@ -13,3 +13,6 @@ coverage/
 # TypeScript / Next.js (regénérés à chaque build)
 *.tsbuildinfo
 next-env.d.ts
+
+# Données personnelles de vrais joueurs (noms, dates de naissance) : jamais dans git.
+supabase/donnees/prive/
