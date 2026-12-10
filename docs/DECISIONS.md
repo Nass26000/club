@@ -1973,3 +1973,70 @@ Décidé à sa place :
   `depot.ts`, `lancerUneMesure`, `publierUneMesure`, `annulerUneMesure` dans
   `actions.ts`, `src/app/evaluations/tests/page.tsx`. Tests : `tests/unit/mesurer.test.ts`
   (5 tests), parcours « Mesurer » de `tests/e2e/evaluation.spec.ts`.
+
+---
+
+**D102 · 10 déc. 2026 · Une seule page de connexion pour tous (remplace la « porte à part »
+des supporters de D87).** Nassim : « une seule page d'entrée pour tous les rôles ».
+`/connexion` sert au staff, aux joueurs et aux supporters ; `/supporter/connexion` n'existe
+plus, son adresse renvoie vers `/connexion?espace=supporter` (`next.config.ts`, la suite
+`?suite=` est gardée, les liens déjà partagés marchent). À l'inscription, un choix « Je
+rejoins un club » / « Je suis supporter » ; supporter fait apparaître la case « 15 ans ou
+plus » comme avant (D86 inchangée : le supporter n'est jamais membre). La déconnexion mène
+partout à `/connexion`. **Ce que ça coûte** : la spec supporter et trois parcours réécrits ;
+aucune migration. Spec : `docs/specs/acces-autorisations-indicateurs.md`.
+
+**D103 · 10 déc. 2026 · Un registre central des modules.** `src/lib/modules/registre.ts`
+est la seule liste des modules (adresses, entrées de menu, icône, plafond par rôle, cases
+verrouillées). Le menu du cercle XI, la barre latérale, les raccourcis de l'accueil, la
+rangée de Statistiques (D98), les onglets de l'espace supporter et la grille des
+Autorisations en sont tous calculés ; les sept listes en double sont retirées.
+`src/components/IconeModule.tsx` est la seule table module → icône. **Ce que ça coûte** :
+rien pour l'utilisateur, les mêmes entrées et les mêmes repères de parcours.
+
+**D104 · 10 déc. 2026 · Module « Autorisations » : le responsable peut fermer un module,
+jamais l'ouvrir au-delà des règles.** Nassim : une ligne par module, une colonne par rôle
+(Staff = les entraîneurs, Joueur, Supporter), des cases à cocher ; l'Admin (le
+responsable) voit toujours tous les modules. Écran `/club/autorisations`, relié depuis
+Réglages. Une case décochée retire le module du menu de ce rôle, son adresse donne « page
+introuvable » (garde `exigerModule` en tête de chaque page, `exigerModuleAction` en tête
+de chaque action) et la base le bloque aussi (migration 0025 : table `modules_fermes`,
+`module_ouvert`, `mes_modules_fermes`, fonctions `supporter_*` avec le contrôle de
+l'onglet, règles « restrictive » sur `exercices`, `actualites`, `tactiques`, et en
+écriture sur les tables de la Quête). **Ce que ça coûte** : une migration et un contrôle
+dans environ 30 écrans et 18 fichiers d'actions. **Limites, écrites exprès** : la grille
+ne peut que fermer — la Santé reste au joueur seul (D83, D84, jamais au staff, même au
+responsable), le staff ne voit de XI Quête que les exercices et le guide (D79), le
+supporter n'est jamais membre (D86), Shorts du club, Réglages et Autorisations restent au
+responsable seul ; ces cases sont grisées, avec leur raison. Pour un membre, les tables
+partagées par plusieurs modules (joueurs, événements, mesures) restent gouvernées par les
+droits de son rôle : rien n'est ouvert de plus, mais seules les tables propres à un module
+sont fermées dans la base. Chaque fermeture et réouverture est journalisée.
+
+**D105 · 10 déc. 2026 · Accès rapide de démonstration (D95 avait été abandonnée le 5 déc. ;
+ceci est un autre besoin : des comptes fictifs, jamais les vrais).** Sous le formulaire de
+connexion, « Accès rapide (démo) » : Admin · Coach · Joueur · Supporter ouvrent d'un clic la
+session d'un compte fictif d'un club fictif à part, « XI Démo FC » (numéro d'affiliation
+fictif 999000001, base de développement seulement, jamais le club FCM). Joueur = Karim
+Amrani, qui arrive sur son espace (`/evolution`, onglet Profil). Les comptes se créent par
+`npm run demo:preparer`. Tout dépend de `DEMO_LOGIN_ENABLED` (seul `"true"` l'allume ;
+refus en production quoi qu'il arrive) et du mot de passe commun `DEMO_MOT_DE_PASSE`,
+rangé dans `.env.local` par Nassim lui-même. Les pages d'exemple `/demo/*` sont fermées
+quand l'interrupteur est éteint (choix de Nassim) : plus aucune donnée fictive en
+production. **Ce que ça coûte** : tant que `npm run dev` tourne avec l'interrupteur allumé,
+n'importe qui sur le même Wi-Fi peut ouvrir une session de démo ; ces comptes ne voient
+que le club fictif. Le club fictif porte un faux numéro d'affiliation, ce qui va contre le
+but de D86 : il n'existe que sur la base de développement. Choix de Nassim : effectif et
+quelques matchs dans le club de démo.
+
+**D106 · 10 déc. 2026 · Un bouton ⓘ à côté de chaque indicateur.** Un seul composant
+`<KpiInfo id="…"/>` (`src/components/KpiInfo.tsx`, mécanique dans `BulleInfo.tsx`), un
+seul fichier de textes `src/textes/indicateurs.ts` (1 à 3 phrases en français simple, vrais
+au regard du code qui calcule chaque indicateur). Bulle non modale : clavier, Échap, clic
+à côté. Un ⓘ par notion et par écran (pas sur chaque carte d'une liste). Aucun changement
+de règle : jamais « sur 100 », « incertain » sous 2 × la marge d'erreur du test.
+
+Simplification décidée avec Nassim le même jour : dans l'espace supporter, les onglets
+Résultats et Calendrier deviennent un seul onglet « Matchs » (les anciennes adresses y
+mènent). Refusées : retirer « Mot de passe oublié », fermer le Labo vidéo aux visiteurs,
+regrouper Calendrier et Classement du joueur.

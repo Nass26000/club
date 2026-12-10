@@ -99,6 +99,17 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
 - Mise en page : les 36 captures de `docs/specs/mise-en-page.md` sont le modèle, et
   chaque information qu'on y voit va dans le module qui lui revient. Les règles
   ci-dessus l'emportent quand elles se contredisent (pas de note, pas de radar).
+- **Autorisations (D104)** : le responsable (Admin) voit tous les modules ; il peut fermer
+  un module aux entraîneurs, joueurs ou supporters (`/club/autorisations`), jamais l'ouvrir
+  au-delà des règles (Santé jamais au staff). Liste unique des modules :
+  `src/lib/modules/registre.ts` (D103). Chaque page d'un module appelle `exigerModule`,
+  chaque action `exigerModuleAction` (`src/lib/modules/acces.ts`), sauf les actions qui
+  effacent ou retirent un accord (RGPD). Une seule page de connexion, `/connexion` (D102).
+- **Accès rapide de démo (D105)** : comptes fictifs du club fictif « XI Démo FC », derrière
+  `DEMO_LOGIN_ENABLED` (seul `"true"` l'allume, refusé en production) ; `/demo/*` fermé
+  sinon. Jamais un vrai compte, jamais le club FCM. Voir `README.md`.
+- **Indicateurs (D106)** : chaque indicateur porte `<KpiInfo id="…"/>`, textes dans
+  `src/textes/indicateurs.ts`.
 - Accès aux fiches, aux vidéos et modifications sensibles : journalisés (table `audit_log`).
   **Exception décidée par Nassim (D89, question 28, élargie par D92)** : le visionnage
   d'un Short n'est pas journalisé, quel que soit le compte ; l'envoi, la mise en ligne et

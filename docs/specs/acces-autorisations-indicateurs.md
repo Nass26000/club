@@ -137,10 +137,22 @@ Cette spec est la référence des agents qui construisent et du `verificateur`.
   règles RLS `as restrictive` sur les tables propres à un seul module (`quete_profils`,
   `quete_tests`, `quete_journees`, `exercices`, `actualites`, `tactiques`). Relue par
   `revue-securite`, rejouée en local avant la base dev.
+  Après la revue (10 déc.) : les règles lisent `module_ferme(p_club, p_module,
+  p_colonne)`, la colonne qui DONNE le droit (Quête : Joueur ; exercices, tactiques,
+  écriture des actus : Staff), pour qu'un entraîneur-joueur ne contourne rien par son
+  autre rôle ; `enregistrer_tactique`, `supprimer_tactique` (MODULE_FERME) et
+  `classement_quete` recréées avec le contrôle ; `supporter_club` vide ligue,
+  district, couleurs et stades quand « Le club » est fermé ; la Quête fermée laisse
+  le joueur effacer ses données et se retirer du classement (RGPD, D84), depuis
+  `/evolution?onglet=profil`. Retour en arrière exact :
+  `supabase/retours/0025_autorisations_modules.sql` (rejoue les fonctions d'avant
+  PUIS efface la table).
 - Serveur : `src/lib/modules/acces.ts` (`server-only`) : `lireAcces()` (`cache`,
   une fois par requête), `exigerModule(id)` (non connecté → `/connexion?suite=…` ;
   hors plafond ou fermé → `notFound()`), `exigerModuleAction(id)` (erreur
-  `MODULE_FERME`), `exigerConnexion()`. Appelé en tête de chaque `page.tsx` et
+  `MODULE_FERME` ; échoue fermé si la base ne dit pas qui écrit ou ce qui est
+  fermé), `exigerConnexion()`. Effacer ou se retirer (Quête, Santé) saute le garde
+  du module, jamais « connecté » ni « joueur du club ». Appelé en tête de chaque `page.tsx` et
   `route.ts` d'un module et de chaque action exportée. Pas de garde dans les layouts
   (Next 16). Effet dès la navigation suivante.
 - Écran `/club/autorisations` (responsable seul) : `GrilleAutorisations`, cases de
@@ -179,7 +191,8 @@ Cette spec est la référence des agents qui construisent et du `verificateur`.
   `effectif.forme`, `effectif.moral`, `effectif.disponibilite`,
   `effectif.scoreComportement` ; `evaluation.mesure`, `evaluation.erreurType`,
   `evaluation.rang`, `evaluation.lecture`, `evaluation.mediane` ; `joueur.minutes`,
-  `joueur.matchs`, `joueur.buts`, `joueur.passes`, `joueur.cartons` ;
+  `joueur.matchs`, `joueur.buts`, `joueur.passes`, `joueur.cartons`,
+  `joueur.titularisations` ;
   `evolution.testsPasses`, `evolution.progres`, `evolution.incertains`,
   `evolution.journees`, `evolution.rangEquipe`, `evolution.courbe` ; `quete.rang`,
   `quete.palier`, `quete.serie`, `quete.xp`, `quete.classement` ; `sante.kcalJour`,

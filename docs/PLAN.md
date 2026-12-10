@@ -4,7 +4,33 @@ Budget : ~11 h/semaine, ~150 h au total, du 30 novembre 2026 au 28 février 2027
 Chaque palier se termine par une recette validée par Nassim (`/recette-palier`).
 Claude met ce fichier à jour à la fin de chaque session.
 
-## Où on en est — 5 décembre 2026
+## Où on en est — 10 décembre 2026
+
+> **Le 10 décembre (Nassim absent, plan validé par lui le matin)** : chantier
+> « connexion unique, Autorisations, ⓘ des indicateurs, simplifications », décisions
+> **D102 à D106**, spec `docs/specs/acces-autorisations-indicateurs.md`.
+> - D102 : une seule page de connexion `/connexion` (choix « Je rejoins un club » /
+>   « Je suis supporter » à l'inscription) ; `/supporter/connexion` renvoie vers elle.
+> - D103 : registre unique des modules `src/lib/modules/registre.ts` ; menu, raccourcis,
+>   onglets supporter, rangée Statistiques et grille en sont calculés.
+> - D104 : module Autorisations `/club/autorisations` (depuis Réglages) ; gardes
+>   `exigerModule` / `exigerModuleAction` partout ; **migration 0025 écrite, relue deux
+>   fois par `revue-securite`, rejouée sur un Postgres local, PAS encore jouée sur la
+>   base dev** (Nassim). Avant elle, la grille est en lecture seule et rien ne se ferme.
+> - D105 : accès rapide de démo (4 comptes fictifs du club « XI Démo FC », Karim Amrani)
+>   derrière `DEMO_LOGIN_ENABLED` ; `/demo/*` fermé sans l'interrupteur. **Les comptes ne
+>   sont pas créés** : Nassim doit ajouter les variables (commande dans `README.md`) puis
+>   lancer `npm run demo:preparer`.
+> - D106 : un ⓘ à côté de chaque indicateur (51 ids, `src/textes/indicateurs.ts`).
+> - Espace supporter : Résultats et Calendrier fusionnés en « Matchs ».
+> - Corrigé en passant : la tuile « Déconnexion » du cercle XI était cachée sous le XI
+>   depuis la refonte du 7 déc. (`apple.css`) ; Échap ne ferme plus que la dernière
+>   fenêtre ouverte (`src/lib/interface/echap.ts`).
+> - **Reste** : jouer la 0025 puis `npx vitest run tests/rls/autorisations.test.ts` et
+>   `npx playwright test tests/e2e/autorisations.spec.ts` ; créer les comptes de démo
+>   puis `npx playwright test tests/e2e/demo-acces.spec.ts` ; essayer les 4 boutons et la
+>   grille sur téléphone.
+
 
 > **À lire en premier si tu reprends le projet.** En cours : **D87, l'espace supporter
 > avec son compte**, en trois étapes (étape 1 faite et la 0018 jouée : comptes,
@@ -704,3 +730,10 @@ D74 ; les données déjà en base sont gardées, invisibles.*
   serveur). 55 tests verts + 9 en attente de la base ; 10 parcours Playwright verts
   + 4 en attente. Décisions D17 et D18. · Prochaine étape : Nassim crée le projet
   Supabase « dev » (`docs/CREER-LA-BASE-SUPABASE.md`), puis recette du palier.
+- 10 déc. 2026 · Nassim absent, plan validé · D102 à D106 : connexion unique, accès rapide
+  de démo (Karim Amrani), registre des modules, module Autorisations et migration 0025
+  (relue, rejouée en local, non jouée), ⓘ sur 51 indicateurs, onglet supporter
+  « Matchs », tuile Déconnexion et touche Échap corrigées. Contrôle indépendant
+  (`verificateur`) : aucun bloquant, 6 défauts corrigés. · Prochaine étape : Nassim joue
+  la 0025, ajoute les variables de démo et lance `npm run demo:preparer`, puis essai sur
+  téléphone.
