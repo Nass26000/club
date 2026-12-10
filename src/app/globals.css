@@ -665,6 +665,34 @@
     theme("colors.fond");
 }
 
+/* Ordinateur : le terrain à gauche, aussi haut que l'écran le permet, et le
+   panneau du rôle à sa droite, au lieu d'un terrain étroit centré avec le
+   panneau loin en dessous. Téléphone : inchangé (une colonne). */
+@media (min-width: 1024px) {
+  .tactique-terrain-role {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+  .tactique-terrain-role > .tactique-aide {
+    grid-column: 1 / -1;
+  }
+  .tactique-terrain-role > .terrain-tactique {
+    /* La hauteur fixe la taille ; la largeur suit (4/5), sans déformer. */
+    width: auto;
+    max-width: 100%;
+    height: max(32rem, min(46rem, calc(100dvh - 10rem)));
+    max-height: none;
+    justify-self: center;
+  }
+  .tactique-terrain-role > .tactique-panneau-role {
+    margin-top: 0;
+    position: sticky;
+    top: 6rem;
+  }
+}
+
 .carte-tactique {
   --demi-carte: clamp(1.8rem, 9.5cqw, 2.8rem);
   z-index: 1;

@@ -101,9 +101,12 @@ export function OngletTactique({
   // Toujours un joueur sélectionné (capture « Rôles ») : en bleu, sa zone
   // d'activité en vert, son rôle expliqué sous le terrain. Toucher un autre
   // joueur change la sélection.
+  // Sur ordinateur, en consultation, le panneau du rôle se place à droite du
+  // terrain (`.tactique-terrain-role`) : tout tient à l'écran, sans descendre.
+  // En modification, le terrain est déjà dans la colonne à côté des réglages.
   const terrain = (
-    <>
-      <p className="mb-2 text-xs text-secondaire">{textes.tactique.rolesAide}</p>
+    <div className={edition ? undefined : "tactique-terrain-role"}>
+      <p className="tactique-aide mb-2 text-xs text-secondaire">{textes.tactique.rolesAide}</p>
       <TerrainTactique
         positions={positions}
         joueurParCase={joueurParCase}
@@ -113,7 +116,7 @@ export function OngletTactique({
         onChoisir={setSelection}
         test={edition ? "apercu-dispositif" : "terrain-tactique"}
       />
-      <div className="mt-3 rounded-2xl border border-cyan/50 bg-carte p-3">
+      <div className="tactique-panneau-role mt-3 rounded-2xl border border-cyan/50 bg-carte p-3">
         <PanneauRole
           courante={courante}
           setCourante={setCourante}
@@ -123,7 +126,7 @@ export function OngletTactique({
           modifiable={modifiable && edition}
         />
       </div>
-    </>
+    </div>
   );
 
   return (

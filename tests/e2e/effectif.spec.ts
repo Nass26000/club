@@ -506,6 +506,18 @@ test.describe("module Effectif", () => {
       });
       const ordinateur = await contexte.newPage();
       await ordinateur.goto("/effectif?onglet=tactique");
+      // En consultation : le terrain grandit avec la hauteur de l'écran, sans
+      // se déformer (4/5), et le panneau du rôle se place à sa droite.
+      await expect(ordinateur.getByTestId("terrain-tactique")).toBeVisible({ timeout: 30_000 });
+      const consultation = await ordinateur.evaluate(() => {
+        const terrain = document.querySelector('[data-test="terrain-tactique"]')!.getBoundingClientRect();
+        const panneau = document.querySelector(".tactique-panneau-role")!.getBoundingClientRect();
+        return { largeur: terrain.width, hauteur: terrain.height, droite: terrain.right, haut: terrain.top, panneauGauche: panneau.left, panneauHaut: panneau.top };
+      });
+      expect(consultation.hauteur, "le terrain prend la hauteur de l'écran").toBeGreaterThan(640);
+      expect(consultation.largeur / consultation.hauteur, "le terrain n'est pas déformé").toBeCloseTo(0.8, 2);
+      expect(consultation.panneauGauche, "le panneau du rôle est à droite du terrain").toBeGreaterThan(consultation.droite);
+      expect(consultation.panneauHaut, "le panneau du rôle est visible sans descendre").toBeLessThan(consultation.haut + 200);
       // Nouveau contexte sans cache : en développement, la page met plusieurs
       // secondes à devenir interactive, et un clic trop tôt est perdu.
       await expect(async () => {
@@ -516,11 +528,13 @@ test.describe("module Effectif", () => {
       }).toPass({ timeout: 45_000 });
       const cartes = ordinateur.getByTestId("apercu-dispositif");
       await expect(cartes.getByTestId("carte-tactique")).toHaveCount(11);
-      const largeurs = await ordinateur.evaluate(() => ({
-        terrain: document.querySelector('[data-test="apercu-dispositif"]')!.getBoundingClientRect().width,
-        ecran: document.querySelector(".appareil-ecran")!.clientWidth,
-      }));
-      expect(largeurs.terrain, "le terrain prend toute la largeur").toBeGreaterThan(largeurs.ecran * 0.8);
+      // En modification : réglages à gauche, aperçu à droite, qui remplit sa colonne.
+      const apercu = await ordinateur.evaluate(() => {
+        const terrain = document.querySelector('[data-test="apercu-dispositif"]')!;
+        const colonne = terrain.parentElement!.parentElement!.getBoundingClientRect();
+        return { terrain: terrain.getBoundingClientRect().width, colonne: colonne.width };
+      });
+      expect(apercu.terrain, "l'aperçu remplit sa colonne").toBeGreaterThan(apercu.colonne * 0.8);
       for (const preselection of [0, 1, 2, 3]) {
         if (preselection > 0) await ordinateur.getByTestId("preselection-suivante").click();
         const pire = await cartes.evaluate((terrain) => {
