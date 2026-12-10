@@ -47,6 +47,7 @@ const PAGES = fichiers(join(RACINE, "src", "app"), (chemin) =>
 const PAGES_SANS_GARDE: Readonly<Record<string, string>> = {
   "src/app/connexion/page.tsx": "la connexion elle-même (D102)",
   "src/app/invitation/[jeton]/page.tsx": "un lien d'invitation, ouvert avant d'avoir un compte",
+  "src/app/apercu-iphone/route.ts": "outil de développement (cadre d'iPhone, aucune donnée), 404 en production",
 };
 
 /** Chaque page d'un module, et l'appel exact qu'on attend en tête. */

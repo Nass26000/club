@@ -2040,3 +2040,12 @@ Simplification décidée avec Nassim le même jour : dans l'espace supporter, le
 Résultats et Calendrier deviennent un seul onglet « Matchs » (les anciennes adresses y
 mènent). Refusées : retirer « Mot de passe oublié », fermer le Labo vidéo aux visiteurs,
 regrouper Calendrier et Classement du joueur.
+
+**D107 · 10 déc. 2026 · Aperçu iPhone 15 Pro (`/apercu-iphone`), outil de développement.**
+Demandé par Nassim : voir CLUB XI dans la face avant d'un iPhone 15 Pro, comme dans Safari.
+La page dessine le téléphone (titane blanc, Dynamic Island, boutons) et les barres de
+Safari, et montre l'application dans un cadre de la même adresse (même session, mêmes
+règles) : écran 393 × 852, partie visible 393 × 662. `?page=/effectif` ouvre une autre
+page de l'application, jamais un autre site. **404 en production.** **Ce que ça coûte** :
+ses couleurs (titane, verre, bleu de Safari) sortent de la charte D4 ; c'est le seul
+fichier exempté du test de la charte, parce qu'il dessine l'appareil, pas l'application.

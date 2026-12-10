@@ -735,3 +735,6 @@ D74 ; les données déjà en base sont gardées, invisibles.*
   « Matchs », tuile Déconnexion et touche Échap corrigées. Contrôle indépendant
   (`verificateur`) : aucun bloquant, 6 défauts corrigés. · Comptes de démo créés le soir
   même (parcours 5/5). · 0025 jouée par Nassim le soir même (droits 16/16, parcours 2/2). · Prochaine étape : essai sur téléphone.
+- 10 déc. 2026 (soir) · Affichage iPhone 15 Pro : 31 écrans contrôlés à 393 × 659, onglets de
+  l'Effectif sur une ligne, zones de toucher agrandies ; onglet Tactique sur ordinateur, panneau
+  du rôle à droite du terrain ; aperçu `/apercu-iphone` (D107, développement seulement).

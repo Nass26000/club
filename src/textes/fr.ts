@@ -8,6 +8,7 @@
  */
 
 import { acces } from "./acces";
+import { apercu } from "./apercu";
 import { autorisations } from "./autorisations";
 import { indicateurs } from "./indicateurs";
 
@@ -2848,6 +2849,8 @@ export const textes = {
   autorisations,
   /** Les bulles ⓘ des indicateurs : `textes.indicateurs.entrees[id]`. */
   indicateurs,
+  /** L'aperçu iPhone 15 Pro, outil de développement (`/apercu-iphone`). */
+  apercu,
 } as const;
 
 export type Textes = typeof textes;
