@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { CONFIGURE, creerClub, ouvrirMenu, sInscrire } from "./aide";
 
 /**
- * La navigation XI : dock mobile, menu circulaire et barre latérale sur ordinateur.
+ * La navigation XI : le cercle XI seul, en bas au centre, et son menu circulaire.
  */
 
 /** `/demo` n'est ouvert qu'avec l'accès de démonstration allumé (D105). */
@@ -68,30 +68,13 @@ test.describe("sur un ordinateur", () => {
     expect(boite?.height).toBeGreaterThanOrEqual(900);
   });
 
-  test("l'aperçu affiche une navigation latérale et un contenu large", async ({ page }) => {
+  test("ni barre latérale ni barre de raccourcis : le cercle XI seul, en bas au centre", async ({ page }) => {
     test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
-    await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/demo");
-    await expect(
-      page.getByRole("complementary", { name: "Navigation principale" })
-    ).toBeVisible();
-    const ecran = await page.getByTestId("appareil-ecran").boundingBox();
-    expect(ecran?.width).toBe(1440 - 248);
-    expect(ecran?.x).toBe(248);
-    await expect(
-      page.getByRole("navigation", { name: "Accès rapide", exact: true })
-    ).toBeHidden();
-    await page
-      .getByRole("navigation", { name: "Modules", exact: true })
-      .getByRole("link", { name: "Effectif", exact: true })
-      .click();
-    await expect(page).toHaveURL(/\/demo\/effectif$/u);
-    await expect(page.getByTestId("joueur")).toHaveCount(40);
-    await expect(
-      page
-        .getByRole("navigation", { name: "Modules", exact: true })
-        .getByRole("link", { name: "Vue d’ensemble" })
-    ).not.toHaveAttribute("aria-current", "page");
+    await expect(page.locator(".navigation-laterale, .dock-mobile")).toHaveCount(0);
+    const cercle = await page.getByTestId("bouton-xi").boundingBox();
+    const largeur = page.viewportSize()?.width ?? 0;
+    expect(Math.abs((cercle?.x ?? 0) + (cercle?.width ?? 0) / 2 - largeur / 2)).toBeLessThan(2);
   });
 
   test("la page défile, le menu reste accessible et la navigation remonte en haut", async ({
@@ -133,15 +116,14 @@ test.describe("le menu du cercle XI", () => {
     await expect(menu).toHaveCount(0);
     await expect(bouton).toHaveAttribute("aria-expanded", "false");
 
-    // Le cercle XI occupe le dernier emplacement du dock mobile.
+    // Le cercle XI, seul, en bas au centre (barres retirées le 10 déc. 2026).
+    await expect(page.locator(".dock-mobile, .navigation-laterale")).toHaveCount(0);
     const boite = await bouton.boundingBox();
     const taille = page.viewportSize();
-    // Une cible de 52 px, supérieure au minimum tactile de 44 px.
-    expect(boite?.width ?? 0).toBeGreaterThanOrEqual(50);
-    expect(boite?.width ?? 999).toBeLessThanOrEqual(54);
-    expect((boite?.x ?? 0) + (boite?.width ?? 0) / 2).toBeGreaterThan(
-      (taille?.width ?? 0) * 0.75
-    );
+    // Une cible de 80 px (5 rem, agrandie le 5 déc. à la demande de Nassim).
+    expect(boite?.width ?? 0).toBeGreaterThanOrEqual(78);
+    expect(boite?.width ?? 999).toBeLessThanOrEqual(82);
+    expect(Math.abs((boite?.x ?? 0) + (boite?.width ?? 0) / 2 - (taille?.width ?? 0) / 2)).toBeLessThan(2);
     expect((boite?.y ?? 0) + (boite?.height ?? 0)).toBeGreaterThan((taille?.height ?? 0) - 40);
 
     // 1. La touche Échap : la main revient au XI.

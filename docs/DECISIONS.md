@@ -2079,3 +2079,13 @@ Elle se range dans les zones libres de l'iPhone 15 Pro (59 points en haut, 34 en
 `--zone-haut` et `--zone-bas` (`globals.css`), qui valent celles du téléphone sur un vrai
 iPhone et que l'écran dessiné pose lui-même. Plus de boutons précédent, suivant, recharger :
 on navigue par le menu de l'application, comme sur le téléphone.
+
+**D108 · 10 déc. 2026 · Le cercle XI seul, en bas au centre : barre latérale et barre de
+raccourcis retirées.** Demandé par Nassim : « enlève la side bar et laisse les modules quand
+on appuie sur le rond XI, que tu disposeras au centre ». La refonte du 7 décembre avait
+ajouté une barre en bas (Accueil, Effectif, Statistiques, avec le XI rangé à droite) et une
+barre latérale sur ordinateur ; les deux sont retirées, avec leurs styles et leurs textes.
+Retour à D81 et D90 : le XI (5 rem), en bas au centre au-dessus de la barre d'accueil, est
+le seul menu ; un toucher ouvre tous les modules autour de lui. Le logo en haut ramène
+toujours à l'accueil. **Ce que ça coûte** : un toucher de plus pour aller d'un module à un
+autre (XI, puis le module).

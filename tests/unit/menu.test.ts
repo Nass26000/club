@@ -532,21 +532,23 @@ describe("l'icône des Shorts en haut à droite (D92)", () => {
   });
 });
 
-describe("l'arc du menu ne passe pas sous le XI rangé dans le dock (refonte du 7 déc.)", () => {
-  const css = readFileSync(join(process.cwd(), "src", "app", "apple.css"), "utf8");
+describe("le cercle XI seul, en bas au centre (10 déc. 2026 : barres retirées)", () => {
+  const apple = readFileSync(join(process.cwd(), "src", "app", "apple.css"), "utf8");
+  const globals = readFileSync(join(process.cwd(), "src", "app", "globals.css"), "utf8");
+  const menu = readFileSync(join(process.cwd(), "src", "components", "MenuApplication.tsx"), "utf8");
 
-  it("le centre de l'arc monte au-dessus du dock (70 px de haut, à 12 px du bas)", () => {
-    const regle = /\.menu-cercle \{\s*--centre-xi: calc\(max\(12px, var\(--zone-bas\)\) \+ (\d+)px\);/u.exec(css);
-    expect(regle).not.toBeNull();
-    const hauteurAuDessusDuBord = Number(regle?.[1]);
-    // La tuile la plus basse de l'arc descend sous le centre de :
-    // demi-hauteur de tuile − rayon minimal × sin(10°), en px (1 rem = 16 px).
-    const plusBas = dispositionDuCercle(ENTREES_MAX_EN_ARC, 24).positions.reduce(
-      (bas, { y }) => Math.max(bas, y),
-      -Infinity
-    );
-    const debordEnPx = (plusBas + DEMI_TUILE) * 16;
-    // Le haut du dock : 70 px au-dessus de son bord de 12 px.
-    expect(hauteurAuDessusDuBord - debordEnPx).toBeGreaterThanOrEqual(70);
+  it("ni barre latérale ni barre de raccourcis : les modules ne s'ouvrent que par le cercle XI", () => {
+    for (const source of [apple, menu]) {
+      expect(source).not.toContain("dock-mobile");
+      expect(source).not.toContain("navigation-laterale");
+    }
+  });
+
+  it("le XI est au centre en bas, et l'arc du menu est centré sur lui", () => {
+    expect(globals).toMatch(/\.cercle-raccourcis \{\s*position: fixed;\s*left: 50%;/u);
+    expect(globals).toContain("transform: translateX(-50%);");
+    // Plus de règle qui le range à droite, ni de centre d'arc décalé.
+    expect(apple).not.toMatch(/\.cercle-raccourcis \{[^}]*right:/u);
+    expect(apple).not.toContain("--centre-xi");
   });
 });

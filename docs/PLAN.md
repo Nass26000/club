@@ -739,3 +739,5 @@ D74 ; les données déjà en base sont gardées, invisibles.*
   l'Effectif sur une ligne, zones de toucher agrandies ; onglet Tactique sur ordinateur, panneau
   du rôle à droite du terrain ; un seul affichage, l'écran d'un iPhone 15 Pro (D107) : hors d'un
   vrai téléphone, tout s'ouvre dans `/apercu-iphone`, en ligne comme en développement.
+  L'application sur tout l'écran (barres de Safari retirées). Barre latérale et barre de
+  raccourcis retirées : le cercle XI seul, en bas au centre, ouvre les modules (D108).

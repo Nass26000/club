@@ -233,8 +233,7 @@ body {
   color: #5af502;
 }
 .chemin-application,
-.statut-application,
-.navigation-laterale {
+.statut-application {
   display: none;
 }
 .aller-au-contenu {
@@ -326,59 +325,6 @@ body {
   background: color-mix(in srgb, #5af502 4%, transparent);
 }
 
-/* Le dock conserve le menu XI et expose trois accès quotidiens. */
-.dock-mobile {
-  position: fixed;
-  z-index: 25;
-  left: 14px;
-  right: 14px;
-  bottom: max(12px, var(--zone-bas));
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2px;
-  min-height: 70px;
-  padding: 7px;
-  border: 1px solid color-mix(in srgb, #f2f7f5 14%, transparent);
-  border-radius: 25px;
-  background: color-mix(in srgb, var(--surface-elevee) 92%, transparent);
-  backdrop-filter: blur(24px) saturate(130%);
-  box-shadow: 0 8px 40px color-mix(in srgb, #050a09 50%, transparent);
-}
-.dock-mobile a {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border-radius: 18px;
-  color: #8a9a95;
-  font-size: 0.59rem;
-  text-align: center;
-  line-height: 1.15;
-  padding: 3px;
-}
-.dock-mobile a[aria-current="page"] {
-  color: #5af502;
-  background: color-mix(in srgb, #5af502 7%, transparent);
-}
-.cercle-raccourcis {
-  width: 52px;
-  height: 52px;
-  left: auto;
-  right: calc(14px + (100vw - 28px) / 8 - 26px);
-  bottom: calc(max(12px, var(--zone-bas)) + 9px);
-  transform: none;
-}
-/*
- * Le XI est rangé dans la 4e case du dock (à droite), plus au centre : l'arc
- * du menu (6 entrées au plus) ne peut plus être centré sur lui. Son centre
- * monte au-dessus du dock, pour qu'aucune tuile ne passe sous le XI (resté
- * par-dessus le disque pour refermer) : sans cela, la dernière tuile,
- * « Déconnexion », tombait sous lui et ne se touchait plus.
- */
-.menu-cercle {
-  --centre-xi: calc(max(12px, var(--zone-bas)) + 92px);
-}
 .bouton-xi,
 .cercle-raccourcis[data-ouvert="oui"] .bouton-xi {
   filter: none;
@@ -732,99 +678,6 @@ body {
   }
 }
 @media (min-width: 1024px) {
-  .appareil:has(.navigation-laterale) {
-    padding-left: 248px;
-  }
-  .appareil:has(.navigation-laterale) .appareil-ecran {
-    padding-bottom: 0;
-  }
-  .appareil:has(.navigation-laterale) {
-    --hauteur-raccourcis: 0px;
-  }
-  .navigation-laterale {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: 248px;
-    display: flex;
-    flex-direction: column;
-    padding: 34px 18px 22px;
-    border-right: 1px solid var(--trait-discret);
-    background: color-mix(in srgb, #050a09 98%, #f2f7f5);
-    z-index: 24;
-  }
-  .marque-laterale {
-    padding: 0 14px;
-    font-size: 1.45rem;
-    min-height: 52px;
-  }
-  .navigation-legende {
-    margin: 28px 14px 14px;
-    font-size: 0.59rem;
-    letter-spacing: 0.12em;
-    font-weight: 600;
-    color: #8a9a95;
-  }
-  .navigation-laterale nav {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
-  .navigation-lien {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    padding: 11px 14px;
-    border-radius: 11px;
-    font-size: 0.8rem;
-    color: #8a9a95;
-    min-height: 44px;
-  }
-  .navigation-lien span:nth-child(2) {
-    flex: 1;
-  }
-  .navigation-lien:hover {
-    background: color-mix(in srgb, #f2f7f5 4%, transparent);
-    color: #f2f7f5;
-  }
-  .navigation-lien[aria-current="page"] {
-    color: #f2f7f5;
-    background: color-mix(in srgb, #f2f7f5 7%, transparent);
-  }
-  .navigation-lien[aria-current="page"] svg {
-    color: #5af502;
-  }
-  .navigation-point {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #5af502;
-  }
-  .profil-lateral {
-    margin-top: auto;
-    padding: 20px 10px 0;
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    border-top: 1px solid var(--trait-discret);
-    font-size: 0.8rem;
-  }
-  .avatar-compte {
-    width: 36px;
-    height: 36px;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    background: var(--surface-elevee);
-    border: 1px solid var(--trait-discret);
-    border-radius: 50%;
-    font-size: 0.8rem;
-    font-weight: 600;
-  }
-  .profil-lateral > div {
-    flex: 1;
-  }
   .barre-interieure {
     min-height: 74px;
     padding-inline: 40px;
@@ -856,16 +709,6 @@ body {
     height: 5px;
     background: #5af502;
     border-radius: 50%;
-  }
-  .dock-mobile {
-    display: none;
-  }
-  .cercle-raccourcis {
-    left: auto;
-    right: 24px;
-    bottom: 24px;
-    width: 56px;
-    height: 56px;
   }
   .appareil-ecran > main {
     padding-top: 38px;

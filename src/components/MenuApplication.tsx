@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { LogoCercle, LogoClubXI } from "@/components/Icones";
-import { ChevronRight, Compte, Deconnexion, Shorts } from "@/components/Pictos";
+import { ChevronRight, Deconnexion, Shorts } from "@/components/Pictos";
 import { iconeDuModule } from "@/components/IconeModule";
 import { dispositionDuCercle, estActive, type EntreeMenu } from "@/lib/navigation/menu";
 import { clientNavigateur } from "@/lib/supabase/navigateur";
@@ -30,15 +30,15 @@ function entreeActive(entree: EntreeMenu, chemin: string, onglet: string | null)
 
 /**
  * La barre du haut (le logo, et à droite l'icône des Shorts, D92) et le cercle
- * XI, seul menu de l'application (D90). Le ☰ a disparu : tout ce qu'il
- * contenait est dans le cercle ; sa place est prise par les Shorts.
+ * XI, seul menu de l'application (D90), en bas au centre. Ni barre latérale ni
+ * barre de raccourcis (retirées le 10 déc. 2026, demande de Nassim) : tous les
+ * modules s'ouvrent depuis le cercle XI.
  */
 export function MenuApplication({ avecShorts = false, ...proprietes }: Proprietes) {
   const chemin = usePathname();
   const onglet = useSearchParams().get("onglet");
   const ecran = onglet === null ? chemin : `${chemin}?onglet=${onglet}`;
   const active = proprietes.entrees.find((entree) => entreeActive(entree, chemin, onglet));
-  const raccourcis = proprietes.entrees.slice(0, 3);
 
   useEffect(() => {
     document.getElementById("appareil-ecran")?.scrollTo(0, 0);
@@ -50,54 +50,6 @@ export function MenuApplication({ avecShorts = false, ...proprietes }: Propriete
 
   return (
     <>
-      <aside className="navigation-laterale" aria-label={textes.interface.navigationPrincipale}>
-        <Link
-          href={accueilHref}
-          className="marque-laterale"
-          aria-label={textes.application.nom}
-        >
-          <LogoClubXI />
-        </Link>
-        <p className="navigation-legende">
-          {proprietes.demonstration
-            ? textes.interface.decouvrirClub
-            : textes.interface.votreEspaceClub}
-        </p>
-        <nav aria-label={textes.interface.modules}>
-          {proprietes.entrees.map((entree) => {
-            const Dessin = iconeDuModule(entree.icone);
-            const selectionnee = entreeActive(entree, chemin, onglet);
-            return (
-              <Link
-                key={entree.cle}
-                href={entree.href}
-                className="navigation-lien"
-                aria-current={selectionnee ? "page" : undefined}
-              >
-                <Dessin
-                  className="size-5"
-                  weight={selectionnee ? "fill" : "regular"}
-                  aria-hidden="true"
-                />
-                <span>{entree.libelle}</span>
-                {selectionnee ? <span className="navigation-point" /> : null}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="profil-lateral">
-          <span className="avatar-compte" aria-hidden="true">
-            {(proprietes.email?.[0] ?? "C").toUpperCase()}
-          </span>
-          <div className="min-w-0">
-            <p>{textes.interface.monEspace}</p>
-            <p className="truncate text-xs text-secondaire">
-              {proprietes.email ?? textes.application.nom}
-            </p>
-          </div>
-          <Compte className="size-5 shrink-0 text-secondaire" aria-hidden="true" />
-        </div>
-      </aside>
       <header className="barre-application" data-test="barre-application">
         <div className="barre-interieure relative flex items-center gap-3 px-4 py-1.5">
           <Link
@@ -130,27 +82,6 @@ export function MenuApplication({ avecShorts = false, ...proprietes }: Propriete
           ) : null}
         </div>
       </header>
-      <nav className="dock-mobile" aria-label={textes.interface.accesRapide}>
-        {raccourcis.map((entree) => {
-          const Dessin = iconeDuModule(entree.icone);
-          const selectionnee = entreeActive(entree, chemin, onglet);
-          return (
-            <Link
-              key={entree.cle}
-              href={entree.href}
-              aria-current={selectionnee ? "page" : undefined}
-            >
-              <Dessin
-                className="size-5"
-                weight={selectionnee ? "fill" : "regular"}
-                aria-hidden="true"
-              />
-              <span>{entree.libelle}</span>
-            </Link>
-          );
-        })}
-        <span className="dock-emplacement" aria-hidden="true" />
-      </nav>
       {/* `key` : changer d'écran referme le menu. */}
       <MenuCercle key={`cercle-${ecran}`} chemin={chemin} onglet={onglet} {...proprietes} />
     </>
