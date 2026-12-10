@@ -14,9 +14,9 @@ Claude met ce fichier à jour à la fin de chaque session.
 > - D103 : registre unique des modules `src/lib/modules/registre.ts` ; menu, raccourcis,
 >   onglets supporter, rangée Statistiques et grille en sont calculés.
 > - D104 : module Autorisations `/club/autorisations` (depuis Réglages) ; gardes
->   `exigerModule` / `exigerModuleAction` partout ; **migration 0025 écrite, relue deux
->   fois par `revue-securite`, rejouée sur un Postgres local, PAS encore jouée sur la
->   base dev** (Nassim). Avant elle, la grille est en lecture seule et rien ne se ferme.
+>   `exigerModule` / `exigerModuleAction` partout ; **migration 0025 relue deux
+>   fois par `revue-securite`, jouée sur la base dev le 10 déc.** : droits
+>   `autorisations.test.ts` 16/16, parcours `autorisations.spec.ts` 2/2.
 > - D105 : accès rapide de démo (4 comptes fictifs du club « XI Démo FC », Karim Amrani)
 >   derrière `DEMO_LOGIN_ENABLED` ; `/demo/*` fermé sans l'interrupteur. **Les comptes ne
 >   sont pas créés** : Nassim doit ajouter les variables (commande dans `README.md`) puis
@@ -28,9 +28,7 @@ Claude met ce fichier à jour à la fin de chaque session.
 >   fenêtre ouverte (`src/lib/interface/echap.ts`).
 > - Comptes de démo créés le 10 déc. (`npm run demo:preparer`, base dev) : parcours
 >   `demo-acces.spec.ts` 5/5 vert, bouton « Joueur » vu ouvrant l'espace de Karim Amrani.
-> - **Reste** : jouer la 0025 puis `npx vitest run tests/rls/autorisations.test.ts` et
->   `npx playwright test tests/e2e/autorisations.spec.ts` ; essayer les 4 boutons et la
->   grille sur téléphone.
+> - **Reste** : essayer les 4 boutons et la grille sur téléphone.
 
 
 > **À lire en premier si tu reprends le projet.** En cours : **D87, l'espace supporter
@@ -736,4 +734,4 @@ D74 ; les données déjà en base sont gardées, invisibles.*
   (relue, rejouée en local, non jouée), ⓘ sur 51 indicateurs, onglet supporter
   « Matchs », tuile Déconnexion et touche Échap corrigées. Contrôle indépendant
   (`verificateur`) : aucun bloquant, 6 défauts corrigés. · Comptes de démo créés le soir
-  même (parcours 5/5). · Prochaine étape : Nassim joue la 0025, puis essai sur téléphone.
+  même (parcours 5/5). · 0025 jouée par Nassim le soir même (droits 16/16, parcours 2/2). · Prochaine étape : essai sur téléphone.
