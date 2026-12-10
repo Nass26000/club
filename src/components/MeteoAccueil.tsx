@@ -28,7 +28,8 @@ function nomDuJour(date: string, rang: number): string {
   const jour = new Intl.DateTimeFormat("fr-FR", { weekday: "short", timeZone: "UTC" }).format(
     new Date(`${date}T12:00:00Z`)
   );
-  return jour.charAt(0).toUpperCase() + jour.slice(1);
+  // « ven. » → « Ven » : le point ne sert à rien dans un bandeau serré.
+  return jour.charAt(0).toUpperCase() + jour.slice(1).replace(/\.$/u, "");
 }
 
 function nomLongDuJour(date: string): string {
@@ -38,8 +39,9 @@ function nomLongDuJour(date: string): string {
 }
 
 /**
- * La météo de l'accueil (D109), façon widget Météo de l'iPhone : la ville et la
- * température du moment, puis 3 jours (nom du jour, dessin, max. et min.).
+ * La météo de l'accueil (D109) : un bandeau arrondi, comme une barre de
+ * message, où tout se suit : la ville, le temps et la température du moment,
+ * puis 3 jours (nom du jour, dessin, max. et min.).
  */
 export function MeteoAccueil({ resultat }: { resultat: ResultatMeteo }) {
   const t = textes.meteo;
@@ -54,20 +56,19 @@ export function MeteoAccueil({ resultat }: { resultat: ResultatMeteo }) {
   const DessinMaintenant = DESSINS[meteo.maintenant.condition];
   return (
     <section className="meteo-accueil" aria-label={t.titre} data-test="meteo-accueil">
-      <div className="meteo-maintenant">
-        <div className="min-w-0">
-          <p className="meteo-ville">{meteo.ville}</p>
-          <p className="meteo-temperature" data-test="meteo-temperature">
+      {/* Un bandeau arrondi, tout à la suite : la ville et le moment, puis 3 jours. */}
+      <ol className="meteo-bandeau" data-test="meteo-jours">
+        <li
+          className="meteo-maintenant"
+          aria-label={t.resumeMaintenant(meteo.ville, meteo.maintenant.temperature, t.conditions[meteo.maintenant.condition])}
+        >
+          <span className="meteo-ville" aria-hidden="true">{meteo.ville}</span>
+          <DessinMaintenant className="size-3.5" weight="fill" aria-hidden="true" />
+          <span className="meteo-temperature" aria-hidden="true" data-test="meteo-temperature">
             {meteo.maintenant.temperature}
             {t.degres}
-          </p>
-        </div>
-        <div className="meteo-condition">
-          <DessinMaintenant className="size-8" weight="fill" aria-hidden="true" />
-          <span>{t.conditions[meteo.maintenant.condition]}</span>
-        </div>
-      </div>
-      <ol className="meteo-jours" data-test="meteo-jours">
+          </span>
+        </li>
         {meteo.jours.map((jour, rang) => {
           const Dessin = DESSINS[jour.condition];
           return (
@@ -82,7 +83,7 @@ export function MeteoAccueil({ resultat }: { resultat: ResultatMeteo }) {
               )}
             >
               <span className="meteo-nom-jour" aria-hidden="true">{nomDuJour(jour.date, rang)}</span>
-              <Dessin className="size-6" weight="fill" aria-hidden="true" />
+              <Dessin className="size-3.5" weight="fill" aria-hidden="true" />
               <span className="meteo-degres" aria-hidden="true">
                 <span className="meteo-max">
                   {jour.max}

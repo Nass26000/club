@@ -6,8 +6,11 @@
 
 export const meteo = {
   titre: "Météo",
-  aujourdhui: "Auj.",
+  aujourdhui: "Auj",
   degres: "°",
+  /** Lu par un lecteur d'écran : « Montélimar : 8 degrés, nuageux ». */
+  resumeMaintenant: (ville: string, temperature: number, condition: string) =>
+    `${ville} : ${temperature} degrés, ${condition.toLowerCase()}`,
   /** Lu par un lecteur d'écran : « vendredi : pluie, de 6 à 11 degrés ». */
   resumeJour: (jour: string, condition: string, min: number, max: number) =>
     `${jour} : ${condition}, de ${min} à ${max} degrés`,

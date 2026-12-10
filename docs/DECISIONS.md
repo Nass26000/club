@@ -2102,3 +2102,10 @@ fonction hors du PRD et un service extérieur de plus ; l'offre gratuite d'Open-
 réservée à un usage non commercial : si CLUB XI devient payant, il faudra leur offre payante
 ou une autre source (Météo-France). Le nom de la personne n'est plus sur l'accueil (il reste
 sous le menu du cercle XI, par son adresse).
+
+*D109, suite (10 déc. 2026)* : à la demande de Nassim (« fais-le plus petit, comme un bandeau de
+tchat, rectangulaire arrondi sur les bords ; tout doit s'afficher à la suite »), la carte météo
+devient un bandeau en pilule de 38 px de haut, sur une seule ligne : ville, dessin et
+température du moment, puis Auj, Ven, Sam (dessin, maximale, minimale en gris), séparés par un
+fin trait. Il tient dans la largeur de l'iPhone (343 points) pour une ville comme Montélimar ;
+un nom plus long glisse d'un doigt, sans casser la page.
