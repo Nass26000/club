@@ -743,4 +743,4 @@ D74 ; les données déjà en base sont gardées, invisibles.*
   raccourcis retirées : le cercle XI seul, en bas au centre, ouvre les modules (D108).
   Accueil : plus de « Bonjour » ; la date, puis la météo sur 3 jours à la ville du club (D109),
   en bandeau arrondi. Sous la météo, le logo, le nom du club et le rôle ; logo du club déposé
-  par le responsable dans la fiche du club (D110, migration 0026 à jouer).
+  par le responsable dans la fiche du club (D110, migration 0026 jouée le 10 déc.).
