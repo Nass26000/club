@@ -2089,3 +2089,16 @@ Retour à D81 et D90 : le XI (5 rem), en bas au centre au-dessus de la barre d'a
 le seul menu ; un toucher ouvre tous les modules autour de lui. Le logo en haut ramène
 toujours à l'accueil. **Ce que ça coûte** : un toucher de plus pour aller d'un module à un
 autre (XI, puis le module).
+
+**D109 · 10 déc. 2026 · Accueil : la date et la météo sur 3 jours à la place du « Bonjour ».**
+Demandé par Nassim : « enlève le Bonjour Yahiaoui Nassim, mets plutôt la date et le temps sur
+3 jours avec les degrés en dessous, comme une météo sur téléphone ». L'accueil (staff et
+joueurs) ouvre sur la date du jour, puis une carte façon widget Météo de l'iPhone : la ville
+du club, la température du moment et le temps qu'il fait, puis aujourd'hui et les deux jours
+suivants (dessin, maximale, minimale). Source : Open-Meteo, interrogé par le serveur avec la
+seule ville du club (`clubs.ville`, modifiable dans les Réglages) ; sans ville, l'accueil
+invite à la renseigner. Le club de démo a pour ville Montélimar. **Ce que ça coûte** : une
+fonction hors du PRD et un service extérieur de plus ; l'offre gratuite d'Open-Meteo est
+réservée à un usage non commercial : si CLUB XI devient payant, il faudra leur offre payante
+ou une autre source (Météo-France). Le nom de la personne n'est plus sur l'accueil (il reste
+sous le menu du cercle XI, par son adresse).

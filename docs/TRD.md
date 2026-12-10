@@ -26,6 +26,11 @@ Supabase (région UE)
   inscrire au registre RGPD). La demande de matchs inclut la Ligue des champions (D94).
   « Mon équipe » (D94) : cookie `clubxi_equipe_foot` (identifiant entier seul, 1 an,
   `httpOnly`, `sameSite=lax`), rien dans la base. Code : `src/lib/football/`.
+- Météo de l'accueil (D109, côté serveur seulement) : Open-Meteo, sans clé. Deux demandes :
+  le nom de la ville du club (géocodage, 7 jours en cache), puis ses coordonnées
+  (prévisions sur 3 jours, 1 h en cache, 4 s au plus). Aucune donnée d'une personne,
+  aucune adresse IP de visiteur. En cas de panne : « Météo indisponible », jamais une
+  erreur. Code : `src/lib/meteo/`.
 - Trois environnements séparés : **dev** (Next.js en local + projet Supabase « dev »
   hébergé en région UE, D14), **test** et **production**, créés au moment de la mise en
   ligne (D13). Jamais de données réelles hors production.

@@ -10,7 +10,9 @@ import { libelleRole } from "@/lib/affichage";
 import { exigerConnexion, moduleOuvertPour } from "@/lib/modules/acces";
 import { moduleParId, type IdModule } from "@/lib/modules/registre";
 import { BasePasAJour } from "@/components/MessagesEtat";
-import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
+import { MeteoAccueil } from "@/components/MeteoAccueil";
+import { meteoDeLaVille } from "@/lib/meteo/meteo";
+import { clientServeur } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 import { AccueilDuJoueur } from "./joueur";
@@ -38,18 +40,15 @@ export default async function PageAccueil() {
   const acces = await exigerConnexion();
   // Un compte supporter sans club a son interface à lui (D87).
   if (acces.mode === "supporter") redirect("/supporter");
-  const personne = await personneConnectee();
 
-  const supabase = await clientServeur();
-  // Lecture de SA propre ligne : c'est la RLS qui l'autorise, pas l'affichage.
-  const { data: profil } = await supabase
-    .from("profiles")
-    .select("nom")
-    .eq("id", acces.personne.id)
-    .maybeSingle<{ nom: string }>();
-
-  const nom = profil?.nom ?? personne?.email ?? textes.accueil.sansNom;
   const { clubId, contexte } = await lireClubActif();
+  // La ville du club, pour la météo (D109) : la RLS ne la donne qu'aux membres.
+  const supabase = await clientServeur();
+  const { data: club } =
+    clubId === null
+      ? { data: null }
+      : await supabase.from("clubs").select("ville").eq("id", clubId).maybeSingle<{ ville: string }>();
+  const meteo = clubId === null ? null : await meteoDeLaVille(club?.ville);
   const active = contexte.active;
   const estStaff = estStaffRole(active?.role);
   // Les modules fermés dans Autorisations (D103) : ni raccourci ni lien vers eux.
@@ -72,21 +71,17 @@ export default async function PageAccueil() {
 
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="accueil-entete">
-        <div>
-          <p className="accueil-date">
-            {new Intl.DateTimeFormat("fr-FR", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              timeZone: "Europe/Paris",
-            }).format(new Date())}
-          </p>
-          <p className="mt-4 text-sm text-secondaire">{textes.accueil.bonjour}</p>
-          <h1 className="titre-ecran mt-1 text-texte" data-test="nom-personne">
-            {nom}
-          </h1>
-        </div>
+      {/* La date et la météo sur 3 jours, à la place du « Bonjour » (D109). */}
+      <header className="accueil-entete accueil-entete-meteo">
+        <h1 className="titre-ecran text-texte first-letter:uppercase" data-test="accueil-date">
+          {new Intl.DateTimeFormat("fr-FR", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            timeZone: "Europe/Paris",
+          }).format(new Date())}
+        </h1>
+        {meteo === null ? null : <MeteoAccueil resultat={meteo} />}
       </header>
 
       {contexte.basePasAJour ? <BasePasAJour className="mb-4" /> : null}

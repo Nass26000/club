@@ -110,6 +110,13 @@ import {
   MapTrifoldIcon,
   StarIcon,
   XIcon,
+  SunIcon,
+  CloudSunIcon,
+  CloudIcon,
+  CloudFogIcon,
+  CloudRainIcon,
+  CloudSnowIcon,
+  CloudLightningIcon,
 } from "@phosphor-icons/react/ssr";
 import type { ComponentType, ForwardRefExoticComponent } from "react";
 
@@ -237,3 +244,12 @@ export const Ballon = facon(SoccerBallIcon, "Ballon");
 
 // --- La bulle ⓘ des indicateurs (D106) : un « i » dans un cercle. ---
 export const InfoIcon = facon(InfoPhosphor, "InfoIcon");
+
+// --- Météo de l'accueil (D109) : les dessins de l'app Météo de l'iPhone. ---
+export const MeteoSoleil = facon(SunIcon, "MeteoSoleil");
+export const MeteoEclaircies = facon(CloudSunIcon, "MeteoEclaircies");
+export const MeteoNuages = facon(CloudIcon, "MeteoNuages");
+export const MeteoBrouillard = facon(CloudFogIcon, "MeteoBrouillard");
+export const MeteoPluie = facon(CloudRainIcon, "MeteoPluie");
+export const MeteoNeige = facon(CloudSnowIcon, "MeteoNeige");
+export const MeteoOrage = facon(CloudLightningIcon, "MeteoOrage");

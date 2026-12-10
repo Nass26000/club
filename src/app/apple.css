@@ -826,3 +826,89 @@ body {
     flex: 1;
   }
 }
+
+/* Accueil : la date, puis la météo sur 3 jours, façon widget Météo de l'iPhone (D109). */
+.accueil-entete-meteo {
+  display: block;
+}
+.accueil-entete-meteo h1 {
+  margin-top: 0;
+}
+.meteo-accueil {
+  margin-top: 16px;
+  padding: 16px 18px 12px;
+  border: 1px solid var(--trait-discret);
+  border-radius: 22px;
+  background: var(--surface-panneau);
+}
+.meteo-absente {
+  font-size: 0.8rem;
+  color: #8a9a95;
+}
+.meteo-maintenant {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.meteo-ville {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #f2f7f5;
+}
+.meteo-temperature {
+  font-family: var(--police-native);
+  font-size: 3rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #f2f7f5;
+  margin-top: 2px;
+}
+.meteo-condition {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: #f2f7f5;
+}
+.meteo-jours {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--trait-discret);
+}
+.meteo-jour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #f2f7f5;
+}
+.meteo-jour + .meteo-jour {
+  border-left: 1px solid var(--trait-discret);
+}
+.meteo-nom-jour {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.meteo-degres {
+  display: flex;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+}
+.meteo-max {
+  font-weight: 600;
+}
+.meteo-min {
+  color: #8a9a95;
+}
+.meteo-source {
+  margin-top: 10px;
+  font-size: 0.65rem;
+  color: #8a9a95;
+  text-align: right;
+}

@@ -11,6 +11,7 @@ import { acces } from "./acces";
 import { apercu } from "./apercu";
 import { autorisations } from "./autorisations";
 import { indicateurs } from "./indicateurs";
+import { meteo } from "./meteo";
 
 export const textes = {
   interface: {
@@ -154,7 +155,6 @@ export const textes = {
 
   accueil: {
     titre: "Accueil",
-    bonjour: "Bonjour",
     lienMesResultats: "Mes résultats",
     lienMesResultatsAide: "Vos mesures, votre rang et votre temps de jeu.",
     lienEvolution: "XI Évolution",
@@ -2847,6 +2847,8 @@ export const textes = {
   indicateurs,
   /** L'écran d'iPhone 15 Pro, seul affichage hors d'un vrai téléphone (`/apercu-iphone`, D107). */
   apercu,
+  /** La météo de l'accueil, sur 3 jours (D109). */
+  meteo,
 } as const;
 
 export type Textes = typeof textes;

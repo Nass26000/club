@@ -22,7 +22,7 @@ function compteJetable() {
 test.describe("compte", () => {
   test.skip(!CONFIGURE, "projet Supabase « dev » pas encore configuré (.env.local)");
 
-  test("inscription, nom sur l'accueil, déconnexion, reconnexion", async ({ page }) => {
+  test("inscription, date et météo sur l'accueil, déconnexion, reconnexion", async ({ page }) => {
     const compte = compteJetable();
 
     await page.goto("/connexion");
@@ -34,9 +34,12 @@ test.describe("compte", () => {
 
     // Connecté tout de suite, sans e-mail à cliquer (D15).
     await expect(page).toHaveURL(/\/accueil$/u);
-    await expect(page.getByTestId("nom-personne")).toHaveText(compte.nom);
+    // L'accueil montre la date et la météo à la place du « Bonjour » (D109).
+    await expect(page.getByTestId("accueil-date")).toBeVisible();
 
     await ouvrirMenu(page);
+    // Le bon compte : son adresse est sous le menu du cercle XI.
+    await expect(page.getByTestId("email-personne")).toHaveText(compte.email);
     await page.getByTestId("deconnexion").click();
     await expect(page).toHaveURL(/\/connexion$/u);
     await expect(page.getByTestId("bouton-xi")).toHaveCount(0);
@@ -46,7 +49,8 @@ test.describe("compte", () => {
     await page.getByTestId("envoyer").click();
 
     await expect(page).toHaveURL(/\/accueil$/u);
-    await expect(page.getByTestId("nom-personne")).toHaveText(compte.nom);
+    // L'accueil montre la date et la météo à la place du « Bonjour » (D109).
+    await expect(page.getByTestId("accueil-date")).toBeVisible();
   });
 
   test("un mauvais mot de passe donne un message en français", async ({ page }) => {

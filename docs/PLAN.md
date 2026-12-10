@@ -741,3 +741,4 @@ D74 ; les données déjà en base sont gardées, invisibles.*
   vrai téléphone, tout s'ouvre dans `/apercu-iphone`, en ligne comme en développement.
   L'application sur tout l'écran (barres de Safari retirées). Barre latérale et barre de
   raccourcis retirées : le cercle XI seul, en bas au centre, ouvre les modules (D108).
+  Accueil : plus de « Bonjour » ; la date, puis la météo sur 3 jours à la ville du club (D109).
