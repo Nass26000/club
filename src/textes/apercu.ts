@@ -11,6 +11,6 @@ export const apercu = {
   precedent: "Page précédente",
   suivant: "Page suivante",
   recharger: "Recharger la page",
-  accueil: "Revenir à la connexion",
-  aide: "Aperçu de développement : on touche l'écran à la souris comme au doigt. Taille réelle de l'écran : 393 × 852 points.",
+  aide: "Sur ordinateur, l'application s'ouvre toujours ici en développement (jamais sur un vrai téléphone ni en ligne). Écran réel : 393 × 852 points.",
+  pleinEcran: "Voir sans l'iPhone",
 } as const;

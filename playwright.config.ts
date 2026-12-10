@@ -25,6 +25,8 @@ export default defineConfig({
     command: "npm run dev -- --port 3100",
     url: ADRESSE,
     reuseExistingServer: !process.env.CI,
+    // Les parcours testent l'application elle-même, sans le cadre d'iPhone (D107).
+    env: { APERCU_IPHONE: "non" },
     timeout: 180_000,
   },
 });

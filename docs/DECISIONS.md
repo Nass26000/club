@@ -2049,3 +2049,14 @@ règles) : écran 393 × 852, partie visible 393 × 662. `?page=/effectif` ouvre
 page de l'application, jamais un autre site. **404 en production.** **Ce que ça coûte** :
 ses couleurs (titane, verre, bleu de Safari) sortent de la charte D4 ; c'est le seul
 fichier exempté du test de la charte, parce qu'il dessine l'appareil, pas l'application.
+
+**D107 (suite) · 10 déc. 2026 · L'aperçu iPhone devient l'affichage par défaut sur ordinateur.**
+Demandé par Nassim : « je veux toujours que mon appli s'ouvre comme ça ». En développement,
+une page ouverte dans le navigateur d'un ordinateur est renvoyée vers
+`/apercu-iphone?page=…` (`src/lib/apercu/iphone.ts`, appelé par `src/proxy.ts`). Jamais en
+production, jamais sur un vrai téléphone ou une tablette, jamais dans l'écran de l'aperçu,
+jamais pour les tests automatiques (`APERCU_IPHONE=non` dans `playwright.config.ts`).
+« Voir sans l'iPhone », sous le téléphone, rend le plein écran (témoin `apercu_iphone=non`) ;
+rouvrir `/apercu-iphone` remet l'iPhone. `APERCU_IPHONE=non` dans `.env.local` le coupe tout
+à fait. **Ce que ça coûte** : sur ordinateur, on ne voit plus la mise en page « ordinateur »
+sans passer par « Voir sans l'iPhone ».

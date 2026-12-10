@@ -1,3 +1,4 @@
+import { TEMOIN_SANS_APERCU } from "@/lib/apercu/iphone";
 import { textes } from "@/textes/fr";
 
 /**
@@ -68,6 +69,7 @@ export function GET(requete: Request): Response {
   }
   .emplacement { position: relative; }
   .aide { margin: 0; color: #8a9a95; font-size: 12px; text-align: center; max-width: 34rem; }
+  .aide a { color: #f2f7f5; }
 
   /* ---- Le téléphone : bande de titane, lunette noire, écran. ---- */
   .telephone {
@@ -230,7 +232,7 @@ export function GET(requete: Request): Response {
       </div>
     </div>
   </div>
-  <p class="aide">${echapper(t.aide)}</p>
+  <p class="aide">${echapper(t.aide)} <a href="#" id="plein-ecran">${echapper(t.pleinEcran)}</a></p>
 </div>
 <script>
 (() => {
@@ -254,6 +256,14 @@ export function GET(requete: Request): Response {
   document.getElementById("precedent").addEventListener("click", () => fenetre().history.back());
   document.getElementById("suivant").addEventListener("click", () => fenetre().history.forward());
   document.getElementById("recharger").addEventListener("click", () => fenetre().location.reload());
+  // « Voir sans l'iPhone » : la page en plein écran, jusqu'à ce qu'on rouvre l'aperçu.
+  document.getElementById("plein-ecran").addEventListener("click", (evenement) => {
+    evenement.preventDefault();
+    document.cookie = "${TEMOIN_SANS_APERCU}=non; path=/; max-age=31536000; samesite=lax";
+    let cible = "/accueil";
+    try { cible = fenetre().location.pathname + fenetre().location.search; } catch (erreur) { /* on garde l'accueil */ }
+    window.location.href = cible;
+  });
   page.addEventListener("load", () => {
     try { domaine.textContent = fenetre().location.host; } catch (erreur) { /* autre origine : on garde l'adresse */ }
   });
@@ -266,6 +276,8 @@ export function GET(requete: Request): Response {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
+      // Rouvrir l'aperçu le remet par défaut (efface « Voir sans l'iPhone »).
+      "set-cookie": `${TEMOIN_SANS_APERCU}=; Path=/; Max-Age=0; SameSite=Lax`,
     },
   });
 }
