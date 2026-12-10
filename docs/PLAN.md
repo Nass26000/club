@@ -26,9 +26,10 @@ Claude met ce fichier à jour à la fin de chaque session.
 > - Corrigé en passant : la tuile « Déconnexion » du cercle XI était cachée sous le XI
 >   depuis la refonte du 7 déc. (`apple.css`) ; Échap ne ferme plus que la dernière
 >   fenêtre ouverte (`src/lib/interface/echap.ts`).
+> - Comptes de démo créés le 10 déc. (`npm run demo:preparer`, base dev) : parcours
+>   `demo-acces.spec.ts` 5/5 vert, bouton « Joueur » vu ouvrant l'espace de Karim Amrani.
 > - **Reste** : jouer la 0025 puis `npx vitest run tests/rls/autorisations.test.ts` et
->   `npx playwright test tests/e2e/autorisations.spec.ts` ; créer les comptes de démo
->   puis `npx playwright test tests/e2e/demo-acces.spec.ts` ; essayer les 4 boutons et la
+>   `npx playwright test tests/e2e/autorisations.spec.ts` ; essayer les 4 boutons et la
 >   grille sur téléphone.
 
 
@@ -734,6 +735,5 @@ D74 ; les données déjà en base sont gardées, invisibles.*
   de démo (Karim Amrani), registre des modules, module Autorisations et migration 0025
   (relue, rejouée en local, non jouée), ⓘ sur 51 indicateurs, onglet supporter
   « Matchs », tuile Déconnexion et touche Échap corrigées. Contrôle indépendant
-  (`verificateur`) : aucun bloquant, 6 défauts corrigés. · Prochaine étape : Nassim joue
-  la 0025, ajoute les variables de démo et lance `npm run demo:preparer`, puis essai sur
-  téléphone.
+  (`verificateur`) : aucun bloquant, 6 défauts corrigés. · Comptes de démo créés le soir
+  même (parcours 5/5). · Prochaine étape : Nassim joue la 0025, puis essai sur téléphone.
