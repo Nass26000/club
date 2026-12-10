@@ -36,7 +36,7 @@ export function EnTeteModule({
   onglets?: readonly Onglet[];
 }) {
   return (
-    <header className="mb-6">
+    <header className="entete-module mb-6">
       {/* Le fil d'Ariane : « Accueil › Entraînement » (D77). */}
       <p className="flex min-w-0 items-center gap-1.5 text-sm">
         <Link
@@ -85,7 +85,8 @@ export function RangeeOnglets({
 }) {
   return (
     <nav
-      className={`-mx-4 ${marge} flex gap-2 overflow-x-auto px-4 pb-1`}
+      className={`onglets-segmentes -mx-4 ${marge} flex gap-2 overflow-x-auto px-4 pb-1`}
+      aria-label={textes.interface.sections}
       data-test={tests.rangee}
     >
       {onglets.map((onglet) => {

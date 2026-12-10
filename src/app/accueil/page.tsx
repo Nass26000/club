@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Shield } from "@/components/Pictos";
+import { HeroClub, RaccourcisAccueil } from "@/components/AccueilVisuel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -57,11 +58,21 @@ export default async function PageAccueil() {
 
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-8">
-        <p className="text-sm text-secondaire">{textes.accueil.bonjour}</p>
-        <h1 className="titre-ecran mt-1 text-texte" data-test="nom-personne">
-          {nom}
-        </h1>
+      <header className="accueil-entete">
+        <div>
+          <p className="accueil-date">
+            {new Intl.DateTimeFormat("fr-FR", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              timeZone: "Europe/Paris",
+            }).format(new Date())}
+          </p>
+          <p className="mt-4 text-sm text-secondaire">{textes.accueil.bonjour}</p>
+          <h1 className="titre-ecran mt-1 text-texte" data-test="nom-personne">
+            {nom}
+          </h1>
+        </div>
       </header>
 
       {contexte.basePasAJour ? <BasePasAJour className="mb-4" /> : null}
@@ -75,18 +86,29 @@ export default async function PageAccueil() {
           </Link>
         </section>
       ) : (
-        <section className="panneau" data-test="club-actif">
-          <p className="flex items-center gap-2 text-sm text-texte/80">
-            <Shield className="size-5 text-accent" aria-hidden="true" />
-            {textes.accueil.clubActif}
-          </p>
-          <p className="mt-1 text-lg font-semibold text-accent" data-test="nom-club-actif">
-            {active.clubNom}
-          </p>
-          <p className="mt-1 text-sm text-secondaire">
-            {libelleRole(active.role)}
-            {active.equipeNom === null ? "" : ` · ${active.equipeNom}`}
-          </p>
+        <section data-test="club-actif">
+          <HeroClub
+            nom={active.clubNom}
+            detail={estStaff ? textes.interface.heroStaff : textes.interface.heroJoueur}
+            href={estStaff ? "/effectif" : "/evolution"}
+            action={
+              estStaff ? textes.interface.retrouverEffectif : textes.interface.voirProgression
+            }
+          />
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1">
+            <p className="flex items-center gap-2 text-sm text-texte/80">
+              <Shield className="size-5 text-accent" aria-hidden="true" />
+              {textes.accueil.clubActif}
+            </p>
+            <p className="mt-1 text-lg font-semibold text-accent" data-test="nom-club-actif">
+              {active.clubNom}
+            </p>
+            <p className="mt-1 text-sm text-secondaire">
+              {libelleRole(active.role)}
+              {active.equipeNom === null ? "" : ` · ${active.equipeNom}`}
+            </p>
+          </div>
+          <RaccourcisAccueil joueur={!estStaff} />
         </section>
       )}
 

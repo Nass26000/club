@@ -7,6 +7,7 @@ import { COULEURS } from "@/lib/charte";
 import { textes } from "@/textes/fr";
 
 import "./globals.css";
+import "./apple.css";
 
 // Texte courant et chiffres : Inter. Titres : Montserrat Black Italique (DESIGN.md).
 const inter = Inter({
@@ -50,10 +51,17 @@ export default function MiseEnPageRacine({ children }: { children: ReactNode }) 
   return (
     <html lang="fr" className={`${inter.variable} ${montserrat.variable}`}>
       <body className="min-h-dvh bg-fond font-texte text-texte antialiased">
-        {/* Le cadre de téléphone n'apparaît que sur un ordinateur (globals.css). */}
+        <a className="aller-au-contenu" href="#appareil-ecran">
+          {textes.interface.allerContenu}
+        </a>
         <div className="appareil" data-test="appareil">
           <BarreApplication />
-          <div id="appareil-ecran" className="appareil-ecran" data-test="appareil-ecran">
+          <div
+            id="appareil-ecran"
+            tabIndex={-1}
+            className="appareil-ecran"
+            data-test="appareil-ecran"
+          >
             {children}
           </div>
         </div>

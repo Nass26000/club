@@ -1,4 +1,5 @@
 import { MenuApplication } from "@/components/MenuApplication";
+import { NavigationDemo } from "@/components/NavigationDemo";
 import { lireClubActif } from "@/lib/club/session";
 import { Suspense } from "react";
 
@@ -21,7 +22,12 @@ import { lireMonSuivi } from "@/lib/supporter/depot";
  */
 export async function BarreApplication() {
   const personne = await personneConnectee();
-  if (personne === null) return null;
+  if (personne === null)
+    return (
+      <Suspense fallback={null}>
+        <NavigationDemo />
+      </Suspense>
+    );
 
   let role: ModeNavigation = "inconnu";
   try {
@@ -42,6 +48,7 @@ export async function BarreApplication() {
   // alors une limite d'attente autour de lui.
   return (
     <Suspense fallback={null}>
+      <NavigationDemo />
       <MenuApplication
         entrees={entreesDuMenu(role)}
         avecShorts={avecIconeShorts(role)}

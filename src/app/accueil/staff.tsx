@@ -41,8 +41,8 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
   ].filter((alerte) => alerte.nombre > 0);
 
   return (
-    <>
-      <section className="panneau mt-4" data-test="prochains-rendez-vous">
+    <div className="accueil-grille">
+      <section className="panneau" data-test="prochains-rendez-vous">
         <TitrePanneau icone={CalendarDays}>{textes.accueil.titreProchains}</TitrePanneau>
 
         {accueil.prochains.length === 0 ? (
@@ -53,10 +53,7 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
           <ul className="mt-3 space-y-3">
             {accueil.prochains.map((prochain) => (
               <li key={prochain.id} data-test="prochain">
-                <Link
-                  href={`/evenements/${prochain.id}`}
-                  className="verre flex gap-3 p-3"
-                >
+                <Link href={`/evenements/${prochain.id}`} className="verre flex gap-3 p-3">
                   <MarqueEvenement type={prochain.type} />
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-texte">
@@ -82,7 +79,7 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
         )}
       </section>
 
-      <section className="panneau mt-4" data-test="alertes">
+      <section className="panneau" data-test="alertes">
         <TitrePanneau icone={ListChecks}>{textes.accueil.titreAlertes}</TitrePanneau>
 
         {alertes.length > 0 ? (
@@ -107,6 +104,6 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
           </p>
         )}
       </section>
-    </>
+    </div>
   );
 }

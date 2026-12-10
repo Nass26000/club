@@ -1,4 +1,4 @@
-import { Megaphone } from "@/components/Pictos";
+import { ArrowUpRight, Megaphone, ShieldCheck } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LogoClubXI } from "@/components/Icones";
@@ -31,25 +31,60 @@ export default async function PageConnexion({
   if (personne !== null) redirect(destination);
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10">
-      <header className="mb-8 text-center">
-        {/* Le logo de l'application (D82) : « CLUB XI » blanc, la virgule verte autour de « XI ». */}
-        <h1 className="logo-accueil" aria-label={textes.application.nom}>
-          <LogoClubXI />
-        </h1>
-        <p className="mt-2 text-sm text-secondaire">{textes.connexion.sousTitre}</p>
-      </header>
+    <main className="connexion-page">
+      <section className="connexion-presentation" aria-label={textes.interface.bienvenue}>
+        <div className="surtitre">
+          <span />
+          {textes.interface.footballEnsemble}
+        </div>
+        <h2>
+          {textes.interface.unClub}
+          <br />
+          {textes.interface.unCollectif}
+          <br />
+          <span>{textes.interface.uneAmbition}</span>
+        </h2>
+        <p>{textes.interface.presentation}</p>
+        <div className="connexion-preuve">
+          <span>
+            <ShieldCheck className="size-6" aria-hidden="true" />
+          </span>
+          <div>
+            {textes.interface.votreEspace}
+            <br />
+            {textes.interface.accesRoles}
+          </div>
+        </div>
+      </section>
+      <div className="connexion-formulaire">
+        <header>
+          {/* Le logo de l'application (D82) : « CLUB XI » blanc, la virgule verte autour de « XI ». */}
+          <h1 className="logo-accueil" aria-label={textes.application.nom}>
+            <LogoClubXI />
+          </h1>
+          <h2>{textes.interface.retrouver}</h2>
+          <p>{textes.connexion.sousTitre}</p>
+        </header>
 
-      <FormulaireAuthentification
-        baseConfiguree={supabaseConfigure()}
-        destination={destination}
-      />
-      <AideIphone />
-      {/* L'espace supporter (D87) : sa propre porte, avec un compte supporter. */}
-      <Link href="/supporter/connexion" className="bouton-secondaire mt-4 w-full" data-test="lien-supporter">
-        <Megaphone className="size-4" aria-hidden="true" />
-        {textes.connexion.espaceSupporter}
-      </Link>
+        <FormulaireAuthentification
+          baseConfiguree={supabaseConfigure()}
+          destination={destination}
+        />
+        <AideIphone />
+        {/* L'espace supporter (D87) : sa propre porte, avec un compte supporter. */}
+        <Link
+          href="/supporter/connexion"
+          className="bouton-secondaire mt-4 w-full"
+          data-test="lien-supporter"
+        >
+          <Megaphone className="size-4" aria-hidden="true" />
+          {textes.connexion.espaceSupporter}
+        </Link>
+        <Link href="/demo" className="connexion-apercu">
+          {textes.interface.decouvrir}
+          <ArrowUpRight className="size-4" aria-hidden="true" />
+        </Link>
+      </div>
     </main>
   );
 }

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { LogoCercle, LogoClubXI } from "@/components/Icones";
 import {
   AjouterClub,
+  ChevronRight,
   Ballon,
   CalendarDays,
   ChartColumn,
@@ -38,10 +39,12 @@ type Proprietes = {
   deconnexionVers?: string;
   /** L'icône des Shorts en haut à droite (D92). */
   avecShorts?: boolean;
+  demonstration?: boolean;
 };
 
 const ICONES: Record<string, Icone> = {
   accueil: House,
+  actus: Newspaper,
   effectif: Shirt,
   calendrier: CalendarDays,
   classement: ListOrdered,
@@ -63,8 +66,10 @@ const ICONES: Record<string, Icone> = {
   "supporter-compte": Compte,
 };
 
-/** En pixels, marge haute d'un iPhone comprise. */
-const HAUTEUR_MAXIMALE_BARRE = 120;
+/** L'accueil de l'aperçu n'englobe pas les modules placés sous /demo. */
+function entreeActive(entree: EntreeMenu, chemin: string, onglet: string | null) {
+  return entree.href === "/demo" ? chemin === "/demo" : estActive(entree, chemin, onglet);
+}
 
 /**
  * La barre du haut (le logo, et à droite l'icône des Shorts, D92) et le cercle
@@ -75,24 +80,86 @@ export function MenuApplication({ avecShorts = false, ...proprietes }: Propriete
   const chemin = usePathname();
   const onglet = useSearchParams().get("onglet");
   const ecran = onglet === null ? chemin : `${chemin}?onglet=${onglet}`;
+  const active = proprietes.entrees.find((entree) => entreeActive(entree, chemin, onglet));
+  const raccourcis = proprietes.entrees.slice(0, 3);
 
   useEffect(() => {
     document.getElementById("appareil-ecran")?.scrollTo(0, 0);
-    if (window.scrollY <= HAUTEUR_MAXIMALE_BARRE) window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }, [ecran]);
+
+  if (chemin.startsWith("/demo") !== (proprietes.demonstration === true)) return null;
+  const accueilHref = proprietes.demonstration ? "/demo" : "/accueil";
 
   return (
     <>
+      <aside className="navigation-laterale" aria-label={textes.interface.navigationPrincipale}>
+        <Link
+          href={accueilHref}
+          className="marque-laterale"
+          aria-label={textes.application.nom}
+        >
+          <LogoClubXI />
+        </Link>
+        <p className="navigation-legende">
+          {proprietes.demonstration
+            ? textes.interface.decouvrirClub
+            : textes.interface.votreEspaceClub}
+        </p>
+        <nav aria-label={textes.interface.modules}>
+          {proprietes.entrees.map((entree) => {
+            const Dessin = ICONES[entree.cle] ?? House;
+            const selectionnee = entreeActive(entree, chemin, onglet);
+            return (
+              <Link
+                key={entree.cle}
+                href={entree.href}
+                className="navigation-lien"
+                aria-current={selectionnee ? "page" : undefined}
+              >
+                <Dessin
+                  className="size-5"
+                  weight={selectionnee ? "fill" : "regular"}
+                  aria-hidden="true"
+                />
+                <span>{entree.libelle}</span>
+                {selectionnee ? <span className="navigation-point" /> : null}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="profil-lateral">
+          <span className="avatar-compte" aria-hidden="true">
+            {(proprietes.email?.[0] ?? "C").toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <p>{textes.interface.monEspace}</p>
+            <p className="truncate text-xs text-secondaire">
+              {proprietes.email ?? textes.application.nom}
+            </p>
+          </div>
+          <Compte className="size-5 shrink-0 text-secondaire" aria-hidden="true" />
+        </div>
+      </aside>
       <header className="barre-application" data-test="barre-application">
-        <div className="relative flex items-center justify-center gap-3 px-4 py-1.5">
+        <div className="barre-interieure relative flex items-center gap-3 px-4 py-1.5">
           <Link
-            href="/accueil"
+            href={accueilHref}
             className="logo-barre flex min-h-11 items-center"
             aria-label={textes.application.nom}
             data-test="logo"
           >
             <LogoClubXI />
           </Link>
+          <div className="chemin-application">
+            <span>{textes.interface.espaceClub}</span>
+            <ChevronRight className="size-3" aria-hidden="true" />
+            <span>{active?.libelle ?? textes.application.nom}</span>
+          </div>
+          <span className="statut-application">
+            <span />
+            {textes.interface.clubConnecte}
+          </span>
           {avecShorts ? (
             <Link
               href="/shorts"
@@ -106,6 +173,27 @@ export function MenuApplication({ avecShorts = false, ...proprietes }: Propriete
           ) : null}
         </div>
       </header>
+      <nav className="dock-mobile" aria-label={textes.interface.accesRapide}>
+        {raccourcis.map((entree) => {
+          const Dessin = ICONES[entree.cle] ?? House;
+          const selectionnee = entreeActive(entree, chemin, onglet);
+          return (
+            <Link
+              key={entree.cle}
+              href={entree.href}
+              aria-current={selectionnee ? "page" : undefined}
+            >
+              <Dessin
+                className="size-5"
+                weight={selectionnee ? "fill" : "regular"}
+                aria-hidden="true"
+              />
+              <span>{entree.libelle}</span>
+            </Link>
+          );
+        })}
+        <span className="dock-emplacement" aria-hidden="true" />
+      </nav>
       {/* `key` : changer d'écran referme le menu. */}
       <MenuCercle key={`cercle-${ecran}`} chemin={chemin} onglet={onglet} {...proprietes} />
     </>
@@ -139,6 +227,7 @@ function MenuCercle({
   entrees,
   email,
   deconnexionVers = "/connexion",
+  demonstration = false,
 }: Proprietes & { chemin: string; onglet: string | null }) {
   const router = useRouter();
   // « fermeture » : le disque rentre dans le XI (200 ms), puis disparaît.
@@ -173,6 +262,10 @@ function MenuCercle({
 
   async function seDeconnecter() {
     setDeconnexionEnCours(true);
+    if (demonstration) {
+      router.push("/connexion");
+      return;
+    }
     try {
       await clientNavigateur().auth.signOut();
     } catch {
@@ -236,7 +329,7 @@ function MenuCercle({
               <ul>
                 {entrees.map((entree, index) => {
                   const Dessin = ICONES[entree.cle] ?? House;
-                  const active = estActive(entree, chemin, onglet);
+                  const active = entreeActive(entree, chemin, onglet);
                   return (
                     <li key={entree.cle} className="menu-cercle-place" style={tuile(index)}>
                       <Link
@@ -267,7 +360,11 @@ function MenuCercle({
                       <Deconnexion className="size-7" weight="fill" aria-hidden="true" />
                     </span>
                     <span className="tuile-libelle">
-                      {deconnexionEnCours ? textes.connexion.enCours : textes.menu.deconnexion}
+                      {deconnexionEnCours
+                        ? textes.connexion.enCours
+                        : demonstration
+                          ? textes.interface.quitterApercu
+                          : textes.menu.deconnexion}
                     </span>
                   </button>
                 </li>

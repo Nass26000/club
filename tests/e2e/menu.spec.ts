@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { CONFIGURE, creerClub, ouvrirMenu, sInscrire } from "./aide";
 
 /**
- * Le menu du cercle XI (D90, il remplace le ☰ de D64) et l'écran de téléphone.
+ * La navigation XI : dock mobile, menu circulaire et barre latérale sur ordinateur.
  */
 
 /** Un ordinateur : une souris et une grande fenêtre. */
@@ -50,64 +50,51 @@ for (const [nom, viewport] of [
 test.describe("sur un ordinateur", () => {
   test.use(ORDINATEUR);
 
-  test("l'application s'affiche dans un écran de téléphone au centre", async ({ page }) => {
+  test("l'application utilise toute la fenêtre de l'ordinateur", async ({ page }) => {
     await page.goto("/connexion");
     const boite = await page.getByTestId("appareil").boundingBox();
-    // Un iPhone 12 Pro Max (D91) : 428 px d'écran et 12 px de bord de chaque côté ;
-    // 950 px de haut (926 + les bords), ramenés à la fenêtre (900 − 2 × 16).
-    expect(boite?.width).toBe(452);
-    expect(boite?.x).toBe((1280 - 452) / 2);
-    expect(boite?.height).toBe(868);
-    expect(boite?.y).toBe((900 - 868) / 2);
+    expect(boite?.width).toBe(1280);
+    expect(boite?.x).toBe(0);
+    expect(boite?.height).toBeGreaterThanOrEqual(900);
   });
 
-  test("dans une fenêtre assez haute, le téléphone a la taille d'un iPhone 12 Pro Max", async ({
-    page,
-  }) => {
+  test("l'aperçu affiche une navigation latérale et un contenu large", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/connexion");
+    await page.goto("/demo");
+    await expect(
+      page.getByRole("complementary", { name: "Navigation principale" })
+    ).toBeVisible();
     const ecran = await page.getByTestId("appareil-ecran").boundingBox();
-    expect(ecran?.width).toBe(428);
-    expect(ecran?.height).toBe(926);
+    expect(ecran?.width).toBe(1440 - 248);
+    expect(ecran?.x).toBe(248);
+    await expect(
+      page.getByRole("navigation", { name: "Accès rapide", exact: true })
+    ).toBeHidden();
+    await page
+      .getByRole("navigation", { name: "Modules", exact: true })
+      .getByRole("link", { name: "Effectif", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/demo\/effectif$/u);
+    await expect(page.getByTestId("joueur")).toHaveCount(40);
+    await expect(
+      page
+        .getByRole("navigation", { name: "Modules", exact: true })
+        .getByRole("link", { name: "Vue d’ensemble" })
+    ).not.toHaveAttribute("aria-current", "page");
   });
 
-  test("seul l'intérieur du téléphone défile, et un nouvel écran repart du haut", async ({
+  test("la page défile, le menu reste accessible et la navigation remonte en haut", async ({
     page,
   }) => {
-    test.skip(!CONFIGURE, "projet Supabase « dev » pas encore configuré (.env.local)");
-    await sInscrire(page, "cadre");
-    await creerClub(page, "ESSAI PARCOURS CADRE");
-
-    const interieur = page.getByTestId("appareil-ecran");
-    await interieur.evaluate((element) => element.scrollTo(0, element.scrollHeight));
-    expect(await interieur.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-    // La page elle-même n'a rien à faire défiler.
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollHeight - document.documentElement.clientHeight
-      )
-    ).toBeLessThanOrEqual(0);
-    // Le cercle XI n'a pas bougé : le menu reste à portée en bas de l'écran.
+    await page.goto("/demo/effectif");
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     await expect(page.getByTestId("bouton-xi")).toBeInViewport();
-
     await ouvrirMenu(page);
-    await page.getByTestId("lien-effectif").click();
-    await expect(page).toHaveURL(/\/effectif$/u);
-    await expect.poll(() => interieur.evaluate((element) => element.scrollTop)).toBe(0);
-
-    // Un PETIT défilement : le haut de l'écran suivant reste alors visible dans
-    // la fenêtre, et Next croit n'avoir rien à remonter. L'écran d'arrivée est
-    // long exprès : sur un écran court, le navigateur remonterait tout seul.
-    await page.goto("/evaluations/tests/nouveau");
-    await interieur.evaluate((element) => element.scrollTo(0, 60));
-    await expect.poll(() => interieur.evaluate((element) => element.scrollTop)).toBe(60);
-    await ouvrirMenu(page);
-    await page.getByTestId("lien-parametres").click();
-    await expect(page.getByTestId("saison-active")).toBeVisible();
-    expect(
-      await interieur.evaluate((element) => element.scrollHeight - element.clientHeight)
-    ).toBeGreaterThan(60);
-    await expect.poll(() => interieur.evaluate((element) => element.scrollTop)).toBe(0);
+    await page.getByTestId("lien-evolution").click();
+    await expect(page).toHaveURL(/\/demo\/evolution$/u);
+    await expect(page.getByTestId("titre-module")).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   });
 });
 
@@ -134,13 +121,15 @@ test.describe("le menu du cercle XI", () => {
     await expect(menu).toHaveCount(0);
     await expect(bouton).toHaveAttribute("aria-expanded", "false");
 
-    // Le cercle reste petit, en bas au centre.
+    // Le cercle XI occupe le dernier emplacement du dock mobile.
     const boite = await bouton.boundingBox();
     const taille = page.viewportSize();
-    // 5 rem (80 px) : agrandi d'un tiers le 5 déc. 2026 (avant : 3,75 rem, 60 px).
-    expect(boite?.width ?? 0).toBeGreaterThanOrEqual(78);
-    expect(boite?.width ?? 999).toBeLessThanOrEqual(82);
-    expect(Math.abs((boite?.x ?? 0) + (boite?.width ?? 0) / 2 - (taille?.width ?? 0) / 2)).toBeLessThan(4);
+    // Une cible de 52 px, supérieure au minimum tactile de 44 px.
+    expect(boite?.width ?? 0).toBeGreaterThanOrEqual(50);
+    expect(boite?.width ?? 999).toBeLessThanOrEqual(54);
+    expect((boite?.x ?? 0) + (boite?.width ?? 0) / 2).toBeGreaterThan(
+      (taille?.width ?? 0) * 0.75
+    );
     expect((boite?.y ?? 0) + (boite?.height ?? 0)).toBeGreaterThan((taille?.height ?? 0) - 40);
 
     // 1. La touche Échap : la main revient au XI.
@@ -162,7 +151,9 @@ test.describe("le menu du cercle XI", () => {
     await expect(menu).toHaveCount(0);
   });
 
-  test("sans club : quatre tuiles en arc au-dessus du XI, déconnexion comprise", async ({ page }) => {
+  test("sans club : quatre tuiles en arc au-dessus du XI, déconnexion comprise", async ({
+    page,
+  }) => {
     await sInscrire(page, "roles");
     await ouvrirMenu(page);
     await expect(page.getByTestId("menu-cercle")).toHaveAttribute("data-mode", "arc");
@@ -221,7 +212,8 @@ test.describe("le menu du cercle XI", () => {
       for (let j = i + 1; j < tuiles.length; j += 1) {
         const a = tuiles[i]!;
         const b = tuiles[j]!;
-        const separees = a.x + a.l <= b.x || b.x + b.l <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
+        const separees =
+          a.x + a.l <= b.x || b.x + b.l <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
         expect(separees, `tuiles ${i} et ${j}`).toBe(true);
       }
     }

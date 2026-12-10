@@ -1,14 +1,8 @@
 @import "tailwindcss";
 @config "../../tailwind.config.ts";
 
-/*
- * « large: » remplace « md: » dans l'application. Un grand écran ne suffit pas :
- * sur un ordinateur, l'application s'affiche dans un faux téléphone de 428 px
- * (D64, à la taille d'un iPhone 12 Pro Max depuis D91, plus bas) ; une mise en page large y écrasait les colonnes les unes sur
- * les autres. « large: » ne s'applique donc qu'aux grands écrans SANS cadre :
- * une tablette, ou une fenêtre d'ordinateur trop basse pour le cadre.
- */
-@custom-variant large (@media (min-width: 48rem) and (not ((pointer: fine) and (min-height: 600px))));
+/* Les modules passent en disposition large à partir du format bureau. */
+@custom-variant large (@media (min-width: 64rem));
 
 /* Charte CLUB XI : fond sombre, chiffres alignés pour les mesures. */
 @layer base {

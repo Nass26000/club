@@ -52,7 +52,7 @@ export default async function PageEffectif({
 
       <BandeauDemo />
 
-      <form className="panneau mb-4 space-y-3" method="get" data-test="filtres">
+      <form className="filtres-demo panneau mb-4 space-y-3" method="get" data-test="filtres">
         <div>
           <label className="etiquette" htmlFor="equipe">
             {textes.effectif.filtreEquipe}
@@ -117,7 +117,7 @@ export default async function PageEffectif({
           {textes.effectif.aucunJoueur}
         </p>
       ) : (
-        <ul className="space-y-3" data-test="liste-joueurs">
+        <ul className="liste-demo space-y-3" data-test="liste-joueurs">
           {joueurs.map(({ joueur, equipeNom, evalue, matchsJoues }) => (
             <li key={joueur.id}>
               <Link href={`/demo/joueurs/${joueur.id}`} className="panneau block" data-test="joueur">

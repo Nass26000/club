@@ -202,7 +202,7 @@ export function ModuleEffectif({
             </select>
           </label>
         ) : null}
-        <div className="grid w-full grid-cols-2 gap-2" role="tablist">
+        <div className="effectif-onglets grid w-full grid-cols-2 gap-2" role="tablist">
           {ONGLETS.filter((valeur) => valeur !== "evenements" || peutCreer).map((valeur) => (
             <button
               key={valeur}
