@@ -17,9 +17,11 @@ import { messageErreurBase } from "@/lib/messages";
 import { textes } from "@/textes/fr";
 
 import { Champ } from "../Champ";
+import { KpiInfo } from "../KpiInfo";
 import { Portrait } from "../PortraitJoueur";
 
 import { IconeDisponibilite, Options } from "./Indicateurs";
+import { empilerEchap } from "@/lib/interface/echap";
 
 const PAR_PAGE = [10, 20, 50] as const;
 
@@ -266,14 +268,19 @@ export function ListeEffectif({
         </div>
       ) : (
         <ul className="divide-y divide-secondaire/15 overflow-hidden rounded-2xl border border-secondaire/20 bg-carte" data-test="liste-joueurs">
-          <li className="hidden grid-cols-[3rem_minmax(0,2fr)_3rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] items-center gap-2 px-3 py-2 text-xs text-secondaire large:grid" aria-hidden>
-            <span />
-            <span>{textes.module.colJoueur}</span>
-            <span>{textes.module.colAge}</span>
-            <span>{textes.module.colPostes}</span>
-            <span>{textes.module.colEquipe}</span>
-            <span>{textes.module.colStatut}</span>
-            <span>{textes.module.colActions}</span>
+          {/* Les intitulés restent cachés aux lecteurs d'écran ; le ⓘ de la
+              disponibilité (D106), lui, reste atteignable. */}
+          <li className="hidden grid-cols-[3rem_minmax(0,2fr)_3rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] items-center gap-2 px-3 py-2 text-xs text-secondaire large:grid">
+            <span aria-hidden />
+            <span aria-hidden>{textes.module.colJoueur}</span>
+            <span aria-hidden>{textes.module.colAge}</span>
+            <span aria-hidden>{textes.module.colPostes}</span>
+            <span aria-hidden>{textes.module.colEquipe}</span>
+            <span>
+              <span aria-hidden>{textes.module.colStatut}</span>
+              <KpiInfo id="effectif.disponibilite" />
+            </span>
+            <span aria-hidden>{textes.module.colActions}</span>
           </li>
           {visibles.map((joueur) => {
             const age = ageCalcule(joueur.dateNaissance, aujourdhui);
@@ -391,11 +398,8 @@ function ConfirmationSuppression({
 
   useEffect(() => {
     champ.current?.focus();
-    const surTouche = (evenement: KeyboardEvent) => {
-      if (evenement.key === "Escape") onAnnuler();
-    };
-    document.addEventListener("keydown", surTouche);
-    return () => document.removeEventListener("keydown", surTouche);
+    // Échap par la pile des fenêtres : la confirmation seule se referme.
+    return empilerEchap(onAnnuler);
   }, [onAnnuler]);
 
   return (

@@ -1,5 +1,6 @@
 import { Activity } from "@/components/Pictos";
 import { BoutonCopier } from "@/components/BoutonCopier";
+import { KpiInfo } from "@/components/KpiInfo";
 import { accorder, formaterDate, libelleGroupe, libelleVersion } from "@/lib/affichage";
 import { carteEnTexte, lignesDeLaCarte } from "@/lib/evaluation/carte";
 import { listerDimensionsDuClub } from "@/lib/evaluation/depot";
@@ -59,6 +60,11 @@ export async function ResultatsEvaluation({
   const lignesCarte = lignesDeLaCarte(resultats);
   const profil = profilParDimension(dimensions, resultats);
   const vues = couverture(profil);
+  // Un ⓘ par notion sur l'écran (D106) : posé sur le premier résultat qui la
+  // montre, pas répété sur chaque test de la liste.
+  const premiereMesure = resultats.findIndex((resultat) => Number.isFinite(resultat.valeur));
+  const premierRang = resultats.findIndex((resultat) => resultat.rang !== null);
+  const premiereLecture = resultats.findIndex((resultat) => resultat.progression !== null);
 
   return (
     <section className="panneau mb-4" data-test="section-resultats">
@@ -67,7 +73,10 @@ export async function ResultatsEvaluation({
 
       {profil.length === 0 ? null : (
         <section className="mt-4" data-test="profil-mesure">
-          <h3 className="text-sm font-semibold text-texte">{textes.fiche.titreProfil}</h3>
+          <h3 className="text-sm font-semibold text-texte">
+            {textes.fiche.titreProfil}
+            <KpiInfo id="evaluation.mesure" />
+          </h3>
           <p className="mt-1 text-xs text-secondaire">
             {textes.fiche.profilAide} ·{" "}
             {accorder(
@@ -97,7 +106,7 @@ export async function ResultatsEvaluation({
         </>
       ) : (
         <ul className="mt-3 space-y-4">
-          {resultats.map((resultat) => (
+          {resultats.map((resultat, index) => (
             <li
               key={`${resultat.journee.id}-${resultat.atelier.id}`}
               className="rounded-xl border border-secondaire/20 p-3"
@@ -119,6 +128,7 @@ export async function ResultatsEvaluation({
                     resultat.atelier.erreurType,
                     resultat.atelier.decimales
                   )}
+                  {index === premiereMesure ? <KpiInfo id="evaluation.erreurType" /> : null}
                 </p>
               ) : (
                 <p className="mt-2 text-sm text-incertain" data-test="toutes-ecartees">
@@ -138,7 +148,9 @@ export async function ResultatsEvaluation({
                 </p>
               ) : (
                 <p className="mt-2 text-sm text-secondaire" data-test="rang">
-                  {textes.rapport.rang} {formaterNombre(resultat.rang.rang)}{" "}
+                  {textes.rapport.rang}
+                  {index === premierRang ? <KpiInfo id="evaluation.rang" /> : null}{" "}
+                  {formaterNombre(resultat.rang.rang)}{" "}
                   {textes.rapport.sur} {formaterNombre(resultat.rang.effectif)}
                   {resultat.rang.exAequo ? ` · ${textes.rapport.exAequo}` : ""}
                 </p>
@@ -156,6 +168,7 @@ export async function ResultatsEvaluation({
                   data-test="progression"
                 >
                   {PROGRESSION[resultat.progression].texte}
+                  {index === premiereLecture ? <KpiInfo id="evaluation.lecture" /> : null}
                   {resultat.ecart === null
                     ? ""
                     : ` · ${formaterNombre(resultat.ecart, resultat.atelier.decimales)} ${

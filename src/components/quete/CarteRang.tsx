@@ -1,5 +1,6 @@
 import { Award, Flame, Sparkles } from "@/components/Pictos";
 
+import { KpiInfo } from "@/components/KpiInfo";
 import { accorder } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
 import type { EtatQuete } from "@/lib/quete/calculs";
@@ -28,7 +29,9 @@ export function CarteRang({ etat }: { etat: EtatQuete }) {
       </div>
       <div className="min-w-0 self-center">
         <p className="text-sm text-texte/80">
-          {T.rang} {etat.rang} · {T.palier} {formaterNombre(etat.palier)}
+          {T.rang} {etat.rang}
+          <KpiInfo id="quete.rang" /> · {T.palier} {formaterNombre(etat.palier)}
+          <KpiInfo id="quete.palier" />
         </p>
         <p className="font-titre text-2xl font-black italic text-texte" data-test="titre-rang">
           {T.titresRangs[etat.rang]}
@@ -65,6 +68,7 @@ export function CarteRang({ etat }: { etat: EtatQuete }) {
           <dt className="flex items-center justify-center gap-1 text-[0.7rem] text-texte/75">
             <Flame className="size-3.5 text-incertain" aria-hidden="true" />
             {T.serie}
+            <KpiInfo id="quete.serie" />
           </dt>
           <dd className="text-lg font-bold text-texte" data-test="serie">
             {accorder(etat.serie, T.jour, T.jours)}
@@ -74,6 +78,7 @@ export function CarteRang({ etat }: { etat: EtatQuete }) {
           <dt className="flex items-center justify-center gap-1 text-[0.7rem] text-texte/75">
             <Sparkles className="size-3.5 text-accent" aria-hidden="true" />
             {T.xpTotale}
+            <KpiInfo id="quete.xp" />
           </dt>
           <dd className="text-lg font-bold text-texte tabular-nums" data-test="xp-totale">
             {formaterNombre(etat.xpTotal)}

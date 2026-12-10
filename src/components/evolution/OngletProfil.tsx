@@ -1,6 +1,7 @@
 import { CalendarClock, ChartLine, Gauge, History, MapPin, Shirt, Sparkles } from "@/components/Pictos";
 
 import { MarqueEvenement } from "@/components/Icones";
+import { KpiInfo } from "@/components/KpiInfo";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterDate, formaterDateCourte, libellePied, titreEvenement } from "@/lib/affichage";
 import { historique, testPrincipal } from "@/lib/evolution/calculs";
@@ -24,7 +25,10 @@ export function OngletProfil({ espace }: { espace: EspaceJoueur }) {
   return (
     <div className="space-y-4">
       <section className="panneau" data-test="mes-mesures">
-        <TitrePanneau icone={Gauge}>{textes.evolution.mesuresTitre}</TitrePanneau>
+        <TitrePanneau icone={Gauge}>
+          {textes.evolution.mesuresTitre}
+          <KpiInfo id="evaluation.mesure" />
+        </TitrePanneau>
         <p className="mt-1 text-xs text-secondaire">{textes.evolution.mesuresAide}</p>
         {espace.tests.length === 0 ? (
           <p className="mt-3 text-lg text-secondaire" data-test="non-evalue">
@@ -82,6 +86,7 @@ export function OngletProfil({ espace }: { espace: EspaceJoueur }) {
         <section className="panneau" data-test="ma-courbe">
           <TitrePanneau icone={ChartLine}>
             {textes.evolution.courbeTitre} · {principal.nom}
+            <KpiInfo id="evolution.courbe" />
           </TitrePanneau>
           <p className="mt-1 text-xs text-secondaire">{textes.evolution.courbeAide}</p>
           <div className="mt-3">
@@ -121,7 +126,7 @@ export function OngletProfil({ espace }: { espace: EspaceJoueur }) {
       {lignes.length === 0 ? null : (
         <section className="panneau" data-test="historique-evaluations">
           <TitrePanneau icone={History}>{textes.evolution.historiqueTitre}</TitrePanneau>
-          <TableHistorique lignes={lignes} />
+          <TableHistorique lignes={lignes} info />
         </section>
       )}
     </div>
@@ -145,8 +150,18 @@ function LigneMesure({ test }: { test: TestSuivi }) {
   );
 }
 
-/** Le tableau « Date · Test · Mesure · Évolution », commun au profil et à la progression. */
-export function TableHistorique({ lignes }: { lignes: ReturnType<typeof historique> }) {
+/**
+ * Le tableau « Date · Test · Mesure · Évolution », commun au profil et à la
+ * progression. `info` pose le ⓘ de la lecture sur l'en-tête : une fois par
+ * écran, pas sur la suite dépliée de l'historique.
+ */
+export function TableHistorique({
+  lignes,
+  info = false,
+}: {
+  lignes: ReturnType<typeof historique>;
+  info?: boolean;
+}) {
   return (
     <table className="mt-3 w-full text-left text-xs" data-test="table-historique">
       <thead>
@@ -154,7 +169,10 @@ export function TableHistorique({ lignes }: { lignes: ReturnType<typeof historiq
           <th className="pb-2 font-medium">{textes.evolution.colonneDate}</th>
           <th className="pb-2 font-medium">{textes.evolution.colonneTest}</th>
           <th className="pb-2 font-medium">{textes.evolution.colonneMesure}</th>
-          <th className="pb-2 text-right font-medium">{textes.evolution.colonneLecture}</th>
+          <th className="pb-2 text-right font-medium">
+            {textes.evolution.colonneLecture}
+            {info ? <KpiInfo id="evaluation.lecture" /> : null}
+          </th>
         </tr>
       </thead>
       <tbody>

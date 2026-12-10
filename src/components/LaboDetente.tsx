@@ -19,16 +19,29 @@ import {
 import { messageErreur, messageErreurMesure } from "@/lib/messages";
 import { lireCadence } from "@/lib/video/cadence";
 import { textes } from "@/textes/fr";
+import type { IdIndicateur } from "@/textes/indicateurs";
+
+import { KpiInfo } from "./KpiInfo";
 
 const MARQUE = "text-lg tabular-nums";
 
-type ProprietesPaire = { terme: string; test: string; classe?: string; children: ReactNode };
+type ProprietesPaire = {
+  terme: string;
+  test: string;
+  classe?: string;
+  /** Le ⓘ de l'indicateur (D106), juste après le terme. */
+  info?: IdIndicateur;
+  children: ReactNode;
+};
 
 /** Une paire terme / valeur des panneaux du labo. */
-function Paire({ terme, test, classe = "mesure", children }: ProprietesPaire) {
+function Paire({ terme, test, classe = "mesure", info, children }: ProprietesPaire) {
   return (
     <div>
-      <dt className="text-xs text-secondaire">{terme}</dt>
+      <dt className="text-xs text-secondaire">
+        {terme}
+        {info === undefined ? null : <KpiInfo id={info} />}
+      </dt>
       <dd className={classe} data-test={test}>
         {children}
       </dd>
@@ -309,7 +322,7 @@ export function LaboDetente() {
               <Paire terme={textes.labo.tempsDeVol} test="temps-de-vol">
                 {mesure.tempsDeVol}
               </Paire>
-              <Paire terme={textes.labo.hauteur} test="hauteur">
+              <Paire terme={textes.labo.hauteur} test="hauteur" info="labo.hauteur">
                 {mesure.hauteur}
               </Paire>
               <p className="text-xs text-secondaire">{textes.labo.controleBonSens}</p>

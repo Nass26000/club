@@ -53,6 +53,7 @@ import {
   HeartIcon,
   HeartbeatIcon,
   HouseIcon,
+  InfoIcon as InfoPhosphor,
   IdentificationCardIcon,
   ListChecksIcon,
   ListNumbersIcon,
@@ -125,7 +126,9 @@ export function poidsSelonTaille(className: string | undefined): IconWeight {
 
 function facon(Dessin: ForwardRefExoticComponent<IconProps>, nom: string): Icone {
   function IconeCLUBXI({ weight, className, ...reste }: IconProps) {
-    return <Dessin weight={weight ?? poidsSelonTaille(className)} className={className} {...reste} />;
+    return (
+      <Dessin weight={weight ?? poidsSelonTaille(className)} className={className} {...reste} />
+    );
   }
   IconeCLUBXI.displayName = nom;
   return IconeCLUBXI;
@@ -231,3 +234,6 @@ export const AjouterClub = facon(PlusCircleIcon, "AjouterClub");
 export const Compte = facon(UserCircleIcon, "Compte");
 export const Deconnexion = facon(SignOutIcon, "Deconnexion");
 export const Ballon = facon(SoccerBallIcon, "Ballon");
+
+// --- La bulle ⓘ des indicateurs (D106) : un « i » dans un cercle. ---
+export const InfoIcon = facon(InfoPhosphor, "InfoIcon");

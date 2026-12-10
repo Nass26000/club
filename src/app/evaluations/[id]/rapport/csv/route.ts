@@ -10,10 +10,10 @@
  */
 
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule, lireAcces } from "@/lib/modules/acces";
 import { lireJournee } from "@/lib/evaluation/depot";
 import { rapportsDeLaJournee } from "@/lib/evaluation/fiche";
 import { formaterNombre } from "@/lib/metier";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 export const dynamic = "force-dynamic";
@@ -27,8 +27,9 @@ export async function GET(
   _requete: Request,
   { params }: { params: Promise<{ id: string }> }
 ): Promise<Response> {
-  const personne = await personneConnectee();
-  if (personne === null) return new Response(null, { status: 401 });
+  if ((await lireAcces()) === null) return new Response(null, { status: 401 });
+  // Module Évaluations hors de son espace ou fermé : 404 (D104).
+  await exigerModule("evaluations");
 
   const { id } = await params;
   const { clubId } = await lireClubActif();

@@ -13,6 +13,7 @@ import {
 import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 
+import { KpiInfo } from "../KpiInfo";
 import { Portrait } from "../PortraitJoueur";
 
 import { TerrainTactique } from "./TerrainTactique";
@@ -140,6 +141,7 @@ export function PanneauRole({
             <span className={`font-titre text-xl font-black italic ${note === null ? "text-secondaire" : "text-cyan"}`} aria-label={textes.tactique.noteGenerale}>
               {note === null ? textes.module.noteNonEvaluee : formaterNombre(note)}
             </span>
+            <KpiInfo id="effectif.noteGenerale" className="-ml-1.5 self-center" />
             <span className="text-secondaire">{poste}</span>
           </p>
           <p className="truncate font-bold uppercase text-texte" data-test="joueur-role">

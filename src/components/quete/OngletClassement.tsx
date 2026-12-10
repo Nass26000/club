@@ -1,6 +1,7 @@
 import { UserRound } from "@/components/Pictos";
 import Link from "next/link";
 
+import { KpiInfo } from "@/components/KpiInfo";
 import { initiales } from "@/lib/joueurs/composition";
 import { formaterNombre } from "@/lib/metier";
 import { classer, type LigneClassee } from "@/lib/quete/classement";
@@ -44,14 +45,16 @@ export function OngletClassement({
         </p>
       ) : (
         <>
-          <p
-            className="grid grid-cols-[2rem_1fr_2.5rem_4.5rem] items-center gap-2 px-2 pb-2 text-[0.65rem] font-bold tracking-wide text-texte/60 uppercase"
-            aria-hidden="true"
-          >
-            <span className="text-center">{T.colonnes.place}</span>
-            <span className="pl-12">{T.colonnes.joueur}</span>
-            <span className="text-center">{T.colonnes.rang}</span>
-            <span className="text-right">{T.colonnes.points}</span>
+          {/* Les intitulés sont cachés aux lecteurs d'écran (chaque ligne se
+              lit seule) ; le ⓘ du classement (D106), lui, reste atteignable. */}
+          <p className="grid grid-cols-[2rem_1fr_2.5rem_4.5rem] items-center gap-2 px-2 pb-2 text-[0.65rem] font-bold tracking-wide text-texte/60 uppercase">
+            <span className="text-center" aria-hidden="true">{T.colonnes.place}</span>
+            <span className="pl-12" aria-hidden="true">{T.colonnes.joueur}</span>
+            <span className="text-center" aria-hidden="true">{T.colonnes.rang}</span>
+            <span className="text-right">
+              <span aria-hidden="true">{T.colonnes.points}</span>
+              <KpiInfo id="quete.classement" />
+            </span>
           </p>
           <ol className="space-y-1.5">
             {lignes.map((ligne, index) => (

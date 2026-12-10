@@ -1,6 +1,7 @@
 import { ChartLine, History, Medal, Target, ThumbsUp } from "@/components/Pictos";
 import Link from "next/link";
 
+import { KpiInfo } from "@/components/KpiInfo";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import {
   bilanDesTests,
@@ -11,6 +12,7 @@ import {
   type Repere,
 } from "@/lib/evolution/calculs";
 import type { EspaceJoueur } from "@/lib/evolution/types";
+import type { IdIndicateur } from "@/textes/indicateurs";
 import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 
@@ -45,15 +47,31 @@ export function OngletProgression({
   const classes = espace.tests.filter((test) => test.rang !== null);
   const lignes = historique(espace.tests);
 
-  const tuiles = [
-    { libelle: textes.evolution.tuileTests, valeur: bilan.mesures, test: "tuile-tests" },
-    { libelle: textes.evolution.tuileProgres, valeur: bilan.progres, test: "tuile-progres" },
+  const tuiles: { libelle: string; valeur: number; test: string; info: IdIndicateur }[] = [
+    {
+      libelle: textes.evolution.tuileTests,
+      valeur: bilan.mesures,
+      test: "tuile-tests",
+      info: "evolution.testsPasses",
+    },
+    {
+      libelle: textes.evolution.tuileProgres,
+      valeur: bilan.progres,
+      test: "tuile-progres",
+      info: "evolution.progres",
+    },
     {
       libelle: textes.evolution.tuileIncertains,
       valeur: bilan.incertains,
       test: "tuile-incertains",
+      info: "evolution.incertains",
     },
-    { libelle: textes.evolution.tuileJournees, valeur: bilan.journees, test: "tuile-journees" },
+    {
+      libelle: textes.evolution.tuileJournees,
+      valeur: bilan.journees,
+      test: "tuile-journees",
+      info: "evolution.journees",
+    },
   ];
 
   return (
@@ -61,7 +79,10 @@ export function OngletProgression({
       <ul className="grid grid-cols-2 gap-3">
         {tuiles.map((tuile) => (
           <li key={tuile.test} className="panneau p-3" data-test={tuile.test}>
-            <p className="text-xs text-texte/80">{tuile.libelle}</p>
+            <p className="text-xs text-texte/80">
+              {tuile.libelle}
+              <KpiInfo id={tuile.info} />
+            </p>
             <p className="font-titre text-3xl font-black italic text-accent">
               {formaterNombre(tuile.valeur)}
             </p>
@@ -70,7 +91,10 @@ export function OngletProgression({
       </ul>
 
       <section className="panneau" data-test="classement-equipe">
-        <TitrePanneau icone={Medal}>{textes.evolution.classementTitre}</TitrePanneau>
+        <TitrePanneau icone={Medal}>
+          {textes.evolution.classementTitre}
+          <KpiInfo id="evolution.rangEquipe" />
+        </TitrePanneau>
         <p className="mt-1 text-xs text-secondaire">{textes.evolution.classementAide}</p>
         {meilleur === null || meilleur.rang === null ? (
           <p className="mt-3 text-sm text-secondaire" data-test="aucun-rang">
@@ -109,6 +133,7 @@ export function OngletProgression({
         <section className="panneau" data-test="courbe-progression">
           <TitrePanneau icone={ChartLine}>
             {textes.evolution.courbeTitre} · {choisi.nom}
+            <KpiInfo id="evolution.courbe" />
           </TitrePanneau>
           <nav
             className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1"
@@ -165,7 +190,7 @@ export function OngletProgression({
       {espace.tests.length === 0 ? null : (
         <section className="panneau" data-test="historique-progression">
           <TitrePanneau icone={History}>{textes.evolution.historiqueProgressionTitre}</TitrePanneau>
-          <TableHistorique lignes={lignes.slice(0, LIGNES_VISIBLES)} />
+          <TableHistorique lignes={lignes.slice(0, LIGNES_VISIBLES)} info />
           {lignes.length <= LIGNES_VISIBLES ? null : (
             <details className="mt-2" data-test="historique-complet">
               <summary className="cursor-pointer text-sm font-semibold text-accent">

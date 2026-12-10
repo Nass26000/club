@@ -27,6 +27,7 @@ import {
   type Attribut,
 } from "@/lib/effectif/types";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
+import { empilerEchap } from "@/lib/interface/echap";
 import { lireApercuJoueur } from "@/lib/joueurs/apercu";
 import { paysParNom } from "@/lib/joueurs/pays";
 import { PIEDS, POSTES } from "@/lib/joueurs/types";
@@ -35,6 +36,7 @@ import { messageErreurBase } from "@/lib/messages";
 import { textes } from "@/textes/fr";
 
 import { reduire } from "../ChoixPhoto";
+import { KpiInfo } from "../KpiInfo";
 import { Portrait } from "../PortraitJoueur";
 
 import { ListeMesures, Options, PictoStyle } from "./Indicateurs";
@@ -176,6 +178,11 @@ export function FenetreFiche({
     if (modifiee && !lectureSeule && !window.confirm(textes.module.quitterSansEnregistrer)) return;
     onFermer();
   }, [modifiee, lectureSeule, onFermer]);
+
+  // Échap par la pile des fenêtres : une bulle ⓘ ouverte dans la fiche se
+  // referme seule, la fiche ensuite (`onCancel` reste pour les autres
+  // demandes de fermeture, comme le geste retour).
+  useEffect(() => empilerEchap(fermer), [fermer]);
 
   function changer(champ: string, valeur: unknown) {
     setSaisie((avant) => ({ ...avant, [champ]: valeur }));
@@ -721,7 +728,10 @@ function Evaluations({
 
   return (
     <section data-test="evaluations-fiche">
-      <p className="mb-3 text-xs text-secondaire">{textes.module.evaluationsAide}</p>
+      <p className="mb-3 text-xs text-secondaire">
+        {textes.module.evaluationsAide}
+        <KpiInfo id="effectif.noteQualite" />
+      </p>
       <div className="mb-3 max-w-xs">
         <label className="etiquette" htmlFor="dateNotes">{textes.module.dateEvaluation}</label>
         <input id="dateNotes" type="date" className="champ" max={aujourdhui} value={dateNotes} onChange={(e) => setDateNotes(e.target.value)} />
@@ -792,7 +802,10 @@ function Progression({ joueur }: { joueur: JoueurEffectif | null }) {
   return (
     <section data-test="progression-fiche">
       <p className="mb-3 text-xs text-secondaire">{textes.module.progressionAide}</p>
-      <h3 className="text-sm text-texte">{textes.module.mesuresCentre}</h3>
+      <h3 className="text-sm text-texte">
+        {textes.module.mesuresCentre}
+        <KpiInfo id="evaluation.mesure" />
+      </h3>
       {apercu.profil.length === 0 ? (
         <p className="mt-1 text-sm text-secondaire">{textes.module.nonEvalue}</p>
       ) : (

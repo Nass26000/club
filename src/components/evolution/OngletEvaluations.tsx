@@ -1,6 +1,7 @@
 import { ArrowUpRight, ChartColumn } from "@/components/Pictos";
 import Link from "next/link";
 
+import { KpiInfo } from "@/components/KpiInfo";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterDate, libelleVersion } from "@/lib/affichage";
 import type { EspaceJoueur } from "@/lib/evolution/types";
@@ -15,9 +16,15 @@ import { derniereMesure, Lecture, libelleRang } from "./Reperes";
  * son rang, sa lecture de progression et toutes ses mesures datées.
  */
 export function OngletEvaluations({ espace }: { espace: EspaceJoueur }) {
+  // Un ⓘ par notion sur l'écran (D106) : sur le premier test qui la montre.
+  const premierRang = espace.tests.findIndex((test) => test.rang !== null);
+  const premiereLecture = espace.tests.findIndex((test) => test.progression !== null);
   return (
     <section className="panneau" data-test="evaluations-joueur">
-      <TitrePanneau icone={ChartColumn}>{textes.evolution.onglets.evaluations}</TitrePanneau>
+      <TitrePanneau icone={ChartColumn}>
+        {textes.evolution.onglets.evaluations}
+        <KpiInfo id="evaluation.mesure" />
+      </TitrePanneau>
       <p className="mt-1 text-xs text-secondaire">{textes.evolution.evaluationsAide}</p>
 
       {espace.tests.length === 0 ? (
@@ -29,7 +36,7 @@ export function OngletEvaluations({ espace }: { espace: EspaceJoueur }) {
         </>
       ) : (
         <ul className="mt-3 space-y-3">
-          {espace.tests.map((test) => (
+          {espace.tests.map((test, index) => (
             <li key={test.cle} className="verre p-3" data-test="evaluation-test">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -39,20 +46,26 @@ export function OngletEvaluations({ espace }: { espace: EspaceJoueur }) {
                   </p>
                 </div>
                 {test.rang === null ? null : (
-                  <span className="pastille shrink-0" data-test="rang">
-                    {libelleRang(test.rang)}
+                  <span className="flex shrink-0 items-center">
+                    <span className="pastille" data-test="rang">
+                      {libelleRang(test.rang)}
+                    </span>
+                    {index === premierRang ? <KpiInfo id="evaluation.rang" /> : null}
                   </span>
                 )}
               </div>
 
               <p className="mesure mt-2 text-2xl">{derniereMesure(test)}</p>
               <div className="mt-1 flex items-center justify-between gap-3">
-                <Lecture
-                  lecture={test.progression}
-                  ecart={test.ecart}
-                  test={test}
-                  premiere={test.mesures.length < 2}
-                />
+                <span>
+                  <Lecture
+                    lecture={test.progression}
+                    ecart={test.ecart}
+                    test={test}
+                    premiere={test.mesures.length < 2}
+                  />
+                  {index === premiereLecture ? <KpiInfo id="evaluation.lecture" /> : null}
+                </span>
                 <span className="w-24">
                   <MiniCourbe test={test} />
                 </span>

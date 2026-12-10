@@ -3,6 +3,7 @@ import Link from "next/link";
 import { randomUUID } from "node:crypto";
 
 import { BoutonEnvoi } from "@/components/entrainement/BoutonEnvoi";
+import { KpiInfo } from "@/components/KpiInfo";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterDate } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
@@ -244,7 +245,10 @@ function Nutrition({
       <TitrePanneau icone={Utensils}>{N.titre}</TitrePanneau>
 
       <div className="verre mt-3 flex items-baseline justify-between gap-3 p-3" data-test="total-du-jour">
-        <span className="text-sm text-texte/85">{N.aujourdhui}</span>
+        <span className="text-sm text-texte/85">
+          {N.aujourdhui}
+          <KpiInfo id="sante.kcalJour" />
+        </span>
         <span className="text-right">
           <span className="font-titre text-3xl font-black text-accent italic tabular-nums" data-test="kcal-du-jour">
             {formaterNombre(total)}
@@ -423,7 +427,10 @@ function Poids({
             className="champ"
             data-test="pas-saisis"
           />
-          <p className="text-[0.7rem] text-secondaire">{T.pas.aide}</p>
+          <p className="text-[0.7rem] text-secondaire">
+            {T.pas.aide}
+            <KpiInfo id="sante.pas" />
+          </p>
           <BoutonEnvoi libelle={T.pas.enregistrer} libelleEnCours={T.enCours} dataTest="enregistrer-pas" />
           <Link href={lienSante} scroll={false} className="block text-center text-xs text-texte/70 underline underline-offset-4">
             {T.pas.fermer}
@@ -439,13 +446,19 @@ function Poids({
         <>
           <dl className="mt-4 grid grid-cols-2 gap-3" data-test="dernier-poids">
             <div className="verre p-3">
-              <dt className="text-[0.7rem] text-secondaire">{P.dernier}</dt>
+              <dt className="text-[0.7rem] text-secondaire">
+                {P.dernier}
+                <KpiInfo id="sante.poids" />
+              </dt>
               <dd className="mt-1 text-lg font-bold text-texte tabular-nums">
                 {formaterNombre(dernier.poidsKg, 1)} {P.kg}
               </dd>
             </div>
             <div className="verre p-3">
-              <dt className="text-[0.7rem] text-secondaire">{P.imc}</dt>
+              <dt className="text-[0.7rem] text-secondaire">
+                {P.imc}
+                <KpiInfo id="sante.imc" />
+              </dt>
               <dd className="mt-1 text-lg font-bold text-accent tabular-nums" data-test="imc-actuel">
                 {imcActuel === null ? T.pas.nonSaisi : `${formaterNombre(imcActuel, 1)} ${P.uniteImc}`}
               </dd>

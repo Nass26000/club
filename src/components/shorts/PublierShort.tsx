@@ -8,6 +8,7 @@ import { EnvoiShort } from "@/components/shorts/EnvoiShort";
 import type { OngletShorts } from "@/lib/shorts/regles";
 import type { DestinationShort } from "@/lib/shorts/types";
 import { textes } from "@/textes/fr";
+import { empilerEchap } from "@/lib/interface/echap";
 
 const P = textes.pageShorts;
 
@@ -36,12 +37,12 @@ export function PublierShort({ fil }: { fil: OngletShorts }) {
   useEffect(() => {
     if (!ouvert) return;
     panneau.current?.focus();
+    // Échap par la pile des fenêtres (`empilerEchap`) : une couche à la fois.
+    const retirerEchap = empilerEchap(() => {
+      setOuvert(false);
+      bouton.current?.focus();
+    });
     function echap(evenement: KeyboardEvent) {
-      if (evenement.key === "Escape") {
-        setOuvert(false);
-        bouton.current?.focus();
-        return;
-      }
       // Fenêtre modale : Tab tourne dans le panneau, sans en sortir.
       const cadre = panneau.current;
       if (evenement.key !== "Tab" || cadre === null) return;
@@ -63,7 +64,10 @@ export function PublierShort({ fil }: { fil: OngletShorts }) {
       }
     }
     window.addEventListener("keydown", echap);
-    return () => window.removeEventListener("keydown", echap);
+    return () => {
+      retirerEchap();
+      window.removeEventListener("keydown", echap);
+    };
   }, [ouvert]);
 
   // Publié : le panneau se ferme, et l'on va à l'onglet choisi (D99), où la

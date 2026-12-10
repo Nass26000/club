@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { KpiInfo } from "@/components/KpiInfo";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { BoutonEnvoi } from "@/components/entrainement/BoutonEnvoi";
 import { CadreEvaluations } from "@/components/OngletsEvaluations";
+import { estStaff } from "@/lib/club/roles";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import { formaterNombre } from "@/lib/metier";
 import { formaterDate, libelleMethode, libelleSens, libelleVersion } from "@/lib/affichage";
 import {
@@ -17,7 +20,6 @@ import {
   retirerProtocole,
 } from "@/lib/evaluation/actions";
 import {
-  estStaffDuClub,
   listerEntraineurs,
   listerMesuresEnCours,
   listerProtocoles,
@@ -25,7 +27,6 @@ import {
 } from "@/lib/evaluation/depot";
 import { entraineursPourMesurer, type MesureEnCours } from "@/lib/evaluation/mesurer";
 import type { Protocole } from "@/lib/evaluation/types";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreProtocoles };
@@ -39,8 +40,8 @@ export default async function PageProtocoles({
 }: {
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  const { personne } = await exigerModule("evaluations", { suite: "/evaluations/tests" });
 
   const parametres = await searchParams;
   const { clubId, contexte, estResponsable } = await lireClubActif();
@@ -50,7 +51,7 @@ export default async function PageProtocoles({
 
   // Écran d'organisation : la base refuserait de toute façon, mais un joueur
   // n'a rien à faire devant un formulaire qui finira par un refus.
-  if (!(await estStaffDuClub(clubId))) redirect("/accueil");
+  if (!estStaff(contexte.active?.role)) redirect("/accueil");
 
   let protocoles: Protocole[] = [];
   let utilises = new Set<string>();
@@ -101,7 +102,7 @@ export default async function PageProtocoles({
         </p>
       ) : (
         <ul className="mt-4 space-y-4">
-          {protocoles.map((protocole) => {
+          {protocoles.map((protocole, index) => {
             /*
              * Ce qui décide, c'est « ce test a-t-il SERVI », pas le drapeau
              * `verrouille` — c'est ce que regarde la base. L'écran branché sur
@@ -127,6 +128,8 @@ export default async function PageProtocoles({
                 {protocole.erreurTypeMesuree
                   ? textes.protocoles.erreurTypeMesuree
                   : textes.protocoles.erreurTypeEstimee}
+                {/* Un ⓘ par écran (D106) : sur le premier test de la liste. */}
+                {index === 0 ? <KpiInfo id="evaluation.erreurType" /> : null}
                 {" : ± "}
                 {formaterNombre(protocole.erreurType, protocole.decimales)} {protocole.unite}
               </p>

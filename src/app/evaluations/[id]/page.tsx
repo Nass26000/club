@@ -7,6 +7,7 @@ import { Champ } from "@/components/Champ";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { CadreEvaluations } from "@/components/OngletsEvaluations";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import {
   formaterDate,
   formaterHorodatage,
@@ -39,7 +40,6 @@ import {
   type Protocole,
 } from "@/lib/evaluation/types";
 import { formaterNombre } from "@/lib/metier";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 import { ChampsJournee } from "../ChampsJournee";
@@ -58,8 +58,8 @@ export default async function PageJournee({
   params: Promise<{ id: string }>;
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("evaluations");
 
   const { id } = await params;
   const parametres = await searchParams;

@@ -6,10 +6,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { FormulaireJoueur } from "@/components/FormulaireJoueur";
+import { KpiInfo } from "@/components/KpiInfo";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { listerEquipes, listerMembres } from "@/lib/club/depot";
 import { estErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule, lireAcces } from "@/lib/modules/acces";
 import {
   consentirAuPartage,
   detacher,
@@ -42,9 +44,9 @@ import {
   libellePostes,
 } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { lireAccordDuJoueur } from "@/lib/supporter/depot";
 import { textes } from "@/textes/fr";
+import type { IdIndicateur } from "@/textes/indicateurs";
 
 import { ResultatsEvaluation } from "./resultats";
 import { TitrePanneau } from "@/components/TitrePanneau";
@@ -68,8 +70,11 @@ export default async function PageFicheJoueur({
   params: Promise<{ id: string }>;
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // La fiche appartient à l'Effectif pour le staff, à l'Évolution pour le
+  // joueur (sa propre fiche, « Mes résultats ») : le garde suit l'espace (D104).
+  const qui = await lireAcces();
+  const espaceJoueur = qui?.espace === "joueur";
+  const { personne } = await exigerModule(espaceJoueur ? "evolution" : "effectif");
 
   const { id } = await params;
   const parametres = await searchParams;
@@ -77,7 +82,7 @@ export default async function PageFicheJoueur({
 
   if (contexte.basePasAJour) {
     return (
-      <Cadre>
+      <Cadre espaceJoueur={espaceJoueur}>
         <BasePasAJour />
       </Cadre>
     );
@@ -91,12 +96,12 @@ export default async function PageFicheJoueur({
     // « La base n'est pas à jour » n'est pas une erreur de la personne : elle
     // s'affiche en orange, comme sur les autres écrans du palier.
     const pasAJour = estErreurBase(souci) && souci.code === "BASE_PAS_A_JOUR";
-    return <Cadre>{pasAJour ? <BasePasAJour /> : <MessageErreur souci={souci} />}</Cadre>;
+    return <Cadre espaceJoueur={espaceJoueur}>{pasAJour ? <BasePasAJour /> : <MessageErreur souci={souci} />}</Cadre>;
   }
 
   if (fiche === null) {
     return (
-      <Cadre>
+      <Cadre espaceJoueur={espaceJoueur}>
         <p className="panneau text-secondaire" data-test="fiche-introuvable">
           {textes.fiche.introuvable}
         </p>
@@ -143,6 +148,7 @@ export default async function PageFicheJoueur({
 
   return (
     <Cadre
+      espaceJoueur={espaceJoueur}
       titre={`${joueur.prenom} ${joueur.nom}`}
       sousTitre={[
         joueur.numero === null ? null : `${textes.fiche.numero} ${formaterNombre(joueur.numero)}`,
@@ -360,20 +366,20 @@ export default async function PageFicheJoueur({
           </p>
         ) : (
           <dl className="mt-3 grid grid-cols-2 gap-4 text-sm">
-            <Info libelle={textes.feuille.minutesJouees} chiffres test="minutes-jouees">
+            <Info libelle={textes.feuille.minutesJouees} info="joueur.minutes" chiffres test="minutes-jouees">
               {formaterNombre(tempsDeJeu.minutes)}
             </Info>
-            <Info libelle={textes.feuille.matchsJoues} chiffres>
+            <Info libelle={textes.feuille.matchsJoues} info="joueur.matchs" chiffres>
               {formaterNombre(tempsDeJeu.matchsJoues)} ·{" "}
               {formaterNombre(tempsDeJeu.matchsTitulaire)} {textes.feuille.commeTitulaire}
             </Info>
-            <Info libelle={textes.feuille.buts} chiffres>
+            <Info libelle={textes.feuille.buts} info="joueur.buts" chiffres>
               {formaterNombre(tempsDeJeu.buts)}
             </Info>
-            <Info libelle={textes.feuille.passesD} chiffres>
+            <Info libelle={textes.feuille.passesD} info="joueur.passes" chiffres>
               {formaterNombre(tempsDeJeu.passesD)}
             </Info>
-            <Info libelle={textes.fiche.cartons} chiffres>
+            <Info libelle={textes.fiche.cartons} info="joueur.cartons" chiffres>
               {accorder(tempsDeJeu.cartonsJaunes, textes.fiche.jaune, textes.fiche.jaunes)}{" "}
               · {accorder(tempsDeJeu.cartonsRouges, textes.fiche.rouge, textes.fiche.rouges)}
             </Info>
@@ -528,18 +534,24 @@ export default async function PageFicheJoueur({
 /** Une information de la fiche : son intitulé, puis sa valeur (`chiffres` : alignés). */
 function Info({
   libelle,
+  info,
   chiffres = false,
   test,
   children,
 }: {
   libelle: string;
+  /** Le ⓘ de l'indicateur (D106), juste après l'intitulé. */
+  info?: IdIndicateur;
   chiffres?: boolean;
   test?: string;
   children: React.ReactNode;
 }) {
   return (
     <div>
-      <dt className="text-xs text-secondaire">{libelle}</dt>
+      <dt className="text-xs text-secondaire">
+        {libelle}
+        {info === undefined ? null : <KpiInfo id={info} />}
+      </dt>
       <dd className={chiffres ? "tabular-nums" : undefined} data-test={test}>
         {children}
       </dd>
@@ -564,16 +576,23 @@ function Cadre({
   children,
   titre,
   sousTitre,
+  espaceJoueur,
 }: {
   children: React.ReactNode;
   titre?: string;
   sousTitre?: string | null;
+  /** Le joueur sur sa fiche : le retour mène à son Évolution (l'Effectif lui est fermé). */
+  espaceJoueur: boolean;
 }) {
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
       <header className="mb-6">
-        <Link href="/effectif" className="text-sm text-secondaire underline">
-          {textes.fiche.retourEffectif}
+        <Link
+          href={espaceJoueur ? "/evolution" : "/effectif"}
+          className="text-sm text-secondaire underline"
+          data-test="retour-fiche"
+        >
+          {espaceJoueur ? textes.menu.evolution : textes.fiche.retourEffectif}
         </Link>
         <h1 className="titre-ecran mt-2 text-accent" data-test="nom-joueur">
           {titre ?? textes.effectif.titre}

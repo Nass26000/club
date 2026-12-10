@@ -3,6 +3,7 @@
 import { Camera, RefreshCw, Sparkles, X } from "@/components/Pictos";
 import { useEffect, useRef, useState } from "react";
 
+import { KpiInfo } from "@/components/KpiInfo";
 import { formaterNombre } from "@/lib/metier";
 import { fourchetteKcal } from "@/lib/sante/calculs";
 import type { ResultatEstimation } from "@/lib/sante/operations";
@@ -151,7 +152,10 @@ export function PhotoRepas({
             </div>
           </div>
         )}
-        <p className="mt-2 text-[0.7rem] text-secondaire">{avecEstimation ? T.photoAideIa : T.photoAide}</p>
+        <p className="mt-2 text-[0.7rem] text-secondaire">
+          {avecEstimation ? T.photoAideIa : T.photoAide}
+          {avecEstimation ? <KpiInfo id="sante.estimation" /> : null}
+        </p>
       </div>
 
       {mode === "non-branchee" ? (
@@ -161,6 +165,7 @@ export function PhotoRepas({
       ) : mode === "sans-accord" ? (
         <p className="text-xs text-secondaire" data-test="estimation-sans-accord">
           {T.estimationSansAccord}
+          <KpiInfo id="sante.estimation" />
         </p>
       ) : null}
 

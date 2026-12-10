@@ -1563,3 +1563,231 @@ details[open] > .menu-deroulant::after {
   @apply text-accent;
   background: color-mix(in srgb, theme("colors.accent") 16%, transparent);
 }
+
+/*
+ * La bulle ⓘ (D106, `BulleInfo`, `KpiInfo`). Le bouton est minuscule et ne
+ * pousse rien autour de lui ; sa zone tactile (24 px) déborde par un
+ * pseudo-élément. La bulle est en verre sombre au bord vert, comme les
+ * panneaux, posée en `absolute` dans l'enveloppe (jamais `fixed` : `.appareil`
+ * porte un `transform`). Couleurs de la charte seulement.
+ */
+.kpi-info {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.kpi-info-bouton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Annule les 44 px des boutons (couche base) : la ligne ne grandit pas. */
+  min-height: 0;
+  width: 1.1em;
+  height: 1.1em;
+  margin: 0 0.1em;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: theme("colors.secondaire");
+  font-size: inherit;
+  transition: color 150ms ease;
+}
+
+/* La zone tactile : 24 px au moins, centrée sur l'icône, invisible. */
+.kpi-info-bouton::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(24px, 100%);
+  height: max(24px, 100%);
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+}
+
+.kpi-info-bouton:hover,
+.kpi-info-bouton[aria-expanded="true"] {
+  color: theme("colors.accent");
+}
+
+.kpi-info-bouton:focus-visible {
+  color: theme("colors.accent");
+  outline: 2px solid theme("colors.accent");
+  outline-offset: 2px;
+}
+
+.kpi-info-icone {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.kpi-info-bulle {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 18;
+  display: block;
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 1rem));
+  overflow-y: auto;
+  padding: 0.7rem 0.8rem 0.75rem;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, theme("colors.accent") 30%, transparent);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, theme("colors.accent") 8%, theme("colors.carte")),
+    color-mix(in srgb, theme("colors.carte") 96%, transparent) 60%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, theme("colors.accent") 20%, transparent),
+    0 0 18px -8px color-mix(in srgb, theme("colors.accent") 50%, transparent),
+    0 14px 30px -12px theme("colors.fond");
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  /* Le texte de la bulle ne prend rien de ce qui l'entoure (titre, en-tête de
+     tableau en majuscules, chiffres en gras…). */
+  color: theme("colors.texte");
+  font-family: var(--police-native, var(--police-texte)), sans-serif;
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  outline: none;
+  animation: kpi-info-entree 160ms ease-out;
+}
+
+.kpi-info-bulle[data-cote="haut"] {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+/* Pas encore placée : mesurée, mais invisible (un seul rendu). */
+.kpi-info-bulle:not([data-pret]) {
+  visibility: hidden;
+  animation: none;
+}
+
+.kpi-info-bulle:focus-visible {
+  border-color: theme("colors.accent");
+}
+
+.kpi-info-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.kpi-info-titre {
+  display: block;
+  font-weight: 600;
+  color: theme("colors.accent");
+}
+
+.kpi-info-texte {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.kpi-info-fermer {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.25rem -0.35rem 0 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: theme("colors.secondaire");
+}
+
+.kpi-info-fermer:hover,
+.kpi-info-fermer:focus-visible {
+  color: theme("colors.texte");
+}
+
+@keyframes kpi-info-entree {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+.kpi-info-bulle[data-cote="haut"] {
+  animation-name: kpi-info-entree-haut;
+}
+
+@keyframes kpi-info-entree-haut {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-info-bulle,
+  .kpi-info-bulle[data-cote="haut"] {
+    animation: none;
+  }
+  .kpi-info-bouton {
+    transition: none;
+  }
+}
+
+/* « Réduire la transparence » : verre plein. */
+@media (prefers-reduced-transparency: reduce) {
+  .kpi-info-bulle {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: theme("colors.carte");
+  }
+}
+
+/*
+ * La grille Autorisations (D103, D104) : une case à cocher par module et par
+ * espace, dans une zone de 44 px qui ne fait pas grandir la ligne au-delà.
+ */
+.case-autorisation-zone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  border-radius: 12px;
+}
+
+.case-autorisation-zone:has(:focus-visible) {
+  outline: 2px solid theme("colors.accent");
+  outline-offset: -2px;
+}
+
+.case-autorisation {
+  /* Annule les 44 px des champs (couche base) : c'est la zone qui les porte. */
+  min-height: 0;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0;
+  accent-color: theme("colors.accent");
+  cursor: pointer;
+}
+
+.case-autorisation:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.case-autorisation-zone:has(:disabled) {
+  cursor: not-allowed;
+}

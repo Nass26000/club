@@ -41,6 +41,7 @@ const EXIGES: readonly IdIndicateur[] = [
   "joueur.buts",
   "joueur.passes",
   "joueur.cartons",
+  "joueur.titularisations",
   "evolution.testsPasses",
   "evolution.progres",
   "evolution.incertains",

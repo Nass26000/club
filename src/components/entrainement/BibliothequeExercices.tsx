@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 
 import { VignetteExercice } from "@/components/Icones";
+import { KpiInfo } from "@/components/KpiInfo";
 
 import {
   abonnerMemoire,
@@ -183,9 +184,11 @@ export function BibliothequeExercices({
         </div>
 
         <div className="verre mt-3 p-3">
-          <p className="flex items-center gap-2 text-sm font-semibold" id="libelle-intensite">
+          <p className="flex items-center gap-2 text-sm font-semibold">
             <ChartNoAxesColumn className="size-5" aria-hidden="true" />
-            {T.intensite}
+            <span id="libelle-intensite">{T.intensite}</span>
+            {/* Hors de l'étiquette du groupe : son nom reste « Intensité ». */}
+            <KpiInfo id="entrainement.intensite" className="-ml-1.5" />
           </p>
           <div
             className="segments mt-2 grid grid-cols-3 gap-1 rounded-xl border border-texte/20 p-1"
@@ -222,7 +225,10 @@ export function BibliothequeExercices({
             </h2>
           </div>
           <p className="flex shrink-0 flex-col items-end gap-1 text-xs">
-            <span className="text-texte/80">{T.dureeTotale}</span>
+            <span className="text-texte/80">
+              {T.dureeTotale}
+              <KpiInfo id="entrainement.dureeTotale" />
+            </span>
             <span className="pastille-verte text-sm" data-test="duree-totale">
               {total} {T.minutes}
             </span>

@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition, type FormEvent } from "react";
 
 import { useRouter } from "next/navigation";
 
+import { KpiInfo } from "@/components/KpiInfo";
 import { formaterDate } from "@/lib/affichage";
 import { ajouterEvenementAction, effacerEvenementAction } from "@/lib/comportement/actions";
 import { debutDeLaPeriode, scoreComportemental } from "@/lib/comportement/score";
@@ -181,7 +182,10 @@ export function OngletEvenements({
       </form>
 
       <section className="panneau" data-test="liste-evenements">
-        <h2 className="text-base font-semibold text-texte">{T.listeTitre}</h2>
+        <h2 className="text-base font-semibold text-texte">
+          {T.listeTitre}
+          <KpiInfo id="effectif.scoreComportement" />
+        </h2>
         {parJoueur.length === 0 ? (
           <p className="mt-2 text-sm text-secondaire" data-test="aucun-evenement">
             {T.aucun}

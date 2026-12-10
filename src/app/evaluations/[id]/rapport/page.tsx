@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { KpiInfo } from "@/components/KpiInfo";
 import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { CadreEvaluations } from "@/components/OngletsEvaluations";
+import { estStaff } from "@/lib/club/roles";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import {
   formaterDate,
   libelleGroupe,
@@ -12,12 +15,11 @@ import {
   libelleTypeJournee,
   libelleVersion,
 } from "@/lib/affichage";
-import { estStaffDuClub, lireJournee } from "@/lib/evaluation/depot";
+import { lireJournee } from "@/lib/evaluation/depot";
 import { rapportsDeLaJournee, type BlocRapport } from "@/lib/evaluation/fiche";
 import { mesureDeLAtelier, resultatCollectif } from "@/lib/evaluation/rapport";
 import type { Journee } from "@/lib/evaluation/types";
 import { formaterNombre, type LectureProgression } from "@/lib/metier";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreRapport };
@@ -37,23 +39,22 @@ const COULEUR_PROGRESSION: Record<LectureProgression, string> = {
  * journée publiée. L'écran ne filtre rien — il met en forme ce qui lui arrive.
  */
 export default async function PageRapport({ params }: { params: Promise<{ id: string }> }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("evaluations");
 
   const { id } = await params;
   const { clubId, contexte } = await lireClubActif();
 
   if (contexte.basePasAJour) return <Cadre><BasePasAJour /></Cadre>;
   if (clubId === null) redirect("/accueil");
+  const staff = estStaff(contexte.active?.role);
 
   let journee: Journee | null = null;
   let blocs: BlocRapport[] = [];
-  let estStaff = false;
   let souci: unknown = null;
 
   try {
     journee = await lireJournee(id, clubId);
-    estStaff = await estStaffDuClub(clubId);
     if (journee !== null) blocs = await rapportsDeLaJournee(clubId, journee);
   } catch (probleme) {
     souci = probleme;
@@ -70,6 +71,19 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
     );
   }
 
+  // Un ⓘ par notion sur l'écran (D106) : sur le premier atelier, la première
+  // ligne qui la montre, pas répété sur chaque joueur.
+  const blocMediane = blocs.findIndex((bloc) => resultatCollectif(bloc.lignes).mediane !== null);
+  const premiereMesure = premiereLigne(blocs, (ligne) => ligne.valeur !== null);
+  const premierRang = premiereLigne(
+    blocs,
+    (ligne) => ligne.valeur !== null && ligne.rang !== null
+  );
+  const premiereLecture = premiereLigne(
+    blocs,
+    (ligne) => ligne.valeur !== null && ligne.progression !== null
+  );
+
   return (
     <Cadre
       sousTitre={`${journee.libelle} · ${formaterDate(journee.date)} · ${libelleTypeJournee(
@@ -80,7 +94,7 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
         <p className="message-attention mb-4" data-test="pas-encore-publie">
           {/* Deux lecteurs, deux phrases : « les joueurs ne voient rien » est
               écrite pour un éducateur, et n'a aucun sens pour un joueur. */}
-          {estStaff
+          {staff
             ? `${textes.journees.brouillonAide} ${libelleStatutJournee(journee.statut)}`
             : textes.rapport.pasEncorePublie}
         </p>
@@ -100,7 +114,7 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
           {textes.rapport.aucuneMesure}
         </p>
       ) : (
-        blocs.map((bloc) => (
+        blocs.map((bloc, indexBloc) => (
           <section key={bloc.atelier.id} className="mt-6" data-test="bloc-rapport">
             <h2 className="text-base" data-test="nom-atelier">
               {bloc.atelier.protocoleNom}
@@ -126,7 +140,10 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
                   <p className="mesure mt-2 text-2xl" data-test="mediane">
                     {mesureDeLAtelier(ensemble.mediane, bloc.atelier)}
                   </p>
-                  <p className="mt-1 text-xs text-secondaire">{textes.rapport.mediane}</p>
+                  <p className="mt-1 text-xs text-secondaire">
+                    {textes.rapport.mediane}
+                    {indexBloc === blocMediane ? <KpiInfo id="evaluation.mediane" /> : null}
+                  </p>
 
                   {ensemble.medianeAvant === null ? null : (
                     <p className="mt-2 text-sm text-secondaire" data-test="mediane-avant">
@@ -145,7 +162,7 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
             })()}
 
             <ul className="mt-3 space-y-3">
-              {bloc.lignes.map((ligne) => (
+              {bloc.lignes.map((ligne, indexLigne) => (
                 <li key={ligne.joueurId} className="panneau" data-test="ligne-rapport">
                   <p className="font-semibold text-texte" data-test="nom-joueur">
                     {ligne.numero === null ? "" : `${formaterNombre(ligne.numero)} · `}
@@ -160,6 +177,9 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
                     <>
                       <p className="mesure mt-2" data-test="valeur-mesure">
                         {mesureDeLAtelier(ligne.valeur, bloc.atelier)}
+                        {estIci(premiereMesure, indexBloc, indexLigne) ? (
+                          <KpiInfo id="evaluation.erreurType" />
+                        ) : null}
                       </p>
 
                       {ligne.rang === null ? (
@@ -168,7 +188,11 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
                         </p>
                       ) : (
                         <p className="mt-2 text-sm text-secondaire" data-test="rang">
-                          {textes.rapport.rang} {formaterNombre(ligne.rang)}{" "}
+                          {textes.rapport.rang}
+                          {estIci(premierRang, indexBloc, indexLigne) ? (
+                            <KpiInfo id="evaluation.rang" />
+                          ) : null}{" "}
+                          {formaterNombre(ligne.rang)}{" "}
                           {textes.rapport.sur} {formaterNombre(ligne.effectif)}
                           {ligne.exAequo ? ` · ${textes.rapport.exAequo}` : ""}
                         </p>
@@ -191,6 +215,9 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
                           data-test="progression"
                         >
                           {textes.rapport[ligne.progression]}
+                          {estIci(premiereLecture, indexBloc, indexLigne) ? (
+                            <KpiInfo id="evaluation.lecture" />
+                          ) : null}
                           {ligne.ecart === null
                             ? ""
                             : ` · ${formaterNombre(ligne.ecart, bloc.atelier.decimales)} ${
@@ -221,6 +248,24 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
       )}
     </Cadre>
   );
+}
+
+type Place = { bloc: number; ligne: number } | null;
+
+/** La première ligne du rapport (atelier, joueur) qui remplit `test`. */
+function premiereLigne(
+  blocs: readonly BlocRapport[],
+  test: (ligne: BlocRapport["lignes"][number]) => boolean
+): Place {
+  for (const [bloc, { lignes }] of blocs.entries()) {
+    const ligne = lignes.findIndex(test);
+    if (ligne !== -1) return { bloc, ligne };
+  }
+  return null;
+}
+
+function estIci(place: Place, bloc: number, ligne: number): boolean {
+  return place !== null && place.bloc === bloc && place.ligne === ligne;
 }
 
 function Cadre({ children, sousTitre }: { children: React.ReactNode; sousTitre?: string }) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { KpiInfo } from "@/components/KpiInfo";
 import { formaterDate } from "@/lib/affichage";
 import { BAREME, scoreComportemental } from "@/lib/comportement/score";
 import { TYPES_EVENEMENT, type EvenementComportement } from "@/lib/comportement/types";
@@ -51,7 +52,10 @@ export function PanneauEvenements({
       </div>
       <div className="flex-1 overflow-y-auto px-4 py-3">
         <section className="rounded-2xl border border-accent/40 p-3" data-test="score-comportemental">
-          <h4 className="text-sm text-secondaire">{T.scoreTitre}</h4>
+          <h4 className="text-sm text-secondaire">
+            {T.scoreTitre}
+            <KpiInfo id="effectif.scoreComportement" />
+          </h4>
           <p className="mt-1 text-2xl font-semibold text-texte" data-test="score-points">
             {T.scorePoints(score.points)}
           </p>

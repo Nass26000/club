@@ -20,12 +20,14 @@ import {
   type StyleJeu,
 } from "@/lib/effectif/types";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
+import { empilerEchap } from "@/lib/interface/echap";
 import { noterOuverture, type ApercuJoueur } from "@/lib/joueurs/apercu";
 import { drapeau, nomDuPays } from "@/lib/joueurs/pays";
 import { formaterNombre } from "@/lib/metier";
 import { messageErreurBase } from "@/lib/messages";
 import { textes } from "@/textes/fr";
 
+import { KpiInfo } from "../KpiInfo";
 import { Portrait } from "../PortraitJoueur";
 import { ChevronRight } from "@/components/Pictos";
 
@@ -106,20 +108,19 @@ export function FenetreSportive({
     const avant = { page: document.body.style.overflow, ecran: ecran?.style.overflow ?? "" };
     document.body.style.overflow = "hidden";
     if (ecran !== null) ecran.style.overflow = "hidden";
-    const surTouche = (evenement: KeyboardEvent) => {
-      if (evenement.key !== "Escape") return;
-      // Échap referme d'abord le panneau « Événements », puis la carte.
+    // Échap referme d'abord une bulle ⓘ ouverte (couche du dessus, `empilerEchap`),
+    // puis le panneau « Événements », puis la carte.
+    const retirerEchap = empilerEchap(() => {
       if (evenementsOuverts.current) {
         setVoirEvenements(false);
         boutonEvenements.current?.focus({ preventScroll: true });
         return;
       }
       refermer();
-    };
-    document.addEventListener("keydown", surTouche);
+    });
     return () => {
       cancelAnimationFrame(image);
-      document.removeEventListener("keydown", surTouche);
+      retirerEchap();
       document.body.style.overflow = avant.page;
       if (ecran !== null) ecran.style.overflow = avant.ecran;
       precedent?.focus({ preventScroll: true });
@@ -149,6 +150,7 @@ export function FenetreSportive({
             <div className="min-w-0 flex-1 pb-1">
               <p className="flex items-baseline gap-2">
                 <NoteGenerale joueur={joueur} grande />
+                <KpiInfo id="effectif.noteGenerale" className="self-center" />
                 <span className="truncate text-sm text-secondaire">
                   {[posteAffiche, ...joueur.postes.map((poste) => textes.postesCourts[poste])]
                     .filter((poste, index, liste): poste is string => poste !== null && liste.indexOf(poste) === index)
@@ -202,7 +204,10 @@ export function FenetreSportive({
             {/* Disponibilité, toujours en tête : c'est la première question du staff. */}
             <p className="mb-3 flex items-center gap-2 rounded-xl border border-secondaire/20 bg-fond px-3 py-2 text-sm" data-test="disponibilite-fenetre">
               <IconeDisponibilite disponibilite={joueur.disponibilite} />
-              <span className="text-secondaire">{textes.module.disponibilite}</span>
+              <span className="text-secondaire">
+                {textes.module.disponibilite}
+                <KpiInfo id="effectif.disponibilite" />
+              </span>
               <span className="ml-auto font-semibold text-texte">
                 {joueur.disponibilite === null ? textes.module.nonRenseigne : textes.disponibilites[joueur.disponibilite]}
                 {joueur.reprisePrevue === null ? "" : ` · ${textes.module.reprisePrevue} ${formaterDate(joueur.reprisePrevue)}`}
@@ -219,11 +224,13 @@ export function FenetreSportive({
                     libelle={textes.module.forme}
                     valeur={joueur.forme === null ? null : textes.niveaux[joueur.forme as 1 | 2 | 3 | 4 | 5]}
                     icone={<IconeForme niveau={joueur.forme} />}
+                    info={<KpiInfo id="effectif.forme" />}
                   />
                   <Ligne
                     libelle={textes.module.moral}
                     valeur={joueur.moral === null ? null : textes.niveaux[joueur.moral as 1 | 2 | 3 | 4 | 5]}
                     icone={<IconeMoral niveau={joueur.moral} />}
+                    info={<KpiInfo id="effectif.moral" />}
                   />
                   <Ligne libelle={textes.module.pied} valeur={textes.pieds[joueur.piedFort]} />
                   <Ligne
@@ -251,7 +258,10 @@ export function FenetreSportive({
                   {textes.module.observeLe} {formaterDate(joueur.etatMajLe.slice(0, 10))}
                 </p>
               )}
-              <p className="mt-1 text-[11px] text-secondaire">{textes.module.notesAide}</p>
+              <p className="mt-1 text-[11px] text-secondaire">
+                {textes.module.notesAide}
+                <KpiInfo id="effectif.noteQualite" />
+              </p>
             </section>
 
             <StylesDeJeu styles={joueur.stylesJeu} />
@@ -316,16 +326,22 @@ function Ligne({
   libelle,
   valeur,
   icone,
+  info,
   test,
 }: {
   libelle: string;
   valeur: string | null;
   icone?: React.ReactNode;
+  /** Le ⓘ de l'indicateur (D106), juste après le libellé. */
+  info?: React.ReactNode;
   test?: string;
 }) {
   return (
     <div className="flex items-center justify-between gap-2 py-1.5 text-sm">
-      <dt className="text-secondaire">{libelle}</dt>
+      <dt className="text-secondaire">
+        {libelle}
+        {info}
+      </dt>
       <dd className={`flex items-center gap-1 text-right font-semibold ${valeur === null ? "text-secondaire/70" : "text-texte"}`} data-test={test}>
         {icone}
         {valeur ?? textes.module.nonRenseigne}
@@ -416,7 +432,10 @@ function Mesures({ apercu }: { apercu: Promise<ApercuJoueur | null> }) {
   if (donnees.profil.length === 0) return null;
   return (
     <section className="fenetre-joueur-apparition mt-4" data-test="mesures-fenetre">
-      <h3 className="text-sm text-texte">{textes.module.mesuresCentre}</h3>
+      <h3 className="text-sm text-texte">
+        {textes.module.mesuresCentre}
+        <KpiInfo id="evaluation.mesure" />
+      </h3>
       <p className="mt-0.5 text-[11px] text-secondaire">{textes.module.mesuresAide}</p>
       <ListeMesures profil={donnees.profil} />
     </section>

@@ -3,9 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { Champ } from "@/components/Champ";
+import { KpiInfo } from "@/components/KpiInfo";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { CadreEvaluations } from "@/components/OngletsEvaluations";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import {
   formaterHorodatage,
   libelleGroupe,
@@ -32,7 +34,7 @@ import {
   type VideoMesure,
 } from "@/lib/evaluation/types";
 import { formaterNombre } from "@/lib/metier";
-import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
+import { clientServeur } from "@/lib/supabase/serveur";
 import { MarquageVideo } from "@/components/MarquageVideo";
 import { textes } from "@/textes/fr";
 
@@ -54,8 +56,8 @@ export default async function PageSaisie({
   params: Promise<{ id: string }>;
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("evaluations");
 
   const { id } = await params;
   const parametres = await searchParams;
@@ -140,6 +142,7 @@ export default async function PageSaisie({
           {atelier.erreurTypeMesuree
             ? textes.protocoles.erreurTypeMesuree
             : textes.protocoles.erreurTypeEstimee}
+          <KpiInfo id="evaluation.erreurType" />
           {" : ± "}
           {formaterNombre(atelier.erreurType, atelier.decimales)} {atelier.unite}
         </p>

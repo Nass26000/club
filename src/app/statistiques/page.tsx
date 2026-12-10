@@ -5,8 +5,10 @@ import Link from "next/link";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { SectionsStatistiques, avecSectionsStatistiques } from "@/components/SectionsStatistiques";
+import { KpiInfo } from "@/components/KpiInfo";
 import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import {
   CLASSEMENTS,
   classer,
@@ -18,8 +20,8 @@ import {
 import { lireBilanClub, listerStatistiques, type LigneStat } from "@/lib/statistiques/depot";
 import { accorder } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
+import type { IdIndicateur } from "@/textes/indicateurs";
 import { TitrePanneau } from "@/components/TitrePanneau";
 
 export const metadata: Metadata = { title: textes.meta.titreStatistiques };
@@ -30,13 +32,25 @@ type Parametres = { classement?: string };
 const S = textes.statistiques;
 const CARTONS = S.ongletCartons.toLowerCase();
 
-/** Par classement : son onglet, son message à vide, son unité (`un` but, `des` buts). */
-type Affichage = { onglet: string; vide: string; un: string; des: string };
+/**
+ * Par classement : son onglet, son message à vide, son unité (`un` but, `des`
+ * buts) et le ⓘ qui l'explique (D106).
+ */
+type Affichage = { onglet: string; vide: string; un: string; des: string; info: IdIndicateur };
 const AFFICHAGE: Record<Classement, Affichage> = {
-  buteurs: { onglet: S.ongletButeurs, vide: S.aucunButeur, un: S.but, des: S.buts },
-  passes: { onglet: S.ongletPasses, vide: S.aucunPasseur, un: S.passe, des: S.passes },
-  minutes: { onglet: S.ongletMinutes, vide: S.aucuneMinute, un: S.minute, des: S.minutes },
-  cartons: { onglet: S.ongletCartons, vide: S.aucunCarton, un: CARTONS, des: CARTONS },
+  buteurs: {
+    onglet: S.ongletButeurs, vide: S.aucunButeur, un: S.but, des: S.buts, info: "stats.buteurs",
+  },
+  passes: {
+    onglet: S.ongletPasses, vide: S.aucunPasseur, un: S.passe, des: S.passes, info: "stats.passeurs",
+  },
+  minutes: {
+    onglet: S.ongletMinutes, vide: S.aucuneMinute, un: S.minute, des: S.minutes,
+    info: "stats.tempsDeJeu",
+  },
+  cartons: {
+    onglet: S.ongletCartons, vide: S.aucunCarton, un: CARTONS, des: CARTONS, info: "stats.cartons",
+  },
 };
 
 /**
@@ -51,8 +65,8 @@ export default async function PageStatistiques({
 }: {
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("statistiques", { suite: "/statistiques" });
 
   const parametres = await searchParams;
   const classement: Classement = estClassement(parametres.classement)
@@ -119,14 +133,14 @@ export default async function PageStatistiques({
           <TitrePanneau icone={Trophy}>{textes.statistiques.titreBilan}</TitrePanneau>
 
           <dl className="mt-3 grid grid-cols-4 gap-y-3 text-center">
-            <Chiffre libelle={textes.statistiques.joues} valeur={bilan.joues} />
-            <Chiffre libelle={textes.statistiques.gagnes} valeur={bilan.gagnes} accent />
-            <Chiffre libelle={textes.statistiques.nuls} valeur={bilan.nuls} />
-            <Chiffre libelle={textes.statistiques.perdus} valeur={bilan.perdus} />
-            <Chiffre libelle={textes.statistiques.butsPour} valeur={bilan.butsPour} />
-            <Chiffre libelle={textes.statistiques.butsContre} valeur={bilan.butsContre} />
-            <Chiffre libelle={textes.statistiques.difference} valeur={bilan.difference} />
-            <Chiffre libelle={textes.statistiques.points} valeur={bilan.points} accent />
+            <Chiffre libelle={textes.statistiques.joues} info="stats.joues" valeur={bilan.joues} />
+            <Chiffre libelle={textes.statistiques.gagnes} info="stats.gagnes" valeur={bilan.gagnes} accent />
+            <Chiffre libelle={textes.statistiques.nuls} info="stats.nuls" valeur={bilan.nuls} />
+            <Chiffre libelle={textes.statistiques.perdus} info="stats.perdus" valeur={bilan.perdus} />
+            <Chiffre libelle={textes.statistiques.butsPour} info="stats.butsPour" valeur={bilan.butsPour} />
+            <Chiffre libelle={textes.statistiques.butsContre} info="stats.butsContre" valeur={bilan.butsContre} />
+            <Chiffre libelle={textes.statistiques.difference} info="stats.difference" valeur={bilan.difference} />
+            <Chiffre libelle={textes.statistiques.points} info="stats.points" valeur={bilan.points} accent />
           </dl>
 
           <p className="mt-4 text-sm text-secondaire" data-test="clean-sheets">
@@ -141,6 +155,7 @@ export default async function PageStatistiques({
               textes.statistiques.sansMarquerUn,
               textes.statistiques.sansMarquer
             )}
+            <KpiInfo id="stats.seriesSans" />
           </p>
           <p className="mt-2 text-xs text-secondaire">{textes.statistiques.bilanAide}</p>
         </section>
@@ -181,6 +196,10 @@ export default async function PageStatistiques({
                   <span className="mesure shrink-0 text-2xl" data-test="valeur">
                     {formaterNombre(valeurClassee(ligne, classement))}
                   </span>
+                  {/* Un ⓘ par écran (D106) : sur la première ligne, hors du lien. */}
+                  {rang === 0 ? (
+                    <KpiInfo id={AFFICHAGE[classement].info} className="-ml-2" />
+                  ) : null}
                 </div>
 
                 {classement === "cartons" ? (
@@ -195,7 +214,8 @@ export default async function PageStatistiques({
 
           <section className="panneau mt-4" data-test="total-vu">
             <p className="text-sm text-secondaire">
-              {textes.statistiques.totalVu} :{" "}
+              {textes.statistiques.totalVu}
+              <KpiInfo id="stats.totalVu" /> :{" "}
               {accorder(total, AFFICHAGE[classement].un, AFFICHAGE[classement].des)}
             </p>
             <p className="mt-1 text-xs text-secondaire">{textes.statistiques.totalVuAide}</p>
@@ -213,10 +233,13 @@ export default async function PageStatistiques({
 
 function Chiffre({
   libelle,
+  info,
   valeur,
   accent = false,
 }: {
   libelle: string;
+  /** Le ⓘ de l'indicateur (D106), juste après son nom. */
+  info: IdIndicateur;
   valeur: number;
   accent?: boolean;
 }) {
@@ -228,7 +251,10 @@ function Chiffre({
       >
         {formaterNombre(valeur)}
       </dd>
-      <dt className="mt-1 text-xs text-secondaire">{libelle}</dt>
+      <dt className="mt-1 text-xs text-secondaire">
+        {libelle}
+        <KpiInfo id={info} />
+      </dt>
     </div>
   );
 }

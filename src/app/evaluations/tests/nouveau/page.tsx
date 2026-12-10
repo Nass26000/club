@@ -4,13 +4,14 @@ import { redirect } from "next/navigation";
 import { Champ } from "@/components/Champ";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { CadreEvaluations } from "@/components/OngletsEvaluations";
+import { estStaff } from "@/lib/club/roles";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import { libelleMethode, libelleSens } from "@/lib/affichage";
 import { enregistrerProtocole } from "@/lib/evaluation/actions";
-import { estStaffDuClub, lireProtocole } from "@/lib/evaluation/depot";
+import { lireProtocole } from "@/lib/evaluation/depot";
 import { METHODES, SENS, type Protocole } from "@/lib/evaluation/types";
 import { formaterNombre } from "@/lib/metier";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreNouveauProtocole };
@@ -24,8 +25,8 @@ export default async function PageNouveauProtocole({
 }: {
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("evaluations", { suite: "/evaluations/tests/nouveau" });
 
   const parametres = await searchParams;
   const { clubId, contexte } = await lireClubActif();
@@ -35,7 +36,7 @@ export default async function PageNouveauProtocole({
 
   // Écran d'organisation : la base refuserait de toute façon, mais un joueur
   // n'a rien à faire devant un formulaire qui finira par un refus.
-  if (!(await estStaffDuClub(clubId))) redirect("/accueil");
+  if (!estStaff(contexte.active?.role)) redirect("/accueil");
 
   let existant: Protocole | null = null;
   let souci: unknown = null;
