@@ -2071,3 +2071,11 @@ l'application sans cadre. **Ce que ça coûte** : les mises en page « ordinateu
 latérale, Tactique en deux colonnes) ne sont plus jamais visibles, et un entraîneur sur
 ordinateur travaille dans un écran de téléphone ; la mise en ligne reste soumise à l'accord
 de Nassim. On développe et on vérifie désormais à 393 × 852 seulement.
+
+**D107 (plein écran) · 10 déc. 2026 · L'application sur tout l'écran de l'iPhone.** Demandé
+par Nassim. Les barres de Safari sont retirées : l'application occupe les 393 × 852 points,
+comme une app installée sur l'écran d'accueil, avec l'heure et la barre d'accueil par-dessus.
+Elle se range dans les zones libres de l'iPhone 15 Pro (59 points en haut, 34 en bas) par
+`--zone-haut` et `--zone-bas` (`globals.css`), qui valent celles du téléphone sur un vrai
+iPhone et que l'écran dessiné pose lui-même. Plus de boutons précédent, suivant, recharger :
+on navigue par le menu de l'application, comme sur le téléphone.

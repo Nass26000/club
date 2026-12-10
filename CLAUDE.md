@@ -112,8 +112,9 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   `src/textes/indicateurs.ts`.
 - **Un seul affichage : l'écran d'un iPhone (D107), décidé par Nassim.** Sur un vrai
   téléphone, l'application telle quelle ; partout ailleurs (ordinateur, tablette, en ligne
-  comme en développement), dans l'écran d'un iPhone 15 Pro (`/apercu-iphone`, renvoi par
-  `src/proxy.ts`), sans moyen d'en sortir. On conçoit et on vérifie à 393 × 852 seulement.
+  comme en développement), sur tout l'écran d'un iPhone 15 Pro (`/apercu-iphone`, renvoi par
+  `src/proxy.ts`), sans moyen d'en sortir. Zones libres : `var(--zone-haut)` et
+  `var(--zone-bas)`, jamais `env(safe-area-inset-*)` en direct. On conçoit et on vérifie à 393 × 852 seulement.
 - Accès aux fiches, aux vidéos et modifications sensibles : journalisés (table `audit_log`).
   **Exception décidée par Nassim (D89, question 28, élargie par D92)** : le visionnage
   d'un Short n'est pas journalisé, quel que soit le compte ; l'envoi, la mise en ligne et

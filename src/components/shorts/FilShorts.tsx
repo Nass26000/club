@@ -99,7 +99,7 @@ export function FilShorts({
     <div className="fixed inset-0 z-40 bg-fond" data-test="plein-ecran-shorts">
       <div
         className="absolute inset-x-0 top-0 z-10 grid grid-cols-[2.75rem_1fr_2.75rem] items-center gap-2 bg-gradient-to-b from-fond/70 to-transparent px-3 pb-6 text-texte"
-        style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+        style={{ paddingTop: "max(0.75rem, var(--zone-haut))" }}
       >
         <button
           type="button"
@@ -162,7 +162,7 @@ export function FilShorts({
         // Pas de `translate` ici : il enfermerait le panneau `fixed` du « + ».
         <div
           className="pointer-events-none absolute inset-x-0 z-10 flex justify-center [&>*]:pointer-events-auto"
-          style={{ bottom: "max(1.25rem, calc(env(safe-area-inset-bottom) + 0.5rem))" }}
+          style={{ bottom: "max(1.25rem, calc(var(--zone-bas) + 0.5rem))" }}
         >
           <PublierShort fil={fil} />
         </div>
@@ -339,14 +339,14 @@ function UnShort({
       ) : null}
       <p
         className={`pointer-events-none absolute left-3 max-w-[60%] truncate text-sm font-semibold text-texte ${OMBRE}`}
-        style={{ bottom: "max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem))" }}
+        style={{ bottom: "max(5.5rem, calc(var(--zone-bas) + 4.5rem))" }}
         data-test="club-du-short"
       >
         {short.clubNom}
       </p>
       <div
         className="absolute right-3 flex flex-col items-center gap-5"
-        style={{ bottom: "max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem))" }}
+        style={{ bottom: "max(5.5rem, calc(var(--zone-bas) + 4.5rem))" }}
       >
         <button
           type="button"

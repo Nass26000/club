@@ -2,8 +2,7 @@ import { textes } from "@/textes/fr";
 
 /**
  * Aperçu iPhone 15 Pro : la face avant d'un iPhone 15 Pro (titane blanc), avec
- * CLUB XI dans son écran, tel que Safari l'affiche (barre d'état en haut,
- * barre d'adresse et barre d'outils en bas).
+ * CLUB XI sur tout son écran.
  *
  * D107 : le seul affichage de CLUB XI hors d'un vrai téléphone (ordinateur,
  * tablette, en développement comme en ligne). Aucune donnée ici ;
@@ -11,8 +10,9 @@ import { textes } from "@/textes/fr";
  * la même session, et garde toutes ses règles (RLS, gardes des modules).
  *
  * Mesures réelles d'un iPhone 15 Pro : écran 393 × 852 points, coins de
- * 55 points, Dynamic Island 126 × 37. Partie visible de la page dans Safari :
- * 393 × 662 (barre d'état 54, barres de Safari 136).
+ * 55 points, Dynamic Island 126 × 37. L'application occupe tout l'écran,
+ * comme une app installée : l'heure et la barre d'accueil par-dessus, et
+ * l'application qui se range dans les zones libres (59 en haut, 34 en bas).
  *
  * `?page=/effectif` ouvre une autre page de l'application dans l'écran.
  */
@@ -20,6 +20,10 @@ import { textes } from "@/textes/fr";
 export const dynamic = "force-dynamic";
 
 const PAGE_PAR_DEFAUT = "/connexion";
+
+/** Zones libres d'un iPhone 15 Pro tenu droit, en points (heure et Dynamic Island ; barre d'accueil). */
+const ZONE_HAUT = 59;
+const ZONE_BAS = 34;
 
 /** Une page de cette application seulement : jamais un autre site, jamais l'aperçu lui-même. */
 function pageDemandee(brut: string | null): string {
@@ -127,50 +131,25 @@ export function GET(requete: Request): Response {
     background: radial-gradient(circle at 35% 35%, #26324a 0%, #0b0f18 55%, #000 100%);
   }
 
-  /* Barre d'état. */
+  /* Barre d'état, par-dessus l'application (comme une app installée). */
   .etat {
     position: absolute; top: 0; left: 0; right: 0; height: 54px; z-index: 4;
     display: flex; align-items: center; justify-content: space-between;
-    padding: 6px 30px 0 52px; color: #fff; background: #050a09;
+    padding: 6px 30px 0 52px; color: #fff; pointer-events: none;
   }
   .heure { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
   .icones-etat { display: flex; align-items: center; gap: 6px; }
 
-  /* La page : ce que Safari montre de l'application. */
+  /* L'application, sur tout l'écran : 393 × 852. */
   .page {
-    position: absolute; top: 54px; left: 0; width: 393px; height: 662px;
+    position: absolute; inset: 0; width: 393px; height: 852px;
     border: 0; display: block; background: #050a09; z-index: 1;
   }
 
-  /* Les barres de Safari, en bas (mode sombre). */
-  .safari {
-    position: absolute; left: 0; right: 0; bottom: 0; height: 136px; z-index: 4;
-    background: rgba(28,28,30,.94);
-    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
-    border-top: .5px solid rgba(255,255,255,.12);
-    padding: 8px 10px 0;
-  }
-  .adresse {
-    height: 44px; border-radius: 12px; background: rgba(118,118,128,.24);
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 0 12px; color: #fff;
-  }
-  .adresse .aa { font-size: 15px; font-weight: 600; letter-spacing: -.02em; width: 24px; }
-  .adresse .domaine { font-size: 17px; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .outils {
-    height: 44px; margin-top: 4px;
-    display: flex; align-items: center; justify-content: space-between; padding: 0 8px;
-  }
-  button.icone {
-    all: unset; cursor: pointer; width: 44px; height: 44px;
-    display: flex; align-items: center; justify-content: center; color: #0a84ff;
-    border-radius: 10px;
-  }
-  button.icone:disabled { color: rgba(235,235,245,.3); cursor: default; }
-  button.icone:focus-visible { outline: 2px solid #0a84ff; outline-offset: -2px; }
+  /* Barre d'accueil, par-dessus l'application. */
   .indicateur {
-    position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
-    width: 134px; height: 5px; border-radius: 3px; background: #fff;
+    position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 4;
+    width: 134px; height: 5px; border-radius: 3px; background: #fff; pointer-events: none;
   }
 </style>
 </head>
@@ -195,33 +174,7 @@ export function GET(requete: Request): Response {
               </span>
             </div>
             <iframe class="page" id="page" title="${echapper(t.cadre)}" src="${echapper(page)}"></iframe>
-            <div class="safari">
-              <div class="adresse">
-                <span class="aa" aria-hidden="true">ᴀA</span>
-                <span class="domaine" id="domaine">${echapper(adresse.host)}</span>
-                <button type="button" class="icone" id="recharger" aria-label="${echapper(t.recharger)}" style="width:28px;height:28px;color:#fff">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
-                </button>
-              </div>
-              <div class="outils">
-                <button type="button" class="icone" id="precedent" aria-label="${echapper(t.precedent)}">
-                  <svg width="13" height="22" viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 2 11l9 9"/></svg>
-                </button>
-                <button type="button" class="icone" id="suivant" aria-label="${echapper(t.suivant)}">
-                  <svg width="13" height="22" viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 9 9-9 9"/></svg>
-                </button>
-                <span class="icone" aria-hidden="true" style="display:flex;width:44px;justify-content:center;color:#0a84ff">
-                  <svg width="20" height="24" viewBox="0 0 20 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V2M5 7l5-5 5 5"/><path d="M6 11H3v13h14V11h-3"/></svg>
-                </span>
-                <span class="icone" aria-hidden="true" style="display:flex;width:44px;justify-content:center;color:#0a84ff">
-                  <svg width="24" height="20" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 4c-2.5-2-6.5-2.5-11-2v17c4.5-.5 8.5 0 11 2 2.5-2 6.5-2.5 11-2V2c-4.5-.5-8.5 0-11 2Z"/><path d="M13 4v17"/></svg>
-                </span>
-                <span class="icone" aria-hidden="true" style="display:flex;width:44px;justify-content:center;color:#0a84ff">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="7" y="3" width="14" height="14" rx="3"/><path d="M17 21H6a3 3 0 0 1-3-3V7"/></svg>
-                </span>
-              </div>
-              <span class="indicateur" aria-hidden="true"></span>
-            </div>
+            <span class="indicateur" aria-hidden="true"></span>
           </div>
         </div>
       </div>
@@ -243,15 +196,26 @@ export function GET(requete: Request): Response {
   window.addEventListener("resize", ajuster);
   ajuster();
 
+  // Les zones de l'iPhone 15 Pro (heure et Dynamic Island en haut, barre
+  // d'accueil en bas), posées dans l'application dès que sa page existe, pour
+  // qu'elle s'y range comme sur le vrai téléphone (--zone-haut, --zone-bas).
+  // Feuille « adoptée » : hors du HTML de la page, donc sans gêner React.
   const page = document.getElementById("page");
-  const domaine = document.getElementById("domaine");
-  const fenetre = () => page.contentWindow;
-  document.getElementById("precedent").addEventListener("click", () => fenetre().history.back());
-  document.getElementById("suivant").addEventListener("click", () => fenetre().history.forward());
-  document.getElementById("recharger").addEventListener("click", () => fenetre().location.reload());
-  page.addEventListener("load", () => {
-    try { domaine.textContent = fenetre().location.host; } catch (erreur) { /* autre origine : on garde l'adresse */ }
-  });
+  let dernier = null;
+  const poserZones = () => {
+    try {
+      const doc = page.contentDocument;
+      const fenetre = page.contentWindow;
+      if (doc && fenetre && doc !== dernier && doc.documentElement) {
+        const feuille = new fenetre.CSSStyleSheet();
+        feuille.replaceSync(":root { --zone-haut: ${ZONE_HAUT}px; --zone-bas: ${ZONE_BAS}px; }");
+        doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, feuille];
+        dernier = doc;
+      }
+    } catch (erreur) { /* autre origine : rien à poser */ }
+    requestAnimationFrame(poserZones);
+  };
+  poserZones();
 })();
 </script>
 </body>

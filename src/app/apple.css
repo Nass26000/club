@@ -194,7 +194,7 @@ body {
   max-width: 460px;
 }
 .appareil:has(.cercle-raccourcis) {
-  --hauteur-raccourcis: calc(6rem + env(safe-area-inset-bottom));
+  --hauteur-raccourcis: calc(6rem + var(--zone-bas));
 }
 .appareil:has(.cercle-raccourcis) .appareil-ecran {
   padding-bottom: var(--hauteur-raccourcis);
@@ -332,7 +332,7 @@ body {
   z-index: 25;
   left: 14px;
   right: 14px;
-  bottom: max(12px, env(safe-area-inset-bottom));
+  bottom: max(12px, var(--zone-bas));
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
@@ -366,7 +366,7 @@ body {
   height: 52px;
   left: auto;
   right: calc(14px + (100vw - 28px) / 8 - 26px);
-  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 9px);
+  bottom: calc(max(12px, var(--zone-bas)) + 9px);
   transform: none;
 }
 /*
@@ -377,7 +377,7 @@ body {
  * « Déconnexion », tombait sous lui et ne se touchait plus.
  */
 .menu-cercle {
-  --centre-xi: calc(max(12px, env(safe-area-inset-bottom)) + 92px);
+  --centre-xi: calc(max(12px, var(--zone-bas)) + 92px);
 }
 .bouton-xi,
 .cercle-raccourcis[data-ouvert="oui"] .bouton-xi {

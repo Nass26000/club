@@ -534,7 +534,7 @@ export function FenetreFiche({
           </div>
         </div>
 
-        <footer className="border-t border-secondaire/20 bg-carte px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <footer className="border-t border-secondaire/20 bg-carte px-4 pt-3 pb-[max(0.75rem,var(--zone-bas))]">
           {message === null ? null : (
             <p className="mb-2 text-sm text-erreur" role="alert" data-test="message-fiche">
               {message}

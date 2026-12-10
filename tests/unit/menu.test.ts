@@ -536,7 +536,7 @@ describe("l'arc du menu ne passe pas sous le XI rangé dans le dock (refonte du 
   const css = readFileSync(join(process.cwd(), "src", "app", "apple.css"), "utf8");
 
   it("le centre de l'arc monte au-dessus du dock (70 px de haut, à 12 px du bas)", () => {
-    const regle = /\.menu-cercle \{\s*--centre-xi: calc\(max\(12px, env\(safe-area-inset-bottom\)\) \+ (\d+)px\);/u.exec(css);
+    const regle = /\.menu-cercle \{\s*--centre-xi: calc\(max\(12px, var\(--zone-bas\)\) \+ (\d+)px\);/u.exec(css);
     expect(regle).not.toBeNull();
     const hauteurAuDessusDuBord = Number(regle?.[1]);
     // La tuile la plus basse de l'arc descend sous le centre de :
