@@ -185,7 +185,6 @@ export const textes = {
     titreSuivantes: "Ensuite",
     boutonDeconnexion: "Se déconnecter",
     sansNom: "Sans nom",
-    clubActif: "Club actif",
     sansClub: "Vous n'appartenez à aucun club.",
     sansClubAide: "Créez le vôtre ou ouvrez votre lien d'invitation.",
     lienCreerClub: "Créer un club",
@@ -1035,6 +1034,17 @@ export const textes = {
     sectionInvitations: "Invitations",
     sectionAudit: "Journal des modifications",
     sectionFiche: "Fiche du club",
+    /** Le logo du club (D110) : déposé par le responsable, vu des membres du club seulement. */
+    logoTitre: "Logo du club",
+    logoAide:
+      "Une image carrée, recadrée au centre et réduite à 512 px. Seuls les membres du club la voient.",
+    logoChoisir: "Choisir le logo",
+    logoChanger: "Changer le logo",
+    logoRetirer: "Retirer le logo",
+    logoEnvoi: "Envoi…",
+    logoIllisible: "Cette image ne s'ouvre pas. Essayez un fichier PNG ou JPEG.",
+    logoAlt: (club: string) => `Logo de ${club}`,
+    logoPasAJour: "Le logo arrive avec la prochaine mise à jour de la base.",
     sectionStades: "Stades",
     sectionBureau: "Bureau",
 

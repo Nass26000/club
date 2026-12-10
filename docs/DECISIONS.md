@@ -2109,3 +2109,20 @@ devient un bandeau en pilule de 38 px de haut, sur une seule ligne : ville, dess
 température du moment, puis Auj, Ven, Sam (dessin, maximale, minimale en gris), séparés par un
 fin trait. Il tient dans la largeur de l'iPhone (343 points) pour une ville comme Montélimar ;
 un nom plus long glisse d'un doigt, sans casser la page.
+
+**D110 · 10 déc. 2026 · Le logo du club : sous la météo de l'accueil et dans la fiche du club.**
+Demandé par Nassim : « enlève Club actif, mets FCM et Responsable en dessous de la météo ;
+intègre le logo du FCM, vectorise-le, mets-le là où tu écris FCM et dans la fiche du club comme
+si je l'avais moi-même mis ». L'accueil ne dit plus « Club actif » : sous la météo, le logo
+rond, le nom du club et le rôle ; dans le héros, le logo remplace le point vert devant le nom.
+Le responsable dépose le logo dans Réglages › Fiche du club, comme la photo d'un joueur
+(recadré en carré, réduit à 512 px dans le navigateur, WebP). Migration 0026 : compartiment
+privé `logos-clubs`, chemin imposé, lecture aux membres du club seuls, écriture au responsable
+seul, date du dépôt journalisée. Ce n'est pas un « logo de club tiers » : c'est le club de la
+personne connectée ; il n'est montré ni aux supporters ni aux autres clubs (ni dans les Shorts
+entre clubs). Le logo du FCM a été redessiné en vectoriel (lettres en tracés, 4 couleurs du
+logo d'origine) : `docs/club/logo-fcm.svg`, et l'image à déposer `docs/club/logo-fcm.png`.
+**Ce que ça coûte** : une fonction hors du PRD, un compartiment de stockage de plus ; les
+couleurs du logo (bleu, jaune) ne suivent pas la charte, et ne sont montrées que dans l'image.
+Le logo est déposé depuis le compte du responsable : l'application n'a pas de clé capable
+d'écrire à sa place (et n'en aura pas).

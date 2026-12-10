@@ -43,6 +43,7 @@ import {
   listerSaisons,
 } from "@/lib/club/depot";
 import { lirePublication } from "@/lib/supporter/depot";
+import { adresseLogoClub, logoDisponible } from "@/lib/club/logo";
 import { lireClubActif } from "@/lib/club/session";
 import { exigerModule } from "@/lib/modules/acces";
 import { CATEGORIES, ROLES, type Equipe, type Saison } from "@/lib/club/types";
@@ -269,6 +270,7 @@ export default async function PageParametres({
       club: await lireClub(clubId),
       fiche: await lireFicheClub(clubId),
       supporterPublieLe: await lirePublication(clubId),
+      logo: (await logoDisponible(clubId)) ? await adresseLogoClub(clubId) : ("pas-a-jour" as const),
       saisons: await listerSaisons(clubId),
       equipes: await listerEquipes(clubId),
       membres: await listerMembres(clubId),
@@ -284,7 +286,7 @@ export default async function PageParametres({
     );
   }
 
-  const { club, fiche, supporterPublieLe, saisons, equipes, membres, invitations, audit } = contenu;
+  const { club, fiche, logo, supporterPublieLe, saisons, equipes, membres, invitations, audit } = contenu;
   if (club === null || fiche === null) redirect("/accueil");
 
   const entetes = await headers();
@@ -357,7 +359,7 @@ export default async function PageParametres({
       </section>
 
       {/* ---------------- Fiche, stades et bureau (D85) ---------------- */}
-      <FicheClub clubId={club.id} fiche={fiche} />
+      <FicheClub clubId={club.id} clubNom={club.nom} fiche={fiche} logo={logo} />
 
       {/* ---------------- Espace supporter (D86) ---------------- */}
       <EspaceSupporterReglage

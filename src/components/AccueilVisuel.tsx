@@ -1,3 +1,4 @@
+import type React from "react";
 import { textes } from "@/textes/fr";
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/Pictos";
@@ -51,9 +52,12 @@ export function HeroClub({
   detail,
   href,
   action,
+  logo,
 }: {
   nom: string;
   detail: string;
+  /** Le logo du club (D110), à la place du point vert ; absent sans logo. */
+  logo?: React.ReactNode;
   /** Le bouton du héros ; absent si son module est fermé (D103). */
   href?: string | undefined;
   action?: string | undefined;
@@ -63,7 +67,7 @@ export function HeroClub({
       <TerrainDecoratif />
       <div className="hero-contenu">
         <div className="surtitre">
-          <span />
+          {logo ?? <span />}
           {nom}
         </div>
         <h2>

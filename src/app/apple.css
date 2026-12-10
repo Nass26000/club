@@ -903,3 +903,21 @@ body {
   color: #8a9a95;
   text-align: right;
 }
+
+/* Accueil : sous la météo, le logo du club, son nom et le rôle (D110). */
+.accueil-club {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 0 4px;
+}
+.accueil-club-nom {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f2f7f5;
+}
+.logo-club-fiche {
+  box-shadow: 0 0 0 1px var(--trait-discret);
+}

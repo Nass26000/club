@@ -1,6 +1,8 @@
 import { IdCard, MapPin, Trash2, Users } from "@/components/Pictos";
 
 import { Champ } from "@/components/Champ";
+import { ChoixLogo } from "@/components/club/ChoixLogo";
+import { LogoClub } from "@/components/club/LogoClub";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import {
   ajouterMembreBureau,
@@ -19,7 +21,18 @@ const T = textes.parametres;
  * officiel, puis les stades et le bureau. Réservée au responsable (l'écran
  * l'est ; la base refuse toute écriture d'un autre rôle).
  */
-export function FicheClub({ clubId, fiche }: { clubId: string; fiche: Fiche | "pas-a-jour" }) {
+export function FicheClub({
+  clubId,
+  clubNom,
+  fiche,
+  logo,
+}: {
+  clubId: string;
+  clubNom: string;
+  fiche: Fiche | "pas-a-jour";
+  /** Le logo (D110) : son adresse signée, ou « pas-a-jour » sans la migration 0026. */
+  logo: string | null | "pas-a-jour";
+}) {
   if (fiche === "pas-a-jour") {
     return (
       <section className="panneau mb-4" data-test="section-fiche-club">
@@ -36,6 +49,21 @@ export function FicheClub({ clubId, fiche }: { clubId: string; fiche: Fiche | "p
       <section className="panneau mb-4" data-test="section-fiche-club">
         <TitrePanneau icone={IdCard}>{T.sectionFiche}</TitrePanneau>
         <p className="mt-2 text-xs text-secondaire">{T.ficheAide}</p>
+        {/* Le logo du club (D110), comme une photo : déposé ici par le responsable. */}
+        <div className="mt-4" data-test="fiche-logo">
+          <p className="text-sm font-medium text-texte">{T.logoTitre}</p>
+          {logo === "pas-a-jour" ? (
+            <p className="mt-1 text-xs text-secondaire">{T.logoPasAJour}</p>
+          ) : (
+            <div className="mt-2 flex items-center gap-4">
+              <LogoClub adresse={logo} club={clubNom} taille={72} className="logo-club-fiche" />
+              <div className="min-w-0 flex-1">
+                <ChoixLogo clubId={clubId} aUnLogo={logo !== null} />
+                <p className="mt-2 text-xs text-secondaire">{T.logoAide}</p>
+              </div>
+            </div>
+          )}
+        </div>
         <form action={enregistrerFicheClub} className="mt-3 space-y-3">
           <input type="hidden" name="clubId" value={clubId} />
           <Champ id="fiche-affiliation" libelle={T.ficheAffiliation}>

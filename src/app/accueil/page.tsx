@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Shield } from "@/components/Pictos";
 import { HeroClub, RaccourcisAccueil } from "@/components/AccueilVisuel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -11,6 +10,8 @@ import { exigerConnexion, moduleOuvertPour } from "@/lib/modules/acces";
 import { moduleParId, type IdModule } from "@/lib/modules/registre";
 import { BasePasAJour } from "@/components/MessagesEtat";
 import { MeteoAccueil } from "@/components/MeteoAccueil";
+import { LogoClub } from "@/components/club/LogoClub";
+import { adresseLogoClub } from "@/lib/club/logo";
 import { meteoDeLaVille } from "@/lib/meteo/meteo";
 import { clientServeur } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
@@ -48,7 +49,10 @@ export default async function PageAccueil() {
     clubId === null
       ? { data: null }
       : await supabase.from("clubs").select("ville").eq("id", clubId).maybeSingle<{ ville: string }>();
-  const meteo = clubId === null ? null : await meteoDeLaVille(club?.ville);
+  const [meteo, logo] =
+    clubId === null
+      ? [null, null]
+      : await Promise.all([meteoDeLaVille(club?.ville), adresseLogoClub(clubId)]);
   const active = contexte.active;
   const estStaff = estStaffRole(active?.role);
   // Les modules fermés dans Autorisations (D103) : ni raccourci ni lien vers eux.
@@ -82,6 +86,21 @@ export default async function PageAccueil() {
           }).format(new Date())}
         </h1>
         {meteo === null ? null : <MeteoAccueil resultat={meteo} />}
+        {/* Sous la météo : le logo du club, son nom et le rôle (D110). */}
+        {active === null ? null : (
+          <div className="accueil-club" data-test="club-actif-entete">
+            <LogoClub adresse={logo} club={active.clubNom} taille={44} />
+            <div className="min-w-0">
+              <p className="accueil-club-nom" data-test="nom-club-actif">
+                {active.clubNom}
+              </p>
+              <p className="text-sm text-secondaire">
+                {libelleRole(active.role)}
+                {active.equipeNom === null ? "" : ` · ${active.equipeNom}`}
+              </p>
+            </div>
+          </div>
+        )}
       </header>
 
       {contexte.basePasAJour ? <BasePasAJour className="mb-4" /> : null}
@@ -101,20 +120,12 @@ export default async function PageAccueil() {
             detail={estStaff ? textes.interface.heroStaff : textes.interface.heroJoueur}
             href={avecHeros ? heros.href : undefined}
             action={avecHeros ? heros.action : undefined}
+            logo={
+              logo === null ? undefined : (
+                <LogoClub adresse={logo} club={active.clubNom} taille={18} />
+              )
+            }
           />
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1">
-            <p className="flex items-center gap-2 text-sm text-texte/80">
-              <Shield className="size-5 text-accent" aria-hidden="true" />
-              {textes.accueil.clubActif}
-            </p>
-            <p className="mt-1 text-lg font-semibold text-accent" data-test="nom-club-actif">
-              {active.clubNom}
-            </p>
-            <p className="mt-1 text-sm text-secondaire">
-              {libelleRole(active.role)}
-              {active.equipeNom === null ? "" : ` · ${active.equipeNom}`}
-            </p>
-          </div>
           <RaccourcisAccueil
             joueur={!estStaff}
             qui={acces.mode === "inconnu" ? null : acces.qui}
