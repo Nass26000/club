@@ -949,6 +949,28 @@ body {
   border-radius: 15px;
   background: color-mix(in srgb, #050a09 65%, transparent);
 }
+/* Téléphone (iPhone 15 Pro, 393 px) : les 5 onglets sur une seule ligne qui
+   défile au doigt, comme un contrôle segmenté d'iOS, au lieu de 3 lignes. */
+@media (max-width: 1023px) {
+  .effectif-onglets {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+  }
+  .effectif-onglets::-webkit-scrollbar {
+    display: none;
+  }
+  .effectif-onglets > button {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding-inline: 14px;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+}
 .terrain-formation {
   width: min(100%, 36rem);
 }

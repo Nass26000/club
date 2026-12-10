@@ -1609,6 +1609,15 @@ details[open] > .menu-deroulant::after {
   border-radius: 999px;
 }
 
+/* Au doigt (téléphone) : une zone de toucher de 40 px autour du petit ⓘ,
+   invisible, sans agrandir le dessin ni la ligne. */
+@media (pointer: coarse) {
+  .kpi-info-bouton::before {
+    width: max(40px, 100%);
+    height: max(40px, 100%);
+  }
+}
+
 .kpi-info-bouton:hover,
 .kpi-info-bouton[aria-expanded="true"] {
   color: theme("colors.accent");

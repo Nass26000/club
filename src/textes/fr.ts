@@ -607,7 +607,7 @@ export const textes = {
     changementsNonEnregistres: "Changements non enregistrés",
     enregistrer: "Enregistrer",
     enregistrement: "Enregistrement…",
-    annulerChangements: "Annuler les changements",
+    annulerChangements: "Annuler",
     proposer: "Proposer d'après les postes",
     enregistree: "Composition enregistrée.",
     aideSelection: "Touchez un joueur pour voir sa carte. Pour échanger deux joueurs, touchez « Remplacer » puis l'autre joueur.",

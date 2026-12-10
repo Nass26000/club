@@ -41,7 +41,7 @@ export function EnTeteModule({
       <p className="flex min-w-0 items-center gap-1.5 text-sm">
         <Link
           href={retour?.href ?? "/accueil"}
-          className="shrink-0 text-texte/75 underline-offset-4 hover:underline"
+          className="lien-fil -my-2.5 inline-block shrink-0 py-2.5 text-texte/75 underline-offset-4 hover:underline"
           data-test="retour"
         >
           {retour?.libelle ?? textes.accueil.titre}
