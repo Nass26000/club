@@ -1,12 +1,14 @@
-import { ArrowUpRight, Megaphone, ShieldCheck } from "@/components/Pictos";
+import { ArrowUpRight, ShieldCheck } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LogoClubXI } from "@/components/Icones";
 import { redirect } from "next/navigation";
 
+import { AccesRapideDemo } from "@/components/AccesRapideDemo";
 import { AideIphone } from "@/components/AideIphone";
 import { FormulaireAuthentification } from "@/components/FormulaireAuthentification";
-import { destinationSure } from "@/lib/club/destination";
+import { destinationSure, estDestinationSupporter } from "@/lib/club/destination";
+import { accesRapideActif, motDePasseDemoPresent } from "@/lib/comptes/demo";
 import { supabaseConfigure } from "@/lib/supabase/config";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
@@ -16,19 +18,40 @@ export const metadata: Metadata = { title: textes.meta.titreConnexion };
 // Ces écrans dépendent de la session : jamais de version mise en cache.
 export const dynamic = "force-dynamic";
 
-type Parametres = { suite?: string };
+type Parametres = {
+  suite?: string | string[];
+  espace?: string | string[];
+  supprime?: string | string[];
+  demo?: string | string[];
+};
 
-/** E01 — connexion et inscription. */
+function premier(valeur: string | string[] | undefined): string | undefined {
+  return Array.isArray(valeur) ? valeur[0] : valeur;
+}
+
+/**
+ * E01 — LA page de connexion et d'inscription, pour le staff, les joueurs et
+ * les supporters (D102). `?espace=supporter` (ou une destination supporter)
+ * choisit d'avance « Je suis supporter » à l'inscription ; `?supprime=1` dit
+ * qu'un compte supporter vient d'être supprimé.
+ */
 export default async function PageConnexion({
   searchParams,
 }: {
   searchParams: Promise<Parametres>;
 }) {
-  const { suite } = await searchParams;
+  const parametres = await searchParams;
+  const suite = premier(parametres.suite);
   const destination = destinationSure(suite);
+  const supporterParDefaut =
+    premier(parametres.espace) === "supporter" || estDestinationSupporter(suite);
+  const supprime = premier(parametres.supprime) === "1";
 
   const personne = await personneConnectee();
   if (personne !== null) redirect(destination);
+
+  // L'accès rapide et `/demo` : seulement avec l'interrupteur (D105).
+  const demo = accesRapideActif();
 
   return (
     <main className="connexion-page">
@@ -66,24 +89,31 @@ export default async function PageConnexion({
           <p>{textes.connexion.sousTitre}</p>
         </header>
 
+        {supprime ? (
+          <p className="message-succes mb-4 text-sm" data-test="compte-supprime">
+            {textes.supporter.supprime}
+          </p>
+        ) : null}
+
         <FormulaireAuthentification
           baseConfiguree={supabaseConfigure()}
           destination={destination}
+          supporterParDefaut={supporterParDefaut}
         />
+        {demo ? (
+          <AccesRapideDemo
+            motDePassePresent={motDePasseDemoPresent()}
+            echec={premier(parametres.demo) === "echec"}
+            absent={premier(parametres.demo) === "absent"}
+          />
+        ) : null}
         <AideIphone />
-        {/* L'espace supporter (D87) : sa propre porte, avec un compte supporter. */}
-        <Link
-          href="/supporter/connexion"
-          className="bouton-secondaire mt-4 w-full"
-          data-test="lien-supporter"
-        >
-          <Megaphone className="size-4" aria-hidden="true" />
-          {textes.connexion.espaceSupporter}
-        </Link>
-        <Link href="/demo" className="connexion-apercu">
-          {textes.interface.decouvrir}
-          <ArrowUpRight className="size-4" aria-hidden="true" />
-        </Link>
+        {demo ? (
+          <Link href="/demo" className="connexion-apercu">
+            {textes.interface.decouvrir}
+            <ArrowUpRight className="size-4" aria-hidden="true" />
+          </Link>
+        ) : null}
       </div>
     </main>
   );

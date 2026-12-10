@@ -23,22 +23,35 @@ type Mode = (typeof ONGLETS)[number][0];
 
 const AIDE = "mt-1 text-xs text-secondaire";
 
+/** À l'inscription : rejoindre un club (par une invitation) ou être supporter (D102). */
+type Profil = "club" | "supporter";
+
+const CHOIX: readonly (readonly [Profil, string, string])[] = [
+  ["club", textes.acces.inscription.rejoindreClub, textes.acces.inscription.rejoindreClubAide],
+  ["supporter", textes.acces.inscription.supporter, textes.acces.inscription.supporterAide],
+];
+
+/**
+ * La connexion et l'inscription, pour tout le monde (page unique, D102). À
+ * l'inscription, un choix à deux boutons : « Je suis supporter » fait
+ * apparaître la case « J'ai 15 ans ou plus », et le compte devient aussitôt
+ * supporter (D87).
+ */
 export function FormulaireAuthentification({
   baseConfiguree,
   destination = "/accueil",
-  espaceSupporter = false,
+  supporterParDefaut = false,
 }: {
   baseConfiguree: boolean;
   /** Où aller après la connexion. Sert aux liens d'invitation (S-01). */
   destination?: string;
-  /**
-   * L'espace supporter (D87) : à l'inscription, la case « J'ai 15 ans ou
-   * plus » est obligatoire, et le compte devient aussitôt supporter.
-   */
-  espaceSupporter?: boolean;
+  /** « Je suis supporter » choisi d'avance (`espace=supporter`, ou une destination supporter). */
+  supporterParDefaut?: boolean;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("connexion");
+  const [profil, setProfil] = useState<Profil>(supporterParDefaut ? "supporter" : "club");
+  const espaceSupporter = profil === "supporter";
   const [nom, setNom] = useState("");
   const [quinzeAns, setQuinzeAns] = useState(false);
   const [email, setEmail] = useState("");
@@ -118,12 +131,42 @@ export function FormulaireAuthentification({
 
       <form onSubmit={envoyer} noValidate className="space-y-4">
         {inscription ? (
+          <fieldset data-test="choix-profil">
+            <legend className="mb-2 text-sm text-texte">
+              {textes.acces.inscription.question}
+            </legend>
+            <div className="grid grid-cols-2 gap-2">
+              {CHOIX.map(([valeur, libelle]) => (
+                <button
+                  key={valeur}
+                  type="button"
+                  onClick={() => {
+                    setProfil(valeur);
+                    setErreur(baseConfiguree ? null : "BASE_NON_CONFIGUREE");
+                  }}
+                  aria-pressed={profil === valeur}
+                  data-test={`choix-${valeur}`}
+                  className={`bouton-onglet ${
+                    profil === valeur ? "bg-accent text-fond" : "text-secondaire"
+                  }`}
+                >
+                  {libelle}
+                </button>
+              ))}
+            </div>
+            <p className={AIDE}>{CHOIX.find(([valeur]) => valeur === profil)?.[2]}</p>
+          </fieldset>
+        ) : null}
+
+        {inscription ? (
           <Champ
             id="nom"
             libelle={textes.connexion.champNom}
             aide={
               <p className={AIDE}>
-                {espaceSupporter ? textes.supporter.champNomAide : textes.connexion.champNomAide}
+                {espaceSupporter
+                  ? textes.supporter.champNomAide
+                  : textes.connexion.champNomAide}
               </p>
             }
           >

@@ -15,6 +15,8 @@ export const acces = {
     supporter: "Supporter",
     enCours: "Ouverture en cours…",
     comptesAbsents: "Comptes de démo absents : lancer npm run demo:preparer.",
+    /** Retour de `?demo=absent` : un profil inconnu ou le mot de passe de démo absent. */
+    pasEncoreCrees: "Les comptes de démo ne sont pas encore créés : lancer npm run demo:preparer.",
     echec: "Ce compte de démo n'a pas pu s'ouvrir. Relancez npm run demo:preparer, puis réessayez.",
   },
 
@@ -27,6 +29,12 @@ export const acces = {
     supporterAide: "Vous suivez un club : ses matchs, son classement, ses actus et ses Shorts.",
   },
 
+  /** La grille Autorisations refuse un geste (D104). */
+  bascule: {
+    refusee: "Seul le responsable du club choisit les modules de chaque espace.",
+    verrouillee: "Cette case ne se change pas : une règle de l'application la fixe.",
+  },
+
   /** Un module fermé par le responsable (D104). */
   moduleFerme: {
     titre: "Module fermé",
@@ -34,6 +42,22 @@ export const acces = {
       "Ce module n'est pas ouvert à votre espace dans ce club. C'est le responsable du club qui choisit les modules de chaque espace.",
     retourAccueil: "Retour à l'accueil",
   },
+  /**
+   * Effacer ses données quand le module est fermé (RGPD, D84) : dans
+   * `/evolution?onglet=profil`, l'effacement reste toujours possible.
+   */
+  effacerFerme: {
+    titre: "Tes données d'un module fermé",
+    aide: "Le responsable a fermé ce module à ton espace. Tes données restent à toi : tu peux les effacer quand tu veux.",
+    quete: "Effacer mes données XI Quête",
+    sante: "Effacer mes données Santé",
+    retirerClassement: "Me retirer du classement",
+    retireClassement: "Tu n'apparais plus avec ton nom dans le classement.",
+    queteEffacee: "Tes données XI Quête sont effacées.",
+    santeEffacee: "Tes données Santé sont effacées.",
+    echec: "L'effacement n'a pas abouti. Réessaie dans un instant.",
+  },
+
   // Le compte supporter supprimé (`/connexion?supprime=1`) garde son texte :
   // `textes.supporter.supprime`.
 } as const;

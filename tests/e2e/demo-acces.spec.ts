@@ -1,0 +1,44 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * L'accès rapide de démonstration (D105) : les 4 boutons ouvrent le bon espace.
+ *
+ * Sauté sans l'interrupteur (`DEMO_LOGIN_ENABLED=true`) ou sans les comptes
+ * (`npm run demo:preparer`, qui demande `DEMO_MOT_DE_PASSE`). Le mot de passe
+ * n'est jamais lu ici : le serveur le prend dans ses propres variables.
+ */
+const DEMO_ALLUMEE = process.env.DEMO_LOGIN_ENABLED === "true";
+const COMPTES_PRETS = (process.env.DEMO_MOT_DE_PASSE ?? "").length >= 16;
+
+test.describe("accès rapide de démonstration (D105)", () => {
+  test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint (DEMO_LOGIN_ENABLED)");
+  test.skip(!COMPTES_PRETS, "comptes de démo absents : lancer npm run demo:preparer");
+
+  const PROFILS = [
+    { profil: "admin", arrivee: /\/accueil$/u },
+    { profil: "coach", arrivee: /\/accueil$/u },
+    { profil: "joueur", arrivee: /\/evolution\?onglet=profil$/u },
+    { profil: "supporter", arrivee: /\/supporter(\/[0-9a-f-]+)?(\?.*)?$/u },
+  ] as const;
+
+  for (const { profil, arrivee } of PROFILS) {
+    test(`« ${profil} » ouvre son espace`, async ({ page }) => {
+      await page.goto("/connexion");
+      const zone = page.getByTestId("acces-rapide");
+      await expect(zone).toBeVisible();
+      await zone.getByTestId(`demo-${profil}`).getByRole("button").click();
+      await expect(page).toHaveURL(arrivee, { timeout: 30_000 });
+      if (profil === "joueur") {
+        // La fiche de Karim Amrani (spec, critère 3).
+        await expect(page.locator("body")).toContainText("Amrani", { timeout: 20_000 });
+      }
+    });
+  }
+
+  test("le bouton n'accepte que les 4 profils (jamais un e-mail du navigateur)", async ({ page }) => {
+    await page.goto("/connexion");
+    const formulaires = page.getByTestId("acces-rapide").locator("form");
+    await expect(formulaires).toHaveCount(4);
+    await expect(page.getByTestId("acces-rapide").locator('input[type="email"], input[type="password"]')).toHaveCount(0);
+  });
+});

@@ -1,6 +1,8 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+
+import { accesRapideActif } from "@/lib/comptes/demo";
 
 import { modifierJoueur } from "@/lib/donnees/depot";
 import { PIEDS, POSTES, type PiedFort, type Poste } from "@/lib/donnees/types";
@@ -15,6 +17,8 @@ function lireTexte(formulaire: FormData, champ: string): string {
  * Les données vivent en mémoire : elles disparaissent au redémarrage (D21).
  */
 export async function enregistrerJoueur(formulaire: FormData): Promise<void> {
+  // La démonstration est fermée sans l'interrupteur (D105) : ses actions aussi.
+  if (!accesRapideActif()) notFound();
   const joueurId = lireTexte(formulaire, "joueurId");
   if (joueurId === "") return;
 

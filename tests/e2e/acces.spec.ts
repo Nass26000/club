@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+/** L'accès rapide de démonstration n'est allumé qu'avec `DEMO_LOGIN_ENABLED=true` (D105). */
+const DEMO_ALLUMEE = process.env.DEMO_LOGIN_ENABLED === "true";
+
 test.describe("accès aux écrans", () => {
   test("l'accueil renvoie vers E01 quand personne n'est connecté", async ({ page }) => {
     await page.goto("/accueil");
@@ -46,5 +49,40 @@ test.describe("accès aux écrans", () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth
     );
     expect(debordement).toBeLessThanOrEqual(0);
+  });
+
+  test("un écran d'un module, sans compte, mène à la connexion puis y revient (D104)", async ({
+    page,
+  }) => {
+    await page.goto("/effectif");
+    await expect(page).toHaveURL(/\/connexion\?suite=%2Feffectif$/u, { timeout: 20_000 });
+  });
+
+  test("le Labo vidéo reste ouvert aux visiteurs (10 déc.)", async ({ page }) => {
+    const reponse = await page.goto("/labo/video");
+    expect(reponse?.status()).toBe(200);
+    await expect(page).toHaveURL(/\/labo\/video$/u);
+  });
+
+  test("une seule page de connexion : l'ancienne adresse y renvoie (D102)", async ({ page }) => {
+    await page.goto("/supporter/connexion");
+    await expect(page).toHaveURL(/\/connexion\?espace=supporter$/u, { timeout: 20_000 });
+    await expect(page.getByTestId("formulaire-authentification")).toBeVisible();
+  });
+
+  test("les anciennes adresses d'Évaluations mènent aux tests (D97)", async ({ page }) => {
+    await page.goto("/evaluations");
+    // Sans compte, les tests renvoient à leur tour vers la connexion.
+    await expect(page).toHaveURL(/\/connexion\?suite=%2Fevaluations%2Ftests$/u, { timeout: 20_000 });
+  });
+
+  test("sans l'interrupteur, ni accès rapide ni /demo (D105)", async ({ page }) => {
+    test.skip(DEMO_ALLUMEE, "accès de démonstration allumé sur ce poste");
+    await page.goto("/connexion");
+    await expect(page.getByTestId("formulaire-authentification")).toBeVisible();
+    // Absente du HTML, pas seulement cachée.
+    expect(await page.content()).not.toContain('data-test="acces-rapide"');
+    const reponse = await page.goto("/demo/evolution");
+    expect(reponse?.status()).toBe(404);
   });
 });

@@ -16,6 +16,7 @@ import { codeDe } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { clientServeur } from "@/lib/supabase/serveur";
 
+import { exigerModuleAction } from "@/lib/modules/acces";
 import { lireIdentifiantClub } from "./calculs";
 import {
   accepterNomPublic,
@@ -71,10 +72,11 @@ export async function supprimerMonCompte(donnees: FormData): Promise<void> {
   const supabase = await clientServeur();
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
-  redirect("/supporter/connexion?supprime=1");
+  redirect("/connexion?supprime=1");
 }
 
 export async function basculerEspaceSupporter(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) redirect("/club/parametres?erreur=MODULE_FERME#espace-supporter");
   const { clubId } = await lireClubActif();
   if (clubId === null) redirect("/accueil");
   const publie = donnees.get("publie") === "1";
@@ -89,6 +91,7 @@ export async function basculerEspaceSupporter(donnees: FormData): Promise<void> 
 }
 
 export async function enregistrerAccordNomPublic(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evolution")) === null) redirect("/evolution?onglet=profil&erreur=MODULE_FERME#accord-supporter");
   const accord = donnees.get("accord") === "1";
   const brut = donnees.get("joueurId");
   const joueurId = lireIdentifiantClub(typeof brut === "string" ? brut : null);

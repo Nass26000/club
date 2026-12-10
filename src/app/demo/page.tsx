@@ -1,5 +1,7 @@
+import { accesRapideActif } from "@/lib/comptes/demo";
 import { textes } from "@/textes/fr";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { HeroClub, RaccourcisAccueil } from "@/components/AccueilVisuel";
 import { BandeauDemo } from "@/components/BandeauDemo";
@@ -11,8 +13,12 @@ import { bilanDesTests } from "@/lib/evolution/calculs";
 import { formaterNombre } from "@/lib/metier";
 
 export const metadata: Metadata = { title: textes.interface.apercuTitre };
+// L\'interrupteur se lit à chaque visite, pas une fois à la construction.
+export const dynamic = "force-dynamic";
 
 export default async function ApercuApplication() {
+  // La démonstration est fermée sans l'interrupteur DEMO_LOGIN_ENABLED (D105).
+  if (!accesRapideActif()) notFound();
   const [equipes, joueurs, espace] = await Promise.all([
     listerEquipes(),
     listerJoueurs(),
@@ -63,7 +69,7 @@ export default async function ApercuApplication() {
           <dd>{formaterNombre(joueurs.filter((j) => j.evalue).length)}</dd>
         </div>
       </dl>
-      <RaccourcisAccueil demo />
+      <RaccourcisAccueil demo demoActif={accesRapideActif()} />
       <div className="accueil-grille">
         <section className="panneau">
           <TitrePanneau icone={CalendarDays}>{textes.interface.rendezVousJoueur}</TitrePanneau>

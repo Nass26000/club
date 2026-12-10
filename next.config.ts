@@ -32,6 +32,28 @@ const config: NextConfig = {
     "172.30.*.*",
     "172.31.*.*",
   ],
+
+  /**
+   * Les anciennes adresses, remplacées par un simple renvoi (D102, D97) : la
+   * chaîne de requête suit (`?suite=…` n'est pas perdu). Temporaires
+   * (`permanent: false`) : un navigateur ne les garde pas en mémoire.
+   *  - `/` : l'accueil ;
+   *  - `/supporter/connexion` : une seule page de connexion, `/connexion` ;
+   *  - `/evaluations` et `/evaluations/nouvelle` : l'écran ne garde que les tests.
+   */
+  async redirects() {
+    return [
+      // La racine mène à l'accueil, qui renvoie vers la connexion si personne n'est connecté.
+      { source: "/", destination: "/accueil", permanent: false },
+      {
+        source: "/supporter/connexion",
+        destination: "/connexion?espace=supporter",
+        permanent: false,
+      },
+      { source: "/evaluations", destination: "/evaluations/tests", permanent: false },
+      { source: "/evaluations/nouvelle", destination: "/evaluations/tests", permanent: false },
+    ];
+  },
 };
 
 export default config;

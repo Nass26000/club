@@ -7,8 +7,9 @@ import { ErreurDeLAdresse } from "@/components/MessagesEtat";
 import { RejoindreSupporter, SupporterPasAJour } from "@/components/supporter/Garde";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { supprimerMonCompte } from "@/lib/supporter/actions";
-import { listerClubsPublics } from "@/lib/supporter/depot";
-import { exigerCompteSupporter } from "@/lib/supporter/garde";
+import { exigerConnexion } from "@/lib/modules/acces";
+import { personneConnectee } from "@/lib/supabase/serveur";
+import { listerClubsPublics, lireMonSuivi } from "@/lib/supporter/depot";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreSupporterCompte };
@@ -25,7 +26,9 @@ type Parametres = { erreur?: string | string[] };
 export default async function PageCompteSupporter({ searchParams }: { searchParams: Promise<Parametres> }) {
   const brut = await searchParams;
   const erreur = Array.isArray(brut.erreur) ? brut.erreur[0] : brut.erreur;
-  const { email, suivi } = await exigerCompteSupporter();
+  await exigerConnexion("/supporter/compte", { espace: "supporter" });
+  const email = (await personneConnectee())?.email ?? null;
+  const suivi = await lireMonSuivi();
   if (suivi === "pas-a-jour") return <SupporterPasAJour />;
   if (suivi === "non") return <RejoindreSupporter />;
 
@@ -56,7 +59,7 @@ export default async function PageCompteSupporter({ searchParams }: { searchPara
         </dl>
         <p className="mt-3 text-xs text-secondaire">{T.compteDonnees}</p>
         <div className="mt-4">
-          <BoutonDeconnexion destination="/supporter/connexion" />
+          <BoutonDeconnexion destination="/connexion" />
         </div>
       </section>
 

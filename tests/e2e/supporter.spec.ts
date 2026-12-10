@@ -57,17 +57,26 @@ test.describe("espace supporter (D86, D87)", () => {
     });
   });
 
-  test("sans compte, l'espace supporter demande de se connecter", async ({ page }) => {
+  test("sans compte, l'espace supporter demande de se connecter (page unique, D102)", async ({
+    page,
+  }) => {
     await page.goto("/supporter");
     // Au premier passage, le serveur de développement compile la page : plus de 5 s.
-    await expect(page).toHaveURL(/\/supporter\/connexion$/u, { timeout: 20_000 });
-    await expect(page.getByTestId("titre-supporter")).toBeVisible();
+    await expect(page).toHaveURL(/\/connexion\?espace=supporter&suite=%2Fsupporter$/u, {
+      timeout: 20_000,
+    });
+    // À l'inscription, « Je suis supporter » est choisi d'avance, avec la case 15 ans.
+    await page.getByTestId("onglet-inscription").click();
+    await expect(page.getByTestId("choix-supporter")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("case-quinze-ans")).toBeVisible();
+    await page.getByTestId("choix-club").click();
+    await expect(page.getByTestId("case-quinze-ans")).toHaveCount(0);
 
-    await page.goto("/connexion");
-    await page.getByTestId("lien-supporter").click();
-    await expect(page).toHaveURL(/\/supporter\/connexion$/u, { timeout: 20_000 });
-    await page.getByTestId("espace-du-club").click();
-    await expect(page).toHaveURL(/\/connexion$/u);
+    // L'ancienne adresse renvoie à la page unique, sans perdre sa suite.
+    await page.goto("/supporter/connexion?suite=%2Fshorts");
+    // Next ajoute `espace=supporter` à la requête : l'ordre des paramètres peut varier.
+    await expect(page).toHaveURL(/\/connexion\?(?=.*espace=supporter)(?=.*suite=%2Fshorts)/u);
+    await expect(page.getByTestId("lien-supporter")).toHaveCount(0);
   });
 
   test("le club publie, un supporter inscrit ouvre ses actus puis supprime son compte", async ({
@@ -162,7 +171,7 @@ test.describe("espace supporter (D86, D87)", () => {
     const contexte = await browser.newContext();
     const fan = await contexte.newPage();
     const compte = compteJetable("fan");
-    await fan.goto("/supporter/connexion");
+    await fan.goto("/connexion?espace=supporter");
     await expect(async () => {
       await fan.getByTestId("onglet-inscription").click();
       await expect(fan.getByTestId("case-quinze-ans")).toBeVisible({ timeout: 2_000 });
@@ -345,7 +354,8 @@ test.describe("espace supporter (D86, D87)", () => {
     await expect(fan.getByTestId("club-suivi")).toContainText(nomClub);
     await fan.getByTestId("confirmer-suppression").check();
     await fan.getByTestId("supprimer").click();
-    await expect(fan.getByTestId("compte-supprime")).toBeVisible({ timeout: 20_000 });
+    await expect(fan).toHaveURL(/\/connexion\?supprime=1$/u, { timeout: 20_000 });
+    await expect(fan.getByTestId("compte-supprime")).toBeVisible();
     await contexte.close();
 
     // Le responsable retire son Short, puis le club. Le « j'aime » est parti

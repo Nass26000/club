@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BandeauDemo } from "@/components/BandeauDemo";
+import { KpiInfo } from "@/components/KpiInfo";
 import {
   dateDuJour,
   lireJoueur,
@@ -18,17 +19,23 @@ import {
   libellePostes,
 } from "@/lib/affichage";
 import { formaterMesure, formaterNombre } from "@/lib/metier";
+import { accesRapideActif } from "@/lib/comptes/demo";
 import { textes } from "@/textes/fr";
 
 import { enregistrerJoueur } from "./actions";
 import { TitrePanneau } from "@/components/TitrePanneau";
 
 export const metadata: Metadata = { title: textes.meta.titreFiche };
+// L\'interrupteur se lit à chaque visite, pas une fois à la construction.
+export const dynamic = "force-dynamic";
 
 type Parametres = { modifier?: string; enregistre?: string };
 
+/** Les ⓘ (D106) à poser sur une ligne : une fois par écran, sur la première qui montre la notion. */
+type InfosLigne = { erreurType: boolean; rang: boolean; lecture: boolean };
+
 /** Un résultat jamais mesuré reste « non évalué », en gris. Jamais de note inventée. */
-function LigneResultat({ resultat }: { resultat: ResultatProtocole }) {
+function LigneResultat({ resultat, infos }: { resultat: ResultatProtocole; infos: InfosLigne }) {
   const { protocole, derniere, precedente, progression, rang, total, exAequo } = resultat;
 
   return (
@@ -50,6 +57,7 @@ function LigneResultat({ resultat }: { resultat: ResultatProtocole }) {
               protocole.erreurType,
               protocole.decimales
             )}
+            {infos.erreurType ? <KpiInfo id="evaluation.erreurType" /> : null}
           </p>
           <p className="mt-1 text-xs text-secondaire">
             {derniere.journeeLibelle} · {formaterDate(derniere.journeeDate)}
@@ -58,7 +66,9 @@ function LigneResultat({ resultat }: { resultat: ResultatProtocole }) {
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
             {rang !== null && total !== null ? (
               <span data-test="rang">
-                {textes.fiche.rang} {formaterNombre(rang)} {textes.fiche.sur}{" "}
+                {textes.fiche.rang}
+                {infos.rang ? <KpiInfo id="evaluation.rang" /> : null}{" "}
+                {formaterNombre(rang)} {textes.fiche.sur}{" "}
                 {formaterNombre(total)}
                 {exAequo ? ` (${textes.fiche.exAequo})` : ""}
               </span>
@@ -81,6 +91,7 @@ function LigneResultat({ resultat }: { resultat: ResultatProtocole }) {
                   : progression === "recul"
                     ? textes.fiche.recul
                     : textes.fiche.incertain}
+                {infos.lecture ? <KpiInfo id="evaluation.lecture" /> : null}
                 {" · "}
                 {textes.fiche.avant}{" "}
                 {formaterMesure(
@@ -106,6 +117,8 @@ export default async function PageFicheJoueur({
   params: Promise<{ id: string }>;
   searchParams: Promise<Parametres>;
 }) {
+  // La démonstration est fermée sans l'interrupteur DEMO_LOGIN_ENABLED (D105).
+  if (!accesRapideActif()) notFound();
   const { id } = await params;
   const parametres = await searchParams;
   const fiche = await lireJoueur(id);
@@ -116,6 +129,14 @@ export default async function PageFicheJoueur({
   const { joueur, equipe, resultats, jeu } = fiche;
   const enModification = parametres.modifier === "1";
   const aucunResultat = resultats.every((resultat) => resultat.derniere === null);
+  // Un ⓘ par notion sur l'écran (D106) : sur le premier test qui la montre.
+  const premiereMesure = resultats.findIndex((r) => r.derniere !== null);
+  const premierRang = resultats.findIndex(
+    (r) => r.derniere !== null && r.rang !== null && r.total !== null
+  );
+  const premiereLecture = resultats.findIndex(
+    (r) => r.derniere !== null && r.progression !== null && r.precedente !== null
+  );
 
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
@@ -287,7 +308,10 @@ export default async function PageFicheJoueur({
       )}
 
       <section className="panneau mb-4">
-        <TitrePanneau icone={Activity}>{textes.fiche.titreResultats}</TitrePanneau>
+        <TitrePanneau icone={Activity}>
+          {textes.fiche.titreResultats}
+          <KpiInfo id="evaluation.mesure" />
+        </TitrePanneau>
         <p className="mt-1 mb-4 text-xs text-secondaire">{textes.fiche.sousTitreResultats}</p>
 
         {aucunResultat ? (
@@ -296,8 +320,16 @@ export default async function PageFicheJoueur({
           </p>
         ) : (
           <ul className="space-y-4" data-test="resultats">
-            {resultats.map((resultat) => (
-              <LigneResultat key={resultat.protocole.id} resultat={resultat} />
+            {resultats.map((resultat, index) => (
+              <LigneResultat
+                key={resultat.protocole.id}
+                resultat={resultat}
+                infos={{
+                  erreurType: index === premiereMesure,
+                  rang: index === premierRang,
+                  lecture: index === premiereLecture,
+                }}
+              />
             ))}
           </ul>
         )}
@@ -307,25 +339,40 @@ export default async function PageFicheJoueur({
         <TitrePanneau icone={Timer}>{textes.fiche.titreJeu}</TitrePanneau>
         <dl className="mt-4 grid grid-cols-2 gap-4">
           <div>
-            <dt className="text-xs text-secondaire">{textes.fiche.minutes}</dt>
+            <dt className="text-xs text-secondaire">
+              {textes.fiche.minutes}
+              <KpiInfo id="joueur.minutes" />
+            </dt>
             <dd className="mesure" data-test="minutes">
               {formaterNombre(jeu.minutes)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-secondaire">{textes.fiche.matchsJoues}</dt>
+            <dt className="text-xs text-secondaire">
+              {textes.fiche.matchsJoues}
+              <KpiInfo id="joueur.matchs" />
+            </dt>
             <dd className="mesure">{formaterNombre(jeu.matchsJoues)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-secondaire">{textes.fiche.buts}</dt>
+            <dt className="text-xs text-secondaire">
+              {textes.fiche.buts}
+              <KpiInfo id="joueur.buts" />
+            </dt>
             <dd className="text-lg tabular-nums">{formaterNombre(jeu.buts)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-secondaire">{textes.fiche.passesD}</dt>
+            <dt className="text-xs text-secondaire">
+              {textes.fiche.passesD}
+              <KpiInfo id="joueur.passes" />
+            </dt>
             <dd className="text-lg tabular-nums">{formaterNombre(jeu.passesD)}</dd>
           </div>
           <div className="col-span-2">
-            <dt className="text-xs text-secondaire">{textes.fiche.cartons}</dt>
+            <dt className="text-xs text-secondaire">
+              {textes.fiche.cartons}
+              <KpiInfo id="joueur.cartons" />
+            </dt>
             <dd className="text-lg tabular-nums">
               {formaterNombre(jeu.cartonsJaunes)} {textes.fiche.jaunes} ·{" "}
               {formaterNombre(jeu.cartonsRouges)} {textes.fiche.rouges}

@@ -7,10 +7,10 @@ import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { FilShorts } from "@/components/shorts/FilShorts";
 import { RejoindreSupporter } from "@/components/supporter/Garde";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import { lireShortsDeMonClub, lireShortsDeTous, peutVoirLesShorts } from "@/lib/shorts/depot";
 import { ailleursPourLeLien, filDemande, shortDemande } from "@/lib/shorts/regles";
 import type { ShortVisible } from "@/lib/shorts/types";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { lireIdentifiantClub } from "@/lib/supporter/calculs";
 import { lireMonSuivi } from "@/lib/supporter/depot";
 import { textes } from "@/textes/fr";
@@ -37,10 +37,9 @@ export default async function PageShorts({
   const fil = filDemande(parametres.fil);
   const shortDuLien = lireIdentifiantClub(parametres.short ?? null);
   const ici = shortDuLien === null ? `/shorts?fil=${fil}` : `/shorts?fil=${fil}&short=${shortDuLien}`;
-  // Un lien partagé arrive souvent chez quelqu'un sans compte : la porte des supporters.
-  if ((await personneConnectee()) === null) {
-    redirect(`/supporter/connexion?suite=${encodeURIComponent(ici)}`);
-  }
+  // Un lien partagé arrive souvent chez quelqu'un sans compte : la connexion,
+  // côté supporter (D102). Module fermé par le responsable : 404 (D104).
+  await exigerModule("shorts", { suite: ici, espace: "supporter" });
 
   const { clubId, estResponsable, contexte } = await lireClubActif();
   if (contexte.basePasAJour) {

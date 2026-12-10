@@ -100,7 +100,6 @@ export const textes = {
 
   connexion: {
     sousTitre: "Mesurer l'effectif, pas le ressenti.",
-    espaceSupporter: "Espace supporter : suivre son club",
     ongletConnexion: "Se connecter",
     ongletInscription: "Créer un compte",
     champNom: "Nom et prénom",
@@ -2632,11 +2631,9 @@ export const textes = {
     clubIntrouvable: "Ce club n'existe pas, ou n'a pas ouvert son espace supporter.",
     pasAJour: "L'espace supporter avec compte arrive avec la migration 0018, pas encore jouée.",
     // --- Connexion et compte (D87)
-    connexionSousTitre: "Suis ton club : actus, résultats, prochains matchs et classement.",
     quinzeAns: "J'ai 15 ans ou plus",
     quinzeAnsAide: "L'espace supporter est ouvert à partir de 15 ans.",
     champNomAide: "Ton prénom ou un surnom. Le club ne le voit pas.",
-    espaceDuClub: "Tu es joueur ou staff ? Espace du club",
     rejoindreTitre: "Rejoindre l'espace supporter",
     rejoindreTexte:
       "Ton compte sert à suivre le club de ton choix : ses actus, ses matchs et son classement. Le club ne voit ni ton nom ni ton adresse e-mail.",
@@ -2816,7 +2813,6 @@ export const textes = {
     titreShorts: "Shorts du club · CLUB XI",
     titreActus: "Actus du club · CLUB XI",
     titrePageShorts: "Shorts · CLUB XI",
-    titreSupporterConnexion: "Connexion · Espace supporter · CLUB XI",
     titreSupporterCompte: "Mon compte · Espace supporter · CLUB XI",
     titreClassement: "Classement · CLUB XI",
     titreClassementModifier: "Mettre à jour le classement · CLUB XI",
@@ -2837,9 +2833,7 @@ export const textes = {
     titreFeuille: "Feuille de match · CLUB XI",
     titreProtocoles: "Tests · Évaluations · CLUB XI",
     titreNouveauProtocole: "Nouveau test · CLUB XI",
-    titreJournees: "Journées d'évaluation · CLUB XI",
     titreJournee: "Journée d'évaluation · CLUB XI",
-    titreNouvelleJournee: "Nouvelle journée · CLUB XI",
     titreSaisie: "Saisie terrain · CLUB XI",
     titreRapport: "Rapport d'évaluation · CLUB XI",
     titreStatistiques: "Statistiques du club · CLUB XI",

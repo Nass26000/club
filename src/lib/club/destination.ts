@@ -22,13 +22,27 @@ export function destinationSure(suite: string | undefined | null): string {
 }
 
 /**
- * Après la connexion ou l'inscription d'un supporter : l'écran demandé s'il
- * est dans l'espace supporter ou sur la page Shorts (un Short partagé, D92),
- * sinon `defaut`.
+ * Cette destination est-elle dans l'espace supporter ou sur la page Shorts (un
+ * Short partagé, D92) ? Sert à choisir d'avance « Je suis supporter » à
+ * l'inscription (page de connexion unique, D102).
+ */
+export function estDestinationSupporter(suite: string | undefined | null): boolean {
+  if (suite === undefined || suite === null) return false;
+  const sure = destinationSure(suite);
+  if (sure !== suite) return false;
+  return (
+    sure === "/supporter" ||
+    sure.startsWith("/supporter/") ||
+    sure.startsWith("/supporter?") ||
+    sure === "/shorts" ||
+    sure.startsWith("/shorts?")
+  );
+}
+
+/**
+ * Après l'inscription d'un supporter : l'écran demandé s'il est dans l'espace
+ * supporter ou sur la page Shorts (un Short partagé, D92), sinon `defaut`.
  */
 export function destinationDuSupporter(suite: string | undefined | null, defaut: string): string {
-  const sure = destinationSure(suite);
-  const permise =
-    sure.startsWith("/supporter/") || sure === "/shorts" || sure.startsWith("/shorts?");
-  return permise ? sure : defaut;
+  return estDestinationSupporter(suite) ? destinationSure(suite) : defaut;
 }

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { BandeauDemo } from "@/components/BandeauDemo";
 import { ongletAffiche, ongletsDisponibles, type ParametresQuete, QueteVue } from "@/components/quete/QueteVue";
 import { lireClassementDemo, lireQueteDemo, lireSanteDemo } from "@/lib/donnees/depot";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { estimationDansLaMaquette } from "@/lib/sante/estimation";
+import { accesRapideActif } from "@/lib/comptes/demo";
 import { textes } from "@/textes/fr";
 
 import {
@@ -39,6 +41,8 @@ export default async function PageQueteDemo({
 }: {
   searchParams: Promise<ParametresQuete>;
 }) {
+  // La démonstration est fermée sans l'interrupteur DEMO_LOGIN_ENABLED (D105).
+  if (!accesRapideActif()) notFound();
   const parametres = await searchParams;
   const donnees = await lireQueteDemo();
   const classement =

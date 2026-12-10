@@ -1,0 +1,49 @@
+{
+  "_lisezMoi": "Club de démonstration de l'accès rapide (D105). Tout est fictif, aucun secret ici : le mot de passe commun est dans DEMO_MOT_DE_PASSE (.env.local). Jamais @clubxi-test.fr ni ESSAI : le ménage des tests l'effacerait.",
+  "comptes": {
+    "admin": "demo-admin@clubxi-demo.fr",
+    "coach": "demo-coach@clubxi-demo.fr",
+    "joueur": "demo-joueur@clubxi-demo.fr",
+    "supporter": "demo-supporter@clubxi-demo.fr"
+  },
+  "noms": {
+    "admin": "Démo Admin",
+    "coach": "Démo Coach",
+    "joueur": "Karim Amrani",
+    "supporter": "Démo Supporter"
+  },
+  "club": {
+    "nom": "XI Démo FC",
+    "ville": "Villefictive-sur-Loire",
+    "numeroAffiliation": "999000001",
+    "equipeSeniors": "Seniors R3",
+    "equipeReserve": "Réserve"
+  },
+  "karim": {
+    "prenom": "Karim",
+    "nom": "Amrani",
+    "dateNaissance": "2003-04-12",
+    "postes": ["milieu"],
+    "piedFort": "droit",
+    "numero": 10
+  },
+  "coequipiers": [
+    { "prenom": "Yacine", "nom": "Benali", "dateNaissance": "2001-09-03", "postes": ["gardien"], "piedFort": "droit", "numero": 1 },
+    { "prenom": "Mehdi", "nom": "Haddad", "dateNaissance": "2000-02-17", "postes": ["defenseur"], "piedFort": "droit", "numero": 2 },
+    { "prenom": "Riad", "nom": "Belkacem", "dateNaissance": "1999-11-25", "postes": ["defenseur"], "piedFort": "gauche", "numero": 3 },
+    { "prenom": "Sofiane", "nom": "Zerrouki", "dateNaissance": "2002-06-08", "postes": ["defenseur"], "piedFort": "droit", "numero": 4 },
+    { "prenom": "Amine", "nom": "Mansouri", "dateNaissance": "2003-01-30", "postes": ["defenseur"], "piedFort": "droit", "numero": 5 },
+    { "prenom": "Bilal", "nom": "Cherif", "dateNaissance": "2001-05-14", "postes": ["milieu"], "piedFort": "droit", "numero": 6 },
+    { "prenom": "Nabil", "nom": "Khelifi", "dateNaissance": "2004-03-21", "postes": ["milieu"], "piedFort": "gauche", "numero": 8 },
+    { "prenom": "Walid", "nom": "Slimani", "dateNaissance": "2000-10-02", "postes": ["attaquant"], "piedFort": "droit", "numero": 9 },
+    { "prenom": "Adel", "nom": "Bouzid", "dateNaissance": "2002-12-19", "postes": ["attaquant"], "piedFort": "les_deux", "numero": 7 },
+    { "prenom": "Hichem", "nom": "Meziane", "dateNaissance": "1998-07-07", "postes": ["attaquant"], "piedFort": "gauche", "numero": 11 }
+  ],
+  "matchsJoues": [
+    { "joursAvant": 21, "heure": "15:00", "adversaire": "AS Exemple", "domicile": true, "lieu": "Stade municipal", "competition": "Championnat R3", "scorePour": 2, "scoreContre": 1 },
+    { "joursAvant": 14, "heure": "15:00", "adversaire": "FC Imaginaire", "domicile": false, "lieu": "Stade de l'Imaginaire", "competition": "Championnat R3", "scorePour": 1, "scoreContre": 1 },
+    { "joursAvant": 7, "heure": "15:00", "adversaire": "US Fictive", "domicile": true, "lieu": "Stade municipal", "competition": "Championnat R3", "scorePour": 3, "scoreContre": 0 }
+  ],
+  "matchAVenir": { "joursApres": 7, "heure": "15:00", "adversaire": "Olympique Démo", "domicile": false, "lieu": "Stade Démo", "competition": "Championnat R3" },
+  "entrainementAVenir": { "joursApres": 3, "heure": "19:30", "lieu": "Stade municipal", "objectif": "Jeu à une touche et transitions" }
+}

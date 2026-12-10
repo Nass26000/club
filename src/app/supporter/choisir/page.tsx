@@ -6,8 +6,8 @@ import { ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { RejoindreSupporter, SupporterPasAJour } from "@/components/supporter/Garde";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { suivreClubAction } from "@/lib/supporter/actions";
-import { listerClubsPublics } from "@/lib/supporter/depot";
-import { exigerCompteSupporter } from "@/lib/supporter/garde";
+import { exigerConnexion } from "@/lib/modules/acces";
+import { listerClubsPublics, lireMonSuivi } from "@/lib/supporter/depot";
 import type { ClubPublic } from "@/lib/supporter/types";
 import { textes } from "@/textes/fr";
 
@@ -34,7 +34,8 @@ function simplifier(texte: string): string {
 export default async function PageChoisirClub({ searchParams }: { searchParams: Promise<Parametres> }) {
   const brut = await searchParams;
   const parametres = { q: premier(brut.q), erreur: premier(brut.erreur) };
-  const { suivi } = await exigerCompteSupporter();
+  await exigerConnexion("/supporter/choisir", { espace: "supporter" });
+  const suivi = await lireMonSuivi();
   if (suivi === "pas-a-jour") return <SupporterPasAJour />;
   if (suivi === "non") return <RejoindreSupporter erreur={parametres.erreur} />;
 

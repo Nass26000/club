@@ -117,6 +117,22 @@ test.describe("compte", () => {
 });
 
 test.describe("saisie du formulaire", () => {
+  test("à l'inscription, le choix club ou supporter (D102)", async ({ page }) => {
+    await page.goto("/connexion");
+    await page.getByTestId("onglet-inscription").click();
+    // Par défaut : rejoindre un club, sans la case 15 ans.
+    await expect(page.getByTestId("choix-club")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("case-quinze-ans")).toHaveCount(0);
+    // « Je suis supporter » : la case 15 ans apparaît et devient obligatoire.
+    await page.getByTestId("choix-supporter").click();
+    await expect(page.getByTestId("case-quinze-ans")).toBeVisible();
+    await page.getByLabel("Nom et prénom").fill("Nassim Essai");
+    await page.getByLabel("Adresse e-mail").fill("essai@clubxi-test.fr");
+    await page.getByLabel("Mot de passe").fill("motdepasse-assez-long");
+    await page.getByTestId("envoyer").click();
+    await expect(page.getByTestId("erreur")).toBeVisible();
+  });
+
   test("un mot de passe trop court est refusé en français, sans appel à la base", async ({
     page,
   }) => {

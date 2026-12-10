@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
     "adresse": "node outils/adresse-locale.mjs",
+    "demo:preparer": "node --env-file-if-exists=.env.local outils/demo/preparer.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",

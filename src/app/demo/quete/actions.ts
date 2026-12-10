@@ -6,7 +6,9 @@
  */
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+
+import { accesRapideActif } from "@/lib/comptes/demo";
 
 import {
   activerSanteDemo,
@@ -72,6 +74,8 @@ async function executer(
   operation: (magasin: MagasinQuete) => Promise<IssueQuete>,
   onglet: string
 ): Promise<void> {
+  // La démonstration est fermée sans l'interrupteur (D105) : ses actions aussi.
+  if (!accesRapideActif()) notFound();
   const issue = await operation(MAGASIN);
   revalidatePath(PAGE);
   redirect(`${PAGE}?onglet=${onglet}&issue=${issue}`);
@@ -122,6 +126,7 @@ const MAGASIN_SANTE: MagasinSante = {
 };
 
 async function executerSante(operation: (magasin: MagasinSante) => Promise<IssueSante>): Promise<void> {
+  if (!accesRapideActif()) notFound();
   const issue = await operation(MAGASIN_SANTE);
   revalidatePath(PAGE);
   redirect(`${PAGE}?onglet=sante&issue=${issue}`);
@@ -166,6 +171,7 @@ export async function changerMonAccordPhotoDemo(formulaire: FormData): Promise<v
  * production, l'action refuse aussi un appel direct.
  */
 export async function estimerMesKcalDemo(image: string): Promise<ResultatEstimation> {
+  if (!accesRapideActif()) return { etat: "indisponible" };
   try {
     return await estimerKcal(MAGASIN_SANTE, image, estimationDansLaMaquette() ? estimateurAnthropic : null);
   } catch {

@@ -6,7 +6,12 @@ import { expect, test } from "@playwright/test";
  * que la fonction finale est livrée.
  */
 
+/** `/demo` n'est ouvert qu'avec l'accès de démonstration allumé (D105). */
+const DEMO_ALLUMEE = process.env.DEMO_LOGIN_ENABLED === "true";
+
 test.describe("effectif (E06)", () => {
+  // La maquette vit sous `/demo`, fermé sans l'interrupteur (D105).
+  test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
   test("liste les 40 joueurs du club de démonstration", async ({ page }) => {
     await page.goto("/demo/effectif");
 
@@ -42,6 +47,8 @@ test.describe("effectif (E06)", () => {
 });
 
 test.describe("fiche joueur (E07)", () => {
+  // La maquette vit sous `/demo`, fermé sans l'interrupteur (D105).
+  test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
   test("affiche mesures brutes, marge, rang et temps de jeu, sans présence (D74)", async ({ page }) => {
     await page.goto("/demo/effectif");
     await page.getByTestId("joueur").first().click();
@@ -106,6 +113,8 @@ test.describe("fiche joueur (E07)", () => {
  * note sur 100.
  */
 test.describe("XI Évolution (maquette D78)", () => {
+  // La maquette vit sous `/demo`, fermé sans l'interrupteur (D105).
+  test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
   test("chaque onglet a du contenu, sans note ni « séance »", async ({ page }) => {
     await page.goto("/demo/evolution");
     await expect(page.getByTestId("bandeau-demo")).toContainText("données fictives");

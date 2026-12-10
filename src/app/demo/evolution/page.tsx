@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { BandeauDemo } from "@/components/BandeauDemo";
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
@@ -10,9 +11,12 @@ import {
 import { RUBRIQUES, type Rubrique } from "@/components/evolution/OngletPlus";
 import { lireEspaceJoueurDemo } from "@/lib/donnees/depot";
 import { dansLaListe } from "@/lib/forme";
+import { accesRapideActif } from "@/lib/comptes/demo";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreEvolution };
+// L\'interrupteur se lit à chaque visite, pas une fois à la construction.
+export const dynamic = "force-dynamic";
 
 type Parametres = { onglet?: string; rubrique?: string; test?: string };
 
@@ -30,6 +34,8 @@ export default async function PageEvolutionDemo({
 }: {
   searchParams: Promise<Parametres>;
 }) {
+  // La démonstration est fermée sans l'interrupteur DEMO_LOGIN_ENABLED (D105).
+  if (!accesRapideActif()) notFound();
   const parametres = await searchParams;
   const espace = await lireEspaceJoueurDemo();
   const onglet: OngletEvolution = estOnglet(parametres.onglet) ? parametres.onglet : "profil";

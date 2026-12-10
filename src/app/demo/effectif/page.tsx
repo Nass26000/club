@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 
 import { BandeauDemo } from "@/components/BandeauDemo";
@@ -6,9 +7,12 @@ import { listerEquipes, listerJoueurs } from "@/lib/donnees/depot";
 import { POSTES, type Poste } from "@/lib/donnees/types";
 import { libellePostes } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
+import { accesRapideActif } from "@/lib/comptes/demo";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreEffectif };
+// L\'interrupteur se lit à chaque visite, pas une fois à la construction.
+export const dynamic = "force-dynamic";
 
 type Parametres = { equipe?: string; poste?: string; q?: string };
 
@@ -22,6 +26,8 @@ export default async function PageEffectif({
 }: {
   searchParams: Promise<Parametres>;
 }) {
+  // La démonstration est fermée sans l'interrupteur DEMO_LOGIN_ENABLED (D105).
+  if (!accesRapideActif()) notFound();
   const parametres = await searchParams;
   const equipes = await listerEquipes();
 
