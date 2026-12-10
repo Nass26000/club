@@ -1,9 +1,9 @@
 import { CalendarDays, ListChecks } from "@/components/Pictos";
-import Link from "next/link";
 
 import { formaterDate } from "@/lib/affichage";
 import { lireAccueilStaff, type AccueilStaff } from "@/lib/accueil/depot";
 import { MarqueEvenement } from "@/components/Icones";
+import { LienSiOuvert } from "@/components/LienSiOuvert";
 import { BasePasAJour } from "@/components/MessagesEtat";
 import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
@@ -17,7 +17,17 @@ import { TitrePanneau } from "@/components/TitrePanneau";
  * geste derrière n'y a pas sa place : ce serait un tableau de bord, et un
  * tableau de bord ne dit jamais quoi faire.
  */
-export async function AccueilDuStaff({ clubId }: { clubId: string }) {
+export async function AccueilDuStaff({
+  clubId,
+  avecCalendrier = true,
+  avecEffectif = true,
+}: {
+  clubId: string;
+  /** Calendrier fermé au staff (Autorisations, D103) : pas de lien vers un événement. */
+  avecCalendrier?: boolean;
+  /** Effectif fermé au staff : l'alerte reste, sans lien. */
+  avecEffectif?: boolean;
+}) {
   let accueil: AccueilStaff;
   try {
     accueil = await lireAccueilStaff(clubId);
@@ -53,7 +63,11 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
           <ul className="mt-3 space-y-3">
             {accueil.prochains.map((prochain) => (
               <li key={prochain.id} data-test="prochain">
-                <Link href={`/evenements/${prochain.id}`} className="verre flex gap-3 p-3">
+                <LienSiOuvert
+                  ouvert={avecCalendrier}
+                  href={`/evenements/${prochain.id}`}
+                  className="verre flex gap-3 p-3"
+                >
                   <MarqueEvenement type={prochain.type} />
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-texte">
@@ -72,7 +86,7 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
                       {prochain.lieu === null ? "" : ` · ${prochain.lieu}`}
                     </span>
                   </span>
-                </Link>
+                </LienSiOuvert>
               </li>
             ))}
           </ul>
@@ -86,7 +100,8 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
           <ul className="mt-3 space-y-3">
             {alertes.map((alerte) => (
               <li key={alerte.test} data-test={alerte.test}>
-                <Link
+                <LienSiOuvert
+                  ouvert={avecEffectif}
                   href={alerte.lien}
                   className="block rounded-xl border border-incertain/40 p-3"
                 >
@@ -94,7 +109,7 @@ export async function AccueilDuStaff({ clubId }: { clubId: string }) {
                     {formaterNombre(alerte.nombre)} {alerte.texte}
                   </p>
                   <p className="mt-1 text-xs text-secondaire">{alerte.aide}</p>
-                </Link>
+                </LienSiOuvert>
               </li>
             ))}
           </ul>

@@ -134,14 +134,14 @@ test.describe("club et rôles", () => {
     await pageInvitee.goto(lien ?? "");
     await expect(pageInvitee.getByTestId("message-invitation")).toContainText("déjà servi");
 
-    // Entraîneur : pas de lien vers les paramètres, et l'adresse forcée renvoie
-    // à l'accueil. (La base refuserait de toute façon toute écriture.)
+    // Entraîneur : pas de lien vers les paramètres, et l'adresse forcée répond
+    // « page introuvable » (404, D104 : les Réglages sont au responsable seul).
+    // La base refuserait de toute façon toute écriture.
     await pageInvitee.goto("/accueil");
     await ouvrirMenu(pageInvitee);
     await expect(pageInvitee.getByTestId("lien-effectif")).toBeVisible();
     await expect(pageInvitee.getByTestId("lien-parametres")).toHaveCount(0);
-    await pageInvitee.goto("/club/parametres");
-    await expect(pageInvitee).toHaveURL(/\/accueil$/u);
+    expect((await pageInvitee.goto("/club/parametres"))?.status()).toBe(404);
 
     await autre.close();
   });

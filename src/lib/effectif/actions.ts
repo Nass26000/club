@@ -22,6 +22,7 @@ import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 
 import { deposerPhotoJoueur, retirerPhotoJoueur } from "@/lib/joueurs/depot";
 
+import { exigerModuleAction } from "@/lib/modules/acces";
 import { changerFormation, verifierComposition } from "./composition";
 import {
   ajouterNotes,
@@ -98,6 +99,7 @@ export async function sauverComposition(entree: {
   lignes: unknown;
   eligibles: unknown;
 }): Promise<Resultat> {
+  if ((await exigerModuleAction("effectif")) === null) return { ok: false, code: "MODULE_FERME" };
   if (!estIdentifiant(entree.equipeId) || !estFormation(entree.formation)) {
     return { ok: false, code: "SAISIE_INVALIDE" };
   }
@@ -142,6 +144,7 @@ export async function sauverFiche(entree: {
   equipeId: unknown;
   saisie: unknown;
 }): Promise<Resultat<string>> {
+  if ((await exigerModuleAction("effectif")) === null) return { ok: false, code: "MODULE_FERME" };
   const { clubId } = await lireClubActif();
   if (clubId === null) return { ok: false, code: "AUCUN_CLUB_ACTIF" };
   if (typeof entree.saisie !== "object" || entree.saisie === null) {
@@ -180,6 +183,7 @@ export async function sauverRole(entree: {
   role: unknown;
   objectif: unknown;
 }): Promise<Resultat> {
+  if ((await exigerModuleAction("effectif")) === null) return { ok: false, code: "MODULE_FERME" };
   if (!estIdentifiant(entree.joueurId)) return { ok: false, code: "SAISIE_INVALIDE" };
   const role = typeof entree.role === "string" ? entree.role.trim() : "";
   if (role.length > 40) return { ok: false, code: "SAISIE_INVALIDE" };
@@ -192,6 +196,7 @@ export async function sauverRole(entree: {
 }
 
 export async function archiverJoueur(entree: { joueurId: unknown; archiver: unknown }): Promise<Resultat> {
+  if ((await exigerModuleAction("effectif")) === null) return { ok: false, code: "MODULE_FERME" };
   if (!estIdentifiant(entree.joueurId) || typeof entree.archiver !== "boolean") {
     return { ok: false, code: "SAISIE_INVALIDE" };
   }
@@ -202,6 +207,7 @@ export async function supprimerJoueurDefinitivement(entree: {
   joueurId: unknown;
   confirmation: unknown;
 }): Promise<Resultat> {
+  if ((await exigerModuleAction("effectif")) === null) return { ok: false, code: "MODULE_FERME" };
   const { clubId } = await lireClubActif();
   if (clubId === null) return { ok: false, code: "AUCUN_CLUB_ACTIF" };
   // La confirmation est exigée ici aussi : un appel direct ne la contourne pas.
@@ -220,6 +226,7 @@ export async function sauverNotes(entree: {
   evalueLe: unknown;
   notes: unknown;
 }): Promise<Resultat> {
+  if ((await exigerModuleAction("effectif")) === null) return { ok: false, code: "MODULE_FERME" };
   const { clubId } = await lireClubActif();
   if (clubId === null) return { ok: false, code: "AUCUN_CLUB_ACTIF" };
   if (!estIdentifiant(entree.joueurId) || !Array.isArray(entree.notes) || entree.notes.length > 40) {
@@ -250,6 +257,7 @@ export async function sauverNotes(entree: {
 }
 
 export async function historiqueNotes(joueurId: unknown): Promise<NoteHistorique[]> {
+  if ((await exigerModuleAction("effectif")) === null) return [];
   if (!estIdentifiant(joueurId)) return [];
   return lireHistoriqueNotes(joueurId);
 }
@@ -267,6 +275,7 @@ const TAILLE_MAX_PHOTO = 1024 * 1024;
  * du stockage et de la fiche). Sert à la fenêtre de l'Effectif et à la fiche.
  */
 export async function envoyerPhoto(donnees: FormData): Promise<Resultat> {
+  if ((await exigerModuleAction("effectif")) === null) return { ok: false, code: "MODULE_FERME" };
   const { clubId } = await lireClubActif();
   if (clubId === null) return { ok: false, code: "AUCUN_CLUB_ACTIF" };
   const joueurId = donnees.get("joueurId");
@@ -284,6 +293,7 @@ export async function envoyerPhoto(donnees: FormData): Promise<Resultat> {
 }
 
 export async function enleverPhoto(joueurId: unknown): Promise<Resultat> {
+  if ((await exigerModuleAction("effectif")) === null) return { ok: false, code: "MODULE_FERME" };
   const { clubId } = await lireClubActif();
   if (clubId === null) return { ok: false, code: "AUCUN_CLUB_ACTIF" };
   if (!estIdentifiant(joueurId)) return { ok: false, code: "SAISIE_INVALIDE" };
@@ -299,6 +309,7 @@ export async function sauverTactique(entree: {
   tactique: unknown;
   activer: unknown;
 }): Promise<Resultat<string>> {
+  if ((await exigerModuleAction("effectif")) === null) return { ok: false, code: "MODULE_FERME" };
   if (!estIdentifiant(entree.equipeId) || typeof entree.activer !== "boolean") {
     return { ok: false, code: "SAISIE_INVALIDE" };
   }
@@ -334,6 +345,7 @@ export async function sauverTactique(entree: {
 }
 
 export async function supprimerTactique(tactiqueId: unknown): Promise<Resultat> {
+  if ((await exigerModuleAction("effectif")) === null) return { ok: false, code: "MODULE_FERME" };
   if (!estIdentifiant(tactiqueId)) return { ok: false, code: "SAISIE_INVALIDE" };
   return executer(effacerTactique(tactiqueId));
 }

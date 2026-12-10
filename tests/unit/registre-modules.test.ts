@@ -281,7 +281,8 @@ describe("registre : il reproduit le menu d'aujourd'hui, clé pour clé", () => 
   it("supporter : les mêmes clés, Résultats et Calendrier fusionnés en Matchs", () => {
     const avant = duMenu("supporter")
       .map((e) => e.cle)
-      .filter((cle) => cle !== "supporter-resultats" && cle !== "supporter-calendrier");
+      // Le menu vient désormais du registre (Matchs compris) : on compare sans lui.
+      .filter((cle) => !["supporter-resultats", "supporter-calendrier", "supporter-matchs"].includes(cle));
     const apres = cles("supporter", "supporter");
     expect(apres).toContain("supporter-matchs");
     expect(apres.filter((cle) => cle !== "supporter-matchs")).toEqual(avant);

@@ -23,15 +23,6 @@ export type Categorie = (typeof CATEGORIES)[number];
 export const INTENSITES = ["basse", "moyenne", "haute"] as const;
 export type Intensite = (typeof INTENSITES)[number];
 
-/**
- * Les exercices sont réservés au staff. Liste d'AUTORISATION (et non
- * « tout sauf le joueur ») : un rôle ajouté plus tard n'y entre pas par défaut.
- * Ce n'est qu'un choix d'affichage : la base refuse de toute façon (RLS, 0012).
- */
-export function estStaff(role: string | undefined): boolean {
-  return role === "entraineur" || role === "responsable";
-}
-
 export const estCategorie = dansLaListe(CATEGORIES);
 export const estIntensite = dansLaListe(INTENSITES);
 

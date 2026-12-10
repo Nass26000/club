@@ -5,11 +5,12 @@ import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { BibliothequeExercices } from "@/components/entrainement/BibliothequeExercices";
 import { OngletsEntrainement } from "@/components/entrainement/OngletsEntrainement";
+import { estStaff } from "@/lib/club/roles";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import { listerMesExercices } from "@/lib/exercices/depot";
 import type { Filtre } from "@/lib/exercices/selection";
-import { estCategorie, estStaff, type Exercice } from "@/lib/exercices/types";
-import { personneConnectee } from "@/lib/supabase/serveur";
+import { estCategorie, type Exercice } from "@/lib/exercices/types";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreExercices };
@@ -28,8 +29,8 @@ export default async function PageExercices({
 }: {
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("entrainement", { suite: "/entrainement/exercices" });
 
   const parametres = await searchParams;
   const { clubId, contexte } = await lireClubActif();

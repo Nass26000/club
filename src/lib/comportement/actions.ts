@@ -14,6 +14,7 @@ import { lireClubActif } from "@/lib/club/session";
 import { estIdentifiant } from "@/lib/forme";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 
+import { exigerModuleAction } from "@/lib/modules/acces";
 import { effacerEvenementComportement, ecrireEvenementComportement } from "./depot";
 import { debutDeLaPeriode } from "./score";
 import { estTypeEvenement, LONGUEUR_DESCRIPTION } from "./types";
@@ -27,6 +28,7 @@ export async function ajouterEvenementAction(entree: {
   date: unknown;
   description: unknown;
 }): Promise<ResultatEvenement> {
+  if ((await exigerModuleAction("effectif")) === null) return { ok: false, code: "MODULE_FERME" };
   const { clubId } = await lireClubActif();
   if (clubId === null) return { ok: false, code: "AUCUN_CLUB_ACTIF" };
   const description = typeof entree.description === "string" ? entree.description.trim() : "";
@@ -61,6 +63,7 @@ export async function ajouterEvenementAction(entree: {
 }
 
 export async function effacerEvenementAction(id: unknown): Promise<ResultatEvenement> {
+  if ((await exigerModuleAction("effectif")) === null) return { ok: false, code: "MODULE_FERME" };
   if (!estIdentifiant(id)) return { ok: false, code: "COMPORTEMENT_INVALIDE" };
   try {
     const efface = await effacerEvenementComportement(id);

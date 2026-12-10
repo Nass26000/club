@@ -1,10 +1,11 @@
 import { Eye } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { AccordSupporter } from "@/components/evolution/AccordSupporter";
+import { EffacerModulesFermes, type Effacements } from "@/components/evolution/EffacerModulesFermes";
 import {
   EspaceJoueurVue,
   ONGLETS_EVOLUTION,
@@ -12,17 +13,27 @@ import {
 } from "@/components/evolution/EspaceJoueurVue";
 import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { lireClubActif } from "@/lib/club/session";
+import { effacementsOuverts, exigerConnexion, pageOuverteParId } from "@/lib/modules/acces";
 import { lireEspaceJoueur, type LectureEspace } from "@/lib/evolution/depot";
 import { dansLaListe } from "@/lib/forme";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
-import { personneConnectee } from "@/lib/supabase/serveur";
+import { lireQuete } from "@/lib/quete/depot";
+import { lireSante } from "@/lib/sante/depot";
 import { lireMonAccord, type AccordNomPublic } from "@/lib/supporter/depot";
+import { accesRapideActif } from "@/lib/comptes/demo";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreEvolution };
 export const dynamic = "force-dynamic";
 
-type Parametres = { onglet?: string; test?: string; erreur?: string; accord?: string };
+type Parametres = {
+  onglet?: string;
+  test?: string;
+  erreur?: string;
+  accord?: string;
+  /** Le retour d'un effacement depuis le profil (module fermé, RGPD). */
+  effacement?: string;
+};
 
 const estOnglet = dansLaListe(ONGLETS_EVOLUTION);
 
@@ -38,8 +49,14 @@ export default async function PageEvolution({
 }: {
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104),
+  // sauf pour effacer ses données d'un module fermé (RGPD, D84) : le profil
+  // reste alors joignable, réduit à ce seul panneau.
+  const acces = await exigerConnexion("/evolution");
+  const { personne } = acces;
+  const fermes = effacementsOuverts(acces);
+  const evolutionOuverte = pageOuverteParId(acces, "evolution");
+  if (!evolutionOuverte && !fermes.quete && !fermes.sante) notFound();
 
   const parametres = await searchParams;
   const { clubId, contexte } = await lireClubActif();
@@ -51,6 +68,17 @@ export default async function PageEvolution({
     );
   }
   if (clubId === null) redirect("/accueil");
+
+  const effacements = await lireEffacements(clubId, fermes);
+  if (!evolutionOuverte) {
+    const rien = !effacements.quete && !effacements.classement && !effacements.sante;
+    if (rien && parametres.effacement === undefined) notFound();
+    return (
+      <Cadre>
+        <EffacerModulesFermes effacements={effacements} effacement={parametres.effacement} />
+      </Cadre>
+    );
+  }
 
   // On lit TOUT avant de composer : un `try` autour du JSX n'attrape rien.
   let lecture: LectureEspace;
@@ -108,6 +136,9 @@ export default async function PageEvolution({
         base="/evolution"
         programmeHref="/entrainement"
       />
+      {onglet === "profil" ? (
+        <EffacerModulesFermes effacements={effacements} effacement={parametres.effacement} />
+      ) : null}
       {accord === null ? null : (
         <AccordSupporter
           accord={accord}
@@ -120,8 +151,46 @@ export default async function PageEvolution({
   );
 }
 
+/**
+ * Ce qu'il reste à effacer dans les modules fermés à ce joueur : seulement
+ * s'il y a des données (rien à proposer sinon). Une lecture qui échoue
+ * propose quand même l'effacement : il ne fait de mal à personne.
+ */
+async function lireEffacements(
+  clubId: string,
+  fermes: { quete: boolean; sante: boolean }
+): Promise<Effacements> {
+  const effacements: Effacements = { quete: false, classement: false, sante: false };
+  if (fermes.quete) {
+    try {
+      const lu = await lireQuete(clubId);
+      if (lu.etat === "pret") {
+        const { profil, journees, tests } = lu.donnees;
+        effacements.quete = profil !== null || journees.length > 0 || tests.length > 0;
+        effacements.classement = profil?.visibleClassement === true;
+      }
+    } catch {
+      effacements.quete = true;
+    }
+  }
+  if (fermes.sante) {
+    try {
+      const lu = await lireSante(clubId);
+      if (lu.etat === "pret") {
+        const { profil, repas, poids, pas } = lu.donnees;
+        effacements.sante = profil !== null || repas.length > 0 || poids.length > 0 || pas.length > 0;
+      }
+    } catch {
+      effacements.sante = true;
+    }
+  }
+  return effacements;
+}
+
 /** Tant qu'il n'y a rien à montrer, un exemple rempli de données fictives (D19). */
 function LienExemple() {
+  // `/demo` est fermé sans l'interrupteur (D105) : le lien disparaît avec lui.
+  if (!accesRapideActif()) return null;
   return (
     <Link href="/demo/evolution" className="panneau mt-4 flex items-start gap-3" data-test="voir-exemple">
       <Eye className="icone-titre mt-0.5 size-5 shrink-0" aria-hidden="true" />

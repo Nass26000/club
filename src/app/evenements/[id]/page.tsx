@@ -6,10 +6,11 @@ import { redirect } from "next/navigation";
 import { Champ } from "@/components/Champ";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import { basculerAnnulation, enregistrerLeBilan } from "@/lib/evenements/actions";
 import { lireEvenement } from "@/lib/evenements/depot";
 import { formaterDate, titreEvenement } from "@/lib/affichage";
-import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
+import { clientServeur } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 import { TitrePanneau } from "@/components/TitrePanneau";
 
@@ -26,8 +27,8 @@ export default async function PageEvenement({
   params: Promise<{ id: string }>;
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("calendrier");
 
   const { id } = await params;
   const parametres = await searchParams;

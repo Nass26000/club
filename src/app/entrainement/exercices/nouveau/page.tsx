@@ -5,10 +5,11 @@ import { Champ } from "@/components/Champ";
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { ErreurDeLAdresse } from "@/components/MessagesEtat";
 import { BoutonEnvoi } from "@/components/entrainement/BoutonEnvoi";
+import { estStaff } from "@/lib/club/roles";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import { creerUnExercice } from "@/lib/exercices/actions";
-import { BORNES_EXERCICE, CATEGORIES, estStaff, INTENSITES } from "@/lib/exercices/types";
-import { personneConnectee } from "@/lib/supabase/serveur";
+import { BORNES_EXERCICE, CATEGORIES, INTENSITES } from "@/lib/exercices/types";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreNouvelExercice };
@@ -31,8 +32,8 @@ export default async function PageNouvelExercice({
 }: {
   searchParams: Promise<{ erreur?: string }>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("entrainement", { suite: "/entrainement/exercices/nouveau" });
 
   const { clubId, contexte } = await lireClubActif();
   if (clubId === null) redirect("/accueil");

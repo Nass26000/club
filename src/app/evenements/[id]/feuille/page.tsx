@@ -7,6 +7,7 @@ import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { VueTerrain } from "@/components/VueTerrain";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import { enregistrerLaFeuille } from "@/lib/evenements/actions";
 import { listerJoueurs } from "@/lib/joueurs/depot";
 import { lireEvenement } from "@/lib/evenements/depot";
@@ -18,7 +19,7 @@ import {
 } from "@/lib/evenements/feuille";
 import { formaterDate } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
-import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
+import { clientServeur } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 import { TitrePanneau } from "@/components/TitrePanneau";
 
@@ -35,8 +36,8 @@ export default async function PageFeuille({
   params: Promise<{ id: string }>;
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("calendrier");
 
   const { id } = await params;
   const parametres = await searchParams;

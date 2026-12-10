@@ -6,6 +6,9 @@ import { CONFIGURE, creerClub, ouvrirMenu, sInscrire } from "./aide";
  * La navigation XI : dock mobile, menu circulaire et barre latérale sur ordinateur.
  */
 
+/** `/demo` n'est ouvert qu'avec l'accès de démonstration allumé (D105). */
+const DEMO_ALLUMEE = process.env.DEMO_LOGIN_ENABLED === "true";
+
 /** Un ordinateur : une souris et une grande fenêtre. */
 const ORDINATEUR = {
   viewport: { width: 1280, height: 900 },
@@ -23,6 +26,13 @@ test.describe("sans compte", () => {
   test("il n'y a ni barre ni menu avant d'être connecté", async ({ page }) => {
     await page.goto("/connexion");
     await expect(page.getByTestId("onglet-inscription")).toBeVisible();
+    await expect(page.getByTestId("bouton-xi")).toHaveCount(0);
+  });
+
+  test("l'accès de démonstration éteint : pas de menu de l'aperçu (D105)", async ({ page }) => {
+    test.skip(DEMO_ALLUMEE, "accès de démonstration allumé sur ce poste");
+    const reponse = await page.goto("/demo");
+    expect(reponse?.status()).toBe(404);
     await expect(page.getByTestId("bouton-xi")).toHaveCount(0);
   });
 
@@ -59,6 +69,7 @@ test.describe("sur un ordinateur", () => {
   });
 
   test("l'aperçu affiche une navigation latérale et un contenu large", async ({ page }) => {
+    test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/demo");
     await expect(
@@ -86,6 +97,7 @@ test.describe("sur un ordinateur", () => {
   test("la page défile, le menu reste accessible et la navigation remonte en haut", async ({
     page,
   }) => {
+    test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
     await page.goto("/demo/effectif");
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);

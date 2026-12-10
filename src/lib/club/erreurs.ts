@@ -132,6 +132,9 @@ export const CODES_ERREUR_BASE = [
   "COMPORTEMENT_DATE",
   /** Une adresse e-mail ou un numéro de téléphone dans la description. */
   "COMPORTEMENT_COORDONNEES",
+  /* --- Autorisations (D104) --- */
+  /** Le responsable a fermé ce module à cet espace (garde `exigerModuleAction`). */
+  "MODULE_FERME",
   "TROP_DE_CLUBS",
   "NOM_DE_CLUB_INVALIDE",
   "NOM_DE_SAISON_INVALIDE",
@@ -189,6 +192,8 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   const texte = `${erreur.message ?? ""} ${erreur.details ?? ""} ${erreur.hint ?? ""}`;
 
   if (texte.includes("DERNIER_RESPONSABLE")) return "DERNIER_RESPONSABLE";
+  // Levé par les fonctions de la 0025 (tactiques) : module fermé par le responsable.
+  if (texte.includes("MODULE_FERME")) return "MODULE_FERME";
   if (texte.includes("COMPOSITION_INVALIDE")) return "COMPOSITION_INVALIDE";
   if (texte.includes("TACTIQUE_INVALIDE")) return "TACTIQUE_INVALIDE";
   if (texte.includes("exercices_") && texte.includes("check")) return "EXERCICE_INVALIDE";

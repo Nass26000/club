@@ -369,6 +369,16 @@ body {
   bottom: calc(max(12px, env(safe-area-inset-bottom)) + 9px);
   transform: none;
 }
+/*
+ * Le XI est rangé dans la 4e case du dock (à droite), plus au centre : l'arc
+ * du menu (6 entrées au plus) ne peut plus être centré sur lui. Son centre
+ * monte au-dessus du dock, pour qu'aucune tuile ne passe sous le XI (resté
+ * par-dessus le disque pour refermer) : sans cela, la dernière tuile,
+ * « Déconnexion », tombait sous lui et ne se touchait plus.
+ */
+.menu-cercle {
+  --centre-xi: calc(max(12px, env(safe-area-inset-bottom)) + 92px);
+}
 .bouton-xi,
 .cercle-raccourcis[data-ouvert="oui"] .bouton-xi {
   filter: none;

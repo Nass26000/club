@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { SectionsStatistiques, avecSectionsStatistiques } from "@/components/SectionsStatistiques";
+import { KpiInfo } from "@/components/KpiInfo";
+import { LienSiOuvert } from "@/components/LienSiOuvert";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { TableauClassement } from "@/components/TableauClassement";
 import { TitrePanneau } from "@/components/TitrePanneau";
@@ -13,10 +15,10 @@ import { lireClassement } from "@/lib/classement/depot";
 import type { Classement } from "@/lib/classement/types";
 import { listerEquipes } from "@/lib/club/depot";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule, pageOuverteParId } from "@/lib/modules/acces";
 import type { Equipe } from "@/lib/club/types";
 import { listerEvenements } from "@/lib/evenements/depot";
 import type { Evenement } from "@/lib/evenements/types";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreClassement };
@@ -40,8 +42,10 @@ export default async function PageClassement({
 }: {
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  const acces = await exigerModule("classement", { suite: "/classement" });
+  // Un match s'ouvre dans le Calendrier : fermé, la ligne reste sans lien (D104).
+  const avecCalendrier = pageOuverteParId(acces, "calendrier");
 
   const parametres = await searchParams;
   const { clubId, estResponsable, contexte } = await lireClubActif();
@@ -136,7 +140,9 @@ export default async function PageClassement({
           </>
         ) : (
           <>
-            <TitrePanneau icone={ListOrdered}>{classement.competition}</TitrePanneau>
+            <TitrePanneau icone={ListOrdered}>
+              {classement.competition} <KpiInfo id="classement.tableau" />
+            </TitrePanneau>
             <p className="mt-1 text-xs text-secondaire" data-test="classement-journee">
               {equipe.nom} · {T.apresJournee(classement.journee)} ·{" "}
               {T.releveLe(formaterDate(classement.arreteLe))}
@@ -167,7 +173,12 @@ export default async function PageClassement({
           <ul className="mt-3 space-y-3">
             {matchs.map((match) => (
               <li key={match.id}>
-                <Link href={`/evenements/${match.id}`} className="block" data-test="prochain-match">
+                <LienSiOuvert
+                  ouvert={avecCalendrier}
+                  href={`/evenements/${match.id}`}
+                  className="block"
+                  data-test="prochain-match"
+                >
                   <span className="block text-sm font-semibold text-texte">{titreEvenement(match)}</span>
                   <span className="block text-xs text-secondaire">
                     {formaterDate(match.date)}
@@ -177,7 +188,7 @@ export default async function PageClassement({
                       : ` · ${match.domicile ? textes.evenements.aDomicile : textes.evenements.aLExterieur}`}
                     {match.competition === null ? "" : ` · ${match.competition}`}
                   </span>
-                </Link>
+                </LienSiOuvert>
               </li>
             ))}
           </ul>

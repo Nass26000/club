@@ -3,7 +3,6 @@ import {
   CalendarDays,
   CalendarClock,
   ExternalLink,
-  House,
   ListChecks,
   ListOrdered,
   MapPin,
@@ -20,6 +19,8 @@ import { notFound, redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule";
 import { MessageErreur } from "@/components/MessagesEtat";
+import { iconeDuModule } from "@/components/IconeModule";
+import { KpiInfo } from "@/components/KpiInfo";
 import { CarteMatch } from "@/components/supporter/CarteMatch";
 import {
   ALaUne,
@@ -28,6 +29,11 @@ import {
 } from "@/components/supporter/ActuFootball";
 import { RejoindreSupporter, SupporterPasAJour } from "@/components/supporter/Garde";
 import { MonEquipe } from "@/components/supporter/MonEquipe";
+import {
+  ongletSupporterDemande,
+  ongletSupporterOuvert,
+  ongletsSupporterOuverts,
+} from "@/components/supporter/onglets";
 import { TableauClassement } from "@/components/TableauClassement";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterDate } from "@/lib/affichage";
@@ -47,6 +53,8 @@ import {
   lireIdentifiantClub,
   resultats,
 } from "@/lib/supporter/calculs";
+import { lireAcces } from "@/lib/modules/acces";
+import type { OngletSupporter } from "@/lib/modules/registre";
 import { lireEspaceSupporter } from "@/lib/supporter/depot";
 import { exigerCompteSupporter } from "@/lib/supporter/garde";
 import type { ActuClub, ClassementPublic, EspaceSupporter } from "@/lib/supporter/types";
@@ -56,15 +64,13 @@ export const metadata: Metadata = { title: textes.meta.titreSupporter };
 export const dynamic = "force-dynamic";
 
 const T = textes.supporter;
-const ONGLETS = ["accueil", "actus", "resultats", "calendrier", "classement", "club"] as const;
-type OngletSupporter = (typeof ONGLETS)[number];
-const ICONES = {
-  accueil: House,
-  actus: Newspaper,
-  resultats: ListChecks,
-  calendrier: CalendarDays,
-  classement: ListOrdered,
-  club: Shield,
+/** Le nom de chaque onglet (l'ordre et le dessin viennent du registre, D103). */
+const LIBELLES_ONGLETS: Record<OngletSupporter, string> = {
+  accueil: T.onglets.accueil,
+  actus: T.onglets.actus,
+  matchs: textes.autorisations.libelles.matchs,
+  classement: T.onglets.classement,
+  club: T.onglets.club,
 };
 
 type Parametres = { onglet?: string; equipe?: string; fil?: string; short?: string };
@@ -99,17 +105,19 @@ export default async function PageEspaceSupporter({
   // de tous les clubs publiés : le club de ce lien l'est forcément.
   if (parametres.fil === "shorts") {
     const shortDuLien = lireIdentifiantClub(parametres.short ?? null);
-    redirect(shortDuLien === null ? "/shorts?fil=tous" : `/shorts?fil=tous&short=${shortDuLien}`);
+    redirect(
+      shortDuLien === null ? "/shorts?fil=tous" : `/shorts?fil=tous&short=${shortDuLien}`
+    );
   }
   const suite = `/supporter/${clubId}`;
   const { suivi } = await exigerCompteSupporter(suite);
   if (suivi === "pas-a-jour") return <SupporterPasAJour />;
   if (suivi === "non") return <RejoindreSupporter suite={suite} />;
-  const onglet: OngletSupporter = (ONGLETS as readonly string[]).includes(
-    parametres.onglet ?? ""
-  )
-    ? (parametres.onglet as OngletSupporter)
-    : "accueil";
+  // Un ancien lien (`?onglet=resultats` ou `calendrier`) ouvre Matchs ; un
+  // onglet fermé par le responsable (Autorisations, D103) : page introuvable.
+  const acces = await lireAcces();
+  const onglet = ongletSupporterDemande(parametres.onglet);
+  if (!ongletSupporterOuvert(onglet, acces, clubId)) notFound();
   const fil: Fil = (FILS as readonly string[]).includes(parametres.fil ?? "")
     ? (parametres.fil as Fil)
     : "club";
@@ -144,12 +152,15 @@ export default async function PageEspaceSupporter({
   if (espace === null) notFound();
 
   const base = `/supporter/${clubId}`;
-  const onglets: Onglet[] = ONGLETS.map((cle) => ({
-    libelle: T.onglets[cle],
+  const ouverts = ongletsSupporterOuverts(acces, clubId);
+  const onglets: Onglet[] = ouverts.map(({ onglet: cle, definition }) => ({
+    libelle: LIBELLES_ONGLETS[cle],
     href: `${base}?onglet=${cle}`,
     actif: cle === onglet,
-    icone: ICONES[cle],
+    icone: iconeDuModule(definition.icone),
   }));
+  const avecMatchs = ouverts.some((ouvert) => ouvert.onglet === "matchs");
+  const avecClassement = ouverts.some((ouvert) => ouvert.onglet === "classement");
   const aujourdhui = aujourdhuiAParis();
 
   return (
@@ -162,30 +173,18 @@ export default async function PageEspaceSupporter({
       />
       <MonClub nom={espace.club.nom} clubId={clubId} suivi={suivi.clubId === clubId} />
       {onglet === "accueil" ? (
-        <Accueil espace={espace} aujourdhui={aujourdhui} base={base} />
-      ) : null}
-      {onglet === "actus" ? (
-        <Actus
+        <Accueil
           espace={espace}
           aujourdhui={aujourdhui}
           base={base}
-          fil={fil}
+          avecMatchs={avecMatchs}
+          avecClassement={avecClassement}
         />
       ) : null}
-      {onglet === "resultats" ? (
-        <ListeMatchs
-          espace={espace}
-          matchs={resultats(espace.matchs)}
-          vide={T.aucunMatchJoue}
-        />
+      {onglet === "actus" ? (
+        <Actus espace={espace} aujourdhui={aujourdhui} base={base} fil={fil} />
       ) : null}
-      {onglet === "calendrier" ? (
-        <ListeMatchs
-          espace={espace}
-          matchs={aVenir(espace.matchs, aujourdhui)}
-          vide={T.aucunMatchAVenir}
-        />
-      ) : null}
+      {onglet === "matchs" ? <Matchs espace={espace} aujourdhui={aujourdhui} /> : null}
       {onglet === "classement" ? (
         <Classements espace={espace} equipeId={parametres.equipe} base={base} />
       ) : null}
@@ -401,7 +400,10 @@ async function ActuFootball({ espace }: { espace: EspaceSupporter }) {
                     {lien.url.replace(/^https:\/\//u, "").replace(/\/$/u, "")}
                   </span>
                 </span>
-                <ExternalLink className="size-5 shrink-0 text-accent" aria-label={T.ouvrirSite} />
+                <ExternalLink
+                  className="size-5 shrink-0 text-accent"
+                  aria-label={T.ouvrirSite}
+                />
               </a>
             </li>
           ))}
@@ -411,43 +413,66 @@ async function ActuFootball({ espace }: { espace: EspaceSupporter }) {
   );
 }
 
+/**
+ * L'onglet Accueil (toujours ouvert) : le dernier match, le prochain, et le
+ * classement autour du club. Ce qui vient d'un onglet fermé par le
+ * responsable (Matchs, Classement) n'y paraît pas non plus.
+ */
 function Accueil({
   espace,
   aujourdhui,
   base,
+  avecMatchs,
+  avecClassement,
 }: {
   espace: EspaceSupporter;
   aujourdhui: string;
   base: string;
+  avecMatchs: boolean;
+  avecClassement: boolean;
 }) {
   const dernier = resultats(espace.matchs)[0];
   const prochain = aVenir(espace.matchs, aujourdhui)[0];
-  const classement = espace.classements[0];
+  const classement = avecClassement ? espace.classements[0] : undefined;
   return (
     <div className="space-y-4">
-      <section className="panneau" data-test="dernier-match">
-        <TitrePanneau icone={ListChecks}>{T.dernierMatch}</TitrePanneau>
-        <div className="mt-3">
-          {dernier === undefined ? (
-            <p className="text-sm text-secondaire">{T.aucunMatchJoue}</p>
-          ) : (
-            <CarteMatch match={dernier} nomClub={espace.club.nom} buteurs={espace.buteurs} />
-          )}
-        </div>
-      </section>
-      <section className="panneau" data-test="prochain-match">
-        <TitrePanneau icone={CalendarDays}>{T.prochainMatch}</TitrePanneau>
-        <div className="mt-3">
-          {prochain === undefined ? (
-            <p className="text-sm text-secondaire">{T.aucunMatchAVenir}</p>
-          ) : (
-            <CarteMatch match={prochain} nomClub={espace.club.nom} buteurs={espace.buteurs} />
-          )}
-        </div>
-      </section>
+      {avecMatchs ? (
+        <>
+          <section className="panneau" data-test="dernier-match">
+            <TitrePanneau icone={ListChecks}>{T.dernierMatch}</TitrePanneau>
+            <div className="mt-3">
+              {dernier === undefined ? (
+                <p className="text-sm text-secondaire">{T.aucunMatchJoue}</p>
+              ) : (
+                <CarteMatch
+                  match={dernier}
+                  nomClub={espace.club.nom}
+                  buteurs={espace.buteurs}
+                />
+              )}
+            </div>
+          </section>
+          <section className="panneau" data-test="prochain-match">
+            <TitrePanneau icone={CalendarDays}>{T.prochainMatch}</TitrePanneau>
+            <div className="mt-3">
+              {prochain === undefined ? (
+                <p className="text-sm text-secondaire">{T.aucunMatchAVenir}</p>
+              ) : (
+                <CarteMatch
+                  match={prochain}
+                  nomClub={espace.club.nom}
+                  buteurs={espace.buteurs}
+                />
+              )}
+            </div>
+          </section>
+        </>
+      ) : null}
       {classement === undefined ? null : (
         <section className="panneau" data-test="extrait-classement">
-          <TitrePanneau icone={ListOrdered}>{T.classementAutour}</TitrePanneau>
+          <TitrePanneau icone={ListOrdered}>
+            {T.classementAutour} <KpiInfo id="classement.tableau" />
+          </TitrePanneau>
           <EnTeteClassement classement={classement} />
           <div className="mt-3">
             <TableauClassement lignes={extraitAutourDuClub(classement.lignes)} />
@@ -457,6 +482,39 @@ function Accueil({
           </Link>
         </section>
       )}
+    </div>
+  );
+}
+
+/**
+ * L'onglet Matchs : les anciens onglets Résultats et Calendrier, l'un sous
+ * l'autre (10 déc. 2026). Les résultats d'abord (le plus récent en tête),
+ * puis les matchs à venir (le plus proche en tête). Rien n'est perdu : ce
+ * sont les deux mêmes listes.
+ */
+function Matchs({ espace, aujourdhui }: { espace: EspaceSupporter; aujourdhui: string }) {
+  return (
+    <div className="space-y-4" data-test="onglet-matchs">
+      <div data-test="matchs-resultats">
+        <TitrePanneau icone={ListChecks} className="mb-3 px-1">
+          {T.onglets.resultats}
+        </TitrePanneau>
+        <ListeMatchs
+          espace={espace}
+          matchs={resultats(espace.matchs)}
+          vide={T.aucunMatchJoue}
+        />
+      </div>
+      <div data-test="matchs-a-venir">
+        <TitrePanneau icone={CalendarDays} className="mb-3 px-1">
+          {T.onglets.calendrier}
+        </TitrePanneau>
+        <ListeMatchs
+          espace={espace}
+          matchs={aVenir(espace.matchs, aujourdhui)}
+          vide={T.aucunMatchAVenir}
+        />
+      </div>
     </div>
   );
 }
@@ -535,7 +593,9 @@ function Classements({
         </nav>
       ) : null}
       <section className="panneau" data-test="classement-supporter">
-        <TitrePanneau icone={ListOrdered}>{choisi.competition}</TitrePanneau>
+        <TitrePanneau icone={ListOrdered}>
+          {choisi.competition} <KpiInfo id="classement.tableau" />
+        </TitrePanneau>
         <EnTeteClassement classement={choisi} />
         <div className="mt-3">
           <TableauClassement lignes={choisi.lignes} />

@@ -4,12 +4,13 @@ import { HeroClub, RaccourcisAccueil } from "@/components/AccueilVisuel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { estStaff as estStaffRole } from "@/lib/club/roles";
 import { lireClubActif } from "@/lib/club/session";
 import { libelleRole } from "@/lib/affichage";
-import { modeNavigation } from "@/lib/navigation/menu";
+import { exigerConnexion, moduleOuvertPour } from "@/lib/modules/acces";
+import { moduleParId, type IdModule } from "@/lib/modules/registre";
 import { BasePasAJour } from "@/components/MessagesEtat";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
-import { lireMonSuivi } from "@/lib/supporter/depot";
 import { textes } from "@/textes/fr";
 
 import { AccueilDuJoueur } from "./joueur";
@@ -22,7 +23,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * Accueil. Deux écrans en un, selon le rôle ACTIF (S-03). La navigation entre
- * modules n'est plus ici : elle est dans le menu ☰ de la barre (D64).
+ * modules est dans le cercle XI (D90) ; ici, des raccourcis vers les modules
+ * ouverts (ceux qu'Autorisations a fermés n'apparaissent pas, D103).
  *
  *  - E03, le staff : ce qu'il y a à faire — prochains rendez-vous, réponses qui
  *    manquent, journées pas encore publiées ;
@@ -32,29 +34,41 @@ export const dynamic = "force-dynamic";
  * ne protège rien : la base refuse de toute façon.
  */
 export default async function PageAccueil() {
+  // Non connecté : vers la connexion.
+  const acces = await exigerConnexion();
+  // Un compte supporter sans club a son interface à lui (D87).
+  if (acces.mode === "supporter") redirect("/supporter");
   const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
 
   const supabase = await clientServeur();
   // Lecture de SA propre ligne : c'est la RLS qui l'autorise, pas l'affichage.
   const { data: profil } = await supabase
     .from("profiles")
     .select("nom")
-    .eq("id", personne.id)
+    .eq("id", acces.personne.id)
     .maybeSingle<{ nom: string }>();
 
-  const nom = profil?.nom ?? personne.email ?? textes.accueil.sansNom;
+  const nom = profil?.nom ?? personne?.email ?? textes.accueil.sansNom;
   const { clubId, contexte } = await lireClubActif();
   const active = contexte.active;
-  // Un compte supporter sans club a son interface à lui (D87).
-  if (
-    active === null &&
-    !contexte.basePasAJour &&
-    modeNavigation(null, await lireMonSuivi().catch(() => "inconnu" as const)) === "supporter"
-  ) {
-    redirect("/supporter");
-  }
-  const estStaff = active?.role === "responsable" || active?.role === "entraineur";
+  const estStaff = estStaffRole(active?.role);
+  // Les modules fermés dans Autorisations (D103) : ni raccourci ni lien vers eux.
+  const ouvert = (id: IdModule) => {
+    const definition = moduleParId(id);
+    return definition !== null && moduleOuvertPour(acces, definition);
+  };
+  const heros = estStaff
+    ? {
+        module: "effectif" as const,
+        href: "/effectif",
+        action: textes.interface.retrouverEffectif,
+      }
+    : {
+        module: "evolution" as const,
+        href: "/evolution",
+        action: textes.interface.voirProgression,
+      };
+  const avecHeros = ouvert(heros.module);
 
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
@@ -90,10 +104,8 @@ export default async function PageAccueil() {
           <HeroClub
             nom={active.clubNom}
             detail={estStaff ? textes.interface.heroStaff : textes.interface.heroJoueur}
-            href={estStaff ? "/effectif" : "/evolution"}
-            action={
-              estStaff ? textes.interface.retrouverEffectif : textes.interface.voirProgression
-            }
+            href={avecHeros ? heros.href : undefined}
+            action={avecHeros ? heros.action : undefined}
           />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1">
             <p className="flex items-center gap-2 text-sm text-texte/80">
@@ -108,14 +120,26 @@ export default async function PageAccueil() {
               {active.equipeNom === null ? "" : ` · ${active.equipeNom}`}
             </p>
           </div>
-          <RaccourcisAccueil joueur={!estStaff} />
+          <RaccourcisAccueil
+            joueur={!estStaff}
+            qui={acces.mode === "inconnu" ? null : acces.qui}
+            fermes={acces.fermes}
+          />
         </section>
       )}
 
       {clubId === null || contexte.basePasAJour ? null : estStaff ? (
-        <AccueilDuStaff clubId={clubId} />
+        <AccueilDuStaff
+          clubId={clubId}
+          avecCalendrier={ouvert("calendrier")}
+          avecEffectif={ouvert("effectif")}
+        />
       ) : (
-        <AccueilDuJoueur clubId={clubId} />
+        <AccueilDuJoueur
+          clubId={clubId}
+          avecCalendrier={ouvert("calendrier")}
+          avecEvolution={ouvert("evolution")}
+        />
       )}
     </main>
   );

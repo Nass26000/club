@@ -5,6 +5,7 @@ import { ModuleEffectif, type Onglet } from "@/components/effectif/ModuleEffecti
 import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { lireTactiques } from "@/lib/effectif/depotTactiques";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import { lireEvenementsComportement } from "@/lib/comportement/depot";
 import { changerFormation, proposer, reconcilier } from "@/lib/effectif/composition";
 import { lireCompositionEnregistree, lireEffectif, type JoueurEffectif } from "@/lib/effectif/depot";
@@ -12,7 +13,6 @@ import type { Composition, LigneComposition } from "@/lib/effectif/types";
 import { aujourdhuiAParis, matchDeReference, repartir } from "@/lib/joueurs/composition";
 import { listerEvenements } from "@/lib/evenements/depot";
 import { lireFeuille } from "@/lib/evenements/feuille";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreEffectif };
@@ -33,8 +33,8 @@ export default async function PageEffectif({
 }: {
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("effectif", { suite: "/effectif" });
 
   const parametres = await searchParams;
   const { clubId, estResponsable, contexte } = await lireClubActif();

@@ -12,6 +12,7 @@ import { redirect } from "next/navigation";
 import { codeDe, type CodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 
+import { exigerModuleAction } from "@/lib/modules/acces";
 import { lireSaisieClassement } from "./calculs";
 import { enregistrerClassement } from "./depot";
 
@@ -23,6 +24,7 @@ function retour(chemin: string, erreur?: CodeErreurBase): never {
 }
 
 export async function mettreAJourClassement(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("classement")) === null) retour("/classement", "MODULE_FERME");
   const { clubId } = await lireClubActif();
   if (clubId === null) retour("/accueil");
 

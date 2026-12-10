@@ -11,6 +11,7 @@ import { TitrePanneau } from "@/components/TitrePanneau";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { listerEquipes } from "@/lib/club/depot";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import { listerEvenements } from "@/lib/evenements/depot";
 import {
   estMois,
@@ -22,7 +23,6 @@ import {
 } from "@/lib/evenements/grille";
 import type { Evenement } from "@/lib/evenements/types";
 import { formaterDate, titreEvenement } from "@/lib/affichage";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreCalendrier };
@@ -38,8 +38,8 @@ export default async function PageCalendrier({
 }: {
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("calendrier", { suite: "/calendrier" });
 
   const parametres = await searchParams;
   const { clubId, contexte } = await lireClubActif();

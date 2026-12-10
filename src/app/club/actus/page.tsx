@@ -9,8 +9,9 @@ import { gesteSurActu, enregistrerActu } from "@/lib/actus/actions";
 import { listerActus } from "@/lib/actus/depot";
 import { etatActu, TEXTE_MAX, TITRE_MAX, type Actualite } from "@/lib/actus/types";
 import { formaterDate } from "@/lib/affichage";
+import { estStaff } from "@/lib/club/roles";
 import { lireClubActif } from "@/lib/club/session";
-import { personneConnectee } from "@/lib/supabase/serveur";
+import { exigerModule } from "@/lib/modules/acces";
 import { lirePublication } from "@/lib/supporter/depot";
 import { textes } from "@/textes/fr";
 
@@ -36,8 +37,8 @@ const CONFIRMATIONS: Record<string, string> = {
  * les supporters les lisent dans l'espace supporter (s'il est publié).
  */
 export default async function PageActus({ searchParams }: { searchParams: Promise<Parametres> }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("actus", { suite: "/club/actus" });
   const brut = await searchParams;
   const parametres = { erreur: premier(brut.erreur), fait: premier(brut.fait) };
 
@@ -50,8 +51,7 @@ export default async function PageActus({ searchParams }: { searchParams: Promis
     );
   }
   if (clubId === null) redirect("/accueil");
-  const role = contexte.active?.role;
-  const estStaff = role === "responsable" || role === "entraineur";
+  const staff = estStaff(contexte.active?.role);
 
   let actus: Actualite[] | "pas-a-jour";
   let publication: string | null | "pas-a-jour";
@@ -90,7 +90,7 @@ export default async function PageActus({ searchParams }: { searchParams: Promis
         </p>
       ) : null}
 
-      {estStaff ? (
+      {staff ? (
         <section id="nouvelle-actu" className="panneau mb-4" data-test="nouvelle-actu">
           <TitrePanneau icone={PencilLine}>{T.nouvelle}</TitrePanneau>
           <form action={enregistrerActu} className="mt-3 space-y-3">
@@ -155,7 +155,7 @@ export default async function PageActus({ searchParams }: { searchParams: Promis
                   </div>
                   <p className="mt-1 text-xs text-secondaire">{T.creeeLe(formaterDate(actu.creeLe.slice(0, 10)))}</p>
                   <p className="mt-2 line-clamp-4 whitespace-pre-line text-sm text-texte/90">{actu.texte}</p>
-                  {estStaff ? (
+                  {staff ? (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {etat === "publiee" ? null : <Geste actuId={actu.id} geste="publier" libelle={T.publier} />}
                       {etat === "archivee" ? null : <Geste actuId={actu.id} geste="archiver" libelle={T.archiver} />}

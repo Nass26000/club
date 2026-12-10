@@ -13,6 +13,7 @@ import { redirect } from "next/navigation";
 import { codeDe, type CodeErreurBase } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 
+import { exigerModuleAction } from "@/lib/modules/acces";
 import { annulerEvenement, creerEvenement, enregistrerBilan } from "./depot";
 import { enregistrerFeuille } from "./feuille";
 import { estTypeEvenement } from "./types";
@@ -44,6 +45,7 @@ function retour(chemin: string, erreur?: CodeErreurBase, extra?: string): never 
 // ---------------------------------------------------------------------------
 
 export async function creerUnEvenement(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("calendrier")) === null) retour("/calendrier", "MODULE_FERME");
   const { clubId } = await lireClubActif();
   if (clubId === null) retour("/accueil");
 
@@ -94,6 +96,7 @@ export async function creerUnEvenement(donnees: FormData): Promise<void> {
 }
 
 export async function enregistrerLeBilan(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("calendrier")) === null) retour("/calendrier", "MODULE_FERME");
   const evenementId = texte(donnees, "evenementId", 40);
   const bilan = texte(donnees, "bilan", 2000);
 
@@ -111,6 +114,7 @@ export async function enregistrerLeBilan(donnees: FormData): Promise<void> {
 }
 
 export async function basculerAnnulation(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("calendrier")) === null) retour("/calendrier", "MODULE_FERME");
   const evenementId = texte(donnees, "evenementId", 40);
   const annule = donnees.get("annule") === "1";
   try {
@@ -123,6 +127,7 @@ export async function basculerAnnulation(donnees: FormData): Promise<void> {
 
 /** La feuille de match entière, d'un seul enregistrement (XI-08). */
 export async function enregistrerLaFeuille(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("calendrier")) === null) retour("/calendrier", "MODULE_FERME");
   const { clubId } = await lireClubActif();
   if (clubId === null) retour("/accueil");
 

@@ -49,6 +49,7 @@ import {
   estStatutJournee,
   estTypeJournee,
 } from "./types";
+import { exigerModuleAction } from "@/lib/modules/acces";
 import { decimal, entier, lireValeurMesure, texte } from "./formulaire";
 import { mesureDejaLancee, typeDeLaMesure } from "./mesurer";
 
@@ -118,6 +119,7 @@ function lireSaisieProtocole(donnees: FormData): SaisieProtocole | null {
 }
 
 export async function enregistrerProtocole(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const { clubId } = await lireClubActif();
   if (clubId === null) retour("/accueil");
 
@@ -136,6 +138,7 @@ export async function enregistrerProtocole(donnees: FormData): Promise<void> {
 }
 
 export async function creerLaVersionSuivante(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const { clubId } = await lireClubActif();
   if (clubId === null) retour("/accueil");
 
@@ -156,6 +159,7 @@ export async function creerLaVersionSuivante(donnees: FormData): Promise<void> {
  * valeur : ce serait présenter une estimation comme un étalonnage.
  */
 export async function noterErreurTypeMesuree(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const identifiant = texte(donnees, "protocoleId", 40);
   const valeur = decimal(donnees, "erreurType", 0, 100000);
   if (valeur === null) retour("/evaluations/tests", "PROTOCOLE_INVALIDE");
@@ -165,6 +169,7 @@ export async function noterErreurTypeMesuree(donnees: FormData): Promise<void> {
 }
 
 export async function retirerProtocole(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const identifiant = texte(donnees, "protocoleId", 40);
   await tenter(() => supprimerProtocole(identifiant), "/evaluations/tests");
   retour("/evaluations/tests");
@@ -185,6 +190,7 @@ const RETOUR_TESTS = "/evaluations/tests";
  * La base reste la vraie garde.
  */
 export async function lancerUneMesure(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const { clubId, estResponsable } = await lireClubActif();
   if (clubId === null) retour("/accueil");
   if (!estResponsable) retour(RETOUR_TESTS, "ACCES_REFUSE");
@@ -236,6 +242,7 @@ export async function lancerUneMesure(donnees: FormData): Promise<void> {
 
 /** Publier les résultats : chaque joueur voit alors sa mesure (comme une journée publiée). */
 export async function publierUneMesure(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const journeeId = texte(donnees, "journeeId", 40);
   if (!estIdentifiant(journeeId)) retour(RETOUR_TESTS, "JOURNEE_INVALIDE");
   await tenter(() => changerStatutJournee(journeeId, "publiee"), RETOUR_TESTS);
@@ -244,6 +251,7 @@ export async function publierUneMesure(donnees: FormData): Promise<void> {
 
 /** Annuler une mesure où personne n'a encore été mesuré (la base refuse sinon). */
 export async function annulerUneMesure(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   // Le responsable seul efface une journée : un autre n'emporterait que l'atelier.
   const { estResponsable } = await lireClubActif();
   if (!estResponsable) retour(RETOUR_TESTS, "ACCES_REFUSE");
@@ -258,6 +266,7 @@ export async function annulerUneMesure(donnees: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function enregistrerJournee(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const { clubId } = await lireClubActif();
   if (clubId === null) retour("/accueil");
 
@@ -289,6 +298,7 @@ export async function enregistrerJournee(donnees: FormData): Promise<void> {
 }
 
 export async function changerLeStatut(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const identifiant = texte(donnees, "journeeId", 40);
   const brutStatut = donnees.get("statut");
   const retourVers = `/evaluations/${identifiant}`;
@@ -299,6 +309,7 @@ export async function changerLeStatut(donnees: FormData): Promise<void> {
 }
 
 export async function retirerJournee(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const identifiant = texte(donnees, "journeeId", 40);
   await tenter(() => supprimerJournee(identifiant), `/evaluations/${identifiant}`);
   retour("/evaluations");
@@ -309,6 +320,7 @@ export async function retirerJournee(donnees: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function ajouterAtelier(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const { clubId } = await lireClubActif();
   if (clubId === null) retour("/accueil");
 
@@ -331,6 +343,7 @@ export async function ajouterAtelier(donnees: FormData): Promise<void> {
 }
 
 export async function designerEvaluateur(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const journeeId = texte(donnees, "journeeId", 40);
   const atelierId = texte(donnees, "atelierId", 40);
   const evaluateurId = texte(donnees, "evaluateurId", 40);
@@ -341,6 +354,7 @@ export async function designerEvaluateur(donnees: FormData): Promise<void> {
 }
 
 export async function retirerAtelier(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const journeeId = texte(donnees, "journeeId", 40);
   const atelierId = texte(donnees, "atelierId", 40);
   await tenter(() => supprimerAtelier(atelierId), `/evaluations/${journeeId}`);
@@ -376,6 +390,7 @@ function lireVideo(donnees: FormData, suffixe: string): Video {
  * verraient — ce serait donner à l'un la mesure de l'autre.
  */
 export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const atelierId = texte(donnees, "atelierId", 40);
   const joueurId = texte(donnees, "joueurId", 40);
   const adversaireId = ouNull(texte(donnees, "adversaireId", 40));
@@ -432,6 +447,7 @@ export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
 }
 
 export async function corrigerLaMesure(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const atelierId = texte(donnees, "atelierId", 40);
   const tentativeId = texte(donnees, "tentativeId", 40);
   const valeur = decimal(donnees, "valeur", -100000, 100000);
@@ -447,6 +463,7 @@ export async function corrigerLaMesure(donnees: FormData): Promise<void> {
 }
 
 export async function retirerMesure(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("evaluations")) === null) retour("/evaluations/tests", "MODULE_FERME");
   const atelierId = texte(donnees, "atelierId", 40);
   const tentativeId = texte(donnees, "tentativeId", 40);
   await tenter(() => supprimerTentative(tentativeId), `/ateliers/${atelierId}`);

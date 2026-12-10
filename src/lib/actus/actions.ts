@@ -9,6 +9,7 @@ import { codeDe } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { lireIdentifiantClub } from "@/lib/supporter/calculs";
 
+import { exigerModuleAction } from "@/lib/modules/acces";
 import { changerEtatActu, creerActu, supprimerActu } from "./depot";
 import { TEXTE_MAX, TITRE_MAX } from "./types";
 
@@ -18,6 +19,7 @@ function texteDe(donnees: FormData, cle: string): string {
 }
 
 export async function enregistrerActu(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("actus")) === null) redirect("/club/actus?erreur=MODULE_FERME");
   const { clubId } = await lireClubActif();
   if (clubId === null) redirect("/accueil");
   const titre = texteDe(donnees, "titre");
@@ -35,6 +37,7 @@ export async function enregistrerActu(donnees: FormData): Promise<void> {
 }
 
 export async function gesteSurActu(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("actus")) === null) redirect("/club/actus?erreur=MODULE_FERME");
   const { clubId } = await lireClubActif();
   if (clubId === null) redirect("/accueil");
   const brut = donnees.get("actuId");

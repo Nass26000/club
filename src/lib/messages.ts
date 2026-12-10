@@ -105,6 +105,8 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.noteInvalide;
     case "BASE_PAS_A_JOUR":
       return textes.erreurs.basePasAJour;
+    case "MODULE_FERME":
+      return textes.acces.moduleFerme.texte;
     case "ACCES_REFUSE":
       return textes.erreurs.accesResponsableSeulement;
     case "DERNIER_RESPONSABLE":

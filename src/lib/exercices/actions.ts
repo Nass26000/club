@@ -9,17 +9,19 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { codeDe, type CodeErreurBase } from "@/lib/club/erreurs";
+import { estStaff } from "@/lib/club/roles";
 import { lireClubActif } from "@/lib/club/session";
 import { estIdentifiant } from "@/lib/forme";
 
+import { exigerModuleAction } from "@/lib/modules/acces";
 import { creerExercice, supprimerExercice } from "./depot";
 import { lireExerciceSaisi } from "./saisie";
-import { estStaff } from "./types";
 
 const LISTE = "/entrainement/exercices";
 const FORMULAIRE = "/entrainement/exercices/nouveau";
 
 export async function creerUnExercice(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("entrainement")) === null) redirect(`${LISTE}?erreur=MODULE_FERME`);
   const { clubId, contexte } = await lireClubActif();
   if (clubId === null) redirect("/accueil");
   if (!estStaff(contexte.active?.role)) redirect("/entrainement");
@@ -41,6 +43,7 @@ export async function creerUnExercice(donnees: FormData): Promise<void> {
 }
 
 export async function supprimerUnExercice(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("entrainement")) === null) redirect(`${LISTE}?erreur=MODULE_FERME`);
   const id = donnees.get("id");
   if (!estIdentifiant(id)) redirect(`${LISTE}?erreur=ACCES_REFUSE`);
 

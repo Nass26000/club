@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 
 import { Champ } from "@/components/Champ";
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { BasePasAJour, ErreurDeLAdresse } from "@/components/MessagesEtat";
 import { creerClub } from "@/lib/club/actions";
 import { lireContexte } from "@/lib/club/session";
+import { exigerConnexion } from "@/lib/modules/acces";
 import { CLUB_FICTIF, EQUIPES_FICTIVES, saisonProposee } from "@/lib/donnees/fictif";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreCreationClub };
@@ -29,8 +28,8 @@ export default async function PageNouveauClub({
 }: {
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Pas un module : il suffit d'être connecté (D104).
+  await exigerConnexion("/club/nouveau");
 
   const { erreur } = await searchParams;
   const aujourdhui = new Date().toISOString().slice(0, 10);

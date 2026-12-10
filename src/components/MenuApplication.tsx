@@ -5,65 +5,22 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { LogoCercle, LogoClubXI } from "@/components/Icones";
-import {
-  AjouterClub,
-  ChevronRight,
-  Ballon,
-  CalendarDays,
-  ChartColumn,
-  ClipboardList,
-  Compte,
-  Deconnexion,
-  House,
-  ListOrdered,
-  Newspaper,
-  Reglages,
-  Shield,
-  Shirt,
-  Shorts,
-  TrafficCone,
-  TrendingUp,
-  Trophy,
-  Video,
-  type Icone,
-} from "@/components/Pictos";
+import { ChevronRight, Compte, Deconnexion, Shorts } from "@/components/Pictos";
+import { iconeDuModule } from "@/components/IconeModule";
 import { dispositionDuCercle, estActive, type EntreeMenu } from "@/lib/navigation/menu";
 import { clientNavigateur } from "@/lib/supabase/navigateur";
 import { textes } from "@/textes/fr";
+import { empilerEchap } from "@/lib/interface/echap";
 
 type Proprietes = {
   /** Tout le menu (D90) : le cercle XI en porte toutes les entrées. */
   entrees: readonly EntreeMenu[];
   email: string | null;
-  /** Où mène la déconnexion : la porte des supporters ou celle du club (D87). */
+  /** Où mène la déconnexion : `/connexion` pour tous (D102). */
   deconnexionVers?: string;
   /** L'icône des Shorts en haut à droite (D92). */
   avecShorts?: boolean;
   demonstration?: boolean;
-};
-
-const ICONES: Record<string, Icone> = {
-  accueil: House,
-  actus: Newspaper,
-  effectif: Shirt,
-  calendrier: CalendarDays,
-  classement: ListOrdered,
-  entrainement: TrafficCone,
-  evaluations: ClipboardList,
-  statistiques: ChartColumn,
-  evolution: TrendingUp,
-  quete: Trophy,
-  labo: Video,
-  shorts: Shorts,
-  parametres: Reglages,
-  "creer-club": AjouterClub,
-  "supporter-accueil": House,
-  "supporter-actus": Newspaper,
-  "supporter-resultats": Ballon,
-  "supporter-calendrier": CalendarDays,
-  "supporter-classement": ListOrdered,
-  "supporter-club": Shield,
-  "supporter-compte": Compte,
 };
 
 /** L'accueil de l'aperçu n'englobe pas les modules placés sous /demo. */
@@ -108,7 +65,7 @@ export function MenuApplication({ avecShorts = false, ...proprietes }: Propriete
         </p>
         <nav aria-label={textes.interface.modules}>
           {proprietes.entrees.map((entree) => {
-            const Dessin = ICONES[entree.cle] ?? House;
+            const Dessin = iconeDuModule(entree.icone);
             const selectionnee = entreeActive(entree, chemin, onglet);
             return (
               <Link
@@ -175,7 +132,7 @@ export function MenuApplication({ avecShorts = false, ...proprietes }: Propriete
       </header>
       <nav className="dock-mobile" aria-label={textes.interface.accesRapide}>
         {raccourcis.map((entree) => {
-          const Dessin = ICONES[entree.cle] ?? House;
+          const Dessin = iconeDuModule(entree.icone);
           const selectionnee = entreeActive(entree, chemin, onglet);
           return (
             <Link
@@ -251,13 +208,10 @@ function MenuCercle({
 
   useEffect(() => {
     if (!ouvert) return;
-    function surTouche(evenement: KeyboardEvent) {
-      if (evenement.key !== "Escape") return;
-      fermer(true);
-    }
-    document.addEventListener("keydown", surTouche);
+    // Échap par la pile des fenêtres (`empilerEchap`) : une couche à la fois.
+    const retirerEchap = empilerEchap(() => fermer(true));
     premiereTuile.current?.focus({ preventScroll: true });
-    return () => document.removeEventListener("keydown", surTouche);
+    return retirerEchap;
   }, [ouvert]);
 
   async function seDeconnecter() {
@@ -328,7 +282,7 @@ function MenuCercle({
             >
               <ul>
                 {entrees.map((entree, index) => {
-                  const Dessin = ICONES[entree.cle] ?? House;
+                  const Dessin = iconeDuModule(entree.icone);
                   const active = entreeActive(entree, chemin, onglet);
                   return (
                     <li key={entree.cle} className="menu-cercle-place" style={tuile(index)}>

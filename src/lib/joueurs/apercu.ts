@@ -13,7 +13,9 @@
  *     elle part dès que le doigt touche la carte, et faire défiler un bandeau
  *     du doigt inscrirait au journal des fiches que personne n'a ouvertes ;
  *   · les lectures partent toutes en même temps : la fenêtre attend la plus
- *     lente, pas leur somme.
+ *     lente, pas leur somme ;
+ *   · le garde du module (D104) : l'Effectif pour le staff, l'Évolution pour
+ *     le joueur (sa propre fiche), comme la fiche complète `/joueurs/<id>`.
  */
 
 import { lireClubActif } from "@/lib/club/session";
@@ -22,6 +24,7 @@ import { lireResultatsDuJoueur } from "@/lib/evaluation/fiche";
 import { couverture, profilParDimension } from "@/lib/evaluation/profil";
 import { lireTempsDeJeu, type TempsDeJeu } from "@/lib/evenements/feuille";
 import { estIdentifiant } from "@/lib/forme";
+import { exigerModuleAction, moduleDeLaFiche } from "@/lib/modules/acces";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 import { journaliserAccesFiche } from "./depot";
@@ -51,6 +54,7 @@ export type ApercuJoueur = {
 
 export async function lireApercuJoueur(joueurId: string): Promise<ApercuJoueur | null> {
   if (!estIdentifiant(joueurId)) return null;
+  if ((await exigerModuleAction(await moduleDeLaFiche())) === null) return null;
 
   const { clubId } = await lireClubActif();
   if (clubId === null) return null;
@@ -81,6 +85,7 @@ export async function lireApercuJoueur(joueurId: string): Promise<ApercuJoueur |
  */
 export async function noterOuverture(joueurId: string): Promise<void> {
   if (!estIdentifiant(joueurId)) return;
+  if ((await exigerModuleAction(await moduleDeLaFiche())) === null) return;
   await journaliserAccesFiche(joueurId);
 }
 

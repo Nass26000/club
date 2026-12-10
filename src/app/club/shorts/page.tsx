@@ -8,10 +8,10 @@ import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/Mess
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterHorodatage } from "@/lib/affichage";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import { deplacerShortAction, retirerShortAction } from "@/lib/shorts/actions";
 import { listerShortsDuClub } from "@/lib/shorts/depot";
 import type { ShortDuClub } from "@/lib/shorts/types";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { lirePublication } from "@/lib/supporter/depot";
 import { textes } from "@/textes/fr";
 
@@ -31,8 +31,8 @@ export default async function PageShorts({
 }: {
   searchParams: Promise<{ erreur?: string; message?: string }>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("shorts-club", { suite: "/club/shorts" });
   const { erreur, message } = await searchParams;
   const { clubId, estResponsable, contexte } = await lireClubActif();
   if (contexte.basePasAJour) {

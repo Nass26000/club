@@ -8,7 +8,17 @@ import { textes } from "@/textes/fr";
 import { TitrePanneau } from "@/components/TitrePanneau";
 
 /** E04 — l'accueil du joueur : ses prochains rendez-vous et ses résultats. */
-export async function AccueilDuJoueur({ clubId }: { clubId: string }) {
+export async function AccueilDuJoueur({
+  clubId,
+  avecCalendrier = true,
+  avecEvolution = true,
+}: {
+  clubId: string;
+  /** Calendrier fermé au joueur (Autorisations, D103) : pas de lien vers l'événement. */
+  avecCalendrier?: boolean;
+  /** Évolution fermée au joueur : ni son espace, ni sa fiche (« Mes résultats »). */
+  avecEvolution?: boolean;
+}) {
   let accueil: AccueilJoueur;
   try {
     accueil = await lireAccueilJoueur(clubId);
@@ -30,7 +40,9 @@ export async function AccueilDuJoueur({ clubId }: { clubId: string }) {
   return (
     <>
       <section className="panneau mt-4" data-test="prochain-rendez-vous">
-        <TitrePanneau icone={CalendarDays}>{textes.accueil.titreProchainRendezVous}</TitrePanneau>
+        <TitrePanneau icone={CalendarDays}>
+          {textes.accueil.titreProchainRendezVous}
+        </TitrePanneau>
 
         {accueil.prochaine === null ? (
           <p className="mt-2 text-sm text-secondaire" data-test="aucun-rendez-vous">
@@ -39,7 +51,9 @@ export async function AccueilDuJoueur({ clubId }: { clubId: string }) {
         ) : (
           <>
             <p className="mt-3 text-lg font-semibold text-accent" data-test="date-prochaine">
-              {accueil.prochaine.type === "match" ? textes.evenements.match : textes.evenements.seance}
+              {accueil.prochaine.type === "match"
+                ? textes.evenements.match
+                : textes.evenements.seance}
               {" · "}
               {formaterDate(accueil.prochaine.date)}
               {accueil.prochaine.heure === null ? "" : ` · ${accueil.prochaine.heure}`}
@@ -48,9 +62,15 @@ export async function AccueilDuJoueur({ clubId }: { clubId: string }) {
               {accueil.prochaine.equipeNom}
               {accueil.prochaine.lieu === null ? "" : ` · ${accueil.prochaine.lieu}`}
             </p>
-            <Link href={`/evenements/${accueil.prochaine.id}`} className="bouton-secondaire mt-4" data-test="voir-rendez-vous">
-              {textes.accueil.voirRendezVous}
-            </Link>
+            {avecCalendrier ? (
+              <Link
+                href={`/evenements/${accueil.prochaine.id}`}
+                className="bouton-secondaire mt-4"
+                data-test="voir-rendez-vous"
+              >
+                {textes.accueil.voirRendezVous}
+              </Link>
+            ) : null}
           </>
         )}
 
@@ -62,7 +82,9 @@ export async function AccueilDuJoueur({ clubId }: { clubId: string }) {
             <ul className="mt-2 space-y-1">
               {accueil.suivantes.map((suivante) => (
                 <li key={suivante.id} className="text-sm text-secondaire" data-test="suivante">
-                  {suivante.type === "match" ? textes.evenements.match : textes.evenements.seance}
+                  {suivante.type === "match"
+                    ? textes.evenements.match
+                    : textes.evenements.seance}
                   {" · "}
                   {formaterDate(suivante.date)}
                 </li>
@@ -72,26 +94,34 @@ export async function AccueilDuJoueur({ clubId }: { clubId: string }) {
         )}
       </section>
 
-      <Link href="/evolution" className="panneau mt-4 block" data-test="lien-accueil-evolution">
-        <span className="flex items-center gap-2 font-semibold text-accent">
-          <TrendingUp className="icone-titre size-5" aria-hidden="true" />
-          {textes.accueil.lienEvolution}
-        </span>
-        <span className="mt-1 block text-sm text-secondaire">
-          {textes.accueil.lienEvolutionAide}
-        </span>
-      </Link>
+      {avecEvolution ? (
+        <>
+          <Link
+            href="/evolution"
+            className="panneau mt-4 block"
+            data-test="lien-accueil-evolution"
+          >
+            <span className="flex items-center gap-2 font-semibold text-accent">
+              <TrendingUp className="icone-titre size-5" aria-hidden="true" />
+              {textes.accueil.lienEvolution}
+            </span>
+            <span className="mt-1 block text-sm text-secondaire">
+              {textes.accueil.lienEvolutionAide}
+            </span>
+          </Link>
 
-      <Link
-        href={`/joueurs/${accueil.ficheId}`}
-        className="panneau mt-4 block"
-        data-test="lien-mes-resultats"
-      >
-        <span className="font-semibold text-accent">{textes.accueil.lienMesResultats}</span>
-        <span className="mt-1 block text-sm text-secondaire">
-          {textes.accueil.lienMesResultatsAide}
-        </span>
-      </Link>
+          <Link
+            href={`/joueurs/${accueil.ficheId}`}
+            className="panneau mt-4 block"
+            data-test="lien-mes-resultats"
+          >
+            <span className="font-semibold text-accent">{textes.accueil.lienMesResultats}</span>
+            <span className="mt-1 block text-sm text-secondaire">
+              {textes.accueil.lienMesResultatsAide}
+            </span>
+          </Link>
+        </>
+      ) : null}
     </>
   );
 }

@@ -8,7 +8,12 @@ import { CONFIGURE, compteJetable, creerClub, sInscrire } from "./aide";
  * historique), poids avec courbe et IMC, nombre de pas du jour. D'abord la
  * maquette (joueur fictif, en mémoire), puis la vraie base une fois la 0015 jouée.
  */
+/** `/demo` n'est ouvert qu'avec l'accès de démonstration allumé (D105). */
+const DEMO_ALLUMEE = process.env.DEMO_LOGIN_ENABLED === "true";
+
 test.describe("XI Quête, onglet Santé (maquette D83)", () => {
+  // La maquette vit sous `/demo`, fermé sans l'interrupteur (D105).
+  test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
   test("le total du jour additionne les repas ; poids, IMC et pas s'enregistrent", async ({ page }) => {
     const kcalDuJour = async () =>
       Number((await page.getByTestId("kcal-du-jour").innerText()).replace(/\D/gu, ""));

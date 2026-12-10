@@ -1,5 +1,15 @@
-import { CalendarRange, MailPlus, ScrollText, Shield, UserCog, Users } from "@/components/Pictos";
+import {
+  CalendarRange,
+  ChevronRight,
+  Lock,
+  MailPlus,
+  ScrollText,
+  Shield,
+  UserCog,
+  Users,
+} from "@/components/Pictos";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -34,6 +44,7 @@ import {
 } from "@/lib/club/depot";
 import { lirePublication } from "@/lib/supporter/depot";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import { CATEGORIES, ROLES, type Equipe, type Saison } from "@/lib/club/types";
 import {
   formaterDate,
@@ -42,7 +53,6 @@ import {
   libellePerimetre,
   libelleRole,
 } from "@/lib/affichage";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 import { TitrePanneau } from "@/components/TitrePanneau";
 
@@ -237,8 +247,8 @@ export default async function PageParametres({
 }: {
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  const { personne } = await exigerModule("reglages", { suite: "/club/parametres" });
 
   const { erreur, supporter } = await searchParams;
   const { clubId, estResponsable, contexte } = await lireClubActif();
@@ -291,6 +301,20 @@ export default async function PageParametres({
     <CadreEcran>
       <EnTeteModule module={textes.parametres.titre} sousTitre={textes.parametres.sousTitre} />
       <ErreurDeLAdresse code={erreur} />
+
+      {/* ---------------- Autorisations (D104) : un onglet de Réglages ---------------- */}
+      <Link
+        href="/club/autorisations"
+        className="panneau mb-4 flex items-center gap-3"
+        data-test="lien-autorisations"
+      >
+        <Lock className="size-5 shrink-0 text-accent" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-texte">{textes.autorisations.lienReglages}</span>
+          <span className="block text-xs text-secondaire">{textes.autorisations.lienReglagesAide}</span>
+        </span>
+        <ChevronRight className="size-4 shrink-0 text-secondaire" aria-hidden="true" />
+      </Link>
 
       {/* ---------------- Le club ---------------- */}
       <section className="panneau mb-4" data-test="section-club">

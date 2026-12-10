@@ -1,14 +1,30 @@
 /**
- * Les entrées du menu du cercle XI (D90), selon le rôle ACTIF (S-03).
+ * Les entrées du menu du cercle XI (D90), selon le rôle ACTIF (S-03),
+ * calculées depuis le registre des modules (D103, `src/lib/modules/registre.ts`).
  *
  * Calcul pur, sans navigateur ni base, pour être testable. Comme le reste de
  * l'affichage, il ne protège rien : il choisit ce qu'on montre. Ce qu'une
- * personne a le droit de lire ou d'écrire, c'est la base qui le décide (RLS).
+ * personne a le droit d'ouvrir, c'est le garde des pages (`acces.ts`) ; ce
+ * qu'elle a le droit de lire ou d'écrire, c'est la base (RLS).
  */
 
 import type { Role } from "@/lib/club/types";
+import {
+  ANCIENS_ONGLETS_SUPPORTER,
+  colonneDuRole,
+  espaceDuRole,
+  moduleOuvert,
+  moduleParId,
+  modulesDuMenu,
+  type Admin,
+  type CleIconeModule,
+  type Colonne,
+  type DefinitionModule,
+  type EspaceMenu,
+  type Fermes,
+  type IdModule,
+} from "@/lib/modules/registre";
 import type { MonSuivi } from "@/lib/supporter/types";
-import { textes } from "@/textes/fr";
 
 export type EntreeMenu = {
   /** Sert aussi de repère aux parcours : `lien-<cle>`. */
@@ -17,115 +33,10 @@ export type EntreeMenu = {
   href: string;
   /** Les autres écrans qui appartiennent à ce module : la ligne reste allumée. */
   aussi?: readonly string[];
-};
-
-const ACCUEIL: EntreeMenu = { cle: "accueil", libelle: textes.menu.accueil, href: "/accueil" };
-const CALENDRIER: EntreeMenu = {
-  cle: "calendrier",
-  libelle: textes.menu.calendrier,
-  href: "/calendrier",
-  aussi: ["/evenements"],
-};
-const ENTRAINEMENT: EntreeMenu = {
-  cle: "entrainement",
-  libelle: textes.menu.entrainement,
-  href: "/entrainement",
-};
-/** L'espace du joueur (D78) : son profil, ses courbes, son classement. */
-const EVOLUTION: EntreeMenu = {
-  cle: "evolution",
-  libelle: textes.menu.evolution,
-  href: "/evolution",
-};
-/** Le classement de la poule de chaque équipe (D85) : tout le club le voit. */
-const CLASSEMENT: EntreeMenu = {
-  cle: "classement",
-  libelle: textes.menu.classement,
-  href: "/classement",
-};
-/** Le protocole de montée en niveau (D79) : la quête du jour, à faire chez soi. */
-const QUETE: EntreeMenu = { cle: "quete", libelle: textes.menu.quete, href: "/quete" };
-const LABO: EntreeMenu = { cle: "labo", libelle: textes.menu.labo, href: "/labo/video" };
-const PARAMETRES: EntreeMenu = {
-  cle: "parametres",
-  libelle: textes.menu.parametres,
-  href: "/club/parametres",
-};
-/** Les Shorts du club pour l'espace supporter (D89) : le responsable seul. */
-const SHORTS: EntreeMenu = { cle: "shorts", libelle: textes.menu.shorts, href: "/club/shorts" };
-const CREER_CLUB: EntreeMenu = {
-  cle: "creer-club",
-  libelle: textes.menu.creerClub,
-  href: "/club/nouveau",
-};
-
-const EFFECTIF: EntreeMenu = {
-  cle: "effectif",
-  libelle: textes.menu.effectif,
-  href: "/effectif",
-  aussi: ["/joueurs"],
-};
-/**
- * Pour le staff, « Statistiques du club » range aussi le calendrier (et ses
- * événements) et le classement (D98) : la ligne reste allumée sur ces écrans.
- */
-const STATISTIQUES: EntreeMenu = {
-  cle: "statistiques",
-  libelle: textes.menu.statistiques,
-  href: "/statistiques",
-  aussi: ["/calendrier", "/evenements", "/classement"],
-};
-
-/** Les actus du club, écrites par le staff, lues par les supporters (D87, rouvert par D96). */
-const ACTUS: EntreeMenu = { cle: "actus", libelle: textes.menu.actus, href: "/club/actus" };
-
-// D98 (5 déc. 2026) : Calendrier et Classement ne sont plus des entrées du menu
-// du staff, ils sont rangés dans Statistiques (rangée en tête de ses écrans).
-const MODULES_DU_STAFF: readonly EntreeMenu[] = [
-  EFFECTIF,
-  STATISTIQUES,
-  ACTUS,
-  ENTRAINEMENT,
-  {
-    cle: "evaluations",
-    libelle: textes.menu.evaluations,
-    // D97 : l'écran Évaluations ne garde que les tests.
-    href: "/evaluations/tests",
-    aussi: ["/evaluations", "/ateliers"],
-  },
-  // Le staff n'y voit que les exercices et le guide, jamais la quête d'un joueur (D79).
-  QUETE,
-];
-
-/**
- * L'interface du supporter (D87) : un compte sans adhésion qui suit un club.
- * Chaque ligne mène à un onglet du club suivi ; `/supporter` fait le relais.
- */
-function ongletSupporter(cle: string, libelle: string, onglet: string): EntreeMenu {
-  return { cle: `supporter-${cle}`, libelle, href: `/supporter?onglet=${onglet}` };
-}
-const SUPPORTER_ACCUEIL = ongletSupporter("accueil", textes.menu.supporterAccueil, "accueil");
-const SUPPORTER_ACTUS = ongletSupporter("actus", textes.menu.supporterActus, "actus");
-const SUPPORTER_RESULTATS = ongletSupporter(
-  "resultats",
-  textes.menu.supporterResultats,
-  "resultats"
-);
-const SUPPORTER_CALENDRIER = ongletSupporter(
-  "calendrier",
-  textes.menu.supporterCalendrier,
-  "calendrier"
-);
-const SUPPORTER_CLASSEMENT = ongletSupporter(
-  "classement",
-  textes.menu.supporterClassement,
-  "classement"
-);
-const SUPPORTER_CLUB = ongletSupporter("club", textes.menu.supporterClub, "club");
-const SUPPORTER_COMPTE: EntreeMenu = {
-  cle: "supporter-compte",
-  libelle: textes.menu.supporterCompte,
-  href: "/supporter/compte",
+  /** Le dessin de la tuile (`src/components/IconeModule.tsx`). */
+  icone?: CleIconeModule;
+  /** Le module du registre derrière l'entrée. */
+  module?: IdModule;
 };
 
 /**
@@ -156,39 +67,86 @@ export function avecIconeShorts(role: ModeNavigation): boolean {
   return role !== null && role !== "inconnu";
 }
 
+/** L'interface (espace du menu) et la colonne de la grille d'un mode de navigation. */
+export function espaceEtColonne(mode: Exclude<ModeNavigation, "inconnu">): {
+  espace: EspaceMenu;
+  qui: Colonne | Admin | null;
+} {
+  if (mode === null) return { espace: "sans-club", qui: null };
+  return { espace: espaceDuRole(mode), qui: colonneDuRole(mode) };
+}
+
+/** L'entrée du menu d'un module dans une interface (le registre la porte). */
+function entreeDe(definition: DefinitionModule, espace: EspaceMenu): EntreeMenu | null {
+  const entree = definition.entrees?.[espace];
+  if (entree === undefined) return null;
+  return {
+    cle: entree.cle,
+    libelle: entree.libelle ?? definition.libelle,
+    href: entree.href,
+    ...(entree.aussi === undefined ? {} : { aussi: entree.aussi }),
+    icone: definition.icone,
+    module: definition.id,
+  };
+}
+
+/**
+ * D98 : pour le staff, Calendrier et Classement sont rangés dans Statistiques.
+ * Si le responsable ferme Statistiques aux entraîneurs en leur laissant
+ * Calendrier ou Classement, plus rien n'y mènerait : ils reprennent alors
+ * LEUR PROPRE entrée (celle du joueur : même clé, même adresse), à la place
+ * de Statistiques dans le menu.
+ */
+function entreesRangeesSousStatistiques(qui: Colonne | Admin, fermes: Fermes): EntreeMenu[] {
+  const rangees: EntreeMenu[] = [];
+  for (const id of ["calendrier", "classement"] as const) {
+    const definition = moduleParId(id);
+    if (definition === null || !moduleOuvert(definition, qui, fermes)) continue;
+    const entree = entreeDe(definition, "joueur");
+    if (entree !== null) rangees.push(entree);
+  }
+  return rangees;
+}
+
 /**
  * `null` : la personne est connectée mais n'appartient à aucun club.
  * `"inconnu"` : la base n'a pas pu le dire (panne, migration manquante). On ne
  * devine pas : proposer « Créer un club » à qui en a déjà un serait faux. Il
  * reste l'accueil, qui explique le problème, et la déconnexion.
+ *
+ * `fermes` : les cases décochées dans Autorisations (`cleFermeture`, ou les
+ * lignes de `modules_fermes`). Un module fermé quitte le menu de sa colonne ;
+ * le responsable (Admin) garde toujours tout (D104).
  */
-export function entreesDuMenu(role: ModeNavigation): EntreeMenu[] {
-  if (role === "inconnu") return [ACCUEIL];
-  if (role === "supporter") {
-    return [
-      SUPPORTER_ACCUEIL,
-      SUPPORTER_ACTUS,
-      SUPPORTER_RESULTATS,
-      SUPPORTER_CALENDRIER,
-      SUPPORTER_CLASSEMENT,
-      SUPPORTER_CLUB,
-      SUPPORTER_COMPTE,
-    ];
+export function entreesDuMenu(
+  mode: ModeNavigation,
+  fermes: Fermes = new Set<string>()
+): EntreeMenu[] {
+  if (mode === "inconnu") {
+    const accueil = moduleParId("accueil");
+    const entree = accueil === null ? null : entreeDe(accueil, "staff");
+    return entree === null ? [] : [entree];
   }
-  if (role === null) return [ACCUEIL, CREER_CLUB, LABO];
-  if (role === "joueur")
-    return [ACCUEIL, CALENDRIER, CLASSEMENT, ENTRAINEMENT, EVOLUTION, QUETE];
-
-  const entrees = [ACCUEIL, ...MODULES_DU_STAFF, LABO];
-  return role === "responsable" ? [...entrees, SHORTS, PARAMETRES] : entrees;
+  const { espace, qui } = espaceEtColonne(mode);
+  const entrees: EntreeMenu[] = [];
+  for (const definition of modulesDuMenu(espace, qui, fermes)) {
+    const entree = entreeDe(definition, espace);
+    if (entree !== null) entrees.push(entree);
+  }
+  // Statistiques fermé au staff : Calendrier et Classement prennent sa place.
+  if (espace === "staff" && qui !== null) {
+    const statistiques = moduleParId("statistiques");
+    if (statistiques !== null && !moduleOuvert(statistiques, qui, fermes)) {
+      const apres = entrees.findIndex((entree) => entree.module === "effectif");
+      const place = apres === -1 ? Math.min(1, entrees.length) : apres + 1;
+      entrees.splice(place, 0, ...entreesRangeesSousStatistiques(qui, fermes));
+    }
+  }
+  return entrees;
 }
 
 /** Les écrans de l'espace supporter qui ne sont pas l'espace d'un club. */
-const ECRANS_SUPPORTER_HORS_CLUB = [
-  "/supporter/choisir",
-  "/supporter/compte",
-  "/supporter/connexion",
-];
+const ECRANS_SUPPORTER_HORS_CLUB = ["/supporter/choisir", "/supporter/compte"];
 
 /**
  * La ligne allumée : l'écran lui-même, ou un écran rangé sous ce module.
@@ -205,7 +163,9 @@ export function estActive(
     const espaceDUnClub =
       chemin.startsWith("/supporter/") &&
       !ECRANS_SUPPORTER_HORS_CLUB.some((ecran) => chemin.startsWith(ecran));
-    return espaceDUnClub && (onglet ?? "accueil") === ongletDeLEntree;
+    // Un ancien lien (`?onglet=resultats`, `calendrier`) ouvre l'onglet Matchs.
+    const ouvert = onglet === null ? "accueil" : (ANCIENS_ONGLETS_SUPPORTER[onglet] ?? onglet);
+    return espaceDUnClub && ouvert === ongletDeLEntree;
   }
   return [entree.href, ...(entree.aussi ?? [])].some(
     (racine) => chemin === racine || chemin.startsWith(`${racine}/`)

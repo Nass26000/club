@@ -5,18 +5,19 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
+import { LienSiOuvert } from "@/components/LienSiOuvert";
 import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { OngletsEntrainement } from "@/components/entrainement/OngletsEntrainement";
 import { listerEquipes } from "@/lib/club/depot";
+import { estStaff as estStaffRole } from "@/lib/club/roles";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule, pageOuverteParId } from "@/lib/modules/acces";
 import { listerEvenements } from "@/lib/evenements/depot";
 import { separerEntrainements } from "@/lib/evenements/entrainements";
 import type { Evenement } from "@/lib/evenements/types";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { formaterDate } from "@/lib/affichage";
-import { estStaff as estStaffRole } from "@/lib/exercices/types";
 import { estIdentifiant } from "@/lib/forme";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreEntrainement };
@@ -38,8 +39,10 @@ export default async function PageEntrainement({
 }: {
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  const acces = await exigerModule("entrainement", { suite: "/entrainement" });
+  // Un entraînement s'ouvre dans le Calendrier : fermé, ni lien ni « Programmer » (D104).
+  const avecCalendrier = pageOuverteParId(acces, "calendrier");
 
   const parametres = await searchParams;
   const { clubId, contexte } = await lireClubActif();
@@ -140,7 +143,7 @@ export default async function PageEntrainement({
         </form>
       ) : null}
 
-      {estStaff ? (
+      {estStaff && avecCalendrier ? (
         <Link
           href={lienProgrammer}
           className="bouton-principal mb-5"
@@ -167,6 +170,7 @@ export default async function PageEntrainement({
                 evenement={evenement}
                 passe={false}
                 estStaff={estStaff}
+                avecCalendrier={avecCalendrier}
               />
             ))}
           </ul>
@@ -189,6 +193,7 @@ export default async function PageEntrainement({
                 evenement={evenement}
                 passe
                 estStaff={estStaff}
+                avecCalendrier={avecCalendrier}
               />
             ))}
           </ul>
@@ -207,16 +212,20 @@ function CarteEntrainement({
   evenement,
   passe,
   estStaff,
+  avecCalendrier,
 }: {
   evenement: Evenement;
   passe: boolean;
   estStaff: boolean;
+  /** Le Calendrier fermé : la carte reste, sans lien vers l'événement. */
+  avecCalendrier: boolean;
 }) {
   const annule = evenement.annuleLe !== null;
 
   return (
     <li data-test="entrainement">
-      <Link
+      <LienSiOuvert
+        ouvert={avecCalendrier}
         href={`/evenements/${evenement.id}`}
         className={`panneau block ${annule ? "opacity-70" : ""}`}
       >
@@ -256,7 +265,7 @@ function CarteEntrainement({
             </p>
           )
         ) : null}
-      </Link>
+      </LienSiOuvert>
     </li>
   );
 }

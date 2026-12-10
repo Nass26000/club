@@ -19,6 +19,7 @@ import { redirect } from "next/navigation";
 
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 
+import { exigerModuleAction } from "@/lib/modules/acces";
 import { rejoindreClub } from "./depot";
 import { lireDeuxTextes, lireFiche } from "./fiche";
 import { lireErreurBase, type CodeErreurBase } from "./erreurs";
@@ -142,6 +143,7 @@ export async function creerClub(donnees: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function enregistrerClub(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const clubId = texte(donnees, "clubId", 40);
   const nom = texte(donnees, "nom", 80);
   if (nom.length === 0) retour(PARAMETRES, "NOM_DE_CLUB_INVALIDE");
@@ -161,6 +163,7 @@ export async function enregistrerClub(donnees: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function enregistrerFicheClub(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const clubId = texte(donnees, "clubId", 40);
   const valeurs = lireFiche(donnees);
   if (valeurs === null) retour(PARAMETRES, "FICHE_CLUB_INVALIDE");
@@ -182,6 +185,7 @@ async function ordreSuivant(table: "club_stades" | "club_bureau", clubId: string
 }
 
 export async function ajouterStade(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const clubId = texte(donnees, "clubId", 40);
   const lu = lireDeuxTextes(
     donnees,
@@ -199,12 +203,14 @@ export async function ajouterStade(donnees: FormData): Promise<void> {
 }
 
 export async function supprimerStade(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const stadeId = texte(donnees, "stadeId", 40);
   const supabase = await clientServeur();
   conclure(await supabase.from("club_stades").delete().eq("id", stadeId).select("id"));
 }
 
 export async function ajouterMembreBureau(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const clubId = texte(donnees, "clubId", 40);
   const lu = lireDeuxTextes(
     donnees,
@@ -222,6 +228,7 @@ export async function ajouterMembreBureau(donnees: FormData): Promise<void> {
 }
 
 export async function supprimerMembreBureau(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const membreId = texte(donnees, "membreId", 40);
   const supabase = await clientServeur();
   conclure(await supabase.from("club_bureau").delete().eq("id", membreId).select("id"));
@@ -232,6 +239,7 @@ export async function supprimerMembreBureau(donnees: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function ajouterSaison(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const clubId = texte(donnees, "clubId", 40);
   const { libelle, debut, fin } = saison(donnees);
 
@@ -245,6 +253,7 @@ export async function ajouterSaison(donnees: FormData): Promise<void> {
 }
 
 export async function enregistrerSaison(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const saisonId = texte(donnees, "saisonId", 40);
   const { libelle, debut, fin } = saison(donnees);
 
@@ -259,6 +268,7 @@ export async function enregistrerSaison(donnees: FormData): Promise<void> {
 }
 
 export async function activerSaison(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const saisonId = texte(donnees, "saisonId", 40);
   const supabase = await clientServeur();
   // Le déclencheur `une_seule_saison_active` désactive l'autre dans la même
@@ -269,6 +279,7 @@ export async function activerSaison(donnees: FormData): Promise<void> {
 }
 
 export async function supprimerSaison(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const saisonId = texte(donnees, "saisonId", 40);
   const supabase = await clientServeur();
   // `.select()` sur une suppression : sans lui, une ligne écartée par la RLS
@@ -281,6 +292,7 @@ export async function supprimerSaison(donnees: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function ajouterEquipe(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const clubId = texte(donnees, "clubId", 40);
   const { nom, categorie, saisonId } = equipe(donnees);
 
@@ -294,6 +306,7 @@ export async function ajouterEquipe(donnees: FormData): Promise<void> {
 }
 
 export async function enregistrerEquipe(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const equipeId = texte(donnees, "equipeId", 40);
   const { nom, categorie, saisonId } = equipe(donnees);
 
@@ -308,6 +321,7 @@ export async function enregistrerEquipe(donnees: FormData): Promise<void> {
 }
 
 export async function supprimerEquipe(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const equipeId = texte(donnees, "equipeId", 40);
   const supabase = await clientServeur();
   conclure(await supabase.from("equipes").delete().eq("id", equipeId).select("id"));
@@ -318,6 +332,7 @@ export async function supprimerEquipe(donnees: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function enregistrerMembre(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const adhesionId = texte(donnees, "adhesionId", 40);
   const nouveauRole = role(donnees);
   const { perimetre, equipeId } = perimetreEtEquipe(donnees, nouveauRole);
@@ -334,6 +349,7 @@ export async function enregistrerMembre(donnees: FormData): Promise<void> {
 }
 
 export async function terminerAdhesion(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const adhesionId = texte(donnees, "adhesionId", 40);
   const supabase = await clientServeur();
   conclure(await supabase.from("adhesions").delete().eq("id", adhesionId).select("id"));
@@ -344,6 +360,7 @@ export async function terminerAdhesion(donnees: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function creerInvitation(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const clubId = texte(donnees, "clubId", 40);
   const rolePropose = role(donnees);
   const { perimetre, equipeId } = perimetreEtEquipe(donnees, rolePropose);
@@ -367,6 +384,7 @@ export async function creerInvitation(donnees: FormData): Promise<void> {
 }
 
 export async function revoquerInvitation(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) retour(PARAMETRES, "MODULE_FERME");
   const invitationId = texte(donnees, "invitationId", 40);
   const supabase = await clientServeur();
   conclure(

@@ -17,6 +17,7 @@ import { codeDe } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { lireIdentifiantClub } from "@/lib/supporter/calculs";
 
+import { exigerModuleAction } from "@/lib/modules/acces";
 import { aimerShort, deplacerShort, preparerShort, publierShort, retirerShort } from "./depot";
 import { typeDeLaVideo, verifierVideo } from "./regles";
 import { estDestinationShort, type ResultatShort } from "./types";
@@ -29,6 +30,7 @@ export async function preparerShortAction(entree: {
   duree: number;
   accord: boolean;
 }): Promise<ResultatShort> {
+  if ((await exigerModuleAction("shorts-club")) === null) return { ok: false, code: "MODULE_FERME" };
   const id = lireIdentifiantClub(entree.id);
   const { clubId, estResponsable } = await lireClubActif();
   if (id === null || clubId === null || !estResponsable) return { ok: false, code: "ACCES_REFUSE" };
@@ -56,6 +58,7 @@ export async function mettreEnLigneShortAction(
   brut: string,
   destination: string
 ): Promise<ResultatShort> {
+  if ((await exigerModuleAction("shorts-club")) === null) return { ok: false, code: "MODULE_FERME" };
   const id = lireIdentifiantClub(brut);
   if (id === null) return { ok: false, code: "ACCES_REFUSE" };
   if (!estDestinationShort(destination)) return { ok: false, code: "SHORT_DESTINATION" };
@@ -70,6 +73,7 @@ export async function mettreEnLigneShortAction(
 }
 
 export async function retirerShortAction(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("shorts-club")) === null) redirect("/club/shorts?erreur=MODULE_FERME");
   const brut = donnees.get("id");
   const id = lireIdentifiantClub(typeof brut === "string" ? brut : null);
   if (id === null) redirect("/club/shorts");
@@ -85,6 +89,7 @@ export async function retirerShortAction(donnees: FormData): Promise<void> {
 
 /** Le responsable change un Short d'onglet (D99). */
 export async function deplacerShortAction(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("shorts-club")) === null) redirect("/club/shorts?erreur=MODULE_FERME");
   const brut = donnees.get("id");
   const id = lireIdentifiantClub(typeof brut === "string" ? brut : null);
   const destination = donnees.get("destination");
@@ -100,6 +105,7 @@ export async function deplacerShortAction(donnees: FormData): Promise<void> {
 }
 
 export async function aimerShortAction(brut: string, aime: boolean): Promise<ResultatShort> {
+  if ((await exigerModuleAction("shorts")) === null) return { ok: false, code: "MODULE_FERME" };
   const id = lireIdentifiantClub(brut);
   if (id === null) return { ok: false, code: "ACCES_REFUSE" };
   try {

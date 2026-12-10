@@ -45,10 +45,16 @@ const ICONES = {
 
 /**
  * Les onglets proposés : tous au joueur ; classement, exercices et guide au
- * staff (D80) — jamais l'onglet Santé, qui est au joueur seul (D83).
+ * staff (D80) — jamais l'onglet Santé, qui est au joueur seul (D83). Le module
+ * Santé fermé par le responsable (D104), son onglet disparaît aussi :
+ * `santeOuverte` est calculé côté serveur (registre des modules).
  */
-export function ongletsDisponibles(estJoueur: boolean, attente: boolean): readonly OngletQuete[] {
-  if (estJoueur) return ONGLETS_QUETE;
+export function ongletsDisponibles(
+  estJoueur: boolean,
+  attente: boolean,
+  santeOuverte = true
+): readonly OngletQuete[] {
+  if (estJoueur) return santeOuverte ? ONGLETS_QUETE : ONGLETS_QUETE.filter((cle) => cle !== "sante");
   return attente ? ["exercices", "guide"] : ["classement", "exercices", "guide"];
 }
 
@@ -113,6 +119,7 @@ export function QueteVue({
   attente = false,
   classement = null,
   sante = null,
+  santeOuverte = true,
 }: {
   joueur: {
     donnees: DonneesQuete;
@@ -137,8 +144,10 @@ export function QueteVue({
     /** La clé de l'IA est posée sur ce serveur : la photo peut être estimée (D84). */
     estimationBranchee: boolean;
   } | null;
+  /** Le module Santé est ouvert à ce joueur (D104) ; fermé, son onglet disparaît. */
+  santeOuverte?: boolean;
 }) {
-  const disponibles = ongletsDisponibles(joueur !== null, attente);
+  const disponibles = ongletsDisponibles(joueur !== null, attente, santeOuverte);
   const actif = ongletAffiche(parametres.onglet, disponibles);
   const onglets: Onglet[] = disponibles.map((cle) => ({
     libelle: T.onglets[cle],

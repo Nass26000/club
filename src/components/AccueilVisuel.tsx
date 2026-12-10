@@ -1,15 +1,15 @@
 import { textes } from "@/textes/fr";
 import Link from "next/link";
+import { ArrowUpRight } from "@/components/Pictos";
+import { IconeModule } from "@/components/IconeModule";
 import {
-  ArrowUpRight,
-  CalendarDays,
-  ClipboardList,
-  Dumbbell,
-  Shirt,
-  TrendingUp,
-  Trophy,
-  type Icone,
-} from "@/components/Pictos";
+  moduleOuvert,
+  moduleParId,
+  type Admin,
+  type Colonne,
+  type Fermes,
+  type IdModule,
+} from "@/lib/modules/registre";
 
 /** Illustration décorative, sans valeur tactique ni donnée simulée. */
 export function TerrainDecoratif() {
@@ -54,8 +54,9 @@ export function HeroClub({
 }: {
   nom: string;
   detail: string;
-  href: string;
-  action: string;
+  /** Le bouton du héros ; absent si son module est fermé (D103). */
+  href?: string | undefined;
+  action?: string | undefined;
 }) {
   return (
     <section className="hero-club">
@@ -71,104 +72,140 @@ export function HeroClub({
           <em>{textes.interface.tempsAvance}</em>
         </h2>
         <p>{detail}</p>
-        <Link href={href} className="bouton-secondaire">
-          {action}
-          <ArrowUpRight className="size-4" aria-hidden="true" />
-        </Link>
+        {href === undefined || action === undefined ? null : (
+          <Link href={href} className="bouton-secondaire">
+            {action}
+            <ArrowUpRight className="size-4" aria-hidden="true" />
+          </Link>
+        )}
       </div>
     </section>
   );
 }
 
-type Raccourci = { titre: string; detail: string; href: string; icone: Icone };
+/**
+ * Un raccourci de l'accueil : un module du registre (son dessin, et s'il est
+ * ouvert), avec un titre et une phrase propres à l'accueil.
+ */
+type Raccourci = { module: IdModule; titre: string; detail: string; href: string };
 
+/** Les raccourcis de chaque accueil, dans l'ordre affiché. */
+const RACCOURCIS: Record<"staff" | "joueur" | "demo", readonly Raccourci[]> = {
+  staff: [
+    {
+      module: "effectif",
+      titre: textes.interface.effectif,
+      detail: textes.interface.joueursCompositions,
+      href: "/effectif",
+    },
+    {
+      module: "calendrier",
+      titre: textes.interface.calendrier,
+      detail: textes.interface.memeRythme,
+      href: "/calendrier",
+    },
+    {
+      module: "entrainement",
+      titre: textes.interface.entrainements,
+      detail: textes.interface.preparerEtape,
+      href: "/entrainement",
+    },
+    {
+      module: "evaluations",
+      titre: textes.interface.evaluations,
+      detail: textes.interface.mesurerProgresser,
+      href: "/evaluations/tests",
+    },
+  ],
+  joueur: [
+    {
+      module: "calendrier",
+      titre: textes.interface.monCalendrier,
+      detail: textes.interface.prochainsRendezVous,
+      href: "/calendrier",
+    },
+    {
+      module: "evolution",
+      titre: textes.interface.evolution,
+      detail: textes.interface.mesProgres,
+      href: "/evolution",
+    },
+    {
+      module: "entrainement",
+      titre: textes.interface.mesEntrainements,
+      detail: textes.interface.pretEtape,
+      href: "/entrainement",
+    },
+    {
+      module: "quete",
+      titre: textes.interface.mesQuetes,
+      detail: textes.interface.progresserJour,
+      href: "/quete",
+    },
+  ],
+  // L'aperçu : rien ne s'y ferme (pas de club, pas de colonne).
+  demo: [
+    {
+      module: "effectif",
+      titre: textes.interface.effectif,
+      detail: textes.interface.chaqueJoueur,
+      href: "/demo/effectif",
+    },
+    {
+      module: "evolution",
+      titre: textes.interface.evolution,
+      detail: textes.interface.progressionDetail,
+      href: "/demo/evolution",
+    },
+    {
+      module: "quete",
+      titre: textes.interface.quetes,
+      detail: textes.interface.objectifJour,
+      href: "/demo/quete",
+    },
+    {
+      module: "evaluations",
+      titre: textes.interface.evaluations,
+      detail: textes.interface.mesuresAvancer,
+      href: "/demo/evolution?onglet=evaluations",
+    },
+  ],
+};
+
+/**
+ * Les raccourcis de l'accueil (staff, joueur, ou l'aperçu `/demo`), moins les
+ * modules fermés dans Autorisations pour `qui` (D103). Sans `qui` (l'aperçu,
+ * ou un appel d'avant le registre), rien n'est retiré.
+ *
+ * Les liens vers `/demo` ne paraissent que si l'interrupteur de démonstration
+ * est allumé (D105) : `demoActif` vient de `accesRapideActif()`, lu par la page
+ * serveur ; ce composant ne lit jamais les variables du serveur.
+ */
 export function RaccourcisAccueil({
   joueur = false,
   demo = false,
+  demoActif = false,
+  qui = null,
+  fermes,
 }: {
   joueur?: boolean;
   demo?: boolean;
+  /** L'interrupteur `DEMO_LOGIN_ENABLED` (D105), calculé côté serveur. */
+  demoActif?: boolean;
+  /** La colonne de la personne (`"admin"` pour le responsable). */
+  qui?: Colonne | Admin | null;
+  fermes?: Fermes | undefined;
 }) {
-  const raccourcis: Raccourci[] = demo
-    ? [
-        {
-          titre: textes.interface.effectif,
-          detail: textes.interface.chaqueJoueur,
-          href: "/demo/effectif",
-          icone: Shirt,
-        },
-        {
-          titre: textes.interface.evolution,
-          detail: textes.interface.progressionDetail,
-          href: "/demo/evolution",
-          icone: TrendingUp,
-        },
-        {
-          titre: textes.interface.quetes,
-          detail: textes.interface.objectifJour,
-          href: "/demo/quete",
-          icone: Trophy,
-        },
-        {
-          titre: textes.interface.evaluations,
-          detail: textes.interface.mesuresAvancer,
-          href: "/demo/evolution?onglet=evaluations",
-          icone: ClipboardList,
-        },
-      ]
-    : joueur
-      ? [
-          {
-            titre: textes.interface.monCalendrier,
-            detail: textes.interface.prochainsRendezVous,
-            href: "/calendrier",
-            icone: CalendarDays,
-          },
-          {
-            titre: textes.interface.evolution,
-            detail: textes.interface.mesProgres,
-            href: "/evolution",
-            icone: TrendingUp,
-          },
-          {
-            titre: textes.interface.mesEntrainements,
-            detail: textes.interface.pretEtape,
-            href: "/entrainement",
-            icone: Dumbbell,
-          },
-          {
-            titre: textes.interface.mesQuetes,
-            detail: textes.interface.progresserJour,
-            href: "/quete",
-            icone: Trophy,
-          },
-        ]
-      : [
-          {
-            titre: textes.interface.effectif,
-            detail: textes.interface.joueursCompositions,
-            href: "/effectif",
-            icone: Shirt,
-          },
-          {
-            titre: textes.interface.calendrier,
-            detail: textes.interface.memeRythme,
-            href: "/calendrier",
-            icone: CalendarDays,
-          },
-          {
-            titre: textes.interface.entrainements,
-            detail: textes.interface.preparerEtape,
-            href: "/entrainement",
-            icone: Dumbbell,
-          },
-          {
-            titre: textes.interface.evaluations,
-            detail: textes.interface.mesurerProgresser,
-            href: "/evaluations/tests",
-            icone: ClipboardList,
-          },
-        ];
+  if (demo && !demoActif) return null;
+  const raccourcis = RACCOURCIS[demo ? "demo" : joueur ? "joueur" : "staff"].flatMap(
+    (raccourci) => {
+      const definition = moduleParId(raccourci.module);
+      if (definition === null) return [];
+      if (qui !== null && !moduleOuvert(definition, qui, fermes)) return [];
+      return [{ ...raccourci, icone: definition.icone }];
+    }
+  );
+  if (raccourcis.length === 0) return null;
   return (
     <section aria-label={textes.interface.accesModules}>
       <div className="accueil-section-titre">
@@ -176,10 +213,15 @@ export function RaccourcisAccueil({
         <span>{textes.interface.accesRapide}</span>
       </div>
       <div className="raccourcis-grille">
-        {raccourcis.map(({ titre, detail, href, icone: Icone }) => (
-          <Link className="carte-raccourci" href={href} key={href}>
+        {raccourcis.map(({ titre, detail, href, icone, module }) => (
+          <Link
+            className="carte-raccourci"
+            href={href}
+            key={href}
+            data-test={`raccourci-${module}`}
+          >
             <span>
-              <Icone className="size-5" aria-hidden="true" />
+              <IconeModule cle={icone} className="size-5" aria-hidden="true" />
             </span>
             <div>
               <strong>{titre}</strong>

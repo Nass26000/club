@@ -339,6 +339,9 @@ describe("qui voit l'onglet Santé", () => {
     expect(ongletsDisponibles(true, false)).toContain("sante");
     expect(ongletsDisponibles(false, false)).not.toContain("sante");
     expect(ongletsDisponibles(false, true)).not.toContain("sante");
+    // Module Santé fermé par le responsable (D104) : l'onglet disparaît, les autres restent.
+    expect(ongletsDisponibles(true, false, false)).not.toContain("sante");
+    expect(ongletsDisponibles(true, false, false)).toHaveLength(ONGLETS_QUETE.length - 1);
   });
 });
 

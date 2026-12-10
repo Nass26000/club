@@ -24,6 +24,7 @@ import {
   rattacherEquipe,
   supprimerJoueur,
 } from "./depot";
+import { exigerModuleAction, moduleDeLaFiche } from "@/lib/modules/acces";
 import { remplirEffectifFictif } from "./demonstration";
 import { lireChamps } from "./saisie";
 
@@ -43,6 +44,7 @@ function aujourdhui(): string {
 // ---------------------------------------------------------------------------
 
 export async function enregistrerFiche(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction(await moduleDeLaFiche())) === null) retour("/accueil", "MODULE_FERME");
   const joueurId = texte(donnees, "joueurId", 40);
   const { clubId } = await lireClubActif();
   if (clubId === null) retour("/accueil");
@@ -63,6 +65,7 @@ export async function enregistrerFiche(donnees: FormData): Promise<void> {
 }
 
 export async function supprimerFiche(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction(await moduleDeLaFiche())) === null) retour("/accueil", "MODULE_FERME");
   const joueurId = texte(donnees, "joueurId", 40);
   try {
     await supprimerJoueur(joueurId);
@@ -73,6 +76,7 @@ export async function supprimerFiche(donnees: FormData): Promise<void> {
 }
 
 export async function rattacher(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction(await moduleDeLaFiche())) === null) retour("/accueil", "MODULE_FERME");
   const { clubId } = await lireClubActif();
   if (clubId === null) retour("/accueil");
 
@@ -89,6 +93,7 @@ export async function rattacher(donnees: FormData): Promise<void> {
 }
 
 export async function detacher(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction(await moduleDeLaFiche())) === null) retour("/accueil", "MODULE_FERME");
   const joueurId = texte(donnees, "joueurId", 40);
   const rattachementId = texte(donnees, "rattachementId", 40);
   try {
@@ -104,6 +109,7 @@ export async function detacher(donnees: FormData): Promise<void> {
  * Toute la vérification est faite par la base (D34) : on ne décide rien ici.
  */
 export async function lierCompte(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction(await moduleDeLaFiche())) === null) retour("/accueil", "MODULE_FERME");
   const joueurId = texte(donnees, "joueurId", 40);
   const compteId = texte(donnees, "compteId", 40);
 
@@ -121,6 +127,7 @@ export async function lierCompte(donnees: FormData): Promise<void> {
  * (D36), et l'écran n'affiche le bouton qu'à lui.
  */
 export async function consentirAuPartage(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction(await moduleDeLaFiche())) === null) retour("/accueil", "MODULE_FERME");
   const joueurId = texte(donnees, "joueurId", 40);
   const accepte = donnees.get("accepte") === "1";
 
@@ -134,6 +141,7 @@ export async function consentirAuPartage(donnees: FormData): Promise<void> {
 
 /** Aide au développement : remplir un club vide avec des joueurs inventés. */
 export async function remplirDemonstration(): Promise<void> {
+  if ((await exigerModuleAction("effectif")) === null) retour("/effectif", "MODULE_FERME", "onglet=liste");
   // Jamais de joueurs inventés en production : le bouton n'y est pas, et
   // l'action refuse aussi un appel direct.
   if (process.env.NODE_ENV === "production") retour("/effectif", "ACCES_REFUSE", "onglet=liste");

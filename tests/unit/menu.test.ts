@@ -14,6 +14,8 @@ import {
   LARGEUR_TUILE,
   modeNavigation,
 } from "@/lib/navigation/menu";
+import { ICONES_MODULES } from "@/components/IconeModule";
+import { cleFermeture, COLONNES, MODULES, type Colonne } from "@/lib/modules/registre";
 
 /** Les entrées du menu du cercle XI selon le rôle actif (D64, D90). */
 
@@ -109,18 +111,153 @@ describe("le menu selon le rôle actif", () => {
   });
 });
 
+/**
+ * Les cases décochées dans Autorisations (D103, D104) : un module fermé quitte
+ * le menu de sa colonne ; le responsable garde tout.
+ */
+describe("le menu et les modules fermés", () => {
+  const ferme = (...cases: [string, Colonne][]) =>
+    new Set(cases.map(([module, colonne]) => cleFermeture(module, colonne)));
+  const clesFermees = (
+    role: Parameters<typeof entreesDuMenu>[0],
+    fermes: ReadonlySet<string>
+  ) => entreesDuMenu(role, fermes).map((entree) => entree.cle);
+  /** Tout fermé, partout : le pire réglage possible. */
+  const TOUT_FERME = new Set(
+    MODULES.flatMap((m) => COLONNES.map((c) => cleFermeture(m.id, c)))
+  );
+
+  it("sans rien de fermé, le menu est celui d'avant (même appel sans second argument)", () => {
+    for (const role of [
+      "responsable",
+      "entraineur",
+      "joueur",
+      "supporter",
+      null,
+      "inconnu",
+    ] as const) {
+      expect(clesFermees(role, new Set())).toEqual(cles(role));
+    }
+  });
+
+  it("fermer le Classement au joueur le retire de SON menu seulement", () => {
+    const fermes = ferme(["classement", "joueur"]);
+    expect(clesFermees("joueur", fermes)).not.toContain("classement");
+    expect(clesFermees("joueur", fermes)).toEqual(
+      cles("joueur").filter((c) => c !== "classement")
+    );
+    // Le supporter garde son onglet Classement, le staff sa rangée Statistiques.
+    expect(clesFermees("supporter", fermes)).toContain("supporter-classement");
+    expect(clesFermees("entraineur", fermes)).toEqual(cles("entraineur"));
+  });
+
+  it("fermer un module au staff le retire du menu des entraîneurs, pas du responsable", () => {
+    const fermes = ferme(
+      ["effectif", "entraineur"],
+      ["labo", "entraineur"],
+      ["actus", "entraineur"]
+    );
+    const entraineur = clesFermees("entraineur", fermes);
+    for (const cle of ["effectif", "labo", "actus"]) expect(entraineur).not.toContain(cle);
+    expect(entraineur).toContain("accueil");
+    expect(clesFermees("responsable", fermes)).toEqual(cles("responsable"));
+  });
+
+  it("le responsable (Admin) garde 100 % de son menu, même tout fermé (D104)", () => {
+    expect(clesFermees("responsable", TOUT_FERME)).toEqual(cles("responsable"));
+  });
+
+  it("tout fermé : il reste l'accueil (et « Mon compte » au supporter)", () => {
+    expect(clesFermees("entraineur", TOUT_FERME)).toEqual(["accueil"]);
+    expect(clesFermees("joueur", TOUT_FERME)).toEqual(["accueil"]);
+    expect(clesFermees("supporter", TOUT_FERME)).toEqual([
+      "supporter-accueil",
+      "supporter-compte",
+    ]);
+    // Sans club, rien ne se ferme (aucune colonne).
+    expect(clesFermees(null, TOUT_FERME)).toEqual(cles(null));
+  });
+
+  it("fermer Matchs au supporter retire l'onglet fusionné", () => {
+    expect(clesFermees("supporter", ferme(["matchs", "supporter"]))).not.toContain(
+      "supporter-matchs"
+    );
+  });
+
+  it("Statistiques fermé au staff : Calendrier et Classement prennent sa place (D98)", () => {
+    const fermes = ferme(["statistiques", "entraineur"]);
+    const entraineur = entreesDuMenu("entraineur", fermes);
+    expect(entraineur.map((e) => e.cle)).toEqual([
+      "accueil",
+      "effectif",
+      "calendrier",
+      "classement",
+      "actus",
+      "entrainement",
+      "evaluations",
+      "quete",
+      "labo",
+    ]);
+    expect(entraineur.find((e) => e.cle === "calendrier")).toMatchObject({
+      href: "/calendrier",
+      aussi: ["/evenements"],
+    });
+    expect(entraineur.find((e) => e.cle === "classement")?.href).toBe("/classement");
+    // Seulement ceux qui restent ouverts.
+    const aussiClassement = ferme(["statistiques", "entraineur"], ["classement", "entraineur"]);
+    expect(clesFermees("entraineur", aussiClassement)).not.toContain("classement");
+    expect(clesFermees("entraineur", aussiClassement)).toContain("calendrier");
+    // Le responsable, lui, garde Statistiques et sa rangée.
+    expect(clesFermees("responsable", fermes)).toEqual(cles("responsable"));
+  });
+
+  it("chaque entrée a son dessin, venu de la table unique IconeModule", () => {
+    for (const role of [
+      "responsable",
+      "entraineur",
+      "joueur",
+      "supporter",
+      null,
+      "inconnu",
+    ] as const) {
+      for (const entree of entreesDuMenu(role)) {
+        expect(entree.icone, entree.cle).toBeDefined();
+        expect(ICONES_MODULES[entree.icone!], entree.cle).toBeDefined();
+      }
+    }
+  });
+
+  it("n'a plus d'entrée vers l'ancienne connexion des supporters (D102)", () => {
+    for (const role of [
+      "responsable",
+      "entraineur",
+      "joueur",
+      "supporter",
+      null,
+      "inconnu",
+    ] as const) {
+      expect(entreesDuMenu(role).some((e) => e.href.startsWith("/supporter/connexion"))).toBe(
+        false
+      );
+    }
+  });
+});
+
 /** L'interface du supporter (D87) : la sienne, sans aucun module du club. */
 describe("le menu et le cercle XI du supporter", () => {
   it("mène aux onglets du club suivi et au compte", () => {
+    // Résultats et Calendrier fusionnés en un onglet « Matchs » (10 déc. 2026).
     expect(cles("supporter")).toEqual([
       "supporter-accueil",
       "supporter-actus",
-      "supporter-resultats",
-      "supporter-calendrier",
+      "supporter-matchs",
       "supporter-classement",
       "supporter-club",
       "supporter-compte",
     ]);
+    expect(entreesDuMenu("supporter").find((e) => e.cle === "supporter-matchs")?.href).toBe(
+      "/supporter?onglet=matchs"
+    );
     for (const entree of entreesDuMenu("supporter"))
       expect(entree.href.startsWith("/supporter")).toBe(true);
   });
@@ -168,6 +305,13 @@ describe("la ligne allumée de l'espace supporter (onglets)", () => {
     expect(estActive(entree("accueil"), "/supporter/abc", null)).toBe(true);
     expect(estActive(entree("actus"), "/supporter/abc", null)).toBe(false);
   });
+  it("les anciens onglets Résultats et Calendrier allument Matchs", () => {
+    // `/supporter/<club>` lit `?onglet=resultats` comme `matchs` : la ligne suit.
+    expect(estActive(entree("matchs"), "/supporter/abc", "matchs")).toBe(true);
+    expect(estActive(entree("matchs"), "/supporter/abc", "resultats")).toBe(true);
+    expect(estActive(entree("matchs"), "/supporter/abc", "calendrier")).toBe(true);
+    expect(estActive(entree("accueil"), "/supporter/abc", "resultats")).toBe(false);
+  });
   it("hors de l'espace d'un club, aucun onglet ne s'allume ; « Mon compte » si", () => {
     for (const chemin of ["/supporter/choisir", "/supporter/compte", "/accueil"]) {
       expect(estActive(entree("accueil"), chemin, null)).toBe(false);
@@ -201,7 +345,9 @@ describe("la ligne allumée", () => {
   });
 
   it("Évaluations mène droit aux tests, seul onglet restant (D97)", () => {
-    const evaluations = entreesDuMenu("responsable").find((entree) => entree.cle === "evaluations");
+    const evaluations = entreesDuMenu("responsable").find(
+      (entree) => entree.cle === "evaluations"
+    );
     expect(evaluations?.href).toBe("/evaluations/tests");
     expect(allumees("/evaluations")).toEqual(["evaluations"]);
   });
@@ -218,15 +364,29 @@ describe("la ligne allumée", () => {
 /** Un nom court sous chaque tuile, comme sous une icône d'iPhone (D90). */
 describe("les noms des tuiles du cercle", () => {
   it("tiennent sous une tuile (14 signes au plus), pour tous les rôles", () => {
-    for (const role of ["responsable", "entraineur", "joueur", "supporter", null, "inconnu"] as const) {
-      for (const entree of entreesDuMenu(role)) expect(entree.libelle.length).toBeLessThanOrEqual(14);
+    for (const role of [
+      "responsable",
+      "entraineur",
+      "joueur",
+      "supporter",
+      null,
+      "inconnu",
+    ] as const) {
+      for (const entree of entreesDuMenu(role))
+        expect(entree.libelle.length).toBeLessThanOrEqual(14);
     }
   });
 
   it("raccourcit l'espace joueur, la quête et les statistiques, sans changer l'adresse", () => {
     const joueur = entreesDuMenu("joueur");
-    expect(joueur.find((e) => e.cle === "evolution")).toMatchObject({ libelle: "Évolution", href: "/evolution" });
-    expect(joueur.find((e) => e.cle === "quete")).toMatchObject({ libelle: "Quête", href: "/quete" });
+    expect(joueur.find((e) => e.cle === "evolution")).toMatchObject({
+      libelle: "Évolution",
+      href: "/evolution",
+    });
+    expect(joueur.find((e) => e.cle === "quete")).toMatchObject({
+      libelle: "Quête",
+      href: "/quete",
+    });
     const statistiques = entreesDuMenu("entraineur").find((e) => e.cle === "statistiques");
     expect(statistiques).toMatchObject({ libelle: "Statistiques", href: "/statistiques" });
   });
@@ -238,11 +398,22 @@ describe("les noms des tuiles du cercle", () => {
  */
 describe("la disposition du cercle XI", () => {
   /** Deux tuiles (icône et nom) séparées en largeur OU en hauteur, à l'arrondi près. */
-  const separees = (a: { x: number; y: number }, b: { x: number; y: number }, echelle: number) =>
+  const separees = (
+    a: { x: number; y: number },
+    b: { x: number; y: number },
+    echelle: number
+  ) =>
     Math.abs(a.x - b.x) >= LARGEUR_TUILE * echelle - 0.02 ||
     Math.abs(a.y - b.y) >= HAUTEUR_TUILE * echelle - 0.02;
   /** Les entrées de chaque rôle, plus la tuile « Se déconnecter ». */
-  const NOMBRES = { inconnu: 2, sansClub: 4, joueur: 7, supporter: 8, entraineur: 9, responsable: 11 };
+  const NOMBRES = {
+    inconnu: 2,
+    sansClub: 4,
+    joueur: 7,
+    supporter: 7,
+    entraineur: 9,
+    responsable: 11,
+  };
 
   it("compte bien les tuiles de chaque rôle (entrées + déconnexion)", () => {
     expect(entreesDuMenu("inconnu").length + 1).toBe(NOMBRES.inconnu);
@@ -257,7 +428,8 @@ describe("la disposition du cercle XI", () => {
     for (let nombre = 1; nombre <= ENTREES_MAX_EN_ARC; nombre += 1) {
       expect(dispositionDuCercle(nombre, 30).mode).toBe("arc");
     }
-    for (const nombre of [7, 8, 10, 12, 16]) expect(dispositionDuCercle(nombre, 30).mode).toBe("cercle");
+    for (const nombre of [7, 8, 10, 12, 16])
+      expect(dispositionDuCercle(nombre, 30).mode).toBe("cercle");
   });
 
   it("pose l'arc au-dessus du XI, de gauche à droite, symétrique", () => {
@@ -270,7 +442,12 @@ describe("la disposition du cercle XI", () => {
   });
 
   it("fait le tour en partant du haut, dans le sens des aiguilles d'une montre", () => {
-    for (const nombre of [NOMBRES.joueur, NOMBRES.supporter, NOMBRES.entraineur, NOMBRES.responsable]) {
+    for (const nombre of [
+      NOMBRES.joueur,
+      NOMBRES.supporter,
+      NOMBRES.entraineur,
+      NOMBRES.responsable,
+    ]) {
       const { positions, rayon } = dispositionDuCercle(nombre, 40);
       // La première : en haut, ou un demi-pas à droite du haut.
       const premier = Math.atan2(-(positions[0]?.y ?? 0), positions[0]?.x ?? 0);
@@ -288,7 +465,10 @@ describe("la disposition du cercle XI", () => {
         const { positions, echelle } = dispositionDuCercle(nombre, place);
         for (let i = 0; i < positions.length; i += 1) {
           for (let j = i + 1; j < positions.length; j += 1) {
-            expect(separees(positions[i]!, positions[j]!, echelle), `${nombre} : ${i} et ${j}`).toBe(true);
+            expect(
+              separees(positions[i]!, positions[j]!, echelle),
+              `${nombre} : ${i} et ${j}`
+            ).toBe(true);
           }
         }
       }
@@ -349,5 +529,24 @@ describe("l'icône des Shorts en haut à droite (D92)", () => {
     }
     expect(avecIconeShorts(null)).toBe(false);
     expect(avecIconeShorts("inconnu")).toBe(false);
+  });
+});
+
+describe("l'arc du menu ne passe pas sous le XI rangé dans le dock (refonte du 7 déc.)", () => {
+  const css = readFileSync(join(process.cwd(), "src", "app", "apple.css"), "utf8");
+
+  it("le centre de l'arc monte au-dessus du dock (70 px de haut, à 12 px du bas)", () => {
+    const regle = /\.menu-cercle \{\s*--centre-xi: calc\(max\(12px, env\(safe-area-inset-bottom\)\) \+ (\d+)px\);/u.exec(css);
+    expect(regle).not.toBeNull();
+    const hauteurAuDessusDuBord = Number(regle?.[1]);
+    // La tuile la plus basse de l'arc descend sous le centre de :
+    // demi-hauteur de tuile − rayon minimal × sin(10°), en px (1 rem = 16 px).
+    const plusBas = dispositionDuCercle(ENTREES_MAX_EN_ARC, 24).positions.reduce(
+      (bas, { y }) => Math.max(bas, y),
+      -Infinity
+    );
+    const debordEnPx = (plusBas + DEMI_TUILE) * 16;
+    // Le haut du dock : 70 px au-dessus de son bord de 12 px.
+    expect(hauteurAuDessusDuBord - debordEnPx).toBeGreaterThanOrEqual(70);
   });
 });

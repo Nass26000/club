@@ -1,12 +1,13 @@
 import { Eye } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { ongletAffiche, ongletsDisponibles, type ParametresQuete, QueteVue } from "@/components/quete/QueteVue";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule, moduleOuvertParId } from "@/lib/modules/acces";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import {
   annulerUneJournee,
@@ -33,7 +34,7 @@ import { accesSante } from "@/lib/sante/calculs";
 import { type LectureSante, lireSante, maFiche } from "@/lib/sante/depot";
 import { estimationBranchee } from "@/lib/sante/estimation";
 import type { AccesSante } from "@/lib/sante/types";
-import { personneConnectee } from "@/lib/supabase/serveur";
+import { accesRapideActif } from "@/lib/comptes/demo";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreQuete };
@@ -52,8 +53,8 @@ export default async function PageQuete({
 }: {
   searchParams: Promise<ParametresQuete>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  const acces = await exigerModule("quete", { suite: "/quete" });
 
   const parametres = await searchParams;
   const { clubId, contexte } = await lireClubActif();
@@ -67,6 +68,10 @@ export default async function PageQuete({
   if (clubId === null) redirect("/accueil");
 
   const estJoueur = contexte.active?.role === "joueur";
+  // L'onglet Santé est un module à part (D83, D104) : fermé par le
+  // responsable, son adresse aussi est fermée.
+  const santeOuverte = moduleOuvertParId(acces, "sante");
+  if (estJoueur && parametres.onglet === "sante" && !santeOuverte) notFound();
   // Le classement n'est lu que si son onglet est affiché (D80).
   const lireLeClassement = async (): Promise<LectureClassement | null> =>
     ongletAffiche(parametres.onglet, ongletsDisponibles(estJoueur, false)) === "classement"
@@ -100,7 +105,10 @@ export default async function PageQuete({
     lecture = await lireQuete(clubId);
     if (lecture.etat === "pret") classement = await lireLeClassement();
     // Le suivi santé n'est lu que si son onglet est affiché (D83).
-    if (lecture.etat === "pret" && ongletAffiche(parametres.onglet, ongletsDisponibles(true, false)) === "sante") {
+    if (
+      lecture.etat === "pret" &&
+      ongletAffiche(parametres.onglet, ongletsDisponibles(true, false, santeOuverte)) === "sante"
+    ) {
       const [lectureSante, fiche] = await Promise.all([lireSante(clubId), maFiche(clubId)]);
       sante = {
         lecture: lectureSante,
@@ -139,6 +147,7 @@ export default async function PageQuete({
       base="/quete"
       parametres={parametres}
       classement={classement}
+      santeOuverte={santeOuverte}
       sante={
         sante === null
           ? null
@@ -177,6 +186,8 @@ export default async function PageQuete({
 
 /** Un exemple rempli de données fictives (D19), tant que le joueur n'a pas commencé. */
 function LienExemple() {
+  // `/demo` est fermé sans l'interrupteur (D105) : le lien disparaît avec lui.
+  if (!accesRapideActif()) return null;
   return (
     <Link href="/demo/quete" className="panneau mb-4 flex items-start gap-3" data-test="voir-exemple-quete">
       <Eye className="icone-titre mt-0.5 size-5 shrink-0" aria-hidden="true" />

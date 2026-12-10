@@ -8,7 +8,12 @@ import { CONFIGURE, compteJetable, creerClub, sInscrire } from "./aide";
  * 12 jours de série. Chaque onglet montre quelque chose ; cocher et valider
  * marchent (en mémoire) ; rien ne ressemble à une note sur 100 ni à un radar.
  */
+/** `/demo` n'est ouvert qu'avec l'accès de démonstration allumé (D105). */
+const DEMO_ALLUMEE = process.env.DEMO_LOGIN_ENABLED === "true";
+
 test.describe("XI Quête (maquette D79)", () => {
+  // La maquette vit sous `/demo`, fermé sans l'interrupteur (D105).
+  test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
   test("les quatre onglets ont du contenu, sans note, radar ni « séance »", async ({ page }) => {
     const verifierSansNote = async () => {
       const texte = await page.locator("main").innerText();
@@ -85,6 +90,8 @@ test.describe("XI Quête (maquette D79)", () => {
 });
 
 test.describe("XI Quête : le classement (maquette D80)", () => {
+  // La maquette vit sous `/demo`, fermé sans l'interrupteur (D105).
+  test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
   test("classe l'équipe, garde les masqués à leur place et laisse le joueur choisir", async ({ page }) => {
     await page.goto("/demo/quete?onglet=classement");
     await expect(page.getByTestId("classement-quete")).toBeVisible();

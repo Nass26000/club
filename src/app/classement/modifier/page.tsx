@@ -10,8 +10,8 @@ import { lireClassement } from "@/lib/classement/depot";
 import { BORNES_CLASSEMENT, type Classement, type LigneClassement } from "@/lib/classement/types";
 import { listerEquipes } from "@/lib/club/depot";
 import { lireClubActif } from "@/lib/club/session";
+import { exigerModule } from "@/lib/modules/acces";
 import type { Equipe } from "@/lib/club/types";
-import { personneConnectee } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreClassementModifier };
@@ -50,8 +50,8 @@ export default async function PageModifierClassement({
 }: {
   searchParams: Promise<Parametres>;
 }) {
-  const personne = await personneConnectee();
-  if (personne === null) redirect("/connexion");
+  // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
+  await exigerModule("classement", { suite: "/classement/modifier" });
 
   const parametres = await searchParams;
   const { clubId, estResponsable, contexte } = await lireClubActif();

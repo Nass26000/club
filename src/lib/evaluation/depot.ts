@@ -783,28 +783,6 @@ export async function listerVideos(atelierId: string): Promise<Map<string, Video
   );
 }
 
-/**
- * Est-on staff de ce club aux yeux de la BASE ?
- *
- * Sert uniquement à choisir le bon message : un joueur qui ouvre le rapport
- * d'une journée pas encore publiée ne doit pas lire « les joueurs ne voient
- * rien », qui est une phrase écrite pour un éducateur. Ce n'est pas ce qui
- * protège quoi que ce soit — la RLS décide seule de ce qui remonte.
- */
-export async function estStaffDuClub(clubId: string): Promise<boolean> {
-  const supabase = await clientServeur();
-  const { data: responsable } = await supabase.rpc("a_role", {
-    p_club: clubId,
-    p_role: "responsable",
-  });
-  if (responsable === true) return true;
-  const { data: entraineur } = await supabase.rpc("a_role", {
-    p_club: clubId,
-    p_role: "entraineur",
-  });
-  return entraineur === true;
-}
-
 /** Journalise la consultation d'une vidéo (CLAUDE.md). */
 export async function journaliserAccesVideo(videoId: string): Promise<void> {
   const supabase = await clientServeur();

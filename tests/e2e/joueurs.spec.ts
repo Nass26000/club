@@ -11,6 +11,9 @@ import { CONFIGURE, compteJetable, creerClub, ouvrirMenu, sInscrire } from "./ai
  * permissions.
  */
 
+/** `/demo` n'est ouvert qu'avec l'accès de démonstration allumé (D105). */
+const DEMO_ALLUMEE = process.env.DEMO_LOGIN_ENABLED === "true";
+
 let tablesPretes: boolean | null = null;
 let tailleDisponible: boolean | null = null;
 
@@ -98,9 +101,9 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(pageJoueur.getByTestId("titre-module")).toBeVisible();
     await expect(pageJoueur.getByTestId("sections-statistiques")).toHaveCount(0);
 
-    // L'effectif, pour lui, se réduit à lui-même.
-    await pageJoueur.goto("/effectif?onglet=liste");
-    await expect(pageJoueur.getByTestId("joueur")).toHaveCount(1);
+    // L'Effectif n'est pas de son espace (D103, D104) : l'adresse répond 404.
+    // Sa fiche, il la trouve dans XI Évolution, juste en dessous.
+    expect((await pageJoueur.goto("/effectif?onglet=liste"))?.status()).toBe(404);
 
     // Son espace XI Évolution (D78) : sa fiche, et rien d'inventé.
     await pageJoueur.goto("/evolution");
@@ -114,7 +117,8 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(pageJoueur.getByTestId("lien-evolution")).toBeVisible();
     await expect(pageJoueur.getByTestId("lien-evolution")).toHaveAttribute("href", "/evolution");
     await pageJoueur.keyboard.press("Escape");
-    await expect(pageJoueur.getByTestId("voir-exemple")).toBeVisible();
+    // Le lien vers l'exemple `/demo` n'existe qu'avec l'interrupteur allumé (D105).
+    await expect(pageJoueur.getByTestId("voir-exemple")).toHaveCount(DEMO_ALLUMEE ? 1 : 0);
     await pageJoueur.getByTestId("onglet-evolution-statistiques").click();
     await expect(pageJoueur.getByTestId("statistiques-joueur")).toBeVisible();
     // Le « Plus » de la maquette n'existe pas dans la vraie page, même forcé.
@@ -133,7 +137,8 @@ test.describe("effectif et fiches joueurs", () => {
     await expect(
       pageJoueur.getByTestId("premier-pas").or(pageJoueur.getByTestId("base-pas-a-jour"))
     ).toBeVisible();
-    await expect(pageJoueur.getByTestId("voir-exemple-quete")).toBeVisible();
+    // Le lien vers l'exemple `/demo` n'existe qu'avec l'interrupteur allumé (D105).
+    await expect(pageJoueur.getByTestId("voir-exemple-quete")).toHaveCount(DEMO_ALLUMEE ? 1 : 0);
 
     // Et il ne peut pas modifier sa propre fiche (la matrice dit « Non »).
     await pageJoueur.goto(lienSienne);
@@ -167,6 +172,8 @@ test.describe("effectif et fiches joueurs", () => {
   });
 
   test("la maquette répond toujours, avec son bandeau", async ({ page }) => {
+    // La maquette vit sous `/demo`, fermé sans l'interrupteur (D105).
+    test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
     await page.goto("/demo/effectif");
     await expect(page.getByTestId("joueur")).not.toHaveCount(0);
     await expect(page.getByText("données fictives")).toBeVisible();
