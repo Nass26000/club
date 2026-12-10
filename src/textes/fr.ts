@@ -2,7 +2,14 @@
  * TOUS les textes de l'interface CLUB XI (règle L1 de CLAUDE.md).
  * Aucun texte français ne doit être écrit dans un composant : la règle ESLint
  * `clubxi/pas-de-texte-en-dur` fait échouer `npm run lint` si c'est le cas.
+ *
+ * Les sections longues vivent dans leur propre fichier de `src/textes/` et
+ * sont rangées ici, en fin d'objet : on les lit toujours par `textes.<section>`.
  */
+
+import { acces } from "./acces";
+import { autorisations } from "./autorisations";
+import { indicateurs } from "./indicateurs";
 
 export const textes = {
   interface: {
@@ -2839,6 +2846,14 @@ export const textes = {
     titreEvolution: "XI Évolution · CLUB XI",
     titreQuete: "XI Quête · CLUB XI",
   },
+
+  // --- Sections dans leur propre fichier (D102 à D106)
+  /** La connexion unique, l'accès rapide de démo, le module fermé. */
+  acces,
+  /** L'écran Autorisations et les noms de modules du registre. */
+  autorisations,
+  /** Les bulles ⓘ des indicateurs : `textes.indicateurs.entrees[id]`. */
+  indicateurs,
 } as const;
 
 export type Textes = typeof textes;
