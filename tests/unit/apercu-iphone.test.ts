@@ -2,15 +2,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GET } from "@/app/apercu-iphone/route";
 
-/** L'aperçu iPhone 15 Pro : un outil de développement, jamais en production. */
+/** L'écran d'iPhone 15 Pro autour de l'application (D107). */
 describe("aperçu iPhone 15 Pro (/apercu-iphone)", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
-  it("n'existe pas en production (404)", () => {
+  it("existe aussi en ligne (seul affichage hors d'un vrai téléphone), sans aucun moyen d'en sortir", async () => {
     vi.stubEnv("NODE_ENV", "production");
-    expect(GET(new Request("http://localhost:3000/apercu-iphone")).status).toBe(404);
+    const reponse = GET(new Request("https://exemple.fr/apercu-iphone"));
+    expect(reponse.status).toBe(200);
+    const html = await reponse.text();
+    expect(html).not.toContain("plein-ecran");
+    expect(reponse.headers.get("set-cookie")).toBeNull();
   });
 
   it("montre l'application dans un écran de 393 × 852, en commençant par la connexion", async () => {

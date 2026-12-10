@@ -2060,3 +2060,14 @@ jamais pour les tests automatiques (`APERCU_IPHONE=non` dans `playwright.config.
 rouvrir `/apercu-iphone` remet l'iPhone. `APERCU_IPHONE=non` dans `.env.local` le coupe tout
 à fait. **Ce que ça coûte** : sur ordinateur, on ne voit plus la mise en page « ordinateur »
 sans passer par « Voir sans l'iPhone ».
+
+**D107 (révision) · 10 déc. 2026 · Un seul affichage : l'écran d'un iPhone, point.** Décidé
+par Nassim : « dorénavant mon application est développée sur l'écran de l'iPhone, je ne veux
+plus voir d'autre affichage possible ». Remplace la suite ci-dessus : « Voir sans l'iPhone »
+et son témoin sont retirés ; l'iPhone s'applique aussi en ligne et sur tablette. Sur un vrai
+téléphone, l'application s'affiche telle quelle ; partout ailleurs, dans l'écran d'un
+iPhone 15 Pro (393 × 852), sans moyen d'en sortir. Seuls les tests automatiques voient
+l'application sans cadre. **Ce que ça coûte** : les mises en page « ordinateur » (barre
+latérale, Tactique en deux colonnes) ne sont plus jamais visibles, et un entraîneur sur
+ordinateur travaille dans un écran de téléphone ; la mise en ligne reste soumise à l'accord
+de Nassim. On développe et on vérifie désormais à 393 × 852 seulement.

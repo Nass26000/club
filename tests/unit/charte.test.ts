@@ -40,8 +40,8 @@ const SOURCES = fichiersSous(join(process.cwd(), "src"), [".ts", ".tsx", ".css"]
   (chemin) =>
     !chemin.endsWith(join("lib", "charte.ts")) &&
     // D107 : le dessin d'un iPhone 15 Pro et de Safari (titane, verre noir,
-    // bleu de Safari) autour de l'application, outil de développement, 404 en
-    // production. L'application, elle, reste dans la charte.
+    // bleu de Safari) autour de l'application. L'application, elle, reste
+    // dans la charte.
     !chemin.endsWith(join("app", "apercu-iphone", "route.ts"))
 );
 

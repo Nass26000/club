@@ -1,4 +1,3 @@
-import { TEMOIN_SANS_APERCU } from "@/lib/apercu/iphone";
 import { textes } from "@/textes/fr";
 
 /**
@@ -6,7 +5,8 @@ import { textes } from "@/textes/fr";
  * CLUB XI dans son écran, tel que Safari l'affiche (barre d'état en haut,
  * barre d'adresse et barre d'outils en bas).
  *
- * Outil de développement seulement : 404 en production. Aucune donnée ici ;
+ * D107 : le seul affichage de CLUB XI hors d'un vrai téléphone (ordinateur,
+ * tablette, en développement comme en ligne). Aucune donnée ici ;
  * l'application tourne dans un cadre (iframe) de la même adresse, donc avec
  * la même session, et garde toutes ses règles (RLS, gardes des modules).
  *
@@ -38,9 +38,6 @@ function echapper(texte: string): string {
 }
 
 export function GET(requete: Request): Response {
-  if (process.env.NODE_ENV === "production") {
-    return new Response(null, { status: 404 });
-  }
   const adresse = new URL(requete.url);
   const page = pageDemandee(adresse.searchParams.get("page"));
   const t = textes.apercu;
@@ -68,8 +65,6 @@ export function GET(requete: Request): Response {
     gap: 14px; padding: 20px;
   }
   .emplacement { position: relative; }
-  .aide { margin: 0; color: #8a9a95; font-size: 12px; text-align: center; max-width: 34rem; }
-  .aide a { color: #f2f7f5; }
 
   /* ---- Le téléphone : bande de titane, lunette noire, écran. ---- */
   .telephone {
@@ -232,16 +227,14 @@ export function GET(requete: Request): Response {
       </div>
     </div>
   </div>
-  <p class="aide">${echapper(t.aide)} <a href="#" id="plein-ecran">${echapper(t.pleinEcran)}</a></p>
 </div>
 <script>
 (() => {
   const LARGEUR = 425, HAUTEUR = 884;
   const telephone = document.getElementById("telephone");
   const emplacement = document.getElementById("emplacement");
-  const aide = document.querySelector(".aide");
   const ajuster = () => {
-    const place = window.innerHeight - 40 - aide.offsetHeight - 14;
+    const place = window.innerHeight - 40;
     const echelle = Math.min(1, place / HAUTEUR, (window.innerWidth - 40) / LARGEUR);
     telephone.style.transform = "scale(" + echelle + ")";
     emplacement.style.width = LARGEUR * echelle + "px";
@@ -256,14 +249,6 @@ export function GET(requete: Request): Response {
   document.getElementById("precedent").addEventListener("click", () => fenetre().history.back());
   document.getElementById("suivant").addEventListener("click", () => fenetre().history.forward());
   document.getElementById("recharger").addEventListener("click", () => fenetre().location.reload());
-  // « Voir sans l'iPhone » : la page en plein écran, jusqu'à ce qu'on rouvre l'aperçu.
-  document.getElementById("plein-ecran").addEventListener("click", (evenement) => {
-    evenement.preventDefault();
-    document.cookie = "${TEMOIN_SANS_APERCU}=non; path=/; max-age=31536000; samesite=lax";
-    let cible = "/accueil";
-    try { cible = fenetre().location.pathname + fenetre().location.search; } catch (erreur) { /* on garde l'accueil */ }
-    window.location.href = cible;
-  });
   page.addEventListener("load", () => {
     try { domaine.textContent = fenetre().location.host; } catch (erreur) { /* autre origine : on garde l'adresse */ }
   });
@@ -276,8 +261,6 @@ export function GET(requete: Request): Response {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store",
-      // Rouvrir l'aperçu le remet par défaut (efface « Voir sans l'iPhone »).
-      "set-cookie": `${TEMOIN_SANS_APERCU}=; Path=/; Max-Age=0; SameSite=Lax`,
     },
   });
 }

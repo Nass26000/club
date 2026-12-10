@@ -2849,7 +2849,7 @@ export const textes = {
   autorisations,
   /** Les bulles ⓘ des indicateurs : `textes.indicateurs.entrees[id]`. */
   indicateurs,
-  /** L'aperçu iPhone 15 Pro, outil de développement (`/apercu-iphone`). */
+  /** L'écran d'iPhone 15 Pro, seul affichage hors d'un vrai téléphone (`/apercu-iphone`, D107). */
   apercu,
 } as const;
 

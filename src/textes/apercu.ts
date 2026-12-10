@@ -1,7 +1,7 @@
 /**
- * Les textes de l'aperçu iPhone 15 Pro (`/apercu-iphone`) : un outil de
- * développement qui montre l'application dans la face avant d'un iPhone,
- * comme dans Safari. Branchés dans `fr.ts` sous `textes.apercu`.
+ * Les textes de l'aperçu iPhone 15 Pro (`/apercu-iphone`, D107) : la face
+ * avant d'un iPhone avec l'application dans son écran, comme dans Safari, seul
+ * affichage hors d'un vrai téléphone. Branchés dans `fr.ts` sous `textes.apercu`.
  */
 
 export const apercu = {
@@ -11,6 +11,4 @@ export const apercu = {
   precedent: "Page précédente",
   suivant: "Page suivante",
   recharger: "Recharger la page",
-  aide: "Sur ordinateur, l'application s'ouvre toujours ici en développement (jamais sur un vrai téléphone ni en ligne). Écran réel : 393 × 852 points.",
-  pleinEcran: "Voir sans l'iPhone",
 } as const;

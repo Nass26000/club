@@ -737,4 +737,5 @@ D74 ; les données déjà en base sont gardées, invisibles.*
   même (parcours 5/5). · 0025 jouée par Nassim le soir même (droits 16/16, parcours 2/2). · Prochaine étape : essai sur téléphone.
 - 10 déc. 2026 (soir) · Affichage iPhone 15 Pro : 31 écrans contrôlés à 393 × 659, onglets de
   l'Effectif sur une ligne, zones de toucher agrandies ; onglet Tactique sur ordinateur, panneau
-  du rôle à droite du terrain ; aperçu `/apercu-iphone` (D107, développement seulement).
+  du rôle à droite du terrain ; un seul affichage, l'écran d'un iPhone 15 Pro (D107) : hors d'un
+  vrai téléphone, tout s'ouvre dans `/apercu-iphone`, en ligne comme en développement.
