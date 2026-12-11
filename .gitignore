@@ -16,3 +16,6 @@ next-env.d.ts
 
 # Données personnelles de vrais joueurs (noms, dates de naissance) : jamais dans git.
 supabase/donnees/prive/
+
+# Captures pour le design (Nassim les modifie, jamais versionnées)
+captures-design/
