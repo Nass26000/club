@@ -19,6 +19,7 @@ import {
 import type { Joueur, PiedFort, Poste } from "@/lib/joueurs/types";
 import type { TempsDeJeu } from "@/lib/evenements/feuille";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
+import { lireToutesLesLignes } from "@/lib/supabase/pages";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 import type { SaisieFiche } from "./fiche";
@@ -148,13 +149,19 @@ export async function lireEffectif(
       .lte("depuis", aujourdhui)
       .or(`jusqu.is.null,jusqu.gte.${aujourdhui}`)
       .returns<{ joueur_id: string; equipe_id: string }[]>(),
-    supabase
-      .from("v_notes_actuelles")
-      .select("joueur_id, attribut, note, note_precedente, evalue_le")
-      .eq("club_id", clubId)
-      .returns<
-        { joueur_id: string; attribut: string; note: number; note_precedente: number | null; evalue_le: string }[]
-      >(),
+    // 18 qualités par joueur : au-delà de 55 joueurs, une seule lecture serait coupée.
+    lireToutesLesLignes((de, a) =>
+      supabase
+        .from("v_notes_actuelles")
+        .select("joueur_id, attribut, note, note_precedente, evalue_le")
+        .eq("club_id", clubId)
+        .order("joueur_id", { ascending: true })
+        .order("attribut", { ascending: true })
+        .range(de, a)
+        .returns<
+          { joueur_id: string; attribut: string; note: number; note_precedente: number | null; evalue_le: string }[]
+        >()
+    ),
     supabase
       .from("v_temps_jeu")
       .select(
@@ -202,7 +209,7 @@ export async function lireEffectif(
   }
 
   const notesParJoueur = new Map<string, Partial<Record<Attribut, NoteActuelle>>>();
-  for (const ligne of notesLues.data ?? []) {
+  for (const ligne of notesLues.data) {
     if (!estAttribut(ligne.attribut)) continue;
     const notes = notesParJoueur.get(ligne.joueur_id) ?? {};
     notes[ligne.attribut] = {
@@ -231,18 +238,19 @@ export async function lireEffectif(
 
   // Les équipes que la personne encadre : une question par équipe (deux au
   // pilote), posée à la base plutôt que déduite du rôle affiché.
-  const encadrees = await Promise.all(
-    equipes.map(async (equipe) => {
-      const { data } = await supabase.rpc("encadre_l_equipe", { p_equipe: equipe.id });
-      return data === true ? equipe.id : null;
-    })
-  );
-  const equipesEncadrees = encadrees.filter((id): id is string => id !== null);
-
   const brutes = joueursLus.data ?? [];
-  const photos = await adressesPhotos(
-    brutes.map((ligne) => ({ id: ligne.id, clubId: ligne.club_id, photoLe: ligne.photo_le }))
-  );
+  const [encadrees, photos] = await Promise.all([
+    Promise.all(
+      equipes.map(async (equipe) => {
+        const { data } = await supabase.rpc("encadre_l_equipe", { p_equipe: equipe.id });
+        return data === true ? equipe.id : null;
+      })
+    ),
+    adressesPhotos(
+      brutes.map((ligne) => ({ id: ligne.id, clubId: ligne.club_id, photoLe: ligne.photo_le }))
+    ),
+  ]);
+  const equipesEncadrees = encadrees.filter((id): id is string => id !== null);
 
   const joueurs = brutes.map((ligne): JoueurEffectif => {
     const siennes = equipesParJoueur.get(ligne.id) ?? [];
@@ -474,10 +482,12 @@ export async function supprimerDefinitivement(clubId: string, joueurId: string):
   // fiche. Sans ce contrôle, sa tentative effaçait la photo puis échouait.
   const { data: responsable } = await supabase.rpc("a_role", { p_club: clubId, p_role: "responsable" });
   if (responsable !== true) throw new ErreurBase("ACCES_REFUSE");
-  await supabase.storage
+  // `remove` ne lève pas, il rend son erreur : sans photo retirée, on garde la
+  // fiche, sinon plus personne n'aurait le droit d'effacer le fichier (RGPD).
+  const { error: erreurPhoto } = await supabase.storage
     .from(COMPARTIMENT_PHOTOS)
-    .remove([cheminPhoto(clubId, joueurId)])
-    .catch(() => undefined);
+    .remove([cheminPhoto(clubId, joueurId)]);
+  if (erreurPhoto !== null) throw new ErreurBase("ACCES_REFUSE");
   const { data, error } = await supabase
     .from("joueurs")
     .delete()
@@ -543,10 +553,12 @@ export async function lireHistoriqueNotes(joueurId: string): Promise<NoteHistori
 export async function lirePostes(joueurIds: readonly string[]): Promise<Map<string, Poste[]>> {
   if (joueurIds.length === 0) return new Map();
   const supabase = await clientServeur();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("joueurs")
     .select("id, postes")
     .in("id", [...joueurIds])
     .returns<{ id: string; postes: Poste[] }[]>();
+  // Sans les postes, les titulaires seraient replacés au hasard par-dessus la vraie composition.
+  leverSiErreur(error);
   return new Map((data ?? []).map((ligne) => [ligne.id, ligne.postes]));
 }

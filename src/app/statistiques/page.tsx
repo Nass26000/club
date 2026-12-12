@@ -92,14 +92,10 @@ export default async function PageStatistiques({
   let souci: unknown = null;
 
   try {
-    const lues = await listerStatistiques(clubId);
+    const [lues, lu] = await Promise.all([listerStatistiques(clubId), lireBilanClub(clubId)]);
     lignes = lues.lignes;
-    basePasAJour = lues.basePasAJour;
-    if (!basePasAJour) {
-      const lu = await lireBilanClub(clubId);
-      bilan = lu.bilan;
-      basePasAJour = lu.basePasAJour;
-    }
+    bilan = lu.bilan;
+    basePasAJour = lues.basePasAJour || lu.basePasAJour;
   } catch (probleme) {
     souci = probleme;
   }

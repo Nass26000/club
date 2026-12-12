@@ -10,6 +10,7 @@
  */
 
 import { clientServeur } from "@/lib/supabase/serveur";
+import { listerEquipes } from "@/lib/club/depot";
 import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 
 import { dateDeConsentement } from "./saisie";
@@ -118,8 +119,10 @@ export async function listerJoueurs(
   const lignes = data ?? [];
   if (lignes.length === 0) return { joueurs: [], basePasAJour: false };
 
-  const rattachements = await lireRattachements(lignes.map((ligne) => ligne.id));
-  const nomsEquipes = await lireNomsEquipes(clubId);
+  const [rattachements, nomsEquipes] = await Promise.all([
+    lireRattachements(lignes.map((ligne) => ligne.id)),
+    lireNomsEquipes(clubId),
+  ]);
 
   const avecEquipes = lignes.map((ligne) => ({
     joueur: enJoueur(ligne),
@@ -172,14 +175,10 @@ async function lireRattachements(
   return parJoueur;
 }
 
+/** Le nom de chaque équipe. Illisibles, les fiches s'affichent quand même, sans leur équipe. */
 async function lireNomsEquipes(clubId: string): Promise<Map<string, string>> {
-  const supabase = await clientServeur();
-  const { data } = await supabase
-    .from("equipes")
-    .select("id, nom")
-    .eq("club_id", clubId)
-    .returns<{ id: string; nom: string }[]>();
-  return new Map((data ?? []).map((ligne) => [ligne.id, ligne.nom]));
+  const equipes = await listerEquipes(clubId).catch(() => []);
+  return new Map(equipes.map((equipe) => [equipe.id, equipe.nom]));
 }
 
 // ---------------------------------------------------------------------------
@@ -209,11 +208,18 @@ export async function lireJoueur(
     .maybeSingle<LigneJoueur>();
 
   if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  if (error !== null || data === null) return null;
+  leverSiErreur(error);
+  if (data === null) return null;
 
   const joueur = enJoueur(data);
-  const rattachements = await lireRattachements([joueur.id]);
-  const nomsEquipes = await lireNomsEquipes(joueur.clubId);
+  const [rattachements, nomsEquipes, { data: peut }, { joueurs }] = await Promise.all([
+    lireRattachements([joueur.id]),
+    lireNomsEquipes(joueur.clubId),
+    // Le droit de modifier est demandé À LA BASE, pas déduit du rôle affiché.
+    supabase.rpc("modifie_le_joueur", { p_joueur: joueur.id }),
+    // Tout l'effectif : pour savoir si son numéro est porté deux fois.
+    listerJoueurs(joueur.clubId),
+  ]);
 
   const liens: Rattachement[] = (rattachements.get(joueur.id) ?? []).map((lien) => ({
     id: lien.id,
@@ -223,11 +229,7 @@ export async function lireJoueur(
     jusqu: lien.jusqu,
   }));
 
-  // Le droit de modifier est demandé À LA BASE, pas déduit du rôle affiché.
-  const { data: peut } = await supabase.rpc("modifie_le_joueur", { p_joueur: joueur.id });
-
   // Doublon de numéro : seulement dans une équipe où ce joueur est rattaché.
-  const { joueurs } = await listerJoueurs(joueur.clubId);
   const doublon = joueurs.some(
     (autre) => autre.joueur.id === joueur.id && autre.numeroEnDoublon
   );
@@ -462,16 +464,18 @@ export async function supprimerJoueur(joueurId: string): Promise<void> {
   // La photo d'abord (RGPD, D65) : une fois la fiche supprimée, plus aucune
   // politique ne permet de retirer le fichier, qui resterait stocké pour
   // toujours. Tant que la fiche existe, le responsable a encore ce droit.
-  const { data: fiche } = await supabase
+  const { data: fiche, error: erreurFiche } = await supabase
     .from("joueurs")
     .select("club_id")
     .eq("id", joueurId)
     .maybeSingle<{ club_id: string }>();
+  leverSiErreur(erreurFiche);
   if (fiche !== null) {
-    await supabase.storage
+    // `remove` ne lève pas, il rend son erreur. Pas de photo à retirer n'en est pas une.
+    const { error: erreurPhoto } = await supabase.storage
       .from(COMPARTIMENT_PHOTOS)
-      .remove([cheminPhoto(fiche.club_id, joueurId)])
-      .catch(() => undefined);
+      .remove([cheminPhoto(fiche.club_id, joueurId)]);
+    if (erreurPhoto !== null) throw new ErreurBase("ACCES_REFUSE");
   }
 
   const { data, error } = await supabase

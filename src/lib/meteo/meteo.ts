@@ -11,6 +11,9 @@
  * Rien ici n'est une mesure d'un joueur ni un score : c'est le temps qu'il fait.
  */
 
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
+import { ajouterJours } from "@/lib/quete/jours";
+
 export type Condition =
   | "soleil"
   | "eclaircies"
@@ -119,11 +122,14 @@ export async function meteoDeLaVille(villeBrute: string | null | undefined): Pro
     )) as { results?: { latitude: number; longitude: number; name: string }[] };
     const trouve = lieu.results?.[0];
     if (trouve === undefined) return { etat: "indisponible" };
+    const aujourdhui = aujourdhuiAParis();
     const previsions = (await lireJson(
       `https://api.open-meteo.com/v1/forecast?latitude=${trouve.latitude}&longitude=${trouve.longitude}` +
         "&current=temperature_2m,weather_code" +
         "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
-        "&timezone=Europe%2FParis&forecast_days=3",
+        // Les dates dans l'adresse : elle change chaque jour, et le cache ne peut
+        // pas resservir les prévisions d'hier sous « Aujourd'hui ».
+        `&timezone=Europe%2FParis&start_date=${aujourdhui}&end_date=${ajouterJours(aujourdhui, 2)}`,
       3600
     )) as ReponsePrevisions;
     const meteo = meteoDepuisReponse(trouve.name, previsions);

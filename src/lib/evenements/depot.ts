@@ -6,6 +6,7 @@
  * la RLS décide de ce qu'on a le droit de voir.
  */
 
+import { listerEquipes } from "@/lib/club/depot";
 import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 import { clientServeur } from "@/lib/supabase/serveur";
 
@@ -44,14 +45,10 @@ function sansCompetition(erreur: { message?: string } | null): boolean {
   return erreur !== null && /competition/u.test(erreur.message ?? "");
 }
 
+/** Le nom de chaque équipe. Illisibles, les rendez-vous s'affichent quand même, sans leur équipe. */
 async function nomsDesEquipes(clubId: string): Promise<Map<string, string>> {
-  const supabase = await clientServeur();
-  const { data } = await supabase
-    .from("equipes")
-    .select("id, nom")
-    .eq("club_id", clubId)
-    .returns<{ id: string; nom: string }[]>();
-  return new Map((data ?? []).map((ligne) => [ligne.id, ligne.nom]));
+  const equipes = await listerEquipes(clubId).catch(() => []);
+  return new Map(equipes.map((equipe) => [equipe.id, equipe.nom]));
 }
 
 function enEvenement(ligne: LigneEvenement, equipeNom: string): Evenement {
@@ -95,13 +92,13 @@ export async function listerEvenements(
       .returns<LigneEvenement[]>();
   };
 
-  let { data, error } = await lire(COLONNES_EVENEMENT);
+  const [premiere, noms] = await Promise.all([lire(COLONNES_EVENEMENT), nomsDesEquipes(clubId)]);
+  let { data, error } = premiere;
   if (sansCompetition(error)) ({ data, error } = await lire(COLONNES_SANS_COMPETITION));
 
   if (tableAbsente(error)) return { evenements: [], basePasAJour: true };
   leverSiErreur(error);
 
-  const noms = await nomsDesEquipes(clubId);
   return {
     evenements: (data ?? []).map((ligne) => enEvenement(ligne, noms.get(ligne.equipe_id) ?? "")),
     basePasAJour: false,
@@ -121,13 +118,14 @@ export async function lireEvenement(
       .eq("club_id", clubId)
       .maybeSingle<LigneEvenement>();
 
-  let { data, error } = await lire(COLONNES_EVENEMENT);
+  const [premiere, noms] = await Promise.all([lire(COLONNES_EVENEMENT), nomsDesEquipes(clubId)]);
+  let { data, error } = premiere;
   if (sansCompetition(error)) ({ data, error } = await lire(COLONNES_SANS_COMPETITION));
 
   if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
-  if (error !== null || data === null) return null;
+  leverSiErreur(error);
+  if (data === null) return null;
 
-  const noms = await nomsDesEquipes(clubId);
   return enEvenement(data, noms.get(data.equipe_id) ?? "");
 }
 

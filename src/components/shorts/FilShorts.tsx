@@ -330,7 +330,9 @@ function UnShort({
       </span>
       {muet && !enPause ? (
         <p
-          className="pointer-events-none absolute top-20 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-fond/70 px-3 py-1.5 text-xs font-semibold text-texte"
+          className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-fond/70 px-3 py-1.5 text-xs font-semibold text-texte"
+          // Sous la rangée d'onglets, elle-même sous l'encoche.
+          style={{ top: "calc(max(0.75rem, var(--zone-haut)) + 3.5rem)" }}
           data-test="toucher-pour-le-son"
         >
           <VolumeX className="size-4" aria-hidden="true" />

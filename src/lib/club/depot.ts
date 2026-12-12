@@ -14,6 +14,8 @@
  *    au premier changement de schéma.
  */
 
+import { cache } from "react";
+
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 
 import { adhesionEnCours } from "./contexte";
@@ -102,17 +104,15 @@ export async function listerMesAdhesions(): Promise<{
   if (moi === undefined) return { adhesions: [], basePasAJour: false };
   const supabase = await clientServeur();
 
-  // `debut <= aujourd'hui` autant que `fin is null` : une adhésion qui ne
-  // commence que plus tard n'est pas encore la sienne ; sans cette borne,
-  // l'écran annoncerait un club actif dont la base refuserait ensuite de lire
-  // quoi que ce soit. (La base accepte aussi une fin future ; l'écran, plus
-  // strict, l'ignore : rien n'en fuit.)
+  // Exactement la règle de la base : commencée, et pas encore finie. Un membre
+  // « jusqu'au 30 juin » garde son accès jusque-là (D111) ; une adhésion qui ne
+  // commence que plus tard n'est pas encore la sienne. Jour UTC, comme la base.
   const aujourdhui = new Date().toISOString().slice(0, 10);
   const { data: lignes, error } = await supabase
     .from("adhesions")
     .select("id, club_id, user_id, role, perimetre, equipe_id, debut, fin, cree_le")
     .eq("user_id", moi)
-    .is("fin", null)
+    .or(`fin.is.null,fin.gte.${aujourdhui}`)
     .lte("debut", aujourdhui)
     .order("cree_le", { ascending: true })
     .returns<LigneAdhesion[]>();
@@ -123,8 +123,10 @@ export async function listerMesAdhesions(): Promise<{
   const brutes = lignes ?? [];
   if (brutes.length === 0) return { adhesions: [], basePasAJour: false };
 
-  const clubs = await lireClubsParIdentifiant([...new Set(brutes.map((l) => l.club_id))]);
-  const equipes = await lireNomsDEquipes(brutes.map((ligne) => ligne.equipe_id));
+  const [clubs, equipes] = await Promise.all([
+    lireClubsParIdentifiant([...new Set(brutes.map((l) => l.club_id))]),
+    lireNomsDEquipes(brutes.map((ligne) => ligne.equipe_id)),
+  ]);
 
   return {
     adhesions: brutes
@@ -132,6 +134,7 @@ export async function listerMesAdhesions(): Promise<{
         id: ligne.id,
         clubId: ligne.club_id,
         clubNom: clubs.get(ligne.club_id)?.nom ?? "",
+        clubVille: clubs.get(ligne.club_id)?.ville ?? null,
         userId: ligne.user_id,
         role: ligne.role,
         perimetre: ligne.perimetre,
@@ -210,30 +213,34 @@ type LigneFicheClub = {
  */
 export async function lireFicheClub(clubId: string): Promise<FicheClub | "pas-a-jour" | null> {
   const supabase = await clientServeur();
-  const { data: club, error } = await supabase
-    .from("clubs")
-    .select("numero_affiliation, ligue, district, siege, couleurs, email_officiel, nombre_equipes")
-    .eq("id", clubId)
-    .maybeSingle<LigneFicheClub>();
+  const [
+    { data: club, error },
+    { data: stades, error: erreurStades },
+    { data: bureau, error: erreurBureau },
+  ] = await Promise.all([
+    supabase
+      .from("clubs")
+      .select("numero_affiliation, ligue, district, siege, couleurs, email_officiel, nombre_equipes")
+      .eq("id", clubId)
+      .maybeSingle<LigneFicheClub>(),
+    supabase
+      .from("club_stades")
+      .select("id, nom, adresse")
+      .eq("club_id", clubId)
+      .order("ordre", { ascending: true })
+      .returns<{ id: string; nom: string; adresse: string }[]>(),
+    supabase
+      .from("club_bureau")
+      .select("id, nom, role")
+      .eq("club_id", clubId)
+      .order("ordre", { ascending: true })
+      .returns<{ id: string; nom: string; role: string }[]>(),
+  ]);
   if (tableAbsente(error)) return "pas-a-jour";
   leverSiErreur(error);
   if (club === null) return null;
-
-  const { data: stades, error: erreurStades } = await supabase
-    .from("club_stades")
-    .select("id, nom, adresse")
-    .eq("club_id", clubId)
-    .order("ordre", { ascending: true })
-    .returns<{ id: string; nom: string; adresse: string }[]>();
   if (tableAbsente(erreurStades)) return "pas-a-jour";
   leverSiErreur(erreurStades);
-
-  const { data: bureau, error: erreurBureau } = await supabase
-    .from("club_bureau")
-    .select("id, nom, role")
-    .eq("club_id", clubId)
-    .order("ordre", { ascending: true })
-    .returns<{ id: string; nom: string; role: string }[]>();
   if (tableAbsente(erreurBureau)) return "pas-a-jour";
   leverSiErreur(erreurBureau);
 
@@ -269,7 +276,8 @@ export async function listerSaisons(clubId: string): Promise<Saison[]> {
   }));
 }
 
-export async function listerEquipes(clubId: string): Promise<Equipe[]> {
+/** `cache` : lues une fois par affichage, même quand plusieurs parties de l'écran les demandent. */
+export const listerEquipes = cache(async function listerEquipes(clubId: string): Promise<Equipe[]> {
   const supabase = await clientServeur();
   const { data, error } = await supabase
     .from("equipes")
@@ -285,7 +293,7 @@ export async function listerEquipes(clubId: string): Promise<Equipe[]> {
     nom: ligne.nom,
     categorie: ligne.categorie,
   }));
-}
+});
 
 /**
  * Les membres du club. Le nom vient de `profiles`, que seul un responsable du
@@ -303,8 +311,10 @@ export async function listerMembres(clubId: string): Promise<Membre[]> {
   leverSiErreur(error);
 
   const brutes = lignes ?? [];
-  const noms = await lireNoms([...new Set(brutes.map((ligne) => ligne.user_id))]);
-  const equipes = await lireNomsDEquipes(brutes.map((ligne) => ligne.equipe_id));
+  const [noms, equipes] = await Promise.all([
+    lireNoms([...new Set(brutes.map((ligne) => ligne.user_id))]),
+    lireNomsDEquipes(brutes.map((ligne) => ligne.equipe_id)),
+  ]);
 
   return brutes.map((ligne) => ({
     adhesionId: ligne.id,

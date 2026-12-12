@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { BedDouble, CircleCheckBig, Compass, Siren, Undo2 } from "@/components/Pictos";
 import Link from "next/link";
 
-import { BoutonEnvoi } from "@/components/entrainement/BoutonEnvoi";
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterDate } from "@/lib/affichage";
 import { variantesDuJour } from "@/lib/quete/affichage";

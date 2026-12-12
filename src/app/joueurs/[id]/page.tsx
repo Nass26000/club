@@ -1,3 +1,4 @@
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { Activity, Eye, ShieldCheck, Timer, UserRound, Users } from "@/components/Pictos";
 import { Suspense } from "react";
 
@@ -45,6 +46,7 @@ import {
 } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
 import { lireAccordDuJoueur } from "@/lib/supporter/depot";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { textes } from "@/textes/fr";
 import type { IdIndicateur } from "@/textes/indicateurs";
 
@@ -109,25 +111,33 @@ export default async function PageFicheJoueur({
     );
   }
 
-  await journaliserAccesFiche(fiche.joueur.id);
-
   const { joueur, rattachements, peutModifier, numeroEnDoublon } = fiche;
-  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const aujourdhui = aujourdhuiAParis();
   const enModification = parametres.modifier === "1" && peutModifier;
   const mineur = estMineur(joueur.dateNaissance, aujourdhui);
   const parentalManquant = consentementParentalManquant(joueur, aujourdhui);
 
-  const equipes = await listerEquipes(clubId);
+  // La consultation s'écrit AVANT de relire le journal (elle doit y figurer) ;
+  // tout le reste part en même temps.
+  const lireConsultations = async () => {
+    await journaliserAccesFiche(joueur.id);
+    return estResponsable ? lireAccesFiche(joueur.id) : [];
+  };
+  const [equipes, acces, tempsDeJeu, photos, membres, accordSupporter] = await Promise.all([
+    listerEquipes(clubId),
+    lireConsultations(),
+    lireTempsDeJeu(joueur.id),
+    adressesPhotos([joueur]),
+    // Les membres du club à qui proposer de lier la fiche. On n'en propose que
+    // des membres : la base refuse tout le reste (D34). Le staff est exclu —
+    // on lie une fiche au compte du joueur, pas à celui d'un éducateur.
+    estResponsable ? listerMembres(clubId) : [],
+    // L'accord pour l'espace supporter (D86), en lecture : seul le joueur le donne.
+    lireAccordDuJoueur(joueur.id).catch((): string | null | "pas-a-jour" => "pas-a-jour"),
+  ]);
+  const photo = photos.get(joueur.id) ?? null;
   const dejaRattache = new Set(rattachements.map((lien) => lien.equipeId));
   const equipesDisponibles = equipes.filter((equipe) => !dejaRattache.has(equipe.id));
-  const acces = estResponsable ? await lireAccesFiche(joueur.id) : [];
-  const tempsDeJeu = await lireTempsDeJeu(joueur.id);
-  const photo = (await adressesPhotos([joueur])).get(joueur.id) ?? null;
-
-  // Les membres du club à qui proposer de lier la fiche. On n'en propose que
-  // des membres : la base refuse tout le reste (D34). Le staff est exclu —
-  // on lie une fiche au compte du joueur, pas à celui d'un éducateur.
-  const membres = estResponsable ? await listerMembres(clubId) : [];
   const membresALier = membres
     .filter((membre) => membre.role === "joueur" && membre.fin === null)
     .filter(
@@ -138,13 +148,6 @@ export default async function PageFicheJoueur({
     membres.find((membre) => membre.userId === joueur.userId)?.nom ?? null;
   const estLeTitulaire = joueur.userId !== null && joueur.userId === personne.id;
   const accordDonne = joueur.consentementPartageLe !== null;
-  // L'accord pour l'espace supporter (D86), en lecture : seul le joueur le donne.
-  let accordSupporter: string | null | "pas-a-jour" = "pas-a-jour";
-  try {
-    accordSupporter = await lireAccordDuJoueur(joueur.id);
-  } catch {
-    accordSupporter = "pas-a-jour";
-  }
 
   return (
     <Cadre
@@ -220,9 +223,7 @@ export default async function PageFicheJoueur({
           <FormulaireJoueur joueur={joueur} aujourdhui={aujourdhui} />
 
           <div className="flex gap-3">
-            <button type="submit" className="bouton-principal" data-test="enregistrer">
-              {textes.fiche.enregistrer}
-            </button>
+            <BoutonEnvoi libelle={textes.fiche.enregistrer} dataTest="enregistrer" />
             <Link href={`/joueurs/${joueur.id}`} className="bouton-secondaire">
               {textes.fiche.annuler}
             </Link>
@@ -302,7 +303,7 @@ export default async function PageFicheJoueur({
                   <form action={detacher} className="mt-1">
                     <input type="hidden" name="joueurId" value={joueur.id} />
                     <input type="hidden" name="rattachementId" value={lien.id} />
-                    <button type="submit" className="py-1 text-xs text-erreur underline">
+                    <button type="submit" className="-my-2 py-2 text-xs text-erreur underline">
                       {textes.fiche.detacher}
                     </button>
                   </form>
@@ -589,7 +590,7 @@ function Cadre({
       <header className="mb-6">
         <Link
           href={espaceJoueur ? "/evolution" : "/effectif"}
-          className="text-sm text-secondaire underline"
+          className="-my-3 inline-block py-3 text-sm text-secondaire underline"
           data-test="retour-fiche"
         >
           {espaceJoueur ? textes.menu.evolution : textes.fiche.retourEffectif}

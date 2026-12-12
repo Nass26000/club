@@ -6,8 +6,10 @@
  * passes, des minutes, des cartons — des faits, pas une appréciation.
  */
 
+import { listerEquipes } from "@/lib/club/depot";
 import { leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 import type { LigneTempsJeu } from "@/lib/evenements/feuille";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 export type LigneStat = {
@@ -63,11 +65,32 @@ export async function listerStatistiques(
 ): Promise<{ lignes: LigneStat[]; basePasAJour: boolean }> {
   const supabase = await clientServeur();
 
-  const { data: joueurs, error } = await supabase
-    .from("joueurs")
-    .select("id, prenom, nom, numero")
-    .eq("club_id", clubId)
-    .returns<{ id: string; prenom: string; nom: string; numero: number | null }[]>();
+  const [
+    { data: joueurs, error },
+    { data: temps, error: erreurTemps },
+    // L'équipe du moment, pour la colonne « Équipe » de la capture.
+    { data: rattachements, error: erreurRattachements },
+    equipes,
+  ] = await Promise.all([
+    supabase
+      .from("joueurs")
+      .select("id, prenom, nom, numero")
+      .eq("club_id", clubId)
+      .returns<{ id: string; prenom: string; nom: string; numero: number | null }[]>(),
+    supabase
+      .from("v_temps_jeu")
+      .select(
+        "joueur_id, matchs_joues, matchs_titulaire, minutes, buts, passes_d, cartons_jaunes, cartons_rouges"
+      )
+      .eq("club_id", clubId)
+      .returns<LigneTempsJeu[]>(),
+    supabase
+      .from("joueurs_equipes")
+      .select("joueur_id, equipe_id, jusqu")
+      .eq("club_id", clubId)
+      .returns<{ joueur_id: string; equipe_id: string; jusqu: string | null }[]>(),
+    listerEquipes(clubId),
+  ]);
 
   if (tableAbsente(error)) return { lignes: [], basePasAJour: true };
   leverSiErreur(error);
@@ -75,33 +98,13 @@ export async function listerStatistiques(
   const effectif = joueurs ?? [];
   if (effectif.length === 0) return { lignes: [], basePasAJour: false };
 
-  const identifiants = effectif.map((joueur) => joueur.id);
-
-  const { data: temps, error: erreurTemps } = await supabase
-    .from("v_temps_jeu")
-    .select(
-      "joueur_id, matchs_joues, matchs_titulaire, minutes, buts, passes_d, cartons_jaunes, cartons_rouges"
-    )
-    .in("joueur_id", identifiants)
-    .returns<LigneTempsJeu[]>();
-
   if (tableAbsente(erreurTemps)) return { lignes: [], basePasAJour: true };
+  // Une panne ne doit pas s'afficher « 0 match » : mieux vaut le dire.
+  leverSiErreur(erreurTemps);
+  leverSiErreur(erreurRattachements);
 
-  // L'équipe du moment, pour la colonne « Équipe » de la capture.
-  const { data: rattachements } = await supabase
-    .from("joueurs_equipes")
-    .select("joueur_id, equipe_id, jusqu")
-    .eq("club_id", clubId)
-    .returns<{ joueur_id: string; equipe_id: string; jusqu: string | null }[]>();
-
-  const { data: equipes } = await supabase
-    .from("equipes")
-    .select("id, nom")
-    .eq("club_id", clubId)
-    .returns<{ id: string; nom: string }[]>();
-
-  const aujourdhui = new Date().toISOString().slice(0, 10);
-  const nomDeLEquipe = new Map((equipes ?? []).map((ligne) => [ligne.id, ligne.nom]));
+  const aujourdhui = aujourdhuiAParis();
+  const nomDeLEquipe = new Map(equipes.map((equipe) => [equipe.id, equipe.nom]));
   const equipeDuJoueur = new Map<string, string>();
   for (const ligne of rattachements ?? []) {
     if (ligne.jusqu !== null && ligne.jusqu < aujourdhui) continue;

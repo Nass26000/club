@@ -1,3 +1,4 @@
+import { OngletVisible } from "@/components/OngletVisible";
 import {
   ChartColumn,
   ChartNoAxesColumnIncreasing,
@@ -86,7 +87,7 @@ export function EspaceJoueurVue({
       <CarteIdentite espace={espace} />
 
       <nav
-        className="panneau mt-4 grid grid-cols-5 gap-0.5 p-1"
+        className="panneau mt-4 flex gap-0.5 overflow-x-auto p-1 [scrollbar-width:none]"
         aria-label={textes.evolution.navigation}
         data-test="onglets-evolution"
       >
@@ -95,13 +96,13 @@ export function EspaceJoueurVue({
           const contenu = (
             <>
               <Icone className="size-5 shrink-0" aria-hidden="true" />
-              <span className="w-full text-[0.6rem] leading-tight font-semibold break-words hyphens-auto">
+              <span className="w-full text-[0.6875rem] leading-tight font-semibold">
                 {textes.evolution.onglets[cle]}
               </span>
             </>
           );
           const classe =
-            "onglet-module min-h-16 min-w-0 flex-col justify-center gap-1 px-0 py-2 text-center";
+            "onglet-module min-h-16 min-w-[4.75rem] flex-1 flex-col justify-center gap-1 px-1 py-2 text-center";
           return cle === actif ? (
             <span
               key={cle}
@@ -122,6 +123,7 @@ export function EspaceJoueurVue({
             </Link>
           );
         })}
+        <OngletVisible cle={actif} />
       </nav>
 
       <div className="mt-4" data-test={`contenu-${actif}`}>

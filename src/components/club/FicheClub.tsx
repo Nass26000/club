@@ -1,3 +1,4 @@
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { IdCard, MapPin, Trash2, Users } from "@/components/Pictos";
 
 import { Champ } from "@/components/Champ";
@@ -139,9 +140,7 @@ export function FicheClub({
               defaultValue={fiche.nombreEquipes ?? ""}
             />
           </Champ>
-          <button type="submit" className="bouton-principal" data-test="enregistrer-fiche">
-            {T.enregistrer}
-          </button>
+          <BoutonEnvoi libelle={T.enregistrer} dataTest="enregistrer-fiche" />
         </form>
       </section>
 
@@ -161,7 +160,7 @@ export function FicheClub({
                 </span>
                 <form action={supprimerStade}>
                   <input type="hidden" name="stadeId" value={stade.id} />
-                  <button type="submit" className="bouton-fleche size-9" aria-label={T.supprimer}>
+                  <button type="submit" className="bouton-fleche" aria-label={T.supprimer}>
                     <Trash2 className="size-4" aria-hidden="true" />
                   </button>
                 </form>
@@ -198,7 +197,7 @@ export function FicheClub({
                 </span>
                 <form action={supprimerMembreBureau}>
                   <input type="hidden" name="membreId" value={membre.id} />
-                  <button type="submit" className="bouton-fleche size-9" aria-label={T.supprimer}>
+                  <button type="submit" className="bouton-fleche" aria-label={T.supprimer}>
                     <Trash2 className="size-4" aria-hidden="true" />
                   </button>
                 </form>

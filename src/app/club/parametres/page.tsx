@@ -1,3 +1,4 @@
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import {
   CalendarRange,
   ChevronRight,
@@ -43,7 +44,7 @@ import {
   listerSaisons,
 } from "@/lib/club/depot";
 import { lirePublication } from "@/lib/supporter/depot";
-import { adresseLogoClub, logoDisponible } from "@/lib/club/logo";
+import { lireLogoClub } from "@/lib/club/logo";
 import { lireClubActif } from "@/lib/club/session";
 import { exigerModule } from "@/lib/modules/acces";
 import { CATEGORIES, ROLES, type Equipe, type Saison } from "@/lib/club/types";
@@ -266,17 +267,20 @@ export default async function PageParametres({
 
   let contenu;
   try {
-    contenu = {
-      club: await lireClub(clubId),
-      fiche: await lireFicheClub(clubId),
-      supporterPublieLe: await lirePublication(clubId),
-      logo: (await logoDisponible(clubId)) ? await adresseLogoClub(clubId) : ("pas-a-jour" as const),
-      saisons: await listerSaisons(clubId),
-      equipes: await listerEquipes(clubId),
-      membres: await listerMembres(clubId),
-      invitations: await listerInvitations(clubId),
-      audit: await lireAudit(clubId),
-    };
+    // Toutes ensemble : l'écran attend la plus lente, pas la somme des neuf.
+    const [club, fiche, supporterPublieLe, logo, saisons, equipes, membres, invitations, audit] =
+      await Promise.all([
+        lireClub(clubId),
+        lireFicheClub(clubId),
+        lirePublication(clubId),
+        lireLogoClub(clubId),
+        listerSaisons(clubId),
+        listerEquipes(clubId),
+        listerMembres(clubId),
+        listerInvitations(clubId),
+        lireAudit(clubId),
+      ]);
+    contenu = { club, fiche, supporterPublieLe, logo, saisons, equipes, membres, invitations, audit };
   } catch (souci) {
     return (
       <CadreEcran>
@@ -352,9 +356,7 @@ export default async function PageParametres({
               maxLength={60}
             />
           </Champ>
-          <button type="submit" className="bouton-principal" data-test="enregistrer-club">
-            {textes.parametres.enregistrer}
-          </button>
+          <BoutonEnvoi libelle={textes.parametres.enregistrer} dataTest="enregistrer-club" />
         </form>
       </section>
 
@@ -424,9 +426,7 @@ export default async function PageParametres({
             <input type="checkbox" name="active" className="size-5 accent-accent" />
             <span>{textes.parametres.active}</span>
           </label>
-          <button type="submit" className="bouton-principal" data-test="ajouter-saison">
-            {textes.parametres.ajouter}
-          </button>
+          <BoutonEnvoi libelle={textes.parametres.ajouter} dataTest="ajouter-saison" />
         </form>
       </section>
 
@@ -471,9 +471,7 @@ export default async function PageParametres({
           <h3 className="text-base text-texte">{textes.parametres.nouvelleEquipe}</h3>
           <input type="hidden" name="clubId" value={club.id} />
           <ChampsEquipe prefixe="nouvelle-equipe" saisons={saisons} />
-          <button type="submit" className="bouton-principal" data-test="ajouter-equipe">
-            {textes.parametres.ajouter}
-          </button>
+          <BoutonEnvoi libelle={textes.parametres.ajouter} dataTest="ajouter-equipe" />
         </form>
       </section>
 
@@ -641,9 +639,7 @@ export default async function PageParametres({
               maxLength={180}
             />
           </Champ>
-          <button type="submit" className="bouton-principal" data-test="creer-invitation">
-            {textes.parametres.invitationCreer}
-          </button>
+          <BoutonEnvoi libelle={textes.parametres.invitationCreer} dataTest="creer-invitation" />
         </form>
       </section>
 

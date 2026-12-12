@@ -1,3 +1,6 @@
+import { randomUUID } from "node:crypto";
+
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -75,19 +78,20 @@ export default async function PageSaisie({
   try {
     atelier = await lireAtelier(id);
     if (atelier !== null) {
-      joueurs = (await listerJoueursDeLAtelier(clubId)).filter((joueur) =>
-        joueurDansLeGroupe(joueur.postes, atelier === null ? "tous" : atelier.groupe)
-      );
-      tentatives = await listerTentatives(id);
-      videos = await listerVideos(id);
+      const groupe = atelier.groupe;
+      const [tous, tentativesLues] = await Promise.all([
+        listerJoueursDeLAtelier(clubId),
+        listerTentatives(id),
+      ]);
+      joueurs = tous.filter((joueur) => joueurDansLeGroupe(joueur.postes, groupe));
+      tentatives = tentativesLues;
+      videos = await listerVideos(tentatives);
 
       // CLAUDE.md : « accès aux fiches, aux vidéos et modifications sensibles :
       // journalisés ». L'écran montre la cadence et les images de chaque vidéo,
       // c'est donc bien un accès. La base ne journalise pas deux fois en dix
       // minutes, ni l'accès d'un joueur à sa propre mesure.
-      for (const video of videos.values()) {
-        await journaliserAccesVideo(video.id);
-      }
+      await Promise.all([...videos.values()].map((video) => journaliserAccesVideo(video.id)));
     }
   } catch (probleme) {
     souci = probleme;
@@ -286,6 +290,9 @@ export default async function PageSaisie({
                   >
                     <input type="hidden" name="atelierId" value={atelier.id} />
                     <input type="hidden" name="joueurId" value={joueur.id} />
+                    {/* Posés ici : renvoyer le même formulaire n'enregistre pas deux fois. */}
+                    <input type="hidden" name="mesureId" value={randomUUID()} />
+                    <input type="hidden" name="mesureIdAdversaire" value={randomUUID()} />
 
                     {videoAttendue ? (
                       <>
@@ -394,9 +401,7 @@ export default async function PageSaisie({
                       />
                     </Champ>
 
-                    <button type="submit" className="bouton-principal" data-test="enregistrer-mesure">
-                      {textes.saisie.enregistrer}
-                    </button>
+                    <BoutonEnvoi libelle={textes.saisie.enregistrer} dataTest="enregistrer-mesure" />
                   </form>
                 )}
               </li>

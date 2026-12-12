@@ -19,6 +19,7 @@ import { exigerModule, pageOuverteParId } from "@/lib/modules/acces";
 import type { Equipe } from "@/lib/club/types";
 import { listerEvenements } from "@/lib/evenements/depot";
 import type { Evenement } from "@/lib/evenements/types";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreClassement };
@@ -27,11 +28,6 @@ export const dynamic = "force-dynamic";
 const T = textes.classement;
 
 type Parametres = { equipe?: string; erreur?: string; enregistre?: string };
-
-/** Le jour de Paris, au format AAAA-MM-JJ. */
-function aujourdhuiAParis(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
-}
 
 /**
  * Le classement de la poule de chaque équipe (D85), visible de tout le club.
@@ -71,11 +67,11 @@ export default async function PageClassement({
     equipes = await listerEquipes(clubId);
     equipe = equipes.find((candidate) => candidate.id === parametres.equipe) ?? equipes[0];
     if (equipe !== undefined) {
-      classement = await lireClassement(clubId, equipe.id);
-      const lus = await listerEvenements(clubId, {
-        equipeId: equipe.id,
-        depuis: aujourdhuiAParis(),
-      });
+      const [classementLu, lus] = await Promise.all([
+        lireClassement(clubId, equipe.id),
+        listerEvenements(clubId, { equipeId: equipe.id, depuis: aujourdhuiAParis() }),
+      ]);
+      classement = classementLu;
       matchs = lus.evenements
         .filter((evenement) => evenement.type === "match" && evenement.annuleLe === null)
         .slice(0, 3);

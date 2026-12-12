@@ -135,9 +135,9 @@ export function OngletTactique({
       {/* En-tête : le nom, « Active », et les autres tactiques de l'équipe. */}
       <div className="mb-3 text-center">
         <h2 className="text-2xl text-texte" data-test="nom-tactique">{courante.nom}</h2>
-        <p className="mt-1 flex items-center justify-center gap-2 text-sm">
+        <p className="mt-1 flex flex-wrap items-center justify-center gap-2 text-sm">
           {courante.active ? (
-            <span className="flex items-center gap-1 font-semibold text-accent" data-test="tactique-active">
+            <span className="flex shrink-0 items-center gap-1 font-semibold text-accent" data-test="tactique-active">
               <span aria-hidden className="flex size-4 items-center justify-center rounded-full bg-accent text-[10px] text-fond">✓</span>
               {textes.tactique.active}
             </span>

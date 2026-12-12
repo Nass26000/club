@@ -48,7 +48,11 @@ export async function proxy(requete: NextRequest) {
   });
 
   try {
-    await supabase.auth.getUser();
+    // `getClaims` renouvelle la session comme `getUser`, mais vérifie la
+    // signature du jeton sur place quand les clés du projet le permettent : un
+    // aller-retour de moins. Les pages, elles, redemandent toujours l'identité
+    // à Supabase, et la base (RLS) reste seule juge des droits.
+    await supabase.auth.getClaims();
   } catch {
     // Pas de réseau : on laisse la page s'afficher et dire ce qui se passe.
   }

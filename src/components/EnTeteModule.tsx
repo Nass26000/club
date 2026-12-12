@@ -1,3 +1,4 @@
+import { OngletVisible } from "@/components/OngletVisible";
 import { ChevronRight, type Icone } from "@/components/Pictos";
 import Link from "next/link";
 
@@ -124,6 +125,7 @@ export function RangeeOnglets({
           </Link>
         );
       })}
+      <OngletVisible cle={onglets.find((onglet) => onglet.actif === true)?.href ?? ""} />
     </nav>
   );
 }

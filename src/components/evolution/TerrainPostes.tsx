@@ -48,7 +48,7 @@ export function TerrainPostes({ postes }: { postes: readonly Poste[] }) {
               x="60"
               y={y - 7}
               textAnchor="middle"
-              className={`text-[8px] ${tenu ? "fill-texte font-semibold" : "fill-secondaire/70"}`}
+              className={`text-[8px] ${tenu ? "fill-texte font-semibold" : "fill-secondaire"}`}
             >
               {libellePoste(poste)}
             </text>

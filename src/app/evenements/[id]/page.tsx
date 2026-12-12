@@ -165,6 +165,7 @@ export default async function PageEvenement({
 
             <textarea
               name="bilan"
+              aria-label={textes.evenements.bilan}
               className="champ"
               rows={4}
               maxLength={2000}
@@ -211,7 +212,7 @@ function Cadre({
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
       <header className="mb-6">
-        <Link href={`/${retour}`} className="text-sm text-secondaire underline" data-test="retour-evenement">
+        <Link href={`/${retour}`} className="-my-3 inline-block py-3 text-sm text-secondaire underline" data-test="retour-evenement">
           {retour === "entrainement" ? textes.entrainement.titre : textes.evenements.titreCalendrier}
         </Link>
         <h1 className="titre-ecran mt-2 text-accent" data-test="titre-evenement">

@@ -1,3 +1,4 @@
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -129,9 +130,7 @@ export default async function PageInvitation({
             </p>
             <form action={rejoindre} className="mt-2">
               <input type="hidden" name="jeton" value={jeton} />
-              <button type="submit" className="bouton-principal" data-test="bouton-rejoindre">
-                {textes.invitation.boutonRejoindre}
-              </button>
+              <BoutonEnvoi libelle={textes.invitation.boutonRejoindre} dataTest="bouton-rejoindre" />
             </form>
             <form action={changerDeComptePourInvitation} className="mt-3">
               <input type="hidden" name="jeton" value={jeton} />

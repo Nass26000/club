@@ -1,3 +1,4 @@
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { Shirt, Sigma } from "@/components/Pictos";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -26,7 +27,7 @@ import { TitrePanneau } from "@/components/TitrePanneau";
 export const metadata: Metadata = { title: textes.meta.titreFeuille };
 export const dynamic = "force-dynamic";
 
-type Parametres = { erreur?: string; enregistre?: string };
+type Parametres = { erreur?: string; enregistre?: string; sansEntree?: string; };
 
 /** E18 — la feuille de match (XI-08). Réservée au staff de l'équipe. */
 export default async function PageFeuille({
@@ -61,9 +62,10 @@ export default async function PageFeuille({
   try {
     evenement = await lireEvenement(id, clubId);
     if (evenement !== null) {
-      feuille = await lireFeuille(id);
       // Les joueurs, pour proposer ceux de l'équipe et placer la composition.
-      effectif = (await listerJoueurs(clubId)).joueurs;
+      const [feuilleLue, joueursLus] = await Promise.all([lireFeuille(id), listerJoueurs(clubId)]);
+      feuille = feuilleLue;
+      effectif = joueursLus.joueurs;
       postesParJoueur = new Map(
         effectif.map(({ joueur }) => [joueur.id, [...joueur.postes]])
       );
@@ -128,6 +130,11 @@ export default async function PageFeuille({
     };
   });
 
+  const sansEntree = new Set((parametres.sansEntree ?? "").split(","));
+  const nomsSansEntree = lignes
+    .filter((ligne) => sansEntree.has(ligne.joueurId))
+    .map((ligne) => ligne.joueurNom);
+
   const total = totalFeuille(
     lignes.map((ligne) => ({ ...ligne, id: ligne.joueurId }))
   );
@@ -145,6 +152,12 @@ export default async function PageFeuille({
           {textes.fiche.enregistre}
         </p>
       ) : null}
+
+      {nomsSansEntree.length === 0 ? null : (
+        <p className="message-attention mb-4" role="alert" data-test="stats-sans-entree">
+          {textes.feuille.statsSansEntree} {nomsSansEntree.join(", ")}.
+        </p>
+      )}
 
       <ErreurDeLAdresse code={parametres.erreur} />
 
@@ -303,9 +316,7 @@ export default async function PageFeuille({
             </p>
           </section>
 
-          <button type="submit" className="bouton-principal" data-test="enregistrer-feuille">
-            {textes.feuille.enregistrer}
-          </button>
+          <BoutonEnvoi libelle={textes.feuille.enregistrer} dataTest="enregistrer-feuille" />
         </form>
       )}
     </Cadre>

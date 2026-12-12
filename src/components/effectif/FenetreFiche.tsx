@@ -283,7 +283,7 @@ export function FenetreFiche({
           enregistrer();
         }}
       >
-        <header className="flex items-center gap-3 border-b border-secondaire/20 px-4 py-3">
+        <header className="flex items-center gap-3 border-b border-secondaire/20 px-4 pt-[max(0.75rem,var(--zone-haut))] pb-3">
           <h2 id="titre-fenetre-fiche" className="flex-1 truncate text-lg text-texte">
             {creation ? textes.module.titreCreation : textes.module.titreModification}
           </h2>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition, type FormEvent } from "react";
+import { useMemo, useRef, useState, useTransition, type FormEvent } from "react";
 
 import { useRouter } from "next/navigation";
 
@@ -38,6 +38,7 @@ export function OngletEvenements({
   evenements: readonly EvenementComportement[] | "pas-a-jour" | "erreur";
 }) {
   const router = useRouter();
+  const identifiant = useRef<string | null>(null);
   const aujourdhui = aujourdhuiAParis();
   const [joueurId, setJoueurId] = useState("");
   const [type, setType] = useState<TypeEvenement | "">("");
@@ -74,9 +75,13 @@ export function OngletEvenements({
   function enregistrer(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
     setMessage(null);
+    // Le même identifiant tant que l'envoi n'a pas abouti : après une coupure,
+    // réessayer ne compte pas les points deux fois.
+    const id = identifiant.current ?? crypto.randomUUID();
+    identifiant.current = id;
     demarrer(async () => {
       const resultat = await ajouterEvenementAction({
-        id: crypto.randomUUID(),
+        id,
         joueurId,
         type,
         date,
@@ -86,6 +91,7 @@ export function OngletEvenements({
         setMessage({ type: "erreur", texte: textes.module.erreurReseau });
       } else if (resultat.ok) {
         setMessage({ type: "ok", texte: T.ajoute });
+        identifiant.current = null;
         setType("");
         setDescription("");
         setDate(aujourdhui);

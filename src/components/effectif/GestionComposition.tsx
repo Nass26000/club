@@ -331,10 +331,10 @@ export function GestionComposition({
                 data-test="case-vide"
                 {...deposable({ type: "case", emplacement })}
               >
-                <span className="flex size-11 items-center justify-center rounded-full border border-dashed border-accent/60 text-lg text-accent">
+                <span className="flex size-11 items-center justify-center rounded-full border border-dashed border-accent/60 text-sm text-accent">
                   {laCase.poste}
                 </span>
-                <span className="rounded bg-fond/80 px-1 text-[10px] text-secondaire">
+                <span className="rounded bg-fond/80 px-1 text-[0.6875rem] text-secondaire">
                   {textes.module.caseVide}
                 </span>
               </button>
@@ -422,15 +422,20 @@ export function GestionComposition({
       {joueurs.length === 0 ? (
         <p className="panneau text-sm text-secondaire">{textes.module.aucunJoueurEquipe}</p>
       ) : (
-        <p className="mb-24 text-xs text-secondaire">
+        <p className="mb-4 text-xs text-secondaire">
           {textes.module.aideSelection}{" "}
           <span className="hidden pointer-fine:inline">{textes.module.aideSelectionOrdinateur}</span>
         </p>
       )}
 
       {/* La barre d'enregistrement : toujours accessible, au-dessus du pouce. */}
-      {modifiable && (aEnregistrer || message !== null) ? (
-        <div className="barre-enregistrement" data-test="barre-enregistrement">
+      {/* Pas pendant un déplacement : elle couvrirait le bandeau qui guide le geste. */}
+      {modifiable && enMain === null && caseEnAttente === null && (aEnregistrer || message !== null) ? (
+        <div
+          className="barre-enregistrement"
+          data-repos={aEnregistrer ? "non" : "oui"}
+          data-test="barre-enregistrement"
+        >
           <MessageRetour
             message={message}
             classe="mb-2"

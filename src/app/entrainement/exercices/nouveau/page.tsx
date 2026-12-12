@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Champ } from "@/components/Champ";
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { ErreurDeLAdresse } from "@/components/MessagesEtat";
-import { BoutonEnvoi } from "@/components/entrainement/BoutonEnvoi";
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { estStaff } from "@/lib/club/roles";
 import { lireClubActif } from "@/lib/club/session";
 import { exigerModule } from "@/lib/modules/acces";

@@ -2,12 +2,12 @@ import { Camera, Footprints, HeartPulse, Lock, Scale, Sparkles, Trash2, Utensils
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 
-import { BoutonEnvoi } from "@/components/entrainement/BoutonEnvoi";
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { KpiInfo } from "@/components/KpiInfo";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { formaterDate } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
-import { ajouterJours } from "@/lib/quete/calculs";
+import { ajouterJours } from "@/lib/quete/jours";
 import {
   courbePoids,
   dernierPoids,
@@ -328,7 +328,7 @@ function Nutrition({
                         <input type="hidden" name="id" value={repas.id} />
                         <button
                           type="submit"
-                          className="flex size-7 items-center justify-center rounded-full text-texte/60 hover:text-erreur"
+                          className="-my-2 -mr-2 flex size-11 items-center justify-center rounded-full text-texte/60 hover:text-erreur"
                           aria-label={N.supprimerRepas(libelle)}
                           data-test="supprimer-repas"
                         >
@@ -402,11 +402,11 @@ function Poids({
           data-test="bouton-pas"
         >
           <Footprints className="size-5 text-accent" aria-hidden="true" />
-          <span className="text-[0.65rem] leading-tight font-bold text-texte/80 uppercase">{T.pas.titre}</span>
+          <span className="text-[0.6875rem] leading-tight font-bold text-texte/80 uppercase">{T.pas.titre}</span>
           <span className="font-titre text-xl font-black text-accent italic tabular-nums" data-test="pas-du-jour">
             {pas === null ? T.pas.nonSaisi : formaterNombre(pas)}
           </span>
-          <span className="text-[0.6rem] text-secondaire">{T.pas.aujourdhui}</span>
+          <span className="text-[0.6875rem] text-secondaire">{T.pas.aujourdhui}</span>
         </Link>
       </div>
 
@@ -432,7 +432,7 @@ function Poids({
             <KpiInfo id="sante.pas" />
           </p>
           <BoutonEnvoi libelle={T.pas.enregistrer} libelleEnCours={T.enCours} dataTest="enregistrer-pas" />
-          <Link href={lienSante} scroll={false} className="block text-center text-xs text-texte/70 underline underline-offset-4">
+          <Link href={lienSante} scroll={false} className="-my-3 block py-3 text-center text-xs text-texte/70 underline underline-offset-4">
             {T.pas.fermer}
           </Link>
         </form>
@@ -470,7 +470,7 @@ function Poids({
       <p className="mt-2 text-[0.7rem] text-secondaire">{tailleCm === null ? P.sansTaille : P.imcAide}</p>
 
       <details className="mt-3" open={tailleCm === null}>
-        <summary className="cursor-pointer text-xs text-texte/80 underline underline-offset-4" data-test="changer-taille">
+        <summary className="-my-3 cursor-pointer py-3 text-xs text-texte/80 underline underline-offset-4" data-test="changer-taille">
           {tailleCm === null ? P.donnerTaille : P.changerTaille(`${formaterNombre(tailleCm)} ${P.cm}`)}
         </summary>
         <form action={actions.taille} className="mt-2 flex items-end gap-2">
@@ -501,7 +501,7 @@ function Effacer({ action }: { action: Action }) {
   return (
     <section className="panneau" data-test="effacer-sante">
       <details>
-        <summary className="cursor-pointer text-sm text-texte/80 underline underline-offset-4">
+        <summary className="-my-3 cursor-pointer py-3 text-sm text-texte/80 underline underline-offset-4">
           {T.effacer.titre}
         </summary>
         <p className="mt-2 text-xs text-texte/80">{T.effacer.aide}</p>

@@ -4,7 +4,7 @@
  */
 
 import { ageALaDate } from "@/lib/joueurs/types";
-import { ajouterJours } from "@/lib/quete/calculs";
+import { ajouterJours } from "@/lib/quete/jours";
 
 import { type AccesSante, AGE_MIN_SANTE, BORNES_SANTE, MARGE_ESTIMATION, type PasSante, type PoidsSante, type RepasSante } from "./types";
 

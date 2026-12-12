@@ -1,6 +1,7 @@
 export { ErreurMesure, estErreurMesure } from "./erreurs";
 export type { CodeErreurMesure } from "./erreurs";
 export { hauteurDetente, margeHauteurDetente } from "./detente";
+export { mesureDepuisMarques, uniteMesurableEnVideo } from "./video";
 export { imageDepuisTemps, tempsDepuisImage, tempsDepuisImages } from "./images";
 export { CADENCE_MINIMALE_MESURE, cadenceAcceptable, cadencesDepuisPiste } from "./cadence";
 export type { Cadences } from "./cadence";

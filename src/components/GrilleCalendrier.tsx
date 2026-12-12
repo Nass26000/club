@@ -167,7 +167,7 @@ function Case({
 function Marque({ evenement }: { evenement: Evenement }) {
   if (evenement.annuleLe !== null) {
     return (
-      <span className="text-[10px] text-erreur" data-test="marque-annule">
+      <span className="text-[0.6875rem] text-erreur" data-test="marque-annule">
         {textes.evenements.annuleCourt}
       </span>
     );
@@ -180,7 +180,7 @@ function Marque({ evenement }: { evenement: Evenement }) {
         <span className="flex flex-col items-center" data-test="marque-score">
           <Ballon className="size-4 text-accent" />
           <span
-            className={`text-[10px] font-semibold tabular-nums ${COULEUR_DU_RESULTAT[resultat]}`}
+            className={`text-[0.6875rem] font-semibold tabular-nums ${COULEUR_DU_RESULTAT[resultat]}`}
           >
             {formaterNombre(evenement.scorePour ?? 0)}-
             {formaterNombre(evenement.scoreContre ?? 0)}

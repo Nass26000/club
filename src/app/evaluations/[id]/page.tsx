@@ -1,3 +1,4 @@
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { ClipboardList } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -347,9 +348,7 @@ export default async function PageJournee({
             </Champ>
           ) : null}
 
-          <button type="submit" className="bouton-principal" data-test="ajouter-atelier">
-            {textes.journees.ajouterAtelier}
-          </button>
+          <BoutonEnvoi libelle={textes.journees.ajouterAtelier} dataTest="ajouter-atelier" />
         </form>
       )}
 

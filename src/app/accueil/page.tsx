@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HeroClub, RaccourcisAccueil } from "@/components/AccueilVisuel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { estStaff as estStaffRole } from "@/lib/club/roles";
 import { lireClubActif } from "@/lib/club/session";
@@ -9,11 +10,10 @@ import { libelleRole } from "@/lib/affichage";
 import { exigerConnexion, moduleOuvertPour } from "@/lib/modules/acces";
 import { moduleParId, type IdModule } from "@/lib/modules/registre";
 import { BasePasAJour } from "@/components/MessagesEtat";
-import { MeteoAccueil } from "@/components/MeteoAccueil";
+import { MeteoAccueil, MeteoEnAttente } from "@/components/MeteoAccueil";
 import { LogoClub } from "@/components/club/LogoClub";
 import { adresseLogoClub } from "@/lib/club/logo";
 import { meteoDeLaVille } from "@/lib/meteo/meteo";
-import { clientServeur } from "@/lib/supabase/serveur";
 import { textes } from "@/textes/fr";
 
 import { AccueilDuJoueur } from "./joueur";
@@ -43,16 +43,7 @@ export default async function PageAccueil() {
   if (acces.mode === "supporter") redirect("/supporter");
 
   const { clubId, contexte } = await lireClubActif();
-  // La ville du club, pour la météo (D109) : la RLS ne la donne qu'aux membres.
-  const supabase = await clientServeur();
-  const { data: club } =
-    clubId === null
-      ? { data: null }
-      : await supabase.from("clubs").select("ville").eq("id", clubId).maybeSingle<{ ville: string }>();
-  const [meteo, logo] =
-    clubId === null
-      ? [null, null]
-      : await Promise.all([meteoDeLaVille(club?.ville), adresseLogoClub(clubId)]);
+  const logo = clubId === null ? null : await adresseLogoClub(clubId);
   const active = contexte.active;
   const estStaff = estStaffRole(active?.role);
   // Les modules fermés dans Autorisations (D103) : ni raccourci ni lien vers eux.
@@ -85,7 +76,12 @@ export default async function PageAccueil() {
             timeZone: "Europe/Paris",
           }).format(new Date())}
         </h1>
-        {meteo === null ? null : <MeteoAccueil resultat={meteo} />}
+        {/* La météo vient d'un autre site : l'accueil s'affiche sans l'attendre. */}
+        {active === null ? null : (
+          <Suspense fallback={<MeteoEnAttente />}>
+            <MeteoDuClub ville={active.clubVille} />
+          </Suspense>
+        )}
         {/* Sous la météo : le logo du club, son nom et le rôle (D110). */}
         {active === null ? null : (
           <div className="accueil-club" data-test="club-actif-entete">
@@ -134,19 +130,30 @@ export default async function PageAccueil() {
         </section>
       )}
 
-      {clubId === null || contexte.basePasAJour ? null : estStaff ? (
-        <AccueilDuStaff
-          clubId={clubId}
-          avecCalendrier={ouvert("calendrier")}
-          avecEffectif={ouvert("effectif")}
-        />
-      ) : (
-        <AccueilDuJoueur
-          clubId={clubId}
-          avecCalendrier={ouvert("calendrier")}
-          avecEvolution={ouvert("evolution")}
-        />
+      {clubId === null || contexte.basePasAJour ? null : (
+        <Suspense
+          fallback={<div className="squelette mt-4 h-40 rounded-2xl" aria-busy="true" />}
+        >
+          {estStaff ? (
+            <AccueilDuStaff
+              clubId={clubId}
+              avecCalendrier={ouvert("calendrier")}
+              avecEffectif={ouvert("effectif")}
+            />
+          ) : (
+            <AccueilDuJoueur
+              clubId={clubId}
+              avecCalendrier={ouvert("calendrier")}
+              avecEvolution={ouvert("evolution")}
+            />
+          )}
+        </Suspense>
       )}
     </main>
   );
+}
+
+/** La ville vient de l'adhésion déjà lue : la RLS ne la donne qu'aux membres. */
+async function MeteoDuClub({ ville }: { ville: string | null | undefined }) {
+  return <MeteoAccueil resultat={await meteoDeLaVille(ville)} />;
 }

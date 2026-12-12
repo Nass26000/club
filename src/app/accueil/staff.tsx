@@ -4,7 +4,7 @@ import { formaterDate } from "@/lib/affichage";
 import { lireAccueilStaff, type AccueilStaff } from "@/lib/accueil/depot";
 import { MarqueEvenement } from "@/components/Icones";
 import { LienSiOuvert } from "@/components/LienSiOuvert";
-import { BasePasAJour } from "@/components/MessagesEtat";
+import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
 import { TitrePanneau } from "@/components/TitrePanneau";
@@ -31,8 +31,8 @@ export async function AccueilDuStaff({
   let accueil: AccueilStaff;
   try {
     accueil = await lireAccueilStaff(clubId);
-  } catch {
-    return null;
+  } catch (souci) {
+    return <MessageErreur souci={souci} className="mt-4" />;
   }
 
   if (accueil.basePasAJour) return <BasePasAJour className="mt-4" />;

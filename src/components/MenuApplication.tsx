@@ -1,5 +1,6 @@
 "use client";
 
+import { TemoinNavigation } from "@/components/TemoinNavigation";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -8,7 +9,6 @@ import { LogoCercle, LogoClubXI } from "@/components/Icones";
 import { ChevronRight, Deconnexion, Shorts } from "@/components/Pictos";
 import { iconeDuModule } from "@/components/IconeModule";
 import { dispositionDuCercle, estActive, type EntreeMenu } from "@/lib/navigation/menu";
-import { clientNavigateur } from "@/lib/supabase/navigateur";
 import { textes } from "@/textes/fr";
 import { empilerEchap } from "@/lib/interface/echap";
 
@@ -22,6 +22,12 @@ type Proprietes = {
   avecShorts?: boolean;
   demonstration?: boolean;
 };
+
+/**
+ * La bibliothèque Supabase (67 Ko) ne sert ici qu'à se déconnecter : elle se
+ * charge à l'ouverture du menu, pas sur chaque écran.
+ */
+const chargerSupabase = () => import("@/lib/supabase/navigateur");
 
 /** L'accueil de l'aperçu n'englobe pas les modules placés sous /demo. */
 function entreeActive(entree: EntreeMenu, chemin: string, onglet: string | null) {
@@ -95,7 +101,8 @@ export function MenuApplication({ avecShorts = false, ...proprietes }: Propriete
 function placeDisponible(): number {
   const ecran = document.getElementById("appareil-ecran");
   const largeur = ecran?.clientWidth ?? window.innerWidth;
-  const hauteur = ecran?.clientHeight ?? window.innerHeight;
+  // La hauteur VISIBLE : l'écran de l'application, lui, est aussi long que la page.
+  const hauteur = window.innerHeight;
   const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   return Math.min(largeur / rem - 1, hauteur / rem - 7);
 }
@@ -152,7 +159,8 @@ function MenuCercle({
       return;
     }
     try {
-      await clientNavigateur().auth.signOut();
+      const { clientNavigateur } = await chargerSupabase();
+      await clientNavigateur().auth.signOut({ scope: "local" });
     } catch {
       // Déjà déconnecté, ou pas de réseau : on repart vers la porte de toute façon.
     }
@@ -295,11 +303,14 @@ function MenuCercle({
             }
             setPlace(placeDisponible());
             setEtat("ouvert");
+            // D'avance : « Se déconnecter » répond alors sans attendre.
+            void chargerSupabase().catch(() => undefined);
           }}
           data-test="bouton-xi"
         >
           <LogoCercle />
         </button>
+        <TemoinNavigation />
       </div>
     </>
   );

@@ -3,7 +3,7 @@
 import { Check, CircleCheckBig, ListChecks, Swords, Trophy } from "@/components/Pictos";
 import { useMemo, useState } from "react";
 
-import { BoutonEnvoi } from "@/components/entrainement/BoutonEnvoi";
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import type { QueteAffichee } from "@/lib/quete/affichage";
 import { XP_DEFIS } from "@/lib/quete/regles";
@@ -217,7 +217,7 @@ export function QueteInteractive({
 
         <div className="panneau">
           <p className="flex items-baseline gap-2">
-            <span className="font-titre text-3xl font-black italic text-accent" data-test="xp-a-gagner">
+            <span className="shrink-0 font-titre text-3xl font-black whitespace-nowrap italic text-accent" data-test="xp-a-gagner">
               {xp} {T.xp}
             </span>
             <span className="text-xs text-texte/80">{T.xpAGagner}</span>

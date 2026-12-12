@@ -11,6 +11,7 @@ import { TitrePanneau } from "@/components/TitrePanneau";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { listerEquipes } from "@/lib/club/depot";
 import { lireClubActif } from "@/lib/club/session";
+import { estIdentifiant } from "@/lib/forme";
 import { exigerModule } from "@/lib/modules/acces";
 import { listerEvenements } from "@/lib/evenements/depot";
 import {
@@ -23,6 +24,7 @@ import {
 } from "@/lib/evenements/grille";
 import type { Evenement } from "@/lib/evenements/types";
 import { formaterDate, titreEvenement } from "@/lib/affichage";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreCalendrier };
@@ -55,6 +57,9 @@ export default async function PageCalendrier({
   }
   if (clubId === null) redirect("/accueil");
 
+  // « Toutes les équipes » envoie `equipe=` (vide) : ce n'est pas un identifiant.
+  const equipeChoisie = estIdentifiant(parametres.equipe) ? parametres.equipe : undefined;
+
   // On lit TOUT avant de composer quoi que ce soit : React ne rend pas le JSX
   // tout de suite, donc un `try` qui entoure du JSX n'attrape rien.
   let equipes: Awaited<ReturnType<typeof listerEquipes>> = [];
@@ -63,8 +68,11 @@ export default async function PageCalendrier({
   let souci: unknown = null;
 
   try {
-    equipes = await listerEquipes(clubId);
-    const lus = await listerEvenements(clubId, { equipeId: parametres.equipe });
+    const [equipesLues, lus] = await Promise.all([
+      listerEquipes(clubId),
+      listerEvenements(clubId, { equipeId: equipeChoisie }),
+    ]);
+    equipes = equipesLues;
     pasAJour = lus.basePasAJour;
     evenements = lus.evenements;
   } catch (probleme) {
@@ -86,7 +94,7 @@ export default async function PageCalendrier({
     );
   }
 
-  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const aujourdhui = aujourdhuiAParis();
   const moisCourant = moisDe(aujourdhui);
   const mois = estMois(parametres.mois) ? parametres.mois : moisCourant;
 
@@ -101,9 +109,7 @@ export default async function PageCalendrier({
   /** Garde le filtre d'équipe quand on change de mois. */
   const lienDuMois = (cible: string): string => {
     const parties = new URLSearchParams({ mois: cible });
-    if (parametres.equipe !== undefined && parametres.equipe.length > 0) {
-      parties.set("equipe", parametres.equipe);
-    }
+    if (equipeChoisie !== undefined) parties.set("equipe", equipeChoisie);
     return `/calendrier?${parties.toString()}`;
   };
 
@@ -179,9 +185,12 @@ export default async function PageCalendrier({
         </ul>
       )}
 
-      <Link href="/evenements/nouveau" className="bouton-principal mt-6" data-test="nouvel-evenement">
-        {textes.evenements.nouveau}
-      </Link>
+      {/* Programmer est un geste du staff : un joueur serait renvoyé. */}
+      {contexte.active?.role === "joueur" ? null : (
+        <Link href="/evenements/nouveau" className="bouton-principal mt-6" data-test="nouvel-evenement">
+          {textes.evenements.nouveau}
+        </Link>
+      )}
     </Cadre>
   );
 }

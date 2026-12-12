@@ -104,7 +104,7 @@ function Confirmer({
 }) {
   return (
     <details className="mt-3" data-test={dataTest}>
-      <summary className="cursor-pointer text-sm text-texte/80 underline underline-offset-4">{libelle}</summary>
+      <summary className="-my-3 cursor-pointer py-3 text-sm text-texte/80 underline underline-offset-4">{libelle}</summary>
       <p className="mt-2 text-xs text-texte/80">{aide}</p>
       <form action={action} className="mt-3">
         <input type="hidden" name="confirmation" value="oui" />

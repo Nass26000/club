@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { clientNavigateur } from "@/lib/supabase/navigateur";
 import { textes } from "@/textes/fr";
 
 /** `destination` : la porte d'où l'on vient — celle des supporters ou celle du club (D87). */
@@ -14,7 +13,10 @@ export function BoutonDeconnexion({ destination = "/connexion" }: { destination?
   async function seDeconnecter() {
     setEnCours(true);
     try {
-      await clientNavigateur().auth.signOut();
+      // À la demande : 67 Ko qui ne servent qu'à ce bouton. « local » : ce
+      // téléphone-ci seulement, et même si le serveur ne répond pas.
+      const { clientNavigateur } = await import("@/lib/supabase/navigateur");
+      await clientNavigateur().auth.signOut({ scope: "local" });
     } catch {
       // Déjà déconnecté, ou pas de réseau : on repart vers E01 de toute façon.
     }

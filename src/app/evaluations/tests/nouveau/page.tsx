@@ -1,3 +1,4 @@
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -214,9 +215,7 @@ export default async function PageNouveauProtocole({
           />
         </Champ>
 
-        <button type="submit" className="bouton-principal" data-test="enregistrer-protocole">
-          {textes.protocoles.enregistrer}
-        </button>
+        <BoutonEnvoi libelle={textes.protocoles.enregistrer} dataTest="enregistrer-protocole" />
       </form>
     </Cadre>
   );

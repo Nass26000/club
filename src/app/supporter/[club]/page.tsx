@@ -16,6 +16,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule";
 import { MessageErreur } from "@/components/MessagesEtat";
@@ -58,6 +59,7 @@ import type { OngletSupporter } from "@/lib/modules/registre";
 import { lireEspaceSupporter } from "@/lib/supporter/depot";
 import { exigerCompteSupporter } from "@/lib/supporter/garde";
 import type { ActuClub, ClassementPublic, EspaceSupporter } from "@/lib/supporter/types";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreSupporter };
@@ -81,10 +83,6 @@ type Parametres = { onglet?: string; equipe?: string; fil?: string; short?: stri
  */
 const FILS = ["club", "football"] as const;
 type Fil = (typeof FILS)[number];
-
-function aujourdhuiAParis(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
-}
 
 /**
  * L'espace supporter d'un club (D86, D87), avec un compte supporter. Tout
@@ -290,7 +288,12 @@ function Actus({
         ))}
       </nav>
       {fil === "club" ? <ActuDuClub espace={espace} aujourdhui={aujourdhui} /> : null}
-      {fil === "football" ? <ActuFootball espace={espace} /> : null}
+      {fil === "football" ? (
+        // Neuf lectures sur d'autres sites : l'onglet s'ouvre sans les attendre.
+        <Suspense fallback={<FootballEnAttente />}>
+          <ActuFootball espace={espace} />
+        </Suspense>
+      ) : null}
     </>
   );
 }
@@ -346,6 +349,17 @@ function ActuDuClub({ espace, aujourdhui }: { espace: EspaceSupporter; aujourdhu
         })}
       </ul>
     </>
+  );
+}
+
+function FootballEnAttente() {
+  return (
+    <div className="space-y-4" aria-busy="true" data-test="football-en-attente">
+      <p className="sr-only">{textes.application.chargement}</p>
+      <div className="squelette h-40 rounded-2xl" />
+      <div className="squelette h-40 rounded-2xl" />
+      <div className="squelette h-40 rounded-2xl" />
+    </div>
   );
 }
 

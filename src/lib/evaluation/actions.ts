@@ -40,6 +40,7 @@ import {
   supprimerProtocole,
   supprimerTentative,
   type SaisieProtocole,
+  lireAtelier,
 } from "./depot";
 import {
   estGroupe,
@@ -49,6 +50,7 @@ import {
   estStatutJournee,
   estTypeJournee,
 } from "./types";
+import { mesureDepuisMarques, uniteMesurableEnVideo } from "@/lib/metier";
 import { exigerModuleAction } from "@/lib/modules/acces";
 import { decimal, entier, lireValeurMesure, texte } from "./formulaire";
 import { mesureDejaLancee, typeDeLaMesure } from "./mesurer";
@@ -63,8 +65,10 @@ function retour(chemin: string, erreur?: CodeErreurBase, extra?: string): never 
   const parties: string[] = [];
   if (erreur !== undefined) parties.push(`erreur=${erreur}`);
   if (extra !== undefined) parties.push(extra);
-  revalidatePath(chemin);
-  redirect(parties.length === 0 ? chemin : `${chemin}?${parties.join("&")}`);
+  revalidatePath(chemin.split("?")[0] ?? chemin);
+  // L'adresse porte parfois déjà ses paramètres (`…/nouveau?id=…`).
+  const liaison = chemin.includes("?") ? "&" : "?";
+  redirect(parties.length === 0 ? chemin : `${chemin}${liaison}${parties.join("&")}`);
 }
 
 /** Lance l'écriture ; si la base la refuse, revient sur `cheminSiEchec` avec le code. */
@@ -129,6 +133,11 @@ export async function enregistrerProtocole(donnees: FormData): Promise<void> {
     identifiant.length === 0 ? "/evaluations/tests/nouveau" : `/evaluations/tests/nouveau?id=${identifiant}`;
 
   if (saisie === null) retour(retourVers, "PROTOCOLE_INVALIDE");
+  // Deux marques sur une vidéo donnent un temps, ou la hauteur d'une détente :
+  // rien d'autre. Mieux vaut le dire ici qu'après avoir filmé vingt joueurs.
+  if (saisie.methode === "video" && !uniteMesurableEnVideo(saisie.unite)) {
+    retour(retourVers, "UNITE_SANS_VIDEO");
+  }
 
   await tenter(async () => {
     if (identifiant.length === 0) await creerProtocole(clubId, saisie);
@@ -382,6 +391,15 @@ function lireVideo(donnees: FormData, suffixe: string): Video {
   return { chemin, fpsReel: fps, imageDepart: depart, imageArrivee: arrivee };
 }
 
+/** La mesure tirée des marques, ou `null` si elles ne tiennent pas (ordre, cadence). */
+function valeurDeLaVideo(video: NonNullable<Video>, unite: string): number | null {
+  try {
+    return mesureDepuisMarques(video.imageDepart, video.imageArrivee, video.fpsReel, unite).valeur;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Une mesure, et sa jumelle quand c'est un duel (EVAL-F04).
  *
@@ -394,8 +412,6 @@ export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
   const atelierId = texte(donnees, "atelierId", 40);
   const joueurId = texte(donnees, "joueurId", 40);
   const adversaireId = ouNull(texte(donnees, "adversaireId", 40));
-  // En vidéo, la valeur arrive sous `valeurVideo` (bug corrigé le 30 nov.).
-  const valeur = lireValeurMesure(donnees);
   const brutSource = donnees.get("source");
   const ecartee = donnees.get("ecartee") !== null;
   const motif = ouNull(texte(donnees, "motif", 200));
@@ -405,6 +421,19 @@ export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
   // que le renvoi de la même mesure n'en crée pas deux. Sinon on le génère ici.
   const brutId = texte(donnees, "mesureId", 40);
   const identifiant = estIdentifiant(brutId) ? brutId : randomUUID();
+
+  // En vidéo, la valeur se calcule ICI depuis les deux images marquées et la
+  // cadence du fichier (D111) : ce que le téléphone a affiché n'est pas cru sur parole.
+  const video = lireVideo(donnees, "");
+  const videoAdversaire = lireVideo(donnees, "Adversaire");
+  const unite =
+    video === null && videoAdversaire === null
+      ? ""
+      : ((await tenter(() => lireAtelier(atelierId), retourVers))?.unite ?? "");
+  if ((video !== null || videoAdversaire !== null) && !uniteMesurableEnVideo(unite)) {
+    retour(retourVers, "UNITE_SANS_VIDEO");
+  }
+  const valeur = video === null ? lireValeurMesure(donnees) : valeurDeLaVideo(video, unite);
 
   if (joueurId.length === 0 || valeur === null || !estSource(brutSource)) {
     retour(retourVers, "MESURE_INVALIDE");
@@ -422,12 +451,15 @@ export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
       source: brutSource,
       valide: !ecartee,
       motifInvalide: ecartee ? motif : null,
-      video: lireVideo(donnees, ""),
+      video,
     });
 
     // Le duel : la mesure de l'adversaire, s'il y en a une. Deux écritures,
     // et c'est voulu — chacune est la mesure d'un joueur, pas la moitié d'une.
-    const valeurAdversaire = lireValeurMesure(donnees, "Adversaire");
+    const valeurAdversaire =
+      videoAdversaire === null
+        ? lireValeurMesure(donnees, "Adversaire")
+        : valeurDeLaVideo(videoAdversaire, unite);
     if (adversaireId !== null && valeurAdversaire !== null) {
       const brutIdAdversaire = texte(donnees, "mesureIdAdversaire", 40);
       await enregistrerMesure({
@@ -439,7 +471,7 @@ export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
         source: brutSource,
         valide: true,
         motifInvalide: null,
-        video: lireVideo(donnees, "Adversaire"),
+        video: videoAdversaire,
       });
     }
   }, retourVers);

@@ -235,7 +235,7 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
 
                   <Link
                     href={`/joueurs/${ligne.joueurId}`}
-                    className="mt-3 block text-sm text-accent underline"
+                    className="-mb-3 block py-3 text-sm text-accent underline"
                     data-test="voir-fiche"
                   >
                     {textes.rapport.voirFiche}

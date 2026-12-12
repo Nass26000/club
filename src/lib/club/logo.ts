@@ -33,38 +33,36 @@ export function imageDeLogoValide(image: unknown): image is Blob {
 }
 
 /**
- * L'adresse du logo du club, signée pour une heure, ou `null` : pas de logo,
- * migration 0026 pas jouée, ou personne qui n'est pas membre du club.
- * Ne lève jamais : sans logo, l'écran garde le nom seul.
+ * L'adresse du logo du club, signée pour une heure ; `null` sans logo ;
+ * `"pas-a-jour"` tant que la migration 0026 n'est pas jouée (la colonne
+ * `logo_le` n'existe pas). Une seule lecture de la ligne du club.
  */
+export async function lireLogoClub(clubId: string): Promise<string | null | "pas-a-jour"> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("clubs")
+    .select("logo_le")
+    .eq("id", clubId)
+    .maybeSingle<{ logo_le: string | null }>();
+  if (error !== null && (tableAbsente(error) || /logo_le/u.test(error.message))) return "pas-a-jour";
+  leverSiErreur(error);
+  if (data === null || data.logo_le === null) return null;
+  const { data: signee } = await supabase.storage
+    .from(COMPARTIMENT_LOGOS)
+    .createSignedUrl(cheminLogo(clubId), 3600);
+  if (signee === null) return null;
+  // La date du dépôt dans l'adresse : un logo remplacé ne reste pas en cache.
+  return `${signee.signedUrl}&v=${encodeURIComponent(data.logo_le)}`;
+}
+
+/** Comme `lireLogoClub`, mais ne lève jamais : sans logo, l'écran garde le nom seul. */
 export async function adresseLogoClub(clubId: string): Promise<string | null> {
   try {
-    const supabase = await clientServeur();
-    const { data, error } = await supabase
-      .from("clubs")
-      .select("logo_le")
-      .eq("id", clubId)
-      .maybeSingle<{ logo_le: string | null }>();
-    if (error !== null || data === null || data.logo_le === null) return null;
-    const { data: signee } = await supabase.storage
-      .from(COMPARTIMENT_LOGOS)
-      .createSignedUrl(cheminLogo(clubId), 3600);
-    if (signee === null) return null;
-    // La date du dépôt dans l'adresse : un logo remplacé ne reste pas en cache.
-    return `${signee.signedUrl}&v=${encodeURIComponent(data.logo_le)}`;
+    const logo = await lireLogoClub(clubId);
+    return logo === "pas-a-jour" ? null : logo;
   } catch {
     return null;
   }
-}
-
-/** `true` si la migration 0026 est jouée (la colonne `logo_le` existe). */
-export async function logoDisponible(clubId: string): Promise<boolean> {
-  const supabase = await clientServeur();
-  const { error } = await supabase.from("clubs").select("logo_le").eq("id", clubId).limit(1);
-  if (error === null) return true;
-  if (tableAbsente(error) || /logo_le/u.test(error.message)) return false;
-  leverSiErreur(error);
-  return false;
 }
 
 /**

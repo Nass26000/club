@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { KpiInfo } from "@/components/KpiInfo";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
-import { BoutonEnvoi } from "@/components/entrainement/BoutonEnvoi";
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { CadreEvaluations } from "@/components/OngletsEvaluations";
 import { estStaff } from "@/lib/club/roles";
 import { lireClubActif } from "@/lib/club/session";

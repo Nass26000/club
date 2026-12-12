@@ -5,7 +5,7 @@
  * dépôt comme partout ailleurs.
  */
 
-import { leverSiErreur } from "@/lib/club/erreurs";
+import { ErreurBase, leverSiErreur } from "@/lib/club/erreurs";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 // Le calcul vit dans `metier`, que le navigateur charge aussi ; ce fichier-ci
@@ -103,11 +103,12 @@ export async function lireFeuille(evenementId: string): Promise<LigneFeuille[]> 
   const lignes = data ?? [];
   if (lignes.length === 0) return [];
 
-  const { data: joueurs } = await supabase
+  const { data: joueurs, error: erreurJoueurs } = await supabase
     .from("joueurs")
     .select("id, prenom, nom, numero")
     .in("id", [...new Set(lignes.map((ligne) => ligne.joueur_id))])
     .returns<{ id: string; prenom: string; nom: string; numero: number | null }[]>();
+  leverSiErreur(erreurJoueurs);
   const parJoueur = new Map((joueurs ?? []).map((joueur) => [joueur.id, joueur]));
 
   return lignes
@@ -137,10 +138,40 @@ export async function lireFeuille(evenementId: string): Promise<LigneFeuille[]> 
 
 export type SaisieLigne = Omit<LigneFeuille, "id" | "joueurNom" | "numero">;
 
+/** Un but, une passe ou un carton noté pour un joueur sans minute d'entrée. */
+export function statsSansEntree(saisie: SaisieLigne): boolean {
+  return (
+    !saisie.titulaire &&
+    saisie.minuteEntree === null &&
+    (saisie.buts > 0 || saisie.passesD > 0 || saisie.cartonsJaunes > 0 || saisie.cartonRouge)
+  );
+}
+
+/**
+ * Les colonnes à écrire. Un titulaire est entré au coup d'envoi : la minute 0
+ * n'a pas à être tapée (vide, ses buts étaient effacés et son match non compté).
+ * Pour un joueur jamais entré, la base refuse buts et cartons : on les met à
+ * zéro, et l'écran le dit (`statsSansEntree`), jamais en silence.
+ */
+export function colonnesDeLaLigne(saisie: SaisieLigne) {
+  const minuteEntree = saisie.minuteEntree ?? (saisie.titulaire ? 0 : null);
+  const entre = minuteEntree !== null;
+  return {
+    titulaire: saisie.titulaire,
+    minute_entree: minuteEntree,
+    minute_sortie: saisie.minuteSortie,
+    buts: entre ? saisie.buts : 0,
+    passes_d: entre ? saisie.passesD : 0,
+    cartons_jaunes: entre ? saisie.cartonsJaunes : 0,
+    carton_rouge: entre ? saisie.cartonRouge : false,
+  };
+}
+
 /**
  * Enregistre la feuille entière. On réécrit chaque ligne plutôt que de
- * calculer un écart : la feuille est courte, et un enregistrement partiel
- * laisserait une composition à moitié juste.
+ * calculer un écart : la feuille est courte. Les nouvelles lignes partent en un
+ * seul envoi ; les autres ensemble (la base ne laisse pas tout réécrire d'un
+ * coup). Un refus est toujours levé, et renvoyer la feuille la complète.
  */
 export async function enregistrerFeuille(
   clubId: string,
@@ -149,41 +180,42 @@ export async function enregistrerFeuille(
 ): Promise<void> {
   const supabase = await clientServeur();
 
-  const { data: existantes } = await supabase
+  const { data: existantes, error: erreurLecture } = await supabase
     .from("feuille_match")
     .select("id, joueur_id")
     .eq("evenement_id", evenementId)
     .returns<{ id: string; joueur_id: string }[]>();
+  leverSiErreur(erreurLecture);
   const parJoueur = new Map((existantes ?? []).map((ligne) => [ligne.joueur_id, ligne.id]));
 
-  for (const saisie of saisies) {
-    const colonnes = {
-      titulaire: saisie.titulaire,
-      minute_entree: saisie.minuteEntree,
-      minute_sortie: saisie.minuteSortie,
-      // La base refuse des statistiques pour quelqu'un qui n'est pas entré :
-      // on les remet à zéro ici plutôt que de lui renvoyer une erreur.
-      buts: saisie.minuteEntree === null ? 0 : saisie.buts,
-      passes_d: saisie.minuteEntree === null ? 0 : saisie.passesD,
-      cartons_jaunes: saisie.minuteEntree === null ? 0 : saisie.cartonsJaunes,
-      carton_rouge: saisie.minuteEntree === null ? false : saisie.cartonRouge,
-    };
-
-    const ligneId = parJoueur.get(saisie.joueurId);
-    const { error } =
-      ligneId === undefined
-        ? await supabase
-            .from("feuille_match")
-            .insert({
-              club_id: clubId,
-              evenement_id: evenementId,
-              joueur_id: saisie.joueurId,
-              ...colonnes,
-            })
-            .select("id")
-        : await supabase.from("feuille_match").update(colonnes).eq("id", ligneId).select("id");
+  const nouvelles = saisies
+    .filter((saisie) => !parJoueur.has(saisie.joueurId))
+    .map((saisie) => ({
+      club_id: clubId,
+      evenement_id: evenementId,
+      joueur_id: saisie.joueurId,
+      ...colonnesDeLaLigne(saisie),
+    }));
+  if (nouvelles.length > 0) {
+    const { data, error } = await supabase.from("feuille_match").insert(nouvelles).select("id");
     leverSiErreur(error);
+    if ((data ?? []).length !== nouvelles.length) throw new ErreurBase("ACCES_REFUSE");
   }
+
+  await Promise.all(
+    saisies.map(async (saisie) => {
+      const ligneId = parJoueur.get(saisie.joueurId);
+      if (ligneId === undefined) return;
+      const { data, error } = await supabase
+        .from("feuille_match")
+        .update(colonnesDeLaLigne(saisie))
+        .eq("id", ligneId)
+        .select("id");
+      leverSiErreur(error);
+      // Refusée par la base, une modification touche zéro ligne SANS erreur (D60).
+      if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
+    })
+  );
 }
 
 /** Le temps de jeu cumulé d'un joueur, lu dans la vue. */
@@ -195,7 +227,8 @@ export async function lireTempsDeJeu(joueurId: string): Promise<TempsDeJeu | nul
     .eq("joueur_id", joueurId)
     .maybeSingle<Omit<LigneTempsJeu, "joueur_id">>();
 
-  if (error !== null || data === null) return null;
+  leverSiErreur(error);
+  if (data === null) return null;
   return {
     matchsJoues: data.matchs_joues,
     matchsTitulaire: data.matchs_titulaire,

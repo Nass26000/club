@@ -15,6 +15,15 @@ import { meteo } from "./meteo";
 
 export const textes = {
   interface: {
+    envoiEnCours: "Enregistrement…",
+    erreurTitre: "Un souci est survenu",
+    erreurAide:
+      "La page n'a pas pu s'afficher. C'est souvent une coupure de réseau : réessayez dans un instant.",
+    erreurReessayer: "Réessayer",
+    introuvableTitre: "Page introuvable",
+    introuvableAide:
+      "Cette page n'existe pas, ou elle n'est pas ouverte à votre compte. Le responsable du club peut fermer un module.",
+    retourAccueil: "Revenir à l'accueil",
     allerContenu: "Aller au contenu",
     bienvenue: "Bienvenue dans CLUB XI",
     footballEnsemble: "LE FOOTBALL. ENSEMBLE.",
@@ -147,7 +156,7 @@ export const textes = {
     supporterClub: "Le club",
     supporterCompte: "Mon compte",
     // --- Les Shorts du club (D89), pour le responsable : la liste et le retrait (D92)
-    shorts: "Shorts du club",
+    shorts: "Shorts club",
     // --- L'icône des Shorts, en haut à droite de tous les écrans (D92)
     iconeShorts: "Shorts",
     deconnexion: "Déconnexion",
@@ -352,6 +361,8 @@ export const textes = {
     videoManquante: "Il manque la vidéo qui justifie cette mesure.",
     mesureInvalide: "Cette mesure est mal renseignée.",
     duelContreSoi: "Un joueur ne se mesure pas contre lui-même.",
+    uniteSansVideo:
+      "Une vidéo ne mesure qu'un temps (unité « s ») ou une détente (unité « cm »). Pour ce test, choisissez la saisie à la main.",
   },
 
   mesure: {
@@ -1343,6 +1354,8 @@ export const textes = {
     tropDeTitulaires:
       "Plus de onze titulaires sur la feuille. Ce n'est pas bloqué, mais vérifiez.",
     pasEntre: "Pas entré en jeu",
+    statsSansEntree:
+      "Buts, passes ou cartons non enregistrés, faute de minute d'entrée. Notez-la, puis ressaisissez-les pour :",
     titreTempsDeJeu: "Temps de jeu",
     minutesJouees: "Minutes jouées",
     matchsJoues: "Matchs joués",

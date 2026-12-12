@@ -89,6 +89,8 @@ export const CODES_ERREUR_BASE = [
   "CADENCE_TROP_LENTE",
   /** Mesure mal renseignée (valeur, images, motif). */
   "MESURE_INVALIDE",
+  /** Deux marques sur une vidéo ne donnent qu'un temps (s) ou une détente (cm). */
+  "UNITE_SANS_VIDEO",
   /** Un joueur ne se mesure pas contre lui-même. */
   "DUEL_CONTRE_SOI",
   /* --- Fiche du club et classement (D85) --- */

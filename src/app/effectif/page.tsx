@@ -49,8 +49,15 @@ export default async function PageEffectif({
   if (clubId === null) redirect("/accueil");
 
   let donnees;
+  // Les événements de comportement (D100) : la base ne rend que ceux des
+  // joueurs que la personne encadre ; un joueur n'en lit aucun.
+  // Une panne n'est pas « aucun événement » : l'écran le dit (D100).
+  let evenements: Awaited<ReturnType<typeof lireEvenementsComportement>> | "erreur";
   try {
-    donnees = await lireEffectif(clubId, estResponsable);
+    [donnees, evenements] = await Promise.all([
+      lireEffectif(clubId, estResponsable),
+      lireEvenementsComportement(clubId).catch(() => "erreur" as const),
+    ]);
   } catch (souci) {
     return (
       <Cadre>
@@ -73,10 +80,14 @@ export default async function PageEffectif({
         );
 
   // Les tactiques de l'équipe (D72).
-  const tactiques = equipe === null ? [] : await lireTactiques(equipe.id).catch(() => []);
-
-  let composition =
-    equipe === null ? null : await compositionInitiale(clubId, equipe.id, joueursEquipe);
+  const [tactiques, compositionLue] =
+    equipe === null
+      ? [[], null]
+      : await Promise.all([
+          lireTactiques(equipe.id).catch(() => []),
+          compositionInitiale(clubId, equipe.id, joueursEquipe),
+        ]);
+  let composition: Composition | null = compositionLue;
 
   // Le dispositif de la tactique active est la formation de la composition.
   const active = tactiques.find((tactique) => tactique.active);
@@ -88,11 +99,6 @@ export default async function PageEffectif({
       lignes: changerFormation(composition.lignes, active.dispositif, postesDe),
     };
   }
-  // Les événements de comportement (D100) : la base ne rend que ceux des
-  // joueurs que la personne encadre ; un joueur n'en lit aucun.
-  // Une panne n'est pas « aucun événement » : l'écran le dit (D100).
-  const evenements = await lireEvenementsComportement(clubId).catch(() => "erreur" as const);
-
   const ongletDemande = (["liste", "tactique", "consignes", "evenements"] as const).find(
     (o) => o === parametres.onglet
   );

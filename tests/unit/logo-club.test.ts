@@ -40,7 +40,7 @@ describe("logo du club (D110)", () => {
   it("l'accueil : plus de « Club actif », le logo et le nom du club sous la météo", () => {
     const page = lire("src", "app", "accueil", "page.tsx");
     expect(page).not.toContain("clubActif");
-    expect(page.indexOf("<MeteoAccueil")).toBeLessThan(page.indexOf("accueil-club"));
+    expect(page.indexOf("<MeteoDuClub")).toBeLessThan(page.indexOf("accueil-club"));
     expect(page).toContain("<LogoClub");
   });
 });

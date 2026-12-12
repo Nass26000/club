@@ -1,4 +1,4 @@
-import { BoutonEnvoi } from "@/components/entrainement/BoutonEnvoi";
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { BORNES_TESTS } from "@/lib/quete/regles";
 import { TESTS_ENTREE } from "@/lib/quete/types";
 import { textes } from "@/textes/fr";

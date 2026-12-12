@@ -9,8 +9,9 @@ import {
   formaterMesure,
   formaterNombre,
   imageDepuisTemps,
+  mesureDepuisMarques,
   tempsDepuisImage,
-  tempsDepuisImages,
+  uniteMesurableEnVideo,
   type Cadences,
 } from "@/lib/metier";
 import { messageErreur } from "@/lib/messages";
@@ -134,11 +135,11 @@ export function MarquageVideo({
     }
   }
 
-  let temps: number | null = null;
+  let mesure: { valeur: number; marge: number } | null = null;
   let erreurTemps: string | null = null;
   if (cadence !== null && depart !== null && arrivee !== null) {
     try {
-      temps = tempsDepuisImages(depart, arrivee, cadence);
+      mesure = mesureDepuisMarques(depart, arrivee, cadence, unite);
     } catch (probleme) {
       erreurTemps = messageErreur(probleme);
     }
@@ -148,7 +149,16 @@ export function MarquageVideo({
   // refuse tout ce qui sort de `club/<id>/` (contrainte `video_chemin_du_club`).
   const chemin =
     nomFichier === null ? "" : `club/${clubId}/${nomFichier.replace(/[^\w.-]/gu, "_")}`;
-  const complet = mesurable && temps !== null && depart !== null && arrivee !== null;
+  const complet = mesurable && mesure !== null && depart !== null && arrivee !== null;
+
+  // Ce test ne peut pas se mesurer sur une vidéo : on le dit avant de filmer.
+  if (!uniteMesurableEnVideo(unite)) {
+    return (
+      <p className="message-attention" data-test={`unite-sans-video${prefixe}`}>
+        {textes.erreurs.uniteSansVideo}
+      </p>
+    );
+  }
 
   return (
     <fieldset className="space-y-3 rounded-xl border border-secondaire/20 p-3">
@@ -186,6 +196,12 @@ export function MarquageVideo({
         <p className="text-sm text-secondaire" data-test={`cadence-lue${prefixe}`}>
           {textes.saisie.cadenceLue} : {formaterNombre(cadences.cadenceEnregistrement)}{" "}
           {textes.labo.uniteCadence}
+        </p>
+      )}
+      {/* Un ralenti exporté ne se lit pas à la vitesse où il a été filmé : on le dit. */}
+      {cadences === null || cadences.cadenceLecture === cadences.cadenceEnregistrement ? null : (
+        <p className="message-attention text-sm" data-test={`cadence-differente${prefixe}`}>
+          {textes.labo.cadenceLectureDifferente}
         </p>
       )}
 
@@ -251,10 +267,10 @@ export function MarquageVideo({
             </p>
           )}
 
-          {temps === null ? null : (
+          {mesure === null ? null : (
             <p className="mesure text-xl" data-test={`temps-mesure${prefixe}`}>
-              {/* La marge, c'est une image de chaque côté : 2 / cadence. */}
-              {formaterMesure(temps, unite, 2 / (cadence ?? 1))}
+              {/* La marge, c'est une image d'erreur à chaque marque. */}
+              {formaterMesure(mesure.valeur, unite, mesure.marge)}
             </p>
           )}
         </>
@@ -268,7 +284,7 @@ export function MarquageVideo({
           ["fps", cadence],
           ["imageDepart", depart],
           ["imageArrivee", arrivee],
-          ["valeurVideo", temps],
+          ["valeurVideo", mesure === null ? null : mesure.valeur],
         ] as const
       ).map(([nom, valeur]) => (
         <input

@@ -144,7 +144,10 @@ export function PanneauRole({
             <KpiInfo id="effectif.noteGenerale" className="-ml-1.5 self-center" />
             <span className="text-secondaire">{poste}</span>
           </p>
-          <p className="truncate font-bold uppercase text-texte" data-test="joueur-role">
+          <p
+            className={joueur === undefined ? "text-sm text-secondaire" : "truncate font-bold uppercase text-texte"}
+            data-test="joueur-role"
+          >
             {joueur === undefined ? textes.tactique.sansJoueur : `${joueur.prenom} ${joueur.nom}`}
           </p>
         </div>

@@ -173,6 +173,8 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.cadenceTropLenteSansValeur;
     case "MESURE_INVALIDE":
       return textes.erreurs.mesureInvalide;
+    case "UNITE_SANS_VIDEO":
+      return textes.erreurs.uniteSansVideo;
     case "DUEL_CONTRE_SOI":
       return textes.erreurs.duelContreSoi;
     case "TROP_DE_CLUBS":

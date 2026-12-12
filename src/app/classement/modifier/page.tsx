@@ -1,3 +1,4 @@
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -12,6 +13,7 @@ import { listerEquipes } from "@/lib/club/depot";
 import { lireClubActif } from "@/lib/club/session";
 import { exigerModule } from "@/lib/modules/acces";
 import type { Equipe } from "@/lib/club/types";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreClassementModifier };
@@ -35,10 +37,6 @@ const CHIFFRES = [
   { cle: "butsPour", titre: C.butsPour, bornes: BORNES_CLASSEMENT.buts },
   { cle: "butsContre", titre: C.butsContre, bornes: BORNES_CLASSEMENT.buts },
 ] as const;
-
-function aujourdhuiAParis(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
-}
 
 /**
  * La mise à jour du classement (D85), par le responsable : une carte par
@@ -214,9 +212,7 @@ export default async function PageModifierClassement({
           </fieldset>
         ))}
 
-        <button type="submit" className="bouton-principal" data-test="enregistrer-classement">
-          {T.enregistrer}
-        </button>
+        <BoutonEnvoi libelle={T.enregistrer} dataTest="enregistrer-classement" />
         <Link href={`/classement?equipe=${equipe.id}`} className="bouton-secondaire w-full">
           {T.annuler}
         </Link>

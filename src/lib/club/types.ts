@@ -63,6 +63,8 @@ export type Adhesion = {
   id: string;
   clubId: string;
   clubNom: string;
+  /** La ville du club, pour la météo de l'accueil (D109). `null` si elle n'est pas connue. */
+  clubVille?: string | null;
   userId: string;
   role: Role;
   perimetre: Perimetre;

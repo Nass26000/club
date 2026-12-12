@@ -1,3 +1,4 @@
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -170,9 +171,7 @@ export default async function PageNouvelEvenement({
           />
         </Champ>
 
-        <button type="submit" className="bouton-principal" data-test="creer-evenement">
-          {textes.evenements.creer}
-        </button>
+        <BoutonEnvoi libelle={textes.evenements.creer} dataTest="creer-evenement" />
       </form>
     </Cadre>
   );

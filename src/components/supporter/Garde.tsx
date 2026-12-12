@@ -1,3 +1,4 @@
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { Megaphone } from "@/components/Pictos";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
@@ -49,9 +50,7 @@ export function RejoindreSupporter({
               <span className="block text-xs text-secondaire">{T.quinzeAnsAide}</span>
             </span>
           </label>
-          <button type="submit" className="bouton-principal" data-test="rejoindre">
-            {T.rejoindre}
-          </button>
+          <BoutonEnvoi libelle={T.rejoindre} dataTest="rejoindre" />
         </form>
       </section>
     </CadreEcran>

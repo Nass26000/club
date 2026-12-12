@@ -1,3 +1,4 @@
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { Newspaper, PencilLine } from "@/components/Pictos";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -121,9 +122,7 @@ export default async function PageActus({ searchParams }: { searchParams: Promis
                 <span className="block text-xs text-secondaire">{T.publierAide}</span>
               </span>
             </label>
-            <button type="submit" className="bouton-principal" data-test="enregistrer-actu">
-              {T.enregistrer}
-            </button>
+            <BoutonEnvoi libelle={T.enregistrer} dataTest="enregistrer-actu" />
           </form>
         </section>
       ) : (

@@ -1,5 +1,6 @@
 "use client";
 
+import { OngletVisible } from "@/components/OngletVisible";
 import { useCallback, useMemo, useRef, useState, useTransition } from "react";
 
 import { useRouter } from "next/navigation";
@@ -226,6 +227,7 @@ export function ModuleEffectif({
                       : textes.comportement.onglet}
             </button>
           ))}
+          <OngletVisible cle={onglet} />
         </div>
       </div>
 

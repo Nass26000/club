@@ -1,3 +1,4 @@
+import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import type { Metadata } from "next";
 
 import { Champ } from "@/components/Champ";
@@ -7,6 +8,7 @@ import { creerClub } from "@/lib/club/actions";
 import { lireContexte } from "@/lib/club/session";
 import { exigerConnexion } from "@/lib/modules/acces";
 import { CLUB_FICTIF, EQUIPES_FICTIVES, saisonProposee } from "@/lib/donnees/fictif";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreCreationClub };
@@ -32,7 +34,7 @@ export default async function PageNouveauClub({
   await exigerConnexion("/club/nouveau");
 
   const { erreur } = await searchParams;
-  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const aujourdhui = aujourdhuiAParis();
   const saison = saisonProposee(aujourdhui);
 
   // Dire tout de suite que la base n'est pas à jour, et pas après avoir rempli
@@ -158,9 +160,7 @@ export default async function PageNouveauClub({
           </Champ>
         </section>
 
-        <button type="submit" className="bouton-principal" data-test="bouton-creer-club">
-          {textes.creationClub.bouton}
-        </button>
+        <BoutonEnvoi libelle={textes.creationClub.bouton} dataTest="bouton-creer-club" />
       </form>
     </CadreEcran>
   );

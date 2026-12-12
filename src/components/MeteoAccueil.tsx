@@ -38,6 +38,16 @@ function nomLongDuJour(date: string): string {
   );
 }
 
+/** Le bandeau vide, aux mêmes dimensions : rien ne saute quand la météo arrive. */
+export function MeteoEnAttente() {
+  return (
+    <div className="meteo-accueil" aria-hidden="true">
+      <div className="meteo-bandeau squelette" />
+      <p className="meteo-source">{textes.meteo.source}</p>
+    </div>
+  );
+}
+
 /**
  * La météo de l'accueil (D109) : un bandeau arrondi, comme une barre de
  * message, où tout se suit : la ville, le temps et la température du moment,

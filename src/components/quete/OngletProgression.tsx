@@ -231,7 +231,7 @@ export function OngletProgression({
       {/* RGPD : effacer toute sa quête, sur demande. */}
       <section className="panneau" data-test="effacer-quete">
         <details>
-          <summary className="cursor-pointer text-sm text-texte/80 underline underline-offset-4">
+          <summary className="-my-3 cursor-pointer py-3 text-sm text-texte/80 underline underline-offset-4">
             {T.effacerTitre}
           </summary>
           <p className="mt-2 text-xs text-texte/80">{T.effacerAide}</p>

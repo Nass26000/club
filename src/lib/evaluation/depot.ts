@@ -8,6 +8,8 @@
  */
 
 import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
+import { lireToutesLesLignes } from "@/lib/supabase/pages";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 
 import type { MesureEnCours } from "./mesurer";
@@ -500,23 +502,46 @@ export async function listerAteliers(journeeId: string): Promise<Atelier[]> {
     .returns<LigneAtelier[]>();
   leverSiErreur(error);
 
-  const lignes = data ?? [];
+  return completerAteliers(data ?? []);
+}
+
+/** Les ateliers demandés, quelle que soit leur journée (les résultats d'un joueur). */
+export async function listerAteliersParIdentifiant(
+  identifiants: readonly string[]
+): Promise<Atelier[]> {
+  if (identifiants.length === 0) return [];
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("ateliers")
+    .select(COLONNES_ATELIER)
+    .in("id", [...new Set(identifiants)])
+    .order("groupe", { ascending: true })
+    .returns<LigneAtelier[]>();
+  leverSiErreur(error);
+  return completerAteliers(data ?? []);
+}
+
+/** Ajoute à chaque atelier son test et le nom de son évaluateur. */
+async function completerAteliers(lignes: readonly LigneAtelier[]): Promise<Atelier[]> {
   if (lignes.length === 0) return [];
+  const supabase = await clientServeur();
 
-  const { data: protocoles } = await supabase
-    .from("protocoles")
-    .select(COLONNES_PROTOCOLE)
-    .in("id", [...new Set(lignes.map((ligne) => ligne.protocole_id))])
-    .returns<LigneProtocole[]>();
+  const [{ data: protocoles, error }, noms, personne] = await Promise.all([
+    supabase
+      .from("protocoles")
+      .select(COLONNES_PROTOCOLE)
+      .in("id", [...new Set(lignes.map((ligne) => ligne.protocole_id))])
+      .returns<LigneProtocole[]>(),
+    nomsDesComptes(
+      lignes
+        .map((ligne) => ligne.evaluateur_id)
+        .filter((valeur): valeur is string => valeur !== null)
+    ),
+    personneConnectee(),
+  ]);
+  // Sans les tests, chaque atelier disparaîtrait de l'écran sans un mot.
+  leverSiErreur(error);
   const parProtocole = new Map((protocoles ?? []).map((ligne) => [ligne.id, enProtocole(ligne)]));
-
-  const noms = await nomsDesComptes(
-    lignes
-      .map((ligne) => ligne.evaluateur_id)
-      .filter((valeur): valeur is string => valeur !== null)
-  );
-
-  const personne = await personneConnectee();
   const moi = personne?.id ?? null;
 
   return lignes.flatMap((ligne) => {
@@ -723,6 +748,30 @@ export async function listerTentatives(atelierId: string): Promise<Tentative[]> 
 }
 
 /**
+ * Les tentatives d'UN joueur, toutes journées confondues, telles que la RLS les
+ * laisse voir. Une seule lecture, au lieu d'une par atelier du club.
+ */
+export async function listerTentativesDuJoueur(
+  clubId: string,
+  joueurId: string
+): Promise<Tentative[]> {
+  const supabase = await clientServeur();
+  const { data, error } = await lireToutesLesLignes((de, a) =>
+    supabase
+      .from("tentatives")
+      .select(COLONNES_TENTATIVE)
+      .eq("club_id", clubId)
+      .eq("joueur_id", joueurId)
+      .order("horodatage", { ascending: true })
+      .order("id", { ascending: true })
+      .range(de, a)
+      .returns<LigneTentative[]>()
+  );
+  leverSiErreur(error);
+  return data.map(enTentative);
+}
+
+/**
  * Les mesures lancées et pas encore publiées (D101) : une ligne par atelier
  * d'une journée non publiée, avec le nombre de joueurs déjà mesurés. C'est la
  * seule entrée vers la saisie depuis que l'onglet « Journées » n'existe plus.
@@ -754,8 +803,10 @@ export async function listerMesuresEnCours(clubId: string): Promise<MesureEnCour
   return parJournee.flat();
 }
 
-export async function listerVideos(atelierId: string): Promise<Map<string, VideoMesure>> {
-  const tentatives = await listerTentatives(atelierId);
+/** Les vidéos de ces tentatives, rangées par tentative. */
+export async function listerVideos(
+  tentatives: readonly Pick<Tentative, "id">[]
+): Promise<Map<string, VideoMesure>> {
   if (tentatives.length === 0) return new Map();
 
   const supabase = await clientServeur();
@@ -810,26 +861,28 @@ export type JoueurMesurable = {
  */
 export async function listerJoueursDeLAtelier(clubId: string): Promise<JoueurMesurable[]> {
   const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("joueurs")
-    .select("id, prenom, nom, numero, postes")
-    .eq("club_id", clubId)
-    .order("nom", { ascending: true })
-    .returns<
-      { id: string; prenom: string; nom: string; numero: number | null; postes: string[] }[]
-    >();
+  const [{ data, error }, { data: rattachements, error: erreurRattachements }] = await Promise.all([
+    supabase
+      .from("joueurs")
+      .select("id, prenom, nom, numero, postes")
+      .eq("club_id", clubId)
+      .order("nom", { ascending: true })
+      .returns<
+        { id: string; prenom: string; nom: string; numero: number | null; postes: string[] }[]
+      >(),
+    supabase
+      .from("joueurs_equipes")
+      .select("joueur_id, equipe_id, jusqu")
+      .eq("club_id", clubId)
+      .returns<{ joueur_id: string; equipe_id: string; jusqu: string | null }[]>(),
+  ]);
   leverSiErreur(error);
+  leverSiErreur(erreurRattachements);
 
   const joueurs = data ?? [];
   if (joueurs.length === 0) return [];
 
-  const { data: rattachements } = await supabase
-    .from("joueurs_equipes")
-    .select("joueur_id, equipe_id, jusqu")
-    .eq("club_id", clubId)
-    .returns<{ joueur_id: string; equipe_id: string; jusqu: string | null }[]>();
-
-  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const aujourdhui = aujourdhuiAParis();
   const parJoueur = new Map<string, string>();
   for (const ligne of rattachements ?? []) {
     if (ligne.jusqu !== null && ligne.jusqu < aujourdhui) continue;
@@ -888,35 +941,36 @@ export async function listerMesuresDuProtocole(
   const lignes = ateliers ?? [];
   if (lignes.length === 0) return [];
 
-  const { data: tentatives } = await supabase
-    .from("tentatives")
-    .select("joueur_id, atelier_id, valeur_brute, valide, horodatage")
-    .in(
-      "atelier_id",
-      lignes.map((ligne) => ligne.id)
-    )
-    .eq("valide", true)
-    .order("horodatage", { ascending: true })
-    .returns<
-      {
-        joueur_id: string;
-        atelier_id: string;
-        valeur_brute: string | number;
-        valide: boolean;
-        horodatage: string;
-      }[]
-    >();
-
-  const { data: journees } = await supabase
-    .from("journees_eval")
-    .select("id, date")
-    .in("id", [...new Set(lignes.map((ligne) => ligne.journee_id))])
-    .returns<{ id: string; date: string }[]>();
+  const [{ data: tentatives, error: erreurTentatives }, { data: journees, error: erreurJournees }] =
+    await Promise.all([
+      lireToutesLesLignes((de, a) =>
+        supabase
+          .from("tentatives")
+          .select("joueur_id, atelier_id, valeur_brute")
+          .in(
+            "atelier_id",
+            lignes.map((ligne) => ligne.id)
+          )
+          .eq("valide", true)
+          .order("horodatage", { ascending: true })
+          .order("id", { ascending: true })
+          .range(de, a)
+          .returns<{ joueur_id: string; atelier_id: string; valeur_brute: string | number }[]>()
+      ),
+      supabase
+        .from("journees_eval")
+        .select("id, date")
+        .in("id", [...new Set(lignes.map((ligne) => ligne.journee_id))])
+        .returns<{ id: string; date: string }[]>(),
+    ]);
+  // Une lecture en échec n'est pas « première mesure » : l'écran le dit.
+  leverSiErreur(erreurTentatives);
+  leverSiErreur(erreurJournees);
 
   const dateDe = new Map((journees ?? []).map((ligne) => [ligne.id, ligne.date]));
   const journeeDe = new Map(lignes.map((ligne) => [ligne.id, ligne.journee_id]));
 
-  return (tentatives ?? []).flatMap((tentative) => {
+  return tentatives.flatMap((tentative) => {
     const journeeId = journeeDe.get(tentative.atelier_id);
     if (journeeId === undefined) return [];
     const date = dateDe.get(journeeId);

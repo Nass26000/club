@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  colonnesDeLaLigne,
   DUREE_MATCH,
   minutesJouees,
+  statsSansEntree,
   TITULAIRES_ATTENDUS,
   totalFeuille,
   type LigneFeuille,
@@ -90,5 +92,33 @@ describe("total d'une feuille", () => {
   it("rend des zéros sur une feuille vide", () => {
     const total = totalFeuille([]);
     expect(total).toMatchObject({ titulaires: 0, entres: 0, buts: 0, tropDeTitulaires: false });
+  });
+});
+
+describe("ce qui part en base (D111)", () => {
+  const saisie = {
+    joueurId: "j", titulaire: false, minuteEntree: null, minuteSortie: null,
+    buts: 0, passesD: 0, cartonsJaunes: 0, cartonRouge: false,
+  };
+
+  it("un titulaire sans minute d'entrée est entré au coup d'envoi : ses buts comptent", () => {
+    const colonnes = colonnesDeLaLigne({ ...saisie, titulaire: true, buts: 2 });
+    expect(colonnes.minute_entree).toBe(0);
+    expect(colonnes.buts).toBe(2);
+    expect(statsSansEntree({ ...saisie, titulaire: true, buts: 2 })).toBe(false);
+  });
+
+  it("un remplaçant avec un carton mais sans minute d'entrée est signalé, jamais effacé en silence", () => {
+    const banc = { ...saisie, cartonsJaunes: 1 };
+    expect(statsSansEntree(banc)).toBe(true);
+    expect(colonnesDeLaLigne(banc).cartons_jaunes).toBe(0);
+    expect(statsSansEntree(saisie)).toBe(false);
+  });
+
+  it("la minute d'entrée tapée est gardée", () => {
+    expect(colonnesDeLaLigne({ ...saisie, minuteEntree: 60, passesD: 1 })).toMatchObject({
+      minute_entree: 60,
+      passes_d: 1,
+    });
   });
 });

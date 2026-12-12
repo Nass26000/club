@@ -58,7 +58,7 @@ export function EspaceSupporterReglage({
           )}
           <Link
             href="/club/shorts"
-            className="mt-3 flex items-center gap-2 text-sm text-accent underline underline-offset-4"
+            className="mt-1 -mb-2 flex min-h-11 items-center gap-2 text-sm text-accent underline underline-offset-4"
             data-test="lien-shorts"
           >
             <Clapperboard className="size-4" aria-hidden="true" />

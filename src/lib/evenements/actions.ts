@@ -15,7 +15,7 @@ import { lireClubActif } from "@/lib/club/session";
 
 import { exigerModuleAction } from "@/lib/modules/acces";
 import { annulerEvenement, creerEvenement, enregistrerBilan } from "./depot";
-import { enregistrerFeuille } from "./feuille";
+import { enregistrerFeuille, statsSansEntree } from "./feuille";
 import { estTypeEvenement } from "./types";
 
 const FORME_DATE = /^\d{4}-\d{2}-\d{2}$/u;
@@ -155,5 +155,11 @@ export async function enregistrerLaFeuille(donnees: FormData): Promise<void> {
   } catch (souci) {
     retour(`/evenements/${evenementId}/feuille`, codeDe(souci));
   }
-  retour(`/evenements/${evenementId}/feuille`, undefined, "enregistre=1");
+  // Le reste est enregistré ; l'écran nomme ceux dont les buts ou cartons manquent.
+  const sansEntree = saisies.filter(statsSansEntree).map((saisie) => saisie.joueurId);
+  retour(
+    `/evenements/${evenementId}/feuille`,
+    undefined,
+    sansEntree.length === 0 ? "enregistre=1" : `enregistre=1&sansEntree=${sansEntree.join(",")}`
+  );
 }

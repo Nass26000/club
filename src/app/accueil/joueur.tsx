@@ -3,7 +3,9 @@ import Link from "next/link";
 
 import { formaterDate } from "@/lib/affichage";
 import { lireAccueilJoueur, type AccueilJoueur } from "@/lib/accueil/depot";
-import { BasePasAJour } from "@/components/MessagesEtat";
+import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
+import { personneConnectee } from "@/lib/supabase/serveur";
+import { lireMesAccords } from "@/lib/supporter/depot";
 import { textes } from "@/textes/fr";
 import { TitrePanneau } from "@/components/TitrePanneau";
 
@@ -22,8 +24,8 @@ export async function AccueilDuJoueur({
   let accueil: AccueilJoueur;
   try {
     accueil = await lireAccueilJoueur(clubId);
-  } catch {
-    return null;
+  } catch (souci) {
+    return <MessageErreur souci={souci} className="mt-4" />;
   }
 
   if (accueil.basePasAJour) return <BasePasAJour className="mt-4" />;
@@ -121,7 +123,28 @@ export async function AccueilDuJoueur({
             </span>
           </Link>
         </>
-      ) : null}
+      ) : (
+        <AccordsEtDonnees clubId={clubId} />
+      )}
     </>
+  );
+}
+
+/**
+ * XI Évolution fermé : le seul chemin vers « retirer un accord, effacer mes
+ * données » (RGPD, D104). Sans accord donné, rien n'est proposé ici.
+ */
+async function AccordsEtDonnees({ clubId }: { clubId: string }) {
+  const personne = await personneConnectee();
+  if (personne === null) return null;
+  const accords = await lireMesAccords(clubId, personne.id).catch(() => null);
+  if (accords === null || (!accords.nomPublic && !accords.partage)) return null;
+  return (
+    <Link href="/evolution?onglet=profil" className="panneau mt-4 block" data-test="lien-mes-accords">
+      <span className="font-semibold text-accent">{textes.acces.retirerAccords.lien}</span>
+      <span className="mt-1 block text-sm text-secondaire">
+        {textes.acces.retirerAccords.lienAide}
+      </span>
+    </Link>
   );
 }
