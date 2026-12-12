@@ -23,6 +23,15 @@ function champ(valeur: string): string {
   return `"${valeur.replace(/"/gu, '""')}"`;
 }
 
+/**
+ * Un texte saisi par quelqu'un. Excel prend pour une FORMULE ce qui commence
+ * par `=`, `+`, `-` ou `@` : une apostrophe devant en refait un simple texte.
+ * Pas pour les nombres : « -0,12 » doit rester un nombre.
+ */
+function texteSaisi(valeur: string): string {
+  return /^[=+\-@\t\r]/u.test(valeur) ? `'${valeur}` : valeur;
+}
+
 export async function GET(
   _requete: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -64,16 +73,16 @@ export async function GET(
     for (const ligne of rapport) {
       lignes.push(
         [
-          journee.libelle,
+          texteSaisi(journee.libelle),
           journee.date,
-          atelier.protocoleNom,
+          texteSaisi(atelier.protocoleNom),
           String(atelier.protocoleVersion),
           textes.groupes[atelier.groupe],
-          ligne.nom,
+          texteSaisi(ligne.nom),
           ligne.valeur === null
             ? textes.rapport.nonEvalue
             : formaterNombre(ligne.valeur, atelier.decimales),
-          atelier.unite,
+          texteSaisi(atelier.unite),
           formaterNombre(atelier.erreurType, atelier.decimales),
           ligne.rang === null ? "" : String(ligne.rang),
           ligne.rang === null ? "" : String(ligne.effectif),

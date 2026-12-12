@@ -73,8 +73,8 @@ const GARDE_ATTENDU: Readonly<Record<string, string>> = {
   "src/app/evenements/[id]/feuille/page.tsx": 'exigerModule("calendrier"',
   "src/app/evenements/nouveau/page.tsx": 'exigerModule("calendrier"',
   // Évolution fermée : la page reste joignable pour effacer ses données d'un
-  // module fermé (RGPD, D84), sinon 404.
-  "src/app/evolution/page.tsx": 'if (!evolutionOuverte && !fermes.quete && !fermes.sante) notFound();',
+  // module fermé ou retirer un accord (RGPD, D84, D104), sinon 404.
+  "src/app/evolution/page.tsx": 'if (!evolutionOuverte && acces.qui !== "joueur") notFound();',
   // L'Effectif pour le staff, l'Évolution pour le joueur (sa propre fiche).
   "src/app/joueurs/[id]/page.tsx": 'exigerModule(espaceJoueur ? "evolution" : "effectif"',
   // Publique (refusé de la fermer aux visiteurs, 10 déc.) : pas de connexion exigée.

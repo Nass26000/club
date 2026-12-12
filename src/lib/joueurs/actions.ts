@@ -127,15 +127,20 @@ export async function lierCompte(donnees: FormData): Promise<void> {
  * (D36), et l'écran n'affiche le bouton qu'à lui.
  */
 export async function consentirAuPartage(donnees: FormData): Promise<void> {
-  if ((await exigerModuleAction(await moduleDeLaFiche())) === null) retour("/accueil", "MODULE_FERME");
-  const joueurId = texte(donnees, "joueurId", 40);
   const accepte = donnees.get("accepte") === "1";
+  // Donner : module ouvert seulement. Retirer : toujours permis (RGPD, D104).
+  if (accepte && (await exigerModuleAction(await moduleDeLaFiche())) === null) retour("/accueil", "MODULE_FERME");
+  const joueurId = texte(donnees, "joueurId", 40);
+  // Le formulaire du profil d'Évolution (module fermé) y revient : la fiche, elle, est fermée.
+  const versProfil = !accepte && donnees.get("retour") === "profil";
 
   try {
     await enregistrerConsentementPartage(joueurId, accepte);
   } catch (souci) {
+    if (versProfil) retour("/evolution", codeDe(souci), "onglet=profil");
     retour(`/joueurs/${joueurId}`, codeDe(souci));
   }
+  if (versProfil) retour("/evolution", undefined, "onglet=profil&accord=1");
   retour(`/joueurs/${joueurId}`, undefined, "enregistre=1");
 }
 

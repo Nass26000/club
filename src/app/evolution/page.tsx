@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { AccordSupporter } from "@/components/evolution/AccordSupporter";
 import { EffacerModulesFermes, type Effacements } from "@/components/evolution/EffacerModulesFermes";
+import { RetirerAccords } from "@/components/evolution/RetirerAccords";
 import {
   EspaceJoueurVue,
   ONGLETS_EVOLUTION,
@@ -19,7 +20,7 @@ import { dansLaListe } from "@/lib/forme";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { lireQuete } from "@/lib/quete/depot";
 import { lireSante } from "@/lib/sante/depot";
-import { lireMonAccord, type AccordNomPublic } from "@/lib/supporter/depot";
+import { lireMesAccords, lireMonAccord, type AccordNomPublic } from "@/lib/supporter/depot";
 import { accesRapideActif } from "@/lib/comptes/demo";
 import { textes } from "@/textes/fr";
 
@@ -50,13 +51,13 @@ export default async function PageEvolution({
   searchParams: Promise<Parametres>;
 }) {
   // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104),
-  // sauf pour effacer ses données d'un module fermé (RGPD, D84) : le profil
-  // reste alors joignable, réduit à ce seul panneau.
+  // sauf pour effacer ses données d'un module fermé ou retirer un accord
+  // (RGPD, D84, D104) : le profil reste alors joignable, réduit à ces panneaux.
   const acces = await exigerConnexion("/evolution");
   const { personne } = acces;
   const fermes = effacementsOuverts(acces);
   const evolutionOuverte = pageOuverteParId(acces, "evolution");
-  if (!evolutionOuverte && !fermes.quete && !fermes.sante) notFound();
+  if (!evolutionOuverte && acces.qui !== "joueur") notFound();
 
   const parametres = await searchParams;
   const { clubId, contexte } = await lireClubActif();
@@ -71,11 +72,21 @@ export default async function PageEvolution({
 
   const effacements = await lireEffacements(clubId, fermes);
   if (!evolutionOuverte) {
-    const rien = !effacements.quete && !effacements.classement && !effacements.sante;
-    if (rien && parametres.effacement === undefined) notFound();
+    const rienAEffacer = !effacements.quete && !effacements.classement && !effacements.sante;
+    const accords = await lireMesAccords(clubId, personne.id).catch(() => null);
+    const aRetirer = accords !== null && (accords.nomPublic || accords.partage);
+    const vientDeRetirer = parametres.accord === "1" || parametres.erreur !== undefined;
+    if (rienAEffacer && parametres.effacement === undefined && !aRetirer && !vientDeRetirer) notFound();
     return (
       <Cadre>
         <EffacerModulesFermes effacements={effacements} effacement={parametres.effacement} />
+        {accords === null || (!aRetirer && !vientDeRetirer) ? null : (
+          <RetirerAccords
+            accords={accords}
+            erreur={parametres.erreur}
+            enregistre={parametres.accord === "1"}
+          />
+        )}
       </Cadre>
     );
   }

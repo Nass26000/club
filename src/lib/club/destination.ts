@@ -9,8 +9,14 @@
 
 export const DESTINATION_PAR_DEFAUT = "/accueil";
 
+/** Une base quelconque, pour lire un chemin comme le ferait le navigateur. */
+const SITE_FICTIF = "https://clubxi.invalid";
+
 export function destinationSure(suite: string | undefined | null): string {
   if (suite === undefined || suite === null) return DESTINATION_PAR_DEFAUT;
+  // Tabulation, retour à la ligne… : le navigateur les EFFACE d'une adresse.
+  // `/<tabulation>/autre-site` deviendrait `//autre-site`, une sortie.
+  if (/[\u0000-\u001f\u007f]/u.test(suite)) return DESTINATION_PAR_DEFAUT;
   // Un seul `/` au début : `//autre-site` est une adresse absolue pour le
   // navigateur, pas un chemin interne.
   if (!suite.startsWith("/") || suite.startsWith("//")) return DESTINATION_PAR_DEFAUT;
@@ -18,6 +24,12 @@ export function destinationSure(suite: string | undefined | null): string {
   if (suite.includes("\\")) return DESTINATION_PAR_DEFAUT;
   // Un `:` avant le premier `/` suivant ferait un schéma (`/javascript:…`).
   if (/^\/[^/]*:/u.test(suite)) return DESTINATION_PAR_DEFAUT;
+  // Dernier mot au navigateur : l'adresse lue doit rester sur ce site.
+  try {
+    if (new URL(suite, SITE_FICTIF).origin !== SITE_FICTIF) return DESTINATION_PAR_DEFAUT;
+  } catch {
+    return DESTINATION_PAR_DEFAUT;
+  }
   return suite;
 }
 

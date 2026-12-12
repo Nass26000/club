@@ -43,6 +43,9 @@ export default defineConfig({
            * un résultat de test : on laisse le temps d'attendre.
            */
           testTimeout: 300_000,
+          // Un fichier à la fois : ensemble, ils dépassaient la limite
+          // d'inscriptions de Supabase et échouaient au hasard (D111).
+          fileParallelism: false,
           hookTimeout: 600_000,
         },
       },

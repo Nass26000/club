@@ -113,6 +113,11 @@ describe("destination après connexion", () => {
       "//exemple.test",
       "/\\exemple.test",
       "/javascript:alert(1)",
+      // Le navigateur efface ces signes : `/\t/exemple.test` devient `//exemple.test`.
+      "/\t/exemple.test",
+      "/\n/exemple.test",
+      "/\r/exemple.test",
+      "\t//exemple.test",
       "exemple.test",
       "",
       undefined,

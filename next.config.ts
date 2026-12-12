@@ -3,6 +3,16 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   reactStrictMode: true,
 
+  experimental: {
+    /**
+     * Le cache sur disque du serveur de développement : coupé (D111). Arrivé à
+     * 2 Go, il faisait recharger les pages quatre fois par seconde, et seul son
+     * effacement a réglé le problème. Le premier affichage d'un écran après un
+     * redémarrage est un peu plus long ; la version en ligne n'est pas concernée.
+     */
+    turbopackFileSystemCacheForDev: false,
+  },
+
   /**
    * En développement, Next bloque par défaut les ressources demandées depuis une
    * autre adresse que `localhost`. Sans cette liste, ouvrir CLUB XI depuis un
@@ -32,6 +42,30 @@ const config: NextConfig = {
     "172.30.*.*",
     "172.31.*.*",
   ],
+
+  /**
+   * Les protections que le navigateur applique pour nous, sur chaque réponse :
+   *  - personne d'autre ne peut afficher CLUB XI dans un cadre de son site
+   *    (`self`, pas `none` : l'écran d'iPhone de l'ordinateur est un cadre, D107) ;
+   *  - un fichier est lu pour ce qu'il est, jamais deviné ;
+   *  - un site ouvert depuis l'application ne reçoit pas l'adresse de la page
+   *    (elle contient l'identifiant d'un joueur ou d'un match) ;
+   *  - caméra pour les photos et les vidéos, jamais la position.
+   */
+  async headers() {
+    return [
+      {
+        source: "/:chemin*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
+        ],
+      },
+    ];
+  },
 
   /**
    * Les anciennes adresses, remplacées par un simple renvoi (D102, D97) : la

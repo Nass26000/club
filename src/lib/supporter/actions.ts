@@ -91,8 +91,10 @@ export async function basculerEspaceSupporter(donnees: FormData): Promise<void> 
 }
 
 export async function enregistrerAccordNomPublic(donnees: FormData): Promise<void> {
-  if ((await exigerModuleAction("evolution")) === null) redirect("/evolution?onglet=profil&erreur=MODULE_FERME#accord-supporter");
   const accord = donnees.get("accord") === "1";
+  // Donner : module ouvert seulement. Retirer : toujours permis (RGPD, D104) ;
+  // la base vérifie que c'est bien le titulaire de la fiche.
+  if (accord && (await exigerModuleAction("evolution")) === null) redirect("/evolution?onglet=profil&erreur=MODULE_FERME#accord-supporter");
   const brut = donnees.get("joueurId");
   const joueurId = lireIdentifiantClub(typeof brut === "string" ? brut : null);
   if (joueurId === null) redirect("/evolution?onglet=profil&erreur=INATTENDUE#accord-supporter");

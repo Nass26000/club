@@ -246,6 +246,31 @@ export async function lireMonAccord(
   };
 }
 
+/** Les accords que le joueur connecté a donnés (nom public, partage), ou `null` sans fiche. */
+export async function lireMesAccords(
+  clubId: string,
+  personneId: string
+): Promise<{ joueurId: string; nomPublic: boolean; partage: boolean } | null> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("joueurs")
+    .select("id, nom_public_le, consentement_partage_le")
+    .eq("club_id", clubId)
+    .eq("user_id", personneId)
+    .limit(1)
+    .returns<
+      { id: string; nom_public_le: string | null; consentement_partage_le: string | null }[]
+    >();
+  leverSiErreur(error);
+  const fiche = data?.[0];
+  if (fiche === undefined) return null;
+  return {
+    joueurId: fiche.id,
+    nomPublic: fiche.nom_public_le !== null,
+    partage: fiche.consentement_partage_le !== null,
+  };
+}
+
 /** L'accord d'un joueur, lu par le staff sur sa fiche. `"pas-a-jour"` sans la 0017. */
 export async function lireAccordDuJoueur(joueurId: string): Promise<string | null | "pas-a-jour"> {
   const supabase = await clientServeur();

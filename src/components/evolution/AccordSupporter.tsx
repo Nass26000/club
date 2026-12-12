@@ -32,7 +32,7 @@ export function AccordSupporter({
           {T.accordEnregistre}
         </p>
       ) : null}
-      {!accord.quinzeAnsOuPlus ? (
+      {!accord.quinzeAnsOuPlus && accord.accordLe === null ? (
         <p className="mt-3 text-sm text-secondaire" data-test="accord-trop-jeune">
           {T.accordTropJeune}
         </p>

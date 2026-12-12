@@ -178,9 +178,14 @@ describe.skipIf(!TABLES_PRETES)("permissions des fiches joueurs (RLS)", () => {
 
     it("il ne passe pas non plus par les rattachements d'équipe", async () => {
       // Le chemin détourné : lire `joueurs_equipes` pour savoir qui joue où.
-      const { data } = await d.compteA.client
+      // Borné à son club, où B joue aussi : sans borne, la base parcourt les
+      // rattachements de tous les clubs d'essai, dépasse ses 8 secondes et rend
+      // une erreur, que l'ancien test prenait pour une liste vide.
+      const { data, error } = await d.compteA.client
         .from("joueurs_equipes")
-        .select("joueur_id, equipe_id");
+        .select("joueur_id, equipe_id")
+        .eq("club_id", d.club);
+      expect(error).toBeNull();
       expect((data ?? []).map((ligne) => ligne.joueur_id)).toEqual([d.ficheA]);
     });
 

@@ -58,6 +58,16 @@ export const acces = {
     echec: "L'effacement n'a pas abouti. Réessaie dans un instant.",
   },
 
+  /** XI Évolution fermé par le responsable : retirer ses accords reste possible (RGPD). */
+  retirerAccords: {
+    titre: "Tes accords",
+    aide: "Le responsable a fermé XI Évolution. Tu peux quand même retirer un accord que tu as donné.",
+    nomPublic: "Ne plus montrer mon nom aux supporters",
+    partage: "Ne plus partager ma carte de résultats",
+    lien: "Mes accords et mes données",
+    lienAide: "XI Évolution est fermé, mais tu peux toujours retirer un accord ou effacer tes données.",
+  },
+
   // Le compte supporter supprimé (`/connexion?supprime=1`) garde son texte :
   // `textes.supporter.supprime`.
 } as const;

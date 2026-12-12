@@ -4,8 +4,24 @@
     {
       "name": "clubxi",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "clubxi-production",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "next",
+        "start",
+        "-H",
+        "0.0.0.0",
+        "-p",
+        "3002"
+      ],
+      "port": 3002
     }
   ]
 }
