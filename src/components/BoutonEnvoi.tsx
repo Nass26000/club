@@ -13,16 +13,19 @@ export function BoutonEnvoi({
   libelle,
   libelleEnCours = textes.interface.envoiEnCours,
   dataTest,
+  secondaire = false,
 }: {
   libelle: string;
   libelleEnCours?: string;
   dataTest?: string;
+  /** Le bouton gris, quand l'action principale de l'écran est ailleurs. */
+  secondaire?: boolean;
 }) {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
-      className="bouton-principal"
+      className={secondaire ? "bouton-secondaire w-full" : "bouton-principal"}
       disabled={pending}
       aria-busy={pending}
       data-test={dataTest}

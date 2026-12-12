@@ -423,7 +423,7 @@ export async function enregistrerLaMesure(donnees: FormData): Promise<void> {
   const identifiant = estIdentifiant(brutId) ? brutId : randomUUID();
 
   // En vidéo, la valeur se calcule ICI depuis les deux images marquées et la
-  // cadence du fichier (D111) : ce que le téléphone a affiché n'est pas cru sur parole.
+  // cadence envoyées par le téléphone (D111) : le chiffre affiché là-bas n'est pas repris.
   const video = lireVideo(donnees, "");
   const videoAdversaire = lireVideo(donnees, "Adversaire");
   const unite =

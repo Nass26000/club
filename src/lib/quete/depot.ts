@@ -305,6 +305,7 @@ export async function lireClassement(
     .eq("club_id", clubId)
     // Les seniors avant la réserve : « seniors_r3 » vient après « reserve ».
     .order("categorie", { ascending: false })
+    .order("nom", { ascending: true })
     .returns<{ id: string; nom: string }[]>();
   leverSiErreur(erreurEquipes);
   // Un joueur voit ses équipes ; le staff, celles qu'il encadre (toutes pour le

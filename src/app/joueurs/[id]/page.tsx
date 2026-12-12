@@ -139,7 +139,7 @@ export default async function PageFicheJoueur({
   const dejaRattache = new Set(rattachements.map((lien) => lien.equipeId));
   const equipesDisponibles = equipes.filter((equipe) => !dejaRattache.has(equipe.id));
   const membresALier = membres
-    .filter((membre) => membre.role === "joueur" && membre.fin === null)
+    .filter((membre) => membre.role === "joueur" && (membre.fin === null || membre.fin >= aujourdhui))
     .filter(
       (membre, index, liste) =>
         liste.findIndex((autre) => autre.userId === membre.userId) === index

@@ -78,7 +78,7 @@ export async function lireResultatsDuJoueur(
 
 /**
  * Les résultats d'un joueur à partir de ses tentatives, sans le rang (la base
- * seule le connaît). Calcul pur, testé (`tests/unit/evaluation.test.ts`).
+ * seule le connaît). Calcul pur, testé (`tests/unit/resultats-joueur.test.ts`).
  * `journees` et `ateliers` gardent l'ordre dans lequel ils sont donnés.
  */
 export function assemblerResultats(

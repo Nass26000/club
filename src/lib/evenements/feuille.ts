@@ -6,6 +6,7 @@
  */
 
 import { ErreurBase, leverSiErreur } from "@/lib/club/erreurs";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { clientServeur } from "@/lib/supabase/serveur";
 
 // Le calcul vit dans `metier`, que le navigateur charge aussi ; ce fichier-ci
@@ -138,23 +139,48 @@ export async function lireFeuille(evenementId: string): Promise<LigneFeuille[]> 
 
 export type SaisieLigne = Omit<LigneFeuille, "id" | "joueurNom" | "numero">;
 
+const aDesStats = (saisie: SaisieLigne): boolean =>
+  saisie.buts > 0 || saisie.passesD > 0 || saisie.cartonsJaunes > 0 || saisie.cartonRouge;
+
+/**
+ * Entré à la minute 0, c'est être titulaire. Un titulaire décoché garde « 0 »
+ * dans sa case : sans cette lecture, il comptait un match et 90 minutes.
+ */
+const minuteTapee = (saisie: SaisieLigne): number | null =>
+  !saisie.titulaire && saisie.minuteEntree === 0 ? null : saisie.minuteEntree;
+
 /** Un but, une passe ou un carton noté pour un joueur sans minute d'entrée. */
 export function statsSansEntree(saisie: SaisieLigne): boolean {
-  return (
-    !saisie.titulaire &&
-    saisie.minuteEntree === null &&
-    (saisie.buts > 0 || saisie.passesD > 0 || saisie.cartonsJaunes > 0 || saisie.cartonRouge)
-  );
+  return !saisie.titulaire && minuteTapee(saisie) === null && aDesStats(saisie);
+}
+
+/** Le coup d'envoi est-il passé, à l'heure de Paris ? Sans heure, dès le jour du match. */
+export function matchCommence(
+  match: { date: string; heure: string | null },
+  maintenant: Date = new Date()
+): boolean {
+  const jour = aujourdhuiAParis(maintenant);
+  if (match.date !== jour) return match.date < jour;
+  if (match.heure === null) return true;
+  const heure = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(maintenant);
+  return match.heure.slice(0, 5) <= heure;
 }
 
 /**
  * Les colonnes à écrire. Un titulaire est entré au coup d'envoi : la minute 0
  * n'a pas à être tapée (vide, ses buts étaient effacés et son match non compté).
+ * Avant le coup d'envoi (composition préparée), rien n'est compté : les minutes
+ * de jeu ne regardent pas la date.
  * Pour un joueur jamais entré, la base refuse buts et cartons : on les met à
  * zéro, et l'écran le dit (`statsSansEntree`), jamais en silence.
  */
-export function colonnesDeLaLigne(saisie: SaisieLigne) {
-  const minuteEntree = saisie.minuteEntree ?? (saisie.titulaire ? 0 : null);
+export function colonnesDeLaLigne(saisie: SaisieLigne, commence = true) {
+  const minuteEntree =
+    minuteTapee(saisie) ?? (saisie.titulaire && (commence || aDesStats(saisie)) ? 0 : null);
   const entre = minuteEntree !== null;
   return {
     titulaire: saisie.titulaire,
@@ -187,14 +213,24 @@ export async function enregistrerFeuille(
 ): Promise<void> {
   const supabase = await clientServeur();
 
-  const { data: existantes, error: erreurLecture } = await supabase
-    .from("feuille_match")
-    .select(
-      "id, joueur_id, titulaire, minute_entree, minute_sortie, buts, passes_d, cartons_jaunes, carton_rouge"
-    )
-    .eq("evenement_id", evenementId)
-    .returns<({ id: string; joueur_id: string } & ColonnesLigne)[]>();
-  leverSiErreur(erreurLecture);
+  const [lecture, match] = await Promise.all([
+    supabase
+      .from("feuille_match")
+      .select(
+        "id, joueur_id, titulaire, minute_entree, minute_sortie, buts, passes_d, cartons_jaunes, carton_rouge"
+      )
+      .eq("evenement_id", evenementId)
+      .returns<({ id: string; joueur_id: string } & ColonnesLigne)[]>(),
+    supabase
+      .from("evenements")
+      .select("date, heure")
+      .eq("id", evenementId)
+      .maybeSingle<{ date: string; heure: string | null }>(),
+  ]);
+  leverSiErreur(lecture.error);
+  leverSiErreur(match.error);
+  const existantes = lecture.data;
+  const commence = match.data === null || matchCommence(match.data);
   const parJoueur = new Map((existantes ?? []).map((ligne) => [ligne.joueur_id, ligne]));
 
   const nouvelles = saisies
@@ -203,7 +239,7 @@ export async function enregistrerFeuille(
       club_id: clubId,
       evenement_id: evenementId,
       joueur_id: saisie.joueurId,
-      ...colonnesDeLaLigne(saisie),
+      ...colonnesDeLaLigne(saisie, commence),
     }));
   if (nouvelles.length > 0) {
     const { data, error } = await supabase.from("feuille_match").insert(nouvelles).select("id");
@@ -214,7 +250,7 @@ export async function enregistrerFeuille(
   await Promise.all(
     saisies.map(async (saisie) => {
       const enBase = parJoueur.get(saisie.joueurId);
-      const voulue = colonnesDeLaLigne(saisie);
+      const voulue = colonnesDeLaLigne(saisie, commence);
       if (enBase === undefined || ligneInchangee(enBase, voulue)) return;
       const { data, error } = await supabase
         .from("feuille_match")

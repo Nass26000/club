@@ -14,12 +14,15 @@ export async function AccueilDuJoueur({
   clubId,
   avecCalendrier = true,
   avecEvolution = true,
+  avecEffacements = false,
 }: {
   clubId: string;
   /** Calendrier fermé au joueur (Autorisations, D103) : pas de lien vers l'événement. */
   avecCalendrier?: boolean;
   /** Évolution fermée au joueur : ni son espace, ni sa fiche (« Mes résultats »). */
   avecEvolution?: boolean;
+  /** Quête ou Santé fermée : ses données s'effacent depuis le profil d'Évolution (D84). */
+  avecEffacements?: boolean;
 }) {
   let accueil: AccueilJoueur;
   try {
@@ -124,7 +127,7 @@ export async function AccueilDuJoueur({
           </Link>
         </>
       ) : (
-        <AccordsEtDonnees clubId={clubId} />
+        <AccordsEtDonnees clubId={clubId} avecEffacements={avecEffacements} />
       )}
     </>
   );
@@ -132,13 +135,19 @@ export async function AccueilDuJoueur({
 
 /**
  * XI Évolution fermé : le seul chemin vers « retirer un accord, effacer mes
- * données » (RGPD, D104). Sans accord donné, rien n'est proposé ici.
+ * données » (RGPD, D104). Ni accord donné, ni module de données fermé : rien ici.
  */
-async function AccordsEtDonnees({ clubId }: { clubId: string }) {
+async function AccordsEtDonnees({
+  clubId,
+  avecEffacements,
+}: {
+  clubId: string;
+  avecEffacements: boolean;
+}) {
   const personne = await personneConnectee();
   if (personne === null) return null;
   const accords = await lireMesAccords(clubId, personne.id).catch(() => null);
-  if (accords === null || (!accords.nomPublic && !accords.partage)) return null;
+  if (!avecEffacements && (accords === null || (!accords.nomPublic && !accords.partage))) return null;
   return (
     <Link href="/evolution?onglet=profil" className="panneau mt-4 block" data-test="lien-mes-accords">
       <span className="font-semibold text-accent">{textes.acces.retirerAccords.lien}</span>

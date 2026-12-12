@@ -104,6 +104,7 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
         href={`/evaluations/${journee.id}/rapport/csv`}
         className="bouton-secondaire w-full"
         data-test="exporter-csv"
+        download
         prefetch={false}
       >
         {textes.rapport.exporter}

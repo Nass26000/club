@@ -26,7 +26,9 @@ export function destinationSure(suite: string | undefined | null): string {
   if (/^\/[^/]*:/u.test(suite)) return DESTINATION_PAR_DEFAUT;
   // Dernier mot au navigateur : l'adresse lue doit rester sur ce site.
   try {
-    if (new URL(suite, SITE_FICTIF).origin !== SITE_FICTIF) return DESTINATION_PAR_DEFAUT;
+    // `/.//autre-site` reste ici, mais se lit `//autre-site` une fois simplifié.
+    const lue = new URL(suite, SITE_FICTIF);
+    if (lue.origin !== SITE_FICTIF || lue.pathname.startsWith("//")) return DESTINATION_PAR_DEFAUT;
   } catch {
     return DESTINATION_PAR_DEFAUT;
   }

@@ -4,7 +4,28 @@ Budget : ~11 h/semaine, ~150 h au total, du 30 novembre 2026 au 28 février 2027
 Chaque palier se termine par une recette validée par Nassim (`/recette-palier`).
 Claude met ce fichier à jour à la fin de chaque session.
 
-## Où on en est — 10 décembre 2026
+## Où on en est — 12 décembre 2026
+
+> **La nuit du 12 décembre (Nassim absent)** : audit de qualité complet, décision **D111**.
+> Quatre relectures, visite de toutes les pages avec les quatre comptes de démo,
+> réparations, navigation approfondie, puis audit de conclusion. Aucune migration, rien
+> de poussé ni mis en ligne, aucun écran redessiné (Nassim prépare son nouveau design).
+> - **Vitesse** (version de production, réponse du serveur) : en moyenne deux fois plus
+>   rapide sur les 23 écrans mesurés (`/accueil` 1278 → 386 ms, `/club/parametres`
+>   1958 → 478 ms). Corriger un but sur une feuille de match n'écrit plus que la ligne
+>   changée.
+> - **Tests** : les tests de droits tournent un fichier à la fois (environ 15 min) ;
+>   `tests/e2e/audit.spec.ts` garde les bugs trouvés ; `retrait-accords.test.ts` garde le
+>   droit de retirer un accord quand le module est fermé.
+> - **Reste à décider par Nassim** : question 34 (quatre points).
+> - **À faire avant la mise en ligne** : choisir pour Vercel une région proche de la base
+>   Supabase (chaque écran fait plusieurs allers-retours) ; confirmation des e-mails (D15).
+> - **Piège** : « remplir avec des joueurs fictifs » n'existe pas en production ; les
+>   parcours Playwright qui s'en servent ne tournent donc que sur `npm run dev`.
+> - **Limite connue** : sur toute une table sans filtre de club, la base coupe à 8 s.
+>   Toujours filtrer par `club_id`.
+
+### Avant cela — 10 décembre 2026
 
 > **Le 10 décembre (Nassim absent, plan validé par lui le matin)** : chantier
 > « connexion unique, Autorisations, ⓘ des indicateurs, simplifications », décisions

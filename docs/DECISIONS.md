@@ -2139,6 +2139,8 @@ démo. Aucune migration, rien en ligne, aucun style redessiné. Ce qui change de
 - **Feuille de match** : un titulaire sans minute d'entrée est compté entré à la minute 0 ;
   avant, ses buts étaient effacés en silence. Un but ou un carton noté pour un joueur jamais
   entré est toujours refusé par la base, mais l'écran nomme le joueur.
+  Avant le coup d'envoi (heure de Paris), une composition préparée ne compte aucune minute :
+  il faut enregistrer la feuille après le match. Un titulaire décoché ne garde pas sa minute 0.
 - **Membre « jusqu'au »** : il garde son accès jusqu'à cette date, comme la base l'accepte déjà ;
   avant, une date future lui coupait l'accès le jour même.
 - **Retirer un accord** (nom public, partage) reste possible quand XI Évolution est fermé, comme

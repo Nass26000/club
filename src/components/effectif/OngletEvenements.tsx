@@ -38,7 +38,7 @@ export function OngletEvenements({
   evenements: readonly EvenementComportement[] | "pas-a-jour" | "erreur";
 }) {
   const router = useRouter();
-  const identifiant = useRef<string | null>(null);
+  const dernierEnvoi = useRef<{ contenu: string; id: string } | null>(null);
   const aujourdhui = aujourdhuiAParis();
   const [joueurId, setJoueurId] = useState("");
   const [type, setType] = useState<TypeEvenement | "">("");
@@ -75,10 +75,13 @@ export function OngletEvenements({
   function enregistrer(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
     setMessage(null);
-    // Le même identifiant tant que l'envoi n'a pas abouti : après une coupure,
-    // réessayer ne compte pas les points deux fois.
-    const id = identifiant.current ?? crypto.randomUUID();
-    identifiant.current = id;
+    // Après une coupure, renvoyer LE MÊME événement garde son identifiant : ses
+    // points ne comptent qu'une fois. Changé d'un mot ou d'un joueur, c'en est un
+    // autre : sans nouvel identifiant, la base l'ignorerait en silence.
+    const contenu = JSON.stringify([joueurId, type, date, description]);
+    const id =
+      dernierEnvoi.current?.contenu === contenu ? dernierEnvoi.current.id : crypto.randomUUID();
+    dernierEnvoi.current = { contenu, id };
     demarrer(async () => {
       const resultat = await ajouterEvenementAction({
         id,
@@ -91,7 +94,7 @@ export function OngletEvenements({
         setMessage({ type: "erreur", texte: textes.module.erreurReseau });
       } else if (resultat.ok) {
         setMessage({ type: "ok", texte: T.ajoute });
-        identifiant.current = null;
+        dernierEnvoi.current = null;
         setType("");
         setDescription("");
         setDate(aujourdhui);

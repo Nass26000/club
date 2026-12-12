@@ -145,6 +145,7 @@ export default async function PageAccueil() {
               clubId={clubId}
               avecCalendrier={ouvert("calendrier")}
               avecEvolution={ouvert("evolution")}
+              avecEffacements={!ouvert("quete") || !ouvert("sante")}
             />
           )}
         </Suspense>

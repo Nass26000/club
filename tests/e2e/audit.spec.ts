@@ -53,6 +53,12 @@ test.describe("audit D111", () => {
     await page.getByTestId("ligne-feuille").nth(0).getByLabel("Buts").fill("3");
     await page.getByTestId("enregistrer-feuille").click();
     await expect(page.getByTestId("total-feuille")).toContainText("3 Buts");
+
+    // Le titulaire décoché : son « 0 » resté dans la case ne lui compte pas 90 minutes.
+    await page.getByTestId("ligne-feuille").nth(0).getByLabel("Titulaire").uncheck();
+    await page.getByTestId("ligne-feuille").nth(0).getByLabel("Buts").fill("0");
+    await page.getByTestId("enregistrer-feuille").click();
+    await expect(page.getByTestId("total-feuille")).toContainText("0 titulaires · 0 entrés");
     await expect(page.getByTestId("message-erreur")).toHaveCount(0);
 
     // Un test vidéo dans une unité qu'une vidéo ne mesure pas : refusé, et dit.

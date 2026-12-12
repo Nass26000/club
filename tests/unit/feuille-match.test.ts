@@ -4,6 +4,7 @@ import {
   colonnesDeLaLigne,
   DUREE_MATCH,
   ligneInchangee,
+  matchCommence,
   minutesJouees,
   statsSansEntree,
   TITULAIRES_ATTENDUS,
@@ -114,6 +115,29 @@ describe("ce qui part en base (D111)", () => {
     expect(statsSansEntree(banc)).toBe(true);
     expect(colonnesDeLaLigne(banc).cartons_jaunes).toBe(0);
     expect(statsSansEntree(saisie)).toBe(false);
+  });
+
+  it("un titulaire décoché, son « 0 » resté dans la case, n'a pas joué", () => {
+    const decoche = { ...saisie, minuteEntree: 0 };
+    expect(colonnesDeLaLigne(decoche).minute_entree).toBeNull();
+    expect(statsSansEntree({ ...decoche, buts: 1 })).toBe(true);
+  });
+
+  it("une composition préparée avant le match ne compte aucune minute", () => {
+    const titulaire = { ...saisie, titulaire: true };
+    expect(colonnesDeLaLigne(titulaire, false).minute_entree).toBeNull();
+    expect(colonnesDeLaLigne(titulaire, true).minute_entree).toBe(0);
+    // Un but noté quand même : il n'est jamais effacé en silence.
+    expect(colonnesDeLaLigne({ ...titulaire, buts: 1 }, false)).toMatchObject({ minute_entree: 0, buts: 1 });
+  });
+
+  it("le coup d'envoi se lit à l'heure de Paris", () => {
+    const midi = new Date("2026-12-12T11:30:00Z"); // 12 h 30 à Paris
+    expect(matchCommence({ date: "2026-12-11", heure: "15:00:00" }, midi)).toBe(true);
+    expect(matchCommence({ date: "2026-12-13", heure: null }, midi)).toBe(false);
+    expect(matchCommence({ date: "2026-12-12", heure: "15:00:00" }, midi)).toBe(false);
+    expect(matchCommence({ date: "2026-12-12", heure: "12:30:00" }, midi)).toBe(true);
+    expect(matchCommence({ date: "2026-12-12", heure: null }, midi)).toBe(true);
   });
 
   it("la minute d'entrée tapée est gardée", () => {

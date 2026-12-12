@@ -176,9 +176,7 @@ export function FicheClub({
           <Champ id="stade-adresse" libelle={T.stadeAdresse}>
             <input id="stade-adresse" name="adresse" className="champ" maxLength={200} />
           </Champ>
-          <button type="submit" className="bouton-secondaire w-full" data-test="ajouter-stade">
-            {T.nouveauStade}
-          </button>
+          <BoutonEnvoi libelle={T.nouveauStade} dataTest="ajouter-stade" secondaire />
         </form>
       </section>
 
@@ -213,9 +211,7 @@ export function FicheClub({
           <Champ id="bureau-role" libelle={T.bureauRole}>
             <input id="bureau-role" name="role" className="champ" maxLength={80} required />
           </Champ>
-          <button type="submit" className="bouton-secondaire w-full" data-test="ajouter-membre-bureau">
-            {T.nouveauMembreBureau}
-          </button>
+          <BoutonEnvoi libelle={T.nouveauMembreBureau} dataTest="ajouter-membre-bureau" secondaire />
         </form>
       </section>
     </>
