@@ -59,6 +59,12 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.nomPublicTropJeune;
     case "SUPPORTER_SANS_AFFILIATION":
       return textes.erreurs.supporterSansAffiliation;
+    case "SUPPORTER_CLUB_NON_VALIDE":
+      return textes.erreurs.supporterClubNonValide;
+    case "PHOTO_NON_REMISE":
+      return textes.erreurs.photoNonRemise;
+    case "SUPPORTER_CLUB_MODIFIE":
+      return textes.erreurs.supporterClubModifie;
     case "SUPPORTER_TROP_JEUNE":
       return textes.erreurs.supporterTropJeune;
     case "COMPTE_MEMBRE":
@@ -221,6 +227,8 @@ export function messageErreurCompte(code: CodeErreurCompte): string {
       return textes.erreurs.motDePasseTropCourt;
     case "QUINZE_ANS_MANQUANT":
       return textes.erreurs.supporterTropJeune;
+    case "EMAIL_NON_CONFIRME":
+      return textes.erreurs.emailNonConfirme;
     case "TROP_DE_TENTATIVES":
       return textes.erreurs.tropDeTentatives;
     case "INATTENDUE":

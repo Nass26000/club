@@ -404,10 +404,18 @@ noter(
 await preparerCalendrier(admin, clubId, equipeId);
 
 // L'espace supporter du club, publié (il exige le numéro d'affiliation).
-verifier(
-  await admin.client.rpc("publier_espace_supporter", { p_club: clubId, p_publie: true }),
-  "publication de l'espace supporter"
-);
+// Depuis la 0027 (D112), le club doit d'abord être validé par CLUB XI.
+const publication = await admin.client.rpc("publier_espace_supporter", { p_club: clubId, p_publie: true });
+if (publication.error !== null && /supporter_club_non_valide/u.test(publication.error.message)) {
+  verifier(
+    await admin.client.rpc("demander_validation_club", { p_club: clubId }),
+    "demande de validation du club"
+  );
+  arreter(
+    "Le club de démo attend sa validation : Réglages › Clubs à valider, avec un compte validateur. Puis relancez la commande."
+  );
+}
+verifier(publication, "publication de l'espace supporter");
 noter("espace supporter publié", "retrouve");
 
 const supporter = await ouvrirCompte("supporter");

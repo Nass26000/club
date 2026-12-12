@@ -15,6 +15,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { BoutonCopier } from "@/components/BoutonCopier";
+import { ClubsAValider } from "@/components/club/ClubsAValider";
 import { EspaceSupporterReglage } from "@/components/club/EspaceSupporterReglage";
 import { FicheClub } from "@/components/club/FicheClub";
 import { Champ } from "@/components/Champ";
@@ -45,6 +46,7 @@ import {
 } from "@/lib/club/depot";
 import { lirePublication } from "@/lib/supporter/depot";
 import { lireLogoClub } from "@/lib/club/logo";
+import { lireClubsAValider, lireValidation } from "@/lib/club/validation";
 import { lireClubActif } from "@/lib/club/session";
 import { exigerModule } from "@/lib/modules/acces";
 import { CATEGORIES, ROLES, type Equipe, type Saison } from "@/lib/club/types";
@@ -61,7 +63,7 @@ import { TitrePanneau } from "@/components/TitrePanneau";
 export const metadata: Metadata = { title: textes.meta.titreParametres };
 export const dynamic = "force-dynamic";
 
-type Parametres = { erreur?: string; supporter?: string };
+type Parametres = { erreur?: string; supporter?: string; validation?: string };
 
 /**
  * Nomme la table touchée, en français. Une cascade de « sinon » finissait par
@@ -252,7 +254,7 @@ export default async function PageParametres({
   // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
   const { personne } = await exigerModule("reglages", { suite: "/club/parametres" });
 
-  const { erreur, supporter } = await searchParams;
+  const { erreur, supporter, validation: decision } = await searchParams;
   const { clubId, estResponsable, contexte } = await lireClubActif();
 
   if (contexte.basePasAJour) {
@@ -267,12 +269,14 @@ export default async function PageParametres({
 
   let contenu;
   try {
-    // Toutes ensemble : l'écran attend la plus lente, pas la somme des neuf.
-    const [club, fiche, supporterPublieLe, logo, saisons, equipes, membres, invitations, audit] =
+    // Toutes ensemble : l'écran attend la plus lente, pas la somme de toutes.
+    const [club, fiche, supporterPublieLe, validation, clubsAValider, logo, saisons, equipes, membres, invitations, audit] =
       await Promise.all([
         lireClub(clubId),
         lireFicheClub(clubId),
         lirePublication(clubId),
+        lireValidation(clubId),
+        lireClubsAValider(),
         lireLogoClub(clubId),
         listerSaisons(clubId),
         listerEquipes(clubId),
@@ -280,7 +284,7 @@ export default async function PageParametres({
         listerInvitations(clubId),
         lireAudit(clubId),
       ]);
-    contenu = { club, fiche, supporterPublieLe, logo, saisons, equipes, membres, invitations, audit };
+    contenu = { club, fiche, supporterPublieLe, validation, clubsAValider, logo, saisons, equipes, membres, invitations, audit };
   } catch (souci) {
     return (
       <CadreEcran>
@@ -290,7 +294,12 @@ export default async function PageParametres({
     );
   }
 
-  const { club, fiche, logo, supporterPublieLe, saisons, equipes, membres, invitations, audit } = contenu;
+  const { club, fiche, logo, supporterPublieLe, validation, clubsAValider, saisons, equipes, membres, invitations, audit } = contenu;
+  // Changer le nom ou le numéro dépublie le club et retire sa validation (D112) :
+  // on le dit à côté des deux champs, dès qu'il y a quelque chose à perdre.
+  const validationEnJeu =
+    validation !== "pas-a-jour" &&
+    (supporterPublieLe !== null || validation.valideLe !== null || validation.demandeeLe !== null);
   if (club === null || fiche === null) redirect("/accueil");
 
   const entetes = await headers();
@@ -338,6 +347,11 @@ export default async function PageParametres({
               data-test="champ-nom-club"
             />
           </Champ>
+          {validationEnJeu ? (
+            <p className="text-xs text-secondaire" data-test="aide-validation">
+              {textes.validationClub.changementAide}
+            </p>
+          ) : null}
           <Champ id="club-ville" libelle={textes.creationClub.champVille}>
             <input
               id="club-ville"
@@ -361,14 +375,29 @@ export default async function PageParametres({
       </section>
 
       {/* ---------------- Fiche, stades et bureau (D85) ---------------- */}
-      <FicheClub clubId={club.id} clubNom={club.nom} fiche={fiche} logo={logo} />
+      <FicheClub
+        clubId={club.id}
+        clubNom={club.nom}
+        fiche={fiche}
+        logo={logo}
+        validationEnJeu={validationEnJeu}
+      />
 
       {/* ---------------- Espace supporter (D86) ---------------- */}
       <EspaceSupporterReglage
         publieLe={supporterPublieLe}
+        validation={validation}
         lien={`${origine}/supporter/${club.id}`}
-        {...(supporter === "publie" || supporter === "retire" ? { message: supporter } : {})}
+        {...(supporter === "publie" || supporter === "retire" || supporter === "demande" ? { message: supporter } : {})}
       />
+
+      {/* ---------------- Clubs à valider (D112) : les validateurs de CLUB XI ---------------- */}
+      {clubsAValider === null ? null : (
+        <ClubsAValider
+          clubs={clubsAValider}
+          {...(decision === "valide" || decision === "refuse" ? { message: decision } : {})}
+        />
+      )}
 
       {/* ---------------- Saisons ---------------- */}
       <section className="panneau mb-4" data-test="section-saisons">

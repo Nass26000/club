@@ -5,6 +5,7 @@
  *   · rejoindre l'espace (case 15 ans), suivre un club, en changer ;
  *   · supprimer son compte de supporter ;
  *   · publier ou retirer l'espace (le responsable : la base vérifie) ;
+ *   · demander la validation du club, et la donner (un validateur) (D112) ;
  *   · l'accord du joueur pour que son nom paraisse (la base vérifie l'âge).
  */
 
@@ -13,6 +14,7 @@ import { redirect } from "next/navigation";
 
 import { destinationDuSupporter } from "@/lib/club/destination";
 import { codeDe } from "@/lib/club/erreurs";
+import { deciderValidation, demanderValidation } from "@/lib/club/validation";
 import { lireClubActif } from "@/lib/club/session";
 import { clientServeur } from "@/lib/supabase/serveur";
 
@@ -88,6 +90,42 @@ export async function basculerEspaceSupporter(donnees: FormData): Promise<void> 
   }
   revalidatePath("/club/parametres");
   redirect(`/club/parametres?supporter=${publie ? "publie" : "retire"}#espace-supporter`);
+}
+
+/** Le responsable demande la validation de son club, avant sa première publication (D112). */
+export async function demanderValidationClub(): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) redirect("/club/parametres?erreur=MODULE_FERME#espace-supporter");
+  const { clubId } = await lireClubActif();
+  if (clubId === null) redirect("/accueil");
+  try {
+    await demanderValidation(clubId);
+  } catch (souci) {
+    revalidatePath("/club/parametres");
+    redirect(`/club/parametres?erreur=${codeDe(souci)}#espace-supporter`);
+  }
+  revalidatePath("/club/parametres");
+  redirect("/club/parametres?supporter=demande#espace-supporter");
+}
+
+/** Un validateur de CLUB XI valide ou refuse un club. La base vérifie qu'il l'est. */
+export async function deciderClub(donnees: FormData): Promise<void> {
+  if ((await exigerModuleAction("reglages")) === null) redirect("/club/parametres?erreur=MODULE_FERME");
+  const brut = donnees.get("clubId");
+  const clubId = lireIdentifiantClub(typeof brut === "string" ? brut : null);
+  const choix = donnees.get("valide");
+  if (clubId === null || (choix !== "1" && choix !== "0")) redirect("/club/parametres?erreur=INATTENDUE");
+  const valide = choix === "1";
+  try {
+    await deciderValidation(clubId, valide, {
+      nom: String(donnees.get("nom") ?? ""),
+      numero: String(donnees.get("numero") ?? ""),
+    });
+  } catch (souci) {
+    revalidatePath("/club/parametres");
+    redirect(`/club/parametres?erreur=${codeDe(souci)}`);
+  }
+  revalidatePath("/club/parametres");
+  redirect(`/club/parametres?validation=${valide ? "valide" : "refuse"}#clubs-a-valider`);
 }
 
 export async function enregistrerAccordNomPublic(donnees: FormData): Promise<void> {

@@ -41,12 +41,15 @@ export function FormulaireAuthentification({
   baseConfiguree,
   destination = "/accueil",
   supporterParDefaut = false,
+  lien,
 }: {
   baseConfiguree: boolean;
   /** Où aller après la connexion. Sert aux liens d'invitation (S-01). */
   destination?: string;
   /** « Je suis supporter » choisi d'avance (`espace=supporter`, ou une destination supporter). */
   supporterParDefaut?: boolean;
+  /** Retour du lien reçu par e-mail (D112) : adresse confirmée, ou lien périmé. */
+  lien?: "confirme" | "perime";
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("connexion");
@@ -62,7 +65,48 @@ export function FormulaireAuthentification({
   const [enCours, setEnCours] = useState(false);
   const [motDePasseOublieOuvert, setMotDePasseOublieOuvert] = useState(false);
 
+  /** L'adresse qui doit d'abord ouvrir le lien reçu (D112) ; null = rien à confirmer. */
+  const [aConfirmer, setAConfirmer] = useState<string | null>(null);
+  const [renvoye, setRenvoye] = useState(false);
+
   const inscription = mode === "inscription";
+  /**
+   * Un supporter dont l'adresse est à confirmer n'est pas encore supporter : sur
+   * l'accueil, on lui proposerait de créer un club. On le mène à l'espace
+   * supporter, qui repose la case des 15 ans.
+   */
+  const [versSupporter, setVersSupporter] = useState(false);
+  const arrivee = (supporter: boolean) =>
+    supporter && destination === "/accueil" ? "/supporter" : destination;
+
+  /** Où ramène le lien de l'e-mail : ici, avec l'invitation ou le Short d'où l'on vient. */
+  function retourDuLien(): string {
+    const retour = new URL("/connexion", window.location.origin);
+    retour.searchParams.set("confirme", "1");
+    retour.searchParams.set("suite", arrivee(inscription ? espaceSupporter : versSupporter));
+    return retour.toString();
+  }
+
+  async function renvoyerLien(adresse: string) {
+    setErreur(null);
+    setRenvoye(false);
+    setEnCours(true);
+    try {
+      const { error } = await clientNavigateur().auth.resend({
+        type: "signup",
+        email: adresse,
+        options: { emailRedirectTo: retourDuLien() },
+      });
+      if (error !== null) throw error;
+      setRenvoye(true);
+    } catch (probleme) {
+      setErreur(
+        probleme instanceof ErreurCompte ? probleme.code : codeDepuisErreurSupabase(probleme)
+      );
+    } finally {
+      setEnCours(false);
+    }
+  }
 
   function changerMode(nouveau: Mode) {
     setMode(nouveau);
@@ -88,19 +132,27 @@ export function FormulaireAuthentification({
     try {
       const supabase = clientNavigateur();
       const identifiants = { email: email.trim(), password: motDePasse };
-      const options = { data: { nom: nom.trim() } };
+      const options = { data: { nom: nom.trim() }, emailRedirectTo: retourDuLien() };
       const { data, error } = inscription
         ? await supabase.auth.signUp({ ...identifiants, options })
         : await supabase.auth.signInWithPassword(identifiants);
       if (error !== null) throw error;
-      // Le compte devient supporter tout de suite. Si la session n'est pas encore
-      // ouverte (e-mail à confirmer) ou si la base refuse, l'espace supporter
-      // reposera la case à la première visite : rien n'est perdu.
-      if (inscription && espaceSupporter && data.session !== null) {
+      // Pas de session : Supabase attend que l'adresse soit confirmée (D112). Il
+      // répond pareil si l'adresse a déjà un compte : on ne le révèle pas.
+      if (inscription && data.session === null) {
+        setAConfirmer(identifiants.email);
+        setVersSupporter(espaceSupporter);
+        setMotDePasse("");
+        setEnCours(false);
+        return;
+      }
+      // Le compte devient supporter tout de suite. Si la base refuse, l'espace
+      // supporter reposera la case à la première visite : rien n'est perdu.
+      if (inscription && espaceSupporter) {
         await supabase.rpc("devenir_supporter", { p_quinze_ans: true });
       }
 
-      router.replace(destination);
+      router.replace(arrivee(versSupporter));
       router.refresh();
     } catch (probleme) {
       setErreur(
@@ -110,8 +162,55 @@ export function FormulaireAuthentification({
     }
   }
 
+  if (aConfirmer !== null) {
+    return (
+      <section className="panneau space-y-4" data-test="adresse-a-confirmer">
+        <h2 className="text-lg text-texte">{textes.connexion.verifierTitre}</h2>
+        <p className="text-sm break-words text-texte">{textes.connexion.verifierTexte(aConfirmer)}</p>
+        <p className="text-xs text-secondaire">{textes.connexion.verifierAide}</p>
+        {erreur === null ? null : (
+          <p className="message-erreur" role="alert" data-test="erreur">
+            {messageErreurCompte(erreur)}
+          </p>
+        )}
+        {renvoye ? (
+          <p className="message-succes text-sm" role="status">{textes.connexion.renvoye}</p>
+        ) : null}
+        <button
+          type="button"
+          className="bouton-principal"
+          onClick={() => {
+            setAConfirmer(null);
+            changerMode("connexion");
+          }}
+          data-test="retour-connexion"
+        >
+          {textes.connexion.retourConnexion}
+        </button>
+        <button
+          type="button"
+          className="bouton-secondaire w-full"
+          disabled={enCours}
+          onClick={() => void renvoyerLien(aConfirmer)}
+          data-test="renvoyer-lien"
+        >
+          {enCours ? textes.connexion.enCours : textes.connexion.renvoyer}
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section className="panneau" data-test="formulaire-authentification">
+      {lien === undefined ? null : (
+        <p
+          className={`${lien === "confirme" ? "message-succes" : "message-attention"} mb-4 text-sm`}
+          role="status"
+          data-test={`lien-${lien}`}
+        >
+          {lien === "confirme" ? textes.connexion.confirmee : textes.connexion.lienPerime}
+        </p>
+      )}
       <div className="mb-5 flex gap-2 rounded-xl border border-secondaire/20 p-1">
         {ONGLETS.map(([valeur, libelle]) => (
           <button
@@ -235,6 +334,20 @@ export function FormulaireAuthentification({
           <p className="message-erreur" role="alert" data-test="erreur">
             {messageErreurCompte(erreur)}
           </p>
+        ) : null}
+        {erreur === "EMAIL_NON_CONFIRME" ? (
+          <button
+            type="button"
+            className="bouton-secondaire w-full"
+            disabled={enCours}
+            onClick={() => {
+              setAConfirmer(email.trim());
+              void renvoyerLien(email.trim());
+            }}
+            data-test="renvoyer-lien"
+          >
+            {textes.connexion.renvoyer}
+          </button>
         ) : null}
 
         <button

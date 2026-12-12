@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { fonctionExiste, tableExiste } from "../rls/aide";
+import { fonctionExiste, publicationPossible, tableExiste, validerClub } from "../rls/aide";
 import { compteJetable, CONFIGURE, creerClub, sInscrire } from "./aide";
 
 /**
@@ -84,6 +84,7 @@ test.describe("espace supporter (D86, D87)", () => {
     browser,
   }) => {
     test.skip(migration18 !== true, "migration 0018_supporter_compte.sql pas encore jouée");
+    test.skip(!(await publicationPossible()), "validateur d'essai absent (npm run essais:validateur)");
     // Le plus long parcours : club, Short, supporter, Actu football, Mon équipe (D94).
     test.setTimeout(150_000);
     const nomClub = `ESSAI CLUB FANS ${Date.now()}`;
@@ -97,6 +98,18 @@ test.describe("espace supporter (D86, D87)", () => {
     await page.getByTestId("champ-affiliation").fill("123456");
     await page.getByTestId("enregistrer-fiche").click();
     await expect(page.getByTestId("champ-affiliation")).toHaveValue("123456");
+    // Depuis la 0027 (D112) : demander la validation, puis le validateur la donne.
+    if (await page.getByTestId("demander-validation").isVisible()) {
+      await page.getByTestId("demander-validation").click();
+      await expect(page.getByTestId("validation-en-attente")).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId("basculer-supporter")).toHaveCount(0);
+      const clubId = await page
+        .getByTestId("section-club")
+        .locator('input[name="clubId"]')
+        .getAttribute("value");
+      await validerClub(clubId ?? "");
+      await page.reload();
+    }
     await page.getByTestId("basculer-supporter").click();
     await expect(page.getByTestId("supporter-confirme")).toBeVisible();
 

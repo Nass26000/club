@@ -9,8 +9,10 @@ import {
   equipeDeCategorie,
   inviter,
   PREFIXE_ESSAI,
+  publicationPossible,
   rejoindre,
   tableExiste,
+  validerClub,
   type Compte,
 } from "./aide";
 
@@ -25,7 +27,7 @@ import {
  * En attente tant que la 0018 n'est pas jouée.
  */
 
-const PRET = CONFIGURE && (await tableExiste("supporters"));
+const PRET = CONFIGURE && (await tableExiste("supporters")) && (await publicationPossible());
 
 if (!CONFIGURE) {
   avertirEnAttente("le projet Supabase « dev » n'est pas configuré");
@@ -166,6 +168,7 @@ describe.skipIf(!PRET)("espace supporter (RLS, 0017 et 0018)", () => {
     expect(direct.error).not.toBeNull();
     const numero = await resp.client.from("clubs").update({ numero_affiliation: "123456" }).eq("id", club).select("id");
     expect(numero.error).toBeNull();
+    await validerClub(club, resp);
     for (const compte of [adulte, entr, resp2]) {
       const { error } = await compte.client.rpc("publier_espace_supporter", { p_club: club, p_publie: true });
       expect(error).not.toBeNull();

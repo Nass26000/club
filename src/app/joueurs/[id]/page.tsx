@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { SupprimerFiche } from "@/components/effectif/ConfirmationEffacement";
 import { FormulaireJoueur } from "@/components/FormulaireJoueur";
 import { KpiInfo } from "@/components/KpiInfo";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
@@ -19,7 +20,6 @@ import {
   enregistrerFiche,
   lierCompte,
   rattacher,
-  supprimerFiche,
 } from "@/lib/joueurs/actions";
 import {
   adressesPhotos,
@@ -516,17 +516,7 @@ export default async function PageFicheJoueur({
       ) : null}
 
       {estResponsable ? (
-        <form action={supprimerFiche} className="panneau">
-          <input type="hidden" name="joueurId" value={joueur.id} />
-          <button
-            type="submit"
-            className="w-full py-2 text-sm text-erreur underline"
-            data-test="supprimer-fiche"
-          >
-            {textes.fiche.supprimerFiche}
-          </button>
-          <p className="mt-1 text-xs text-secondaire">{textes.fiche.supprimerFicheAide}</p>
-        </form>
+        <SupprimerFiche joueur={{ id: joueur.id, prenom: joueur.prenom, nom: joueur.nom }} />
       ) : null}
     </Cadre>
   );

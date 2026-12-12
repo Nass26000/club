@@ -13,6 +13,7 @@ import {
   rejoindre,
   tableExiste,
   type Compte,
+  effacerFiche,
 } from "./aide";
 
 /**
@@ -293,7 +294,7 @@ describe.skipIf(!TABLES_PRETES)("permissions des fiches joueurs (RLS)", () => {
       expect(error).not.toBeNull();
       expect(error?.message).toContain("COMPTE_PAS_MEMBRE_DU_CLUB");
 
-      await d.resp.client.from("joueurs").delete().eq("id", fiche);
+      await effacerFiche(d.resp, fiche);
     });
 
     it("n'écrit pas user_id en direct : la colonne n'est pas dans ses droits", async () => {
@@ -432,7 +433,7 @@ describe.skipIf(!TABLES_PRETES)("permissions des fiches joueurs (RLS)", () => {
         .eq("joueur_id", data as string);
       expect(rattachee?.[0]?.equipe_id).toBe(d.equipeSeniors);
 
-      await d.resp.client.from("joueurs").delete().eq("id", data as string);
+      await effacerFiche(d.resp, data as string);
     });
 
     it("refuse de créer dans l'équipe d'un autre entraîneur", async () => {
@@ -638,7 +639,7 @@ describe.skipIf(!TABLES_PRETES)("permissions des fiches joueurs (RLS)", () => {
       expect(error).not.toBeNull();
       expect(error?.message).toContain("joueur_un_compte_par_club");
 
-      await d.resp.client.from("joueurs").delete().eq("id", seconde);
+      await effacerFiche(d.resp, seconde);
     });
   });
 

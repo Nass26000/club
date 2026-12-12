@@ -14,6 +14,9 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 
+# Compte validateur des tests (D112) : son mot de passe, jamais dans git.
+tests/.validateur-essai.json
+
 # Données personnelles de vrais joueurs (noms, dates de naissance) : jamais dans git.
 supabase/donnees/prive/
 

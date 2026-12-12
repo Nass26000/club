@@ -12,6 +12,7 @@ import {
   rejoindre,
   tableExiste,
   type Compte,
+  effacerFiche,
 } from "./aide";
 
 /**
@@ -255,8 +256,7 @@ describe.skipIf(!PRET)("événements de comportement (RLS, 0024)", () => {
     const fiche = await creerFiche(await equipeDeCategorie(resp, club, "seniors_r3"), "Efface");
     expect((await ecrire(resp, { joueur_id: fiche })).error).toBeNull();
     expect((await lus(resp)).some((ligne) => ligne.joueur_id === fiche)).toBe(true);
-    const efface = await resp.client.from("joueurs").delete().eq("id", fiche).select("id");
-    expect(efface.data ?? []).toHaveLength(1);
+    await effacerFiche(resp, fiche);
     expect((await lus(resp)).some((ligne) => ligne.joueur_id === fiche)).toBe(false);
   });
 });

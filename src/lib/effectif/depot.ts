@@ -10,12 +10,7 @@
 
 import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 import type { Equipe } from "@/lib/club/types";
-import {
-  adressesPhotos,
-  cheminPhoto,
-  COMPARTIMENT_PHOTOS,
-  nomsDesProfils,
-} from "@/lib/joueurs/depot";
+import { adressesPhotos, nomsDesProfils } from "@/lib/joueurs/depot";
 import type { Joueur, PiedFort, Poste } from "@/lib/joueurs/types";
 import type { TempsDeJeu } from "@/lib/evenements/feuille";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
@@ -472,29 +467,6 @@ export async function changerArchivage(joueurId: string, archiver: boolean): Pro
     .from("joueurs")
     .update({ archive_le: archiver ? new Date().toISOString() : null })
     .eq("id", joueurId)
-    .select("id");
-  leverSiErreur(error);
-  if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
-}
-
-/** Suppression définitive : la photo d'abord (RGPD), puis la fiche. Responsable seulement (RLS). */
-export async function supprimerDefinitivement(clubId: string, joueurId: string): Promise<void> {
-  const supabase = await clientServeur();
-  // Le droit d'abord : un entraîneur peut retirer une photo, pas supprimer une
-  // fiche. Sans ce contrôle, sa tentative effaçait la photo puis échouait.
-  const { data: responsable } = await supabase.rpc("a_role", { p_club: clubId, p_role: "responsable" });
-  if (responsable !== true) throw new ErreurBase("ACCES_REFUSE");
-  // `remove` ne lève pas, il rend son erreur : sans photo retirée, on garde la
-  // fiche, sinon plus personne n'aurait le droit d'effacer le fichier (RGPD).
-  const { error: erreurPhoto } = await supabase.storage
-    .from(COMPARTIMENT_PHOTOS)
-    .remove([cheminPhoto(clubId, joueurId)]);
-  if (erreurPhoto !== null) throw new ErreurBase("ACCES_REFUSE");
-  const { data, error } = await supabase
-    .from("joueurs")
-    .delete()
-    .eq("id", joueurId)
-    .eq("club_id", clubId)
     .select("id");
   leverSiErreur(error);
   if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");

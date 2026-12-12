@@ -12,6 +12,9 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   timeout: 60_000,
+  // Le serveur de développement fabrique chaque page à sa première visite : 7,4 s
+  // mesurées pour la saisie d'un atelier. 5 s (la valeur d'office) ne suffisent pas.
+  expect: { timeout: 15_000 },
   use: {
     baseURL: ADRESSE,
     testIdAttribute: "data-test",

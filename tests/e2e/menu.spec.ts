@@ -82,8 +82,12 @@ test.describe("sur un ordinateur", () => {
   }) => {
     test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
     await page.goto("/demo/effectif");
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    // À l'arrivée, l'application remonte en haut une fois prête : on recommence jusque-là.
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    }).toPass({ timeout: 20_000 });
     await expect(page.getByTestId("bouton-xi")).toBeInViewport();
     await ouvrirMenu(page);
     await page.getByTestId("lien-evolution").click();

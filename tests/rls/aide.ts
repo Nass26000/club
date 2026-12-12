@@ -1,4 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 /**
  * Outils communs aux tests de permissions, contre le projet Supabase « dev » (D14).
@@ -229,4 +231,77 @@ export async function rejoindre(compte: Compte, jeton: string): Promise<RetourAd
   const premiere = (data ?? [])[0] as RetourAdhesion | undefined;
   if (premiere === undefined) throw new Error("rejoindre_club n'a rien rendu");
   return premiere;
+}
+
+// ---------------------------------------------------------------------------
+// La 0027 (D112) : effacer un joueur, valider un club
+// ---------------------------------------------------------------------------
+
+const IDENTIFIANT_NUL = "00000000-0000-0000-0000-000000000000";
+
+/** Efface une fiche comme l'application : d'un bloc avec la 0027, la ligne seule avant elle. */
+export async function effacerFiche(compte: Compte, joueurId: string): Promise<void> {
+  const { error } = await compte.client.rpc("effacer_joueur", { p_joueur: joueurId });
+  if (error === null) return;
+  if (error.code !== "PGRST202") throw new Error(`effacer_joueur a échoué : ${error.message}`);
+  const direct = await compte.client.from("joueurs").delete().eq("id", joueurId).select("id");
+  if (direct.error !== null) throw new Error(direct.error.message);
+}
+
+let validateur: Promise<SupabaseClient | null> | null = null;
+
+/** Le validateur d'essai, connecté ; `null` s'il n'est pas prêt (`npm run essais:validateur`). */
+export function clientValidateur(): Promise<SupabaseClient | null> {
+  validateur ??= (async () => {
+    const fichier = join(process.cwd(), "tests", ".validateur-essai.json");
+    if (!existsSync(fichier)) return null;
+    const compte = JSON.parse(readFileSync(fichier, "utf8")) as { email: string; motDePasse: string };
+    const client = clientNeuf();
+    const { error } = await client.auth.signInWithPassword({
+      email: compte.email,
+      password: compte.motDePasse,
+    });
+    if (error !== null) return null;
+    const { data } = await client.rpc("est_validateur");
+    return data === true ? client : null;
+  })();
+  return validateur;
+}
+
+/** Peut-on publier un club d'essai ? Oui avant la 0027 ; ensuite, il faut le validateur. */
+export async function publicationPossible(): Promise<boolean> {
+  if (!CONFIGURE) return false;
+  if (!(await fonctionExiste("demander_validation_club", { p_club: IDENTIFIANT_NUL }))) return true;
+  if ((await clientValidateur()) !== null) return true;
+  avertirEnAttente(
+    "publier un club demande un validateur d'essai : `npm run essais:validateur`, puis jouer la ligne affichée"
+  );
+  return false;
+}
+
+/**
+ * Valide un club d'essai avant sa publication (sans effet avant la 0027).
+ * `responsable` demande d'abord la validation ; inutile si l'écran l'a déjà fait.
+ */
+export async function validerClub(clubId: string, responsable?: Compte): Promise<void> {
+  if (!(await fonctionExiste("demander_validation_club", { p_club: IDENTIFIANT_NUL }))) return;
+  const client = await clientValidateur();
+  if (client === null) throw new Error("validateur d'essai absent : npm run essais:validateur");
+  if (responsable !== undefined) {
+    const demande = await responsable.client.rpc("demander_validation_club", { p_club: clubId });
+    if (demande.error !== null) throw new Error(`demande de validation : ${demande.error.message}`);
+  }
+  // Comme l'écran : le validateur redonne le nom et le numéro qu'il a lus.
+  const { data } = await client.rpc("clubs_a_valider");
+  const club = ((data ?? []) as { id: string; nom: string; numero_affiliation: string | null }[]).find(
+    (ligne) => ligne.id === clubId
+  );
+  if (club === undefined) throw new Error("ce club d'essai n'a pas demandé sa validation");
+  const { error } = await client.rpc("decider_validation_club", {
+    p_club: clubId,
+    p_valide: true,
+    p_nom: club.nom,
+    p_numero: club.numero_affiliation,
+  });
+  if (error !== null) throw new Error(`decider_validation_club a échoué : ${error.message}`);
 }

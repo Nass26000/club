@@ -13,6 +13,7 @@ import { clientServeur } from "@/lib/supabase/serveur";
 import { listerEquipes } from "@/lib/club/depot";
 import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 
+import type { ApercuEffacement } from "./effacement";
 import { dateDeConsentement } from "./saisie";
 import {
   numerosEnDoublon,
@@ -458,30 +459,85 @@ export async function adressesPhotos(
   }
 }
 
-export async function supprimerJoueur(joueurId: string): Promise<void> {
+/** Ce qui partira avec un joueur, compté par la base (D112). `null` sans la 0027. */
+export async function lireApercuEffacement(joueurId: string): Promise<ApercuEffacement | null> {
   const supabase = await clientServeur();
+  const { data, error } = await supabase.rpc("apercu_effacement_joueur", { p_joueur: joueurId });
+  if (tableAbsente(error)) return null;
+  leverSiErreur(error);
+  const ligne = ((data ?? []) as Record<string, number>[])[0];
+  if (ligne === undefined) throw new ErreurBase("ACCES_REFUSE");
+  const compte = (colonne: string) => Number(ligne[colonne] ?? 0);
+  return {
+    mesures: compte("mesures"),
+    mesuresPubliees: compte("mesures_publiees"),
+    videos: compte("videos"),
+    duels: compte("duels"),
+    notes: compte("notes"),
+    feuilles: compte("feuilles"),
+    evenements: compte("evenements"),
+  };
+}
 
-  // La photo d'abord (RGPD, D65) : une fois la fiche supprimée, plus aucune
-  // politique ne permet de retirer le fichier, qui resterait stocké pour
-  // toujours. Tant que la fiche existe, le responsable a encore ce droit.
+/**
+ * Efface un joueur et tout ce que le club sait de lui (responsable, D112).
+ *
+ * La photo d'abord (RGPD, D65) : une fois la fiche partie, plus aucune règle ne
+ * permet de retirer le fichier. On en garde une copie le temps de l'opération :
+ * si la base refuse, la photo est remise, la fiche reste entière.
+ */
+export async function effacerJoueur(clubId: string, joueurId: string): Promise<void> {
+  const supabase = await clientServeur();
+  // Le droit d'abord : un entraîneur peut retirer une photo, pas effacer une fiche.
+  const { data: responsable } = await supabase.rpc("a_role", { p_club: clubId, p_role: "responsable" });
+  if (responsable !== true) throw new ErreurBase("ACCES_REFUSE");
+  // Et la fiche est bien de CE club : la photo est rangée dans le dossier du club.
   const { data: fiche, error: erreurFiche } = await supabase
     .from("joueurs")
-    .select("club_id")
+    .select("id")
     .eq("id", joueurId)
-    .maybeSingle<{ club_id: string }>();
+    .eq("club_id", clubId)
+    .maybeSingle();
   leverSiErreur(erreurFiche);
-  if (fiche !== null) {
-    // `remove` ne lève pas, il rend son erreur. Pas de photo à retirer n'en est pas une.
-    const { error: erreurPhoto } = await supabase.storage
-      .from(COMPARTIMENT_PHOTOS)
-      .remove([cheminPhoto(fiche.club_id, joueurId)]);
-    if (erreurPhoto !== null) throw new ErreurBase("ACCES_REFUSE");
-  }
+  if (fiche === null) throw new ErreurBase("ACCES_REFUSE");
 
+  const photos = supabase.storage.from(COMPARTIMENT_PHOTOS);
+  const chemin = cheminPhoto(clubId, joueurId);
+  // Une photo existe mais ne se copie pas (réseau) : on s'arrête avant de la retirer.
+  const { data: rangees, error: erreurListe } = await photos.list(clubId, { search: joueurId });
+  if (erreurListe !== null) throw new ErreurBase("INATTENDUE");
+  const { data: copie } = rangees.length === 0 ? { data: null } : await photos.download(chemin);
+  if (rangees.length > 0 && copie === null) throw new ErreurBase("INATTENDUE");
+  // `remove` ne lève pas, il rend son erreur.
+  const { error: erreurPhoto } = await photos.remove([chemin]);
+  if (erreurPhoto !== null) throw new ErreurBase("ACCES_REFUSE");
+
+  try {
+    const { error } = await supabase.rpc("effacer_joueur", { p_joueur: joueurId });
+    if (tableAbsente(error)) await supprimerFicheSeule(clubId, joueurId);
+    else leverSiErreur(error);
+  } catch (souci) {
+    if (copie !== null) {
+      const { error: erreurRemise } = await photos.upload(chemin, copie, {
+        contentType: copie.type === "image/jpeg" ? "image/jpeg" : "image/webp",
+        upsert: false,
+        cacheControl: "3600",
+      });
+      // La fiche est entière, sauf sa photo : la personne doit le savoir.
+      if (erreurRemise !== null) throw new ErreurBase("PHOTO_NON_REMISE");
+    }
+    throw souci;
+  }
+}
+
+/** Sans la 0027 : la fiche seule, que la base refuse si le joueur a été évalué. */
+async function supprimerFicheSeule(clubId: string, joueurId: string): Promise<void> {
+  const supabase = await clientServeur();
   const { data, error } = await supabase
     .from("joueurs")
     .delete()
     .eq("id", joueurId)
+    .eq("club_id", clubId)
     .select("id");
   leverSiErreur(error);
   if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");

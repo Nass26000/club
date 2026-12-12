@@ -9,8 +9,10 @@ import {
   equipeDeCategorie,
   inviter,
   PREFIXE_ESSAI,
+  publicationPossible,
   rejoindre,
   tableExiste,
+  validerClub,
   type Compte,
 } from "./aide";
 
@@ -25,7 +27,7 @@ import {
  * En attente tant que la 0018 n'est pas jouée.
  */
 
-const PRET = CONFIGURE && (await tableExiste("supporters"));
+const PRET = CONFIGURE && (await tableExiste("supporters")) && (await publicationPossible());
 
 if (!CONFIGURE) {
   avertirEnAttente("le projet Supabase « dev » n'est pas configuré");
@@ -103,6 +105,7 @@ describe.skipIf(!PRET)("compte supporter et actus (RLS, 0018)", () => {
           .select("id")
       ).error
     ).toBeNull();
+    await validerClub(club, resp);
     expect(
       (await resp.client.rpc("publier_espace_supporter", { p_club: club, p_publie: true }))
         .error
@@ -141,6 +144,7 @@ describe.skipIf(!PRET)("compte supporter et actus (RLS, 0018)", () => {
           .select("id")
       ).error
     ).toBeNull();
+    await validerClub(club, resp);
     expect(
       (await resp.client.rpc("publier_espace_supporter", { p_club: club, p_publie: true }))
         .error

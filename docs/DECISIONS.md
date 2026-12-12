@@ -2155,3 +2155,24 @@ démo. Aucune migration, rien en ligne, aucun style redessiné. Ce qui change de
   sur la limite d'inscriptions de Supabase.
 **Ce que ça coûte** : les autres appareils restent connectés après une déconnexion ; le premier
 affichage d'un écran en développement est un peu plus long.
+
+**D112 · 12 déc. 2026 · Les quatre corrections de la question 34 : effacer un joueur, valider un club, un journal de 12 mois, vérifier les e-mails.**
+Nassim : « Oui, prépare-les », selon les recommandations. Migration 0027.
+- **Effacer un joueur** efface tout d'un coup, ou rien : fiche, photo, mesures (publiées
+  comprises), vidéos, notes, feuilles de match, événements. La même fenêtre, depuis la liste et
+  depuis la fiche, dit ce qui part et fait taper SUPPRIMER. Responsable seul. Le résultat d'un
+  adversaire mesuré contre lui reste ; son compte, sa XI Quête et sa Santé aussi : ils sont à lui.
+  Le journal dit qui a effacé et quand, mais ne garde aucun contenu de la fiche. C'est le seul chemin : la base refuse
+  l'effacement direct de la ligne, qui en laissait une copie.
+- **Un club est validé par CLUB XI avant de publier** son espace supporter (et donc de montrer ses
+  Shorts aux autres clubs). Le responsable demande, un validateur décide dans Réglages. On ne
+  devient validateur que par l'éditeur SQL. Le validateur valide le nom et le numéro qu'il a lus ;
+  changer l'un des deux retire la validation et la publication. Les clubs déjà publiés le restent.
+- **Le journal se garde 12 mois** : au-delà, il ne se lit plus, et une tâche de nuit l'efface.
+- **Vérifier les adresses e-mail** : les écrans sont prêts ; à allumer sur la base du club, jamais
+  sur « dev » (`docs/VERIFIER-LES-EMAILS.md`). Remplacera D15 ce jour-là.
+**Ce que ça coûte** : un joueur effacé ne se récupère pas, même ses mesures publiées ; un nouveau
+club attend Nassim avant de publier, et corriger une faute dans son nom oblige à redemander ; au-delà
+de 12 mois, on ne saura plus qui a consulté une fiche ; il faudra un service d'envoi d'e-mails.
+Corrigé au passage, dans Effectif : après un changement d'onglet, l'écran remontait en haut avec un
+temps de retard, et un toucher sur une carte pouvait se perdre.

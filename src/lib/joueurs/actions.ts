@@ -22,7 +22,6 @@ import {
   modifierJoueur,
   rattacherCompte,
   rattacherEquipe,
-  supprimerJoueur,
 } from "./depot";
 import { exigerModuleAction, moduleDeLaFiche } from "@/lib/modules/acces";
 import { remplirEffectifFictif } from "./demonstration";
@@ -62,17 +61,6 @@ export async function enregistrerFiche(donnees: FormData): Promise<void> {
   }
 
   retour(`/joueurs/${joueurId}`, undefined, "enregistre=1");
-}
-
-export async function supprimerFiche(donnees: FormData): Promise<void> {
-  if ((await exigerModuleAction(await moduleDeLaFiche())) === null) retour("/accueil", "MODULE_FERME");
-  const joueurId = texte(donnees, "joueurId", 40);
-  try {
-    await supprimerJoueur(joueurId);
-  } catch (souci) {
-    retour(`/joueurs/${joueurId}`, codeDe(souci));
-  }
-  retour("/effectif");
 }
 
 export async function rattacher(donnees: FormData): Promise<void> {

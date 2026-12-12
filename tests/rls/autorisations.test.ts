@@ -13,8 +13,10 @@ import {
   equipeDeCategorie,
   inviter,
   PREFIXE_ESSAI,
+  publicationPossible,
   rejoindre,
   tableExiste,
+  validerClub,
   type Compte,
 } from "./aide";
 
@@ -35,7 +37,7 @@ import {
  * En attente tant que la 0025 n'est pas jouée.
  */
 
-const PRET = CONFIGURE && (await tableExiste("modules_fermes"));
+const PRET = CONFIGURE && (await tableExiste("modules_fermes")) && (await publicationPossible());
 
 if (!CONFIGURE) {
   avertirEnAttente("le projet Supabase « dev » n'est pas configuré");
@@ -138,12 +140,14 @@ describe.skipIf(!PRET)("autorisations des modules (RLS, 0025)", () => {
       .eq("id", club);
     if (fiche.error !== null) throw new Error(fiche.error.message);
     await resp.client.from("club_stades").insert({ club_id: club, nom: "Stade d'essai" });
+    await validerClub(club, resp);
     await resp.client.rpc("publier_espace_supporter", { p_club: club, p_publie: true });
     await fan.client.rpc("devenir_supporter", { p_quinze_ans: true });
     await fan.client.rpc("suivre_club", { p_club: club });
 
     // Le club 2 est publié (le fan ne le suit pas) ; le club 3 ne l'est pas.
     await resp2.client.from("clubs").update({ numero_affiliation: "999000026" }).eq("id", club2);
+    await validerClub(club2, resp2);
     await resp2.client.rpc("publier_espace_supporter", { p_club: club2, p_publie: true });
 
     // La fiche du joueur, reliée à son compte, nom public accepté : il paraît

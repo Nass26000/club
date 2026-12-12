@@ -108,6 +108,9 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
 - **Accès rapide de démo (D105)** : comptes fictifs du club fictif « XI Démo FC », derrière
   `DEMO_LOGIN_ENABLED` (seul `"true"` l'allume, refusé en production) ; `/demo/*` fermé
   sinon. Jamais un vrai compte, jamais le club FCM. Voir `README.md`.
+- **Effacement, validation, journal (D112, migration 0027)** : un joueur s'efface seulement par
+  `effacer_joueur()` (tout d'un bloc, responsable seul) ; un club publie seulement une fois validé
+  par un validateur (table `validateurs`, remplie par l'éditeur SQL seulement) ; journal gardé 12 mois.
 - **Indicateurs (D106)** : chaque indicateur porte `<KpiInfo id="…"/>`, textes dans
   `src/textes/indicateurs.ts`.
 - **Un seul affichage : l'écran d'un iPhone (D107), décidé par Nassim.** Sur un vrai

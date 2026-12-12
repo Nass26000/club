@@ -17,6 +17,8 @@ export const CODES_ERREUR_COMPTE = [
   "TROP_DE_TENTATIVES",
   /** Espace supporter (D87) : la case « J'ai 15 ans ou plus » n'est pas cochée. */
   "QUINZE_ANS_MANQUANT",
+  /** Le lien reçu par e-mail n'a pas encore été ouvert (D112). */
+  "EMAIL_NON_CONFIRME",
   "INATTENDUE",
 ] as const;
 
@@ -74,6 +76,9 @@ export function codeDepuisErreurSupabase(erreur: unknown): CodeErreurCompte {
   }
   if (texte.includes("invalid_credentials") || texte.includes("invalid login credentials")) {
     return "IDENTIFIANTS_INCORRECTS";
+  }
+  if (texte.includes("email_not_confirmed") || texte.includes("email not confirmed")) {
+    return "EMAIL_NON_CONFIRME";
   }
   if (
     texte.includes("user_already_exists") ||

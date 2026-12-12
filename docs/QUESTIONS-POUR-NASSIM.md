@@ -527,7 +527,11 @@ l'ajoute après la V1 ? Si oui, il faudra que tu sois administrateur de la page 
 
 ## 34. Ce que l'audit du 12 décembre te laisse à décider (D111)
 
-Quatre points demandent une migration ou un choix : rien n'est changé en attendant.
+**Répondu le 12 décembre : « Oui, prépare-les »** (D112). Tout est écrit. Il te reste à jouer la
+migration 0027 (`docs/APPLIQUER-UNE-MIGRATION.md`), puis, avant l'ouverture au club, à suivre
+`docs/VERIFIER-LES-EMAILS.md`.
+
+Quatre points demandaient une migration ou un choix.
 
 1. **Supprimer un joueur déjà évalué échoue.** La base protège ses mesures, sa vidéo et ses
    duels : la fiche reste, mais sa photo est déjà partie. Faut-il tout effacer d'un coup

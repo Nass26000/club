@@ -102,6 +102,12 @@ export const CODES_ERREUR_BASE = [
   "NOM_PUBLIC_TROP_JEUNE",
   /** Un club ne publie son espace supporter qu'avec son numéro d'affiliation (D86). */
   "SUPPORTER_SANS_AFFILIATION",
+  /** Un club publie seulement une fois validé par CLUB XI (D112). */
+  "SUPPORTER_CLUB_NON_VALIDE",
+  /** L'effacement d'un joueur a échoué, et sa photo n'a pas pu être remise (D112). */
+  "PHOTO_NON_REMISE",
+  /** Le club a changé de nom ou de numéro pendant qu'on le vérifiait (D112). */
+  "SUPPORTER_CLUB_MODIFIE",
   /* --- Espace supporter avec compte (D87) --- */
   /** La case « J'ai 15 ans ou plus » n'est pas cochée. */
   "SUPPORTER_TROP_JEUNE",
@@ -214,6 +220,8 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("PAS_UN_MATCH")) return "PAS_UN_MATCH";
   if (texte.includes("classement_refuse")) return "ACCES_REFUSE";
   if (texte.includes("supporter_sans_affiliation")) return "SUPPORTER_SANS_AFFILIATION";
+  if (texte.includes("supporter_club_non_valide")) return "SUPPORTER_CLUB_NON_VALIDE";
+  if (texte.includes("supporter_club_modifie")) return "SUPPORTER_CLUB_MODIFIE";
   if (texte.includes("supporter_refuse")) return "ACCES_REFUSE";
   if (texte.includes("supporter_trop_jeune")) return "SUPPORTER_TROP_JEUNE";
   if (texte.includes("compte_membre")) return "COMPTE_MEMBRE";

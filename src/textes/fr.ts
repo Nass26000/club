@@ -117,6 +117,17 @@ export const textes = {
     boutonConnexion: "Se connecter",
     boutonInscription: "Créer mon compte",
     enCours: "Patientez…",
+    // La vérification de l'adresse (D112), quand Supabase l'exige
+    verifierTitre: "Vérifiez votre boîte mail",
+    verifierTexte: (adresse: string) =>
+      `Un lien vient de partir vers ${adresse}. Ouvrez-le pour confirmer votre adresse, puis revenez vous connecter ici.`,
+    verifierAide: "Rien reçu ? Regardez dans les indésirables. Si vous aviez déjà un compte, connectez-vous.",
+    renvoyer: "Renvoyer l'e-mail",
+    renvoye: "E-mail renvoyé.",
+    retourConnexion: "J'ai confirmé, me connecter",
+    confirmee: "Adresse confirmée. Connectez-vous.",
+    lienPerime:
+      "Ce lien a expiré ou a déjà servi. Essayez de vous connecter ; si l'adresse n'est pas confirmée, un nouveau lien vous sera proposé.",
     motDePasseOublie: "Mot de passe oublié ?",
     motDePasseOublieBientot: "Disponible au palier 4, avec l'envoi des e-mails.",
     aideIphoneTitre: "Ajouter CLUB XI à l'écran d'accueil",
@@ -229,6 +240,12 @@ export const textes = {
       "Ce classement ne peut pas être enregistré : chaque ligne a un nom d'équipe, des nombres dans les bornes, des victoires, nuls et défaites qui ne dépassent pas les matchs joués, et une seule ligne est celle du club.",
     supporterSansAffiliation:
       "Pour publier l'espace supporter, saisissez d'abord le numéro d'affiliation du club (Fiche du club, plus haut).",
+    supporterClubNonValide:
+      "Ce club n'est pas encore validé par CLUB XI. Demandez la validation, plus bas, avant de publier.",
+    photoNonRemise:
+      "L'effacement n'a pas pu se terminer, et la photo n'a pas pu être remise. Rouvrez la fiche : si elle est encore là, redéposez la photo ou recommencez.",
+    supporterClubModifie:
+      "Le nom ou le numéro de ce club vient de changer. Relisez-le avant de décider.",
     nomPublicTropJeune:
       "Avant 15 ans, ton nom n'apparaît jamais dans l'espace supporter. Tu pourras l'accepter à partir de tes 15 ans.",
     supporterTropJeune:
@@ -273,6 +290,8 @@ export const textes = {
     identifiantsIncorrects: "Adresse e-mail ou mot de passe incorrect.",
     emailDejaUtilise:
       "Cette adresse e-mail a déjà un compte. Connectez-vous ou changez d'adresse.",
+    emailNonConfirme:
+      "Votre adresse n'est pas encore confirmée. Ouvrez le lien reçu par e-mail, puis connectez-vous.",
     tropDeTentatives: "Trop de tentatives. Attendez une minute puis réessayez.",
     pasDeReseau:
       "Pas de réseau : CLUB XI n'a pas pu joindre la base. Vérifiez votre connexion puis réessayez.",
@@ -690,11 +709,6 @@ export const textes = {
     sur: "sur",
     precedente: "Page précédente",
     suivante: "Page suivante",
-    confirmerSuppressionTitre: "Supprimer définitivement ce joueur ?",
-    confirmerSuppressionTexte:
-      "Sa fiche, ses mesures, ses notes et ses lignes de feuille de match seront effacées, sans retour possible. Pour garder l'historique, archivez-le plutôt.",
-    confirmerSuppressionSaisie: "Tapez SUPPRIMER pour confirmer",
-    confirmerSuppressionBouton: "Supprimer définitivement",
     confirmerArchivage: "Archiver ce joueur ? Il sort des compositions mais garde tout son historique.",
     // Fenêtre de création / modification
     titreCreation: "Ajouter un joueur",
@@ -947,7 +961,7 @@ export const textes = {
     // Palier 3 — la fiche sur la vraie base
     supprimerFiche: "Supprimer cette fiche",
     supprimerFicheAide:
-      "La fiche disparaît pour tout le monde. La suppression est gardée dans le journal du club.",
+      "Tout ce que le club sait de ce joueur est effacé, sans retour. Une fenêtre demande de confirmer.",
     equipes: "Équipes",
     aucuneEquipe: "Ce joueur n'est rattaché à aucune équipe.",
     rattacher: "Rattacher à une équipe",
@@ -1148,7 +1162,59 @@ export const textes = {
       autre: "une donnée du club",
     },
     auditAide:
-      "Les 20 dernières modifications du club, et les consultations de fiches joueurs. Les accès aux vidéos s'y ajouteront quand elles arriveront.",
+      "Les 20 dernières modifications du club, et les consultations de fiches joueurs. Les accès aux vidéos s'y ajouteront quand elles arriveront. Le journal est gardé 12 mois.",
+  },
+
+  // Effacer un joueur, d'un seul tenant (D112)
+  effacement: {
+    titre: "Supprimer définitivement ce joueur ?",
+    texte:
+      "Sa fiche, sa photo et tout ce que le club a noté sur lui seront effacés, sans retour possible. Pour garder l'historique, archivez-le plutôt.",
+    dont: "dont",
+    publiee: "publiée",
+    publiees: "publiées",
+    mesure: "mesure d'évaluation",
+    mesures: "mesures d'évaluation",
+    video: "vidéo de mesure",
+    videos: "vidéos de mesure",
+    note: "note du staff",
+    notes: "notes du staff",
+    feuille: "ligne de feuille de match",
+    feuilles: "lignes de feuille de match",
+    evenement: "événement de comportement",
+    evenements: "événements de comportement",
+    duelsRestent: "Les résultats des joueurs mesurés contre lui restent.",
+    compteReste:
+      "S'il a un compte, il le garde : ses données de XI Quête et de Santé sont à lui. Pour le retirer du club : Réglages, Membres.",
+    saisie: "Tapez SUPPRIMER pour confirmer",
+    bouton: "Supprimer définitivement",
+  },
+
+  // Valider un club avant sa première publication (D112)
+  validationClub: {
+    aDemander:
+      "Avant la première publication, CLUB XI vérifie que le compte est bien celui du club. Enregistre le numéro d'affiliation, puis demande la validation.",
+    demander: "Demander la validation du club",
+    enAttente: (date: string) => `Validation demandée le ${date}. Tu pourras publier dès qu'elle sera donnée.`,
+    demandeEnvoyee: "Demande enregistrée.",
+    changementAide:
+      "Changer le nom du club ou son numéro d'affiliation retire la validation et l'espace supporter : il faut redemander.",
+    // --- Le validateur
+    titre: "Clubs à valider",
+    aide: "Visible des validateurs de CLUB XI seulement. Avant de valider : vérifie le numéro sur le site de la FFF, et appelle le club. L'adresse affichée ne prouve pas qui est la personne.",
+    aucun: "Aucun club n'attend.",
+    affiliation: "Affiliation",
+    sansAffiliation: "sans numéro",
+    responsable: "Responsable",
+    etatAttend: "À valider",
+    etatPublieSansValidation: "Publié avant la validation obligatoire",
+    etatValide: "Validé",
+    etatValidePublie: "Validé, publié",
+    valider: "Valider",
+    refuser: "Refuser",
+    retirer: "Retirer la validation",
+    valideConfirme: "Club validé : il peut publier.",
+    refuseConfirme: "Club refusé : il n'est plus publié.",
   },
 
   // S-01 — rejoindre un club par lien

@@ -12,6 +12,7 @@ import { changerFormation } from "@/lib/effectif/composition";
 import type { DonneesEffectif, JoueurEffectif } from "@/lib/effectif/depot";
 import { tactiqueParDefaut, type Tactique } from "@/lib/effectif/tactique";
 import type { Composition, StatutComposition } from "@/lib/effectif/types";
+import { changerOngletSurPlace } from "@/lib/interface/onglet";
 import { messageErreurBase } from "@/lib/messages";
 import { textes } from "@/textes/fr";
 
@@ -144,10 +145,7 @@ export function ModuleEffectif({
   const changerOnglet = useCallback(
     (suivant: Onglet) => {
       setOnglet(suivant);
-      const adresse = new URL(window.location.href);
-      if (suivant === "gestion") adresse.searchParams.delete("onglet");
-      else adresse.searchParams.set("onglet", suivant);
-      window.history.replaceState(null, "", adresse);
+      changerOngletSurPlace(suivant === "gestion" ? null : suivant);
     },
     []
   );

@@ -10,8 +10,10 @@ import {
   fonctionExiste,
   inviter,
   PREFIXE_ESSAI,
+  publicationPossible,
   rejoindre,
   tableExiste,
+  validerClub,
   type Compte,
 } from "./aide";
 
@@ -25,7 +27,7 @@ import {
  * En attente tant que la 0020 n'est pas jouée.
  */
 
-const PRET = CONFIGURE && (await tableExiste("shorts"));
+const PRET = CONFIGURE && (await tableExiste("shorts")) && (await publicationPossible());
 /**
  * La 0021 (D92) ouvre la lecture et le « j'aime » aux membres du club, et aux
  * membres d'autres clubs une fois le club publié : ce que ce fichier refusait
@@ -115,6 +117,7 @@ describe.skipIf(!PRET)("Shorts du club (RLS, 0020)", () => {
       .eq("id", club)
       .select("id");
     if (fiche.error !== null) throw new Error(fiche.error.message);
+    await validerClub(club, resp);
     const publie = await resp.client.rpc("publier_espace_supporter", {
       p_club: club,
       p_publie: true,

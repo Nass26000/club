@@ -375,8 +375,20 @@ test.describe("module Effectif", () => {
     await expect(page.getByTestId("score-joueur")).toHaveText("3 points");
     await capturer(page, "evenements-onglet", true);
 
-    // ---- La carte du joueur : bouton « Événements », panneau à droite ----
+    // Changer d'onglet ne remonte pas l'écran en retard : le doigt déjà posé sur
+    // une carte se relevait à côté, et la carte ne s'ouvrait pas (D112).
     await page.getByTestId("onglet-gestion").click();
+    await expect(terrain).toBeVisible();
+    const defile = () =>
+      page.evaluate(() => Math.max(window.scrollY, document.getElementById("appareil-ecran")?.scrollTop ?? 0));
+    await page.evaluate(() => {
+      window.scrollTo(0, 120);
+      document.getElementById("appareil-ecran")?.scrollTo(0, 120);
+    });
+    await page.waitForTimeout(1_500);
+    expect(await defile()).toBe(120);
+
+    // ---- La carte du joueur : bouton « Événements », panneau à droite ----
     await terrain.locator(`[data-joueur="${idJoueur}"]`).first().click();
     const popup = page.getByTestId("fenetre-joueur");
     const panneau = popup.getByTestId("panneau-evenements");

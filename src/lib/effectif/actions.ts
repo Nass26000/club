@@ -20,7 +20,13 @@ import { lireClubActif } from "@/lib/club/session";
 import { dansLaListe, estIdentifiant } from "@/lib/forme";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 
-import { deposerPhotoJoueur, retirerPhotoJoueur } from "@/lib/joueurs/depot";
+import {
+  deposerPhotoJoueur,
+  effacerJoueur,
+  lireApercuEffacement,
+  retirerPhotoJoueur,
+} from "@/lib/joueurs/depot";
+import type { ApercuEffacement } from "@/lib/joueurs/effacement";
 
 import { exigerModuleAction } from "@/lib/modules/acces";
 import { changerFormation, verifierComposition } from "./composition";
@@ -35,7 +41,6 @@ import {
   lireConsentements,
   modifierFicheComplete,
   modifierRole,
-  supprimerDefinitivement,
   type NoteHistorique,
 } from "./depot";
 import { effacerTactique, ecrireTactique } from "./depotTactiques";
@@ -214,7 +219,18 @@ export async function supprimerJoueurDefinitivement(entree: {
   if (!estIdentifiant(entree.joueurId) || entree.confirmation !== textes.module.motConfirmation) {
     return { ok: false, code: "SAISIE_INVALIDE" };
   }
-  return executer(supprimerDefinitivement(clubId, entree.joueurId));
+  return executer(effacerJoueur(clubId, entree.joueurId));
+}
+
+/** Ce qui partira, pour la fenêtre de confirmation. `valeur: null` : compte indisponible. */
+export async function apercuEffacement(joueurId: unknown): Promise<Resultat<ApercuEffacement | null>> {
+  if ((await exigerModuleAction("effectif")) === null) return { ok: false, code: "MODULE_FERME" };
+  if (!estIdentifiant(joueurId)) return { ok: false, code: "SAISIE_INVALIDE" };
+  try {
+    return { ok: true, valeur: await lireApercuEffacement(joueurId) };
+  } catch (souci) {
+    return echec(souci);
+  }
 }
 
 // ---------------------------------------------------------------------------

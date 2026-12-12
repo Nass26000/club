@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 
 import { useRouter } from "next/navigation";
 
 import type { Equipe } from "@/lib/club/types";
-import { archiverJoueur, supprimerJoueurDefinitivement } from "@/lib/effectif/actions";
+import { archiverJoueur } from "@/lib/effectif/actions";
 import { remplirDemonstration } from "@/lib/joueurs/actions";
 import type { JoueurEffectif } from "@/lib/effectif/depot";
 import { ageCalcule } from "@/lib/effectif/fiche";
@@ -20,8 +20,8 @@ import { Champ } from "../Champ";
 import { KpiInfo } from "../KpiInfo";
 import { Portrait } from "../PortraitJoueur";
 
+import { ConfirmationEffacement } from "./ConfirmationEffacement";
 import { IconeDisponibilite, Options } from "./Indicateurs";
-import { empilerEchap } from "@/lib/interface/echap";
 
 const PAR_PAGE = [10, 20, 50] as const;
 
@@ -368,7 +368,7 @@ export function ListeEffectif({
       ) : null}
 
       {aSupprimer === null ? null : (
-        <ConfirmationSuppression
+        <ConfirmationEffacement
           joueur={aSupprimer}
           onAnnuler={() => setASupprimer(null)}
           onFini={(erreur) => {
@@ -378,60 +378,6 @@ export function ListeEffectif({
           }}
         />
       )}
-    </div>
-  );
-}
-
-function ConfirmationSuppression({
-  joueur,
-  onAnnuler,
-  onFini,
-}: {
-  joueur: JoueurEffectif;
-  onAnnuler: () => void;
-  onFini: (erreur: string | null) => void;
-}) {
-  const [saisie, setSaisie] = useState("");
-  const [enCours, demarrer] = useTransition();
-  const champ = useRef<HTMLInputElement>(null);
-  const confirme = saisie.trim().toUpperCase() === textes.module.motConfirmation;
-
-  useEffect(() => {
-    champ.current?.focus();
-    // Échap par la pile des fenêtres : la confirmation seule se referme.
-    return empilerEchap(onAnnuler);
-  }, [onAnnuler]);
-
-  return (
-    <div className="fenetre-confirmation" role="alertdialog" aria-modal="true" aria-labelledby="titre-suppression" data-test="confirmation-suppression">
-      <div className="panneau w-full max-w-sm space-y-3">
-        <h2 id="titre-suppression" className="text-base text-erreur">{textes.module.confirmerSuppressionTitre}</h2>
-        <p className="text-sm font-semibold text-texte">{`${joueur.prenom} ${joueur.nom}`}</p>
-        <p className="text-sm text-secondaire">{textes.module.confirmerSuppressionTexte}</p>
-        <label className="etiquette" htmlFor="confirmation-saisie">{textes.module.confirmerSuppressionSaisie}</label>
-        <input ref={champ} id="confirmation-saisie" className="champ" autoComplete="off" value={saisie} onChange={(e) => setSaisie(e.target.value)} data-test="saisie-confirmation" />
-        <div className="flex gap-2">
-          <button type="button" className="bouton-secondaire flex-1" onClick={onAnnuler} disabled={enCours}>{textes.module.annuler}</button>
-          <button
-            type="button"
-            className="flex flex-1 items-center justify-center rounded-xl bg-erreur px-3 py-3 font-semibold text-fond disabled:opacity-40"
-            disabled={!confirme || enCours}
-            onClick={() =>
-              demarrer(async () => {
-                try {
-                  const resultat = await supprimerJoueurDefinitivement({ joueurId: joueur.id, confirmation: textes.module.motConfirmation });
-                  onFini(resultat.ok ? null : messageErreurBase(resultat.code === "SAISIE_INVALIDE" ? "INATTENDUE" : resultat.code));
-                } catch {
-                  onFini(textes.module.erreurReseau);
-                }
-              })
-            }
-            data-test="confirmer-suppression"
-          >
-            {textes.module.confirmerSuppressionBouton}
-          </button>
-        </div>
-      </div>
     </div>
   );
 }

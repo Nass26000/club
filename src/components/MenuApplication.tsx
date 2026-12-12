@@ -11,6 +11,7 @@ import { iconeDuModule } from "@/components/IconeModule";
 import { dispositionDuCercle, estActive, type EntreeMenu } from "@/lib/navigation/menu";
 import { textes } from "@/textes/fr";
 import { empilerEchap } from "@/lib/interface/echap";
+import { estDejaEnHaut, nomEcran, remonterEcran } from "@/lib/interface/onglet";
 
 type Proprietes = {
   /** Tout le menu (D90) : le cercle XI en porte toutes les entrées. */
@@ -43,12 +44,11 @@ function entreeActive(entree: EntreeMenu, chemin: string, onglet: string | null)
 export function MenuApplication({ avecShorts = false, ...proprietes }: Proprietes) {
   const chemin = usePathname();
   const onglet = useSearchParams().get("onglet");
-  const ecran = onglet === null ? chemin : `${chemin}?onglet=${onglet}`;
+  const ecran = nomEcran(chemin, onglet);
   const active = proprietes.entrees.find((entree) => entreeActive(entree, chemin, onglet));
 
   useEffect(() => {
-    document.getElementById("appareil-ecran")?.scrollTo(0, 0);
-    window.scrollTo(0, 0);
+    if (!estDejaEnHaut(ecran)) remonterEcran();
   }, [ecran]);
 
   if (chemin.startsWith("/demo") !== (proprietes.demonstration === true)) return null;

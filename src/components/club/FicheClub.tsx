@@ -27,12 +27,15 @@ export function FicheClub({
   clubNom,
   fiche,
   logo,
+  validationEnJeu,
 }: {
   clubId: string;
   clubNom: string;
   fiche: Fiche | "pas-a-jour";
   /** Le logo (D110) : son adresse signée, ou « pas-a-jour » sans la migration 0026. */
   logo: string | null | "pas-a-jour";
+  /** Publié, validé ou en attente (D112) : changer le numéro fait tout redemander. */
+  validationEnJeu: boolean;
 }) {
   if (fiche === "pas-a-jour") {
     return (
@@ -78,6 +81,9 @@ export function FicheClub({
               data-test="champ-affiliation"
             />
           </Champ>
+          {validationEnJeu ? (
+            <p className="text-xs text-secondaire">{textes.validationClub.changementAide}</p>
+          ) : null}
           <Champ id="fiche-ligue" libelle={T.ficheLigue}>
             <input id="fiche-ligue" name="ligue" className="champ" maxLength={80} defaultValue={fiche.ligue ?? ""} />
           </Champ>

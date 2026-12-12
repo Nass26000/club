@@ -23,6 +23,8 @@ type Parametres = {
   espace?: string | string[];
   supprime?: string | string[];
   demo?: string | string[];
+  confirme?: string | string[];
+  error_code?: string | string[];
 };
 
 function premier(valeur: string | string[] | undefined): string | undefined {
@@ -33,7 +35,8 @@ function premier(valeur: string | string[] | undefined): string | undefined {
  * E01 — LA page de connexion et d'inscription, pour le staff, les joueurs et
  * les supporters (D102). `?espace=supporter` (ou une destination supporter)
  * choisit d'avance « Je suis supporter » à l'inscription ; `?supprime=1` dit
- * qu'un compte supporter vient d'être supprimé.
+ * qu'un compte supporter vient d'être supprimé ; `?confirme=1`, que la personne
+ * revient du lien reçu par e-mail (D112 : Supabase ajoute `error_code` s'il a expiré).
  */
 export default async function PageConnexion({
   searchParams,
@@ -46,6 +49,13 @@ export default async function PageConnexion({
   const supporterParDefaut =
     premier(parametres.espace) === "supporter" || estDestinationSupporter(suite);
   const supprime = premier(parametres.supprime) === "1";
+
+  const retourDuLien = premier(parametres.confirme) === "1";
+  const lien = !retourDuLien
+    ? undefined
+    : premier(parametres.error_code) === undefined
+      ? ("confirme" as const)
+      : ("perime" as const);
 
   const personne = await personneConnectee();
   if (personne !== null) redirect(destination);
@@ -99,6 +109,7 @@ export default async function PageConnexion({
           baseConfiguree={supabaseConfigure()}
           destination={destination}
           supporterParDefaut={supporterParDefaut}
+          {...(lien === undefined ? {} : { lien })}
         />
         {demo ? (
           <AccesRapideDemo

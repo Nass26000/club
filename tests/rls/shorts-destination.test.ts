@@ -10,7 +10,9 @@ import {
   fonctionExiste,
   inviter,
   PREFIXE_ESSAI,
+  publicationPossible,
   rejoindre,
+  validerClub,
   type Compte,
 } from "./aide";
 
@@ -38,7 +40,8 @@ const PRET =
   (await fonctionExiste("publier_short", {
     p_id: "00000000-0000-0000-0000-000000000000",
     p_destination: "club",
-  }));
+  })) &&
+  (await publicationPossible());
 
 if (!CONFIGURE) {
   avertirEnAttente("le projet Supabase « dev » n'est pas configuré");
@@ -190,6 +193,7 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
       .eq("id", clubA)
       .select("id");
     if (fiche.error !== null) throw new Error(fiche.error.message);
+    await validerClub(clubA, respA);
     await deposer(duClub);
     await deposer(deTous);
     await deposer(pasEnLigne);
