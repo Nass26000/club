@@ -95,7 +95,7 @@ test.describe("fiche joueur (E07)", () => {
     await expect(page.getByTestId("enregistre")).toBeVisible();
     // Les majuscules du titre viennent de la charte (CSS), pas du texte.
     await expect(page.getByTestId("nom-joueur")).toContainText("Prénom modifié");
-    await expect(page.locator("header")).toContainText("88");
+    await expect(page.locator("main")).toContainText("88");
 
     await page.getByTestId("modifier").click();
     await page.getByLabel("Numéro").fill(numeroDOrigine);
@@ -103,7 +103,7 @@ test.describe("fiche joueur (E07)", () => {
     await page.getByTestId("enregistrer").click();
 
     await expect(page.getByTestId("nom-joueur")).toContainText(prenomDOrigine);
-    await expect(page.locator("header")).toContainText(numeroDOrigine);
+    await expect(page.locator("main")).toContainText(numeroDOrigine);
   });
 });
 

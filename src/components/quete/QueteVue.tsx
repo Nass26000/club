@@ -228,7 +228,10 @@ export function QueteVue({
         ) : null}
         {actif === "sante" && joueur !== null && sante !== null ? (
           sante.lecture.etat === "base-pas-a-jour" ? (
-            <BasePasAJour />
+            // Un joueur lit ceci : pas un mot de migration ni de base.
+            <p className="panneau mt-4 text-sm text-secondaire" data-test="base-pas-a-jour">
+              {textes.sante.bientot}
+            </p>
           ) : (
             <OngletSante
               donnees={sante.lecture.donnees}

@@ -14,6 +14,7 @@ import { estStaff } from "@/lib/club/roles";
 import { lireClubActif } from "@/lib/club/session";
 import { exigerModule } from "@/lib/modules/acces";
 import { lirePublication } from "@/lib/supporter/depot";
+import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreActus };
@@ -152,7 +153,7 @@ export default async function PageActus({ searchParams }: { searchParams: Promis
                       {etat === "publiee" ? T.etatPubliee : etat === "archivee" ? T.etatArchivee : T.etatBrouillon}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-secondaire">{T.creeeLe(formaterDate(actu.creeLe.slice(0, 10)))}</p>
+                  <p className="mt-1 text-xs text-secondaire">{T.creeeLe(formaterDate(aujourdhuiAParis(new Date(actu.creeLe))))}</p>
                   <p className="mt-2 line-clamp-4 whitespace-pre-line text-sm text-texte/90">{actu.texte}</p>
                   {staff ? (
                     <div className="mt-3 flex flex-wrap gap-2">

@@ -66,7 +66,11 @@ test.describe("XI Quête (maquette D79)", () => {
     const lignesCompletes = await page.getByTestId("ligne-quete").count();
     await page.getByTestId("checklist-temps-non").click();
     await expect(page.getByTestId("allegement-temps")).toBeVisible();
-    await expect(page.getByTestId("ligne-quete")).not.toHaveCount(lignesCompletes);
+    // Le samedi (match) et le dimanche (repos), la quête est déjà courte : rien à retirer.
+    const jour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", timeZone: "Europe/Paris" }).format();
+    if (jour !== "samedi" && jour !== "dimanche") {
+      await expect(page.getByTestId("ligne-quete")).not.toHaveCount(lignesCompletes);
+    }
     await page.getByTestId("checklist-temps-oui").click();
     await expect(page.getByTestId("ligne-quete")).toHaveCount(lignesCompletes);
 

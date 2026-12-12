@@ -346,7 +346,7 @@ mais sans sujet.
 publication d'une journée d'évaluation, autre chose — ou les retire-t-on aussi ? Rien
 n'est codé en attendant (elles demandent de toute façon la mise en ligne).
 
-## 26. La mesure vidéo : faut-il la recalculer sur le serveur ?
+## 26. La mesure vidéo : faut-il la recalculer sur le serveur ? — faite selon la recommandation (D111)
 
 La revue de sécurité de l'audit D76 a relevé deux points sur le marquage vidéo :
 
@@ -524,3 +524,17 @@ Meta. La seule route propre :
 
 C'est hors du périmètre du PRD : **rien n'est codé**. **La question** : veux-tu qu'on
 l'ajoute après la V1 ? Si oui, il faudra que tu sois administrateur de la page du club.
+
+## 34. Ce que l'audit du 12 décembre te laisse à décider (D111)
+
+Quatre points demandent une migration ou un choix : rien n'est changé en attendant.
+
+1. **Supprimer un joueur déjà évalué échoue.** La base protège ses mesures, sa vidéo et ses
+   duels : la fiche reste, mais sa photo est déjà partie. Faut-il tout effacer d'un coup
+   (droit à l'effacement) ? *Je recommande oui*, avec une confirmation qui liste ce qui part.
+2. **N'importe quel compte peut créer un club et publier des Shorts**, vus par tous les clubs
+   publiés. *Je recommande* qu'un club soit validé par toi avant de pouvoir publier.
+3. **Le journal garde tout, sans limite**, y compris des copies de données personnelles.
+   *Je recommande 12 mois*, comme la Santé et les événements de comportement.
+4. **L'adresse e-mail n'est pas vérifiée à l'inscription (D15).** À rallumer avant l'ouverture
+   au club : sinon, quelqu'un peut prendre l'adresse d'un autre.

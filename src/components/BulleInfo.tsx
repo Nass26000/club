@@ -190,7 +190,9 @@ type Cadre = { gauche: number; droite: number; haut: number; bas: number };
 function cadreVisible(depart: HTMLElement): Cadre {
   const cadre: Cadre = {
     gauche: 0,
-    droite: window.innerWidth,
+    // Pas `innerWidth` : sur un téléphone, il GRANDIT avec la bulle qui dépasse
+    // pendant qu'on la mesure, et elle restait alors à moitié hors de l'écran.
+    droite: document.documentElement.clientWidth,
     haut: 0,
     bas: window.innerHeight,
   };

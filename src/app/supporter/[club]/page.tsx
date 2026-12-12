@@ -317,7 +317,7 @@ function ActuDuClub({ espace, aujourdhui }: { espace: EspaceSupporter; aujourdhu
               <Newspaper className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="text-xs text-secondaire">
-                  {textes.actus.duClub} · {formaterDate(actu.publieLe.slice(0, 10))}
+                  {textes.actus.duClub} · {formaterDate(aujourdhuiAParis(new Date(actu.publieLe)))}
                 </p>
                 <h2 className="mt-1 text-base font-semibold text-texte">{actu.titre}</h2>
                 <p className="mt-1 whitespace-pre-line text-sm text-texte/90">{actu.texte}</p>

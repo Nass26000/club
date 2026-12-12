@@ -143,15 +143,13 @@ export const textes = {
     evolution: "Évolution",
     quete: "Quête",
     classement: "Classement",
-    actus: "Actus du club",
+    actus: "Actus club",
     labo: "Labo vidéo",
     creerClub: "Créer un club",
     parametres: "Réglages",
     // --- L'interface supporter (D87)
     supporterAccueil: "Mon club",
     supporterActus: "Actus",
-    supporterResultats: "Résultats",
-    supporterCalendrier: "Calendrier",
     supporterClassement: "Classement",
     supporterClub: "Le club",
     supporterCompte: "Mon compte",
@@ -174,15 +172,9 @@ export const textes = {
     aucunProchain: "Aucun entraînement ni match à venir.",
     titreAlertes: "À faire",
     aucuneAlerte: "Rien qui demande votre attention.",
-    journeesNonPubliees: "journée(s) d'évaluation pas encore publiée(s)",
-    journeesNonPublieesAide:
-      "Tant qu'une journée n'est pas publiée, les joueurs ne voient pas leurs résultats.",
     joueursJamaisEvalues: "joueur(s) jamais évalué(s)",
     joueursJamaisEvaluesAide:
       "Un joueur sans aucune mesure ne manque nulle part : il est simplement absent de tous les écrans. Personne ne s'en aperçoit avant le bilan de fin de saison.",
-    ateliersSansEvaluateur: "atelier(s) sans évaluateur",
-    ateliersSansEvaluateurAide:
-      "Un atelier sans évaluateur ne peut pas être saisi : personne n'a le droit d'y mesurer.",
 
     // --- E04, accueil du joueur ---
     titreProchainRendezVous: "Votre prochain rendez-vous",
@@ -1198,7 +1190,7 @@ export const textes = {
     aLExterieur: "À l'extérieur",
     lieuNonPrecise: "Non précisé",
     titreCalendrier: "Calendrier",
-    sousTitreCalendrier: "Les entraînements et les matchs de l'équipe.",
+    sousTitreCalendrier: "Les entraînements et les matchs de l'équipe",
     aucun: "Aucun entraînement ni match pour l'instant.",
     seance: "Entraînement",
     match: "Match",
@@ -1231,7 +1223,7 @@ export const textes = {
   // Entraînement (D74) : les entraînements d'une équipe
   entrainement: {
     titre: "Entraînement",
-    sousTitre: "Les entraînements de l'équipe, à venir et passés.",
+    sousTitre: "Les entraînements de l'équipe, à venir et passés",
     programmer: "Programmer un entraînement",
     aVenir: "À venir",
     passes: "Passés",
@@ -1543,7 +1535,6 @@ export const textes = {
     titre: "Rapport d'évaluation",
     colonneJoueur: "Joueur",
     sousTitreCollectif: "Ce qu'on a mesuré, et ce qu'on ne sait pas.",
-    sousTitreIndividuel: "Vos mesures, et ce qu'elles veulent dire.",
     nonEvalue: "Non évalué",
     nonEvalueAide: "Aucun test validé : l'état « non évalué » est juste, et c'est tout.",
     pasEncorePublie:
@@ -1561,16 +1552,12 @@ export const textes = {
     incertainAide:
       "L'écart ne dépasse pas deux fois l'erreur type : on ne peut pas le distinguer du bruit de mesure.",
     premiereMesure: "Première mesure : rien à comparer, et ce n'est pas un manque.",
-    versionDifferente:
-      "Mesure prise avec une autre version du test : on ne compare jamais deux versions.",
     historique: "Historique",
     exporter: "Exporter en CSV",
     joueursMesures: "joueurs mesurés",
     aucuneMesure: "Aucune mesure sur cette journée.",
     titreCollectif: "Le groupe",
     mediane: "Médiane du groupe",
-    medianeAide:
-      "La médiane, pas la moyenne : la moitié du groupe fait mieux que cette valeur. Une moyenne se laisse tirer par un seul chrono raté.",
     joueursMesuresLigne: "joueurs mesurés",
     auxDeuxDates: "mesurés aux deux dates",
     auxDeuxDatesAide:
@@ -1600,7 +1587,6 @@ export const textes = {
     ongletMinutes: "Temps de jeu",
     ongletCartons: "Cartons",
     colonneJoueur: "Joueur",
-    colonneEquipe: "Équipe",
     match: "match",
     matchs: "matchs",
     buts: "buts",
@@ -1813,7 +1799,6 @@ export const textes = {
     xpTotale: "XP totale",
     quetesValidees: "Quêtes validées",
     titresGagnes: "Titres",
-    aucunTitre: "Premier titre à 7 jours de série.",
     titres: {
       constant: "Constant",
       discipline: "Discipliné",
@@ -1968,8 +1953,6 @@ export const textes = {
     enregistrerTest: "Enregistrer le test",
     palierIndique: "Palier indiqué par ce test :",
     // --- Progression
-    progressionTitre: "Ma progression",
-    barreTitre: "Barre du palier",
     xpParJourTitre: "XP des 30 derniers jours",
     xpParJourVide: "Aucune quête validée ces 30 derniers jours.",
     axesTitre: "Les six axes de travail",
@@ -2001,7 +1984,6 @@ export const textes = {
     niveaux: { debutant: "Débutant", intermediaire: "Intermédiaire", expert: "Expert" },
     echelle: "Échelle de progression",
     echelleAide: "Volume d'une série, de P1 (palier de départ) à P10 (rang S).",
-    tonPalier: "ton palier",
     eviter: "À éviter",
     prevention: "Prévention : proposé dès le rang E",
     unites: {
@@ -2080,7 +2062,6 @@ export const textes = {
       concretNote:
         "Les temps de maintien sont arrondis aux 5 secondes, les répétitions à l'unité. Chaque fiche affiche sa propre échelle, déjà calculée.",
       exercice: "Exercice",
-      paliersTitre: "Les quêtes à valider, palier par palier",
       paliersColonnes: { palier: "Palier", quetes: "Quêtes", cumul: "Cumul", duree: "Durée indicative" },
       paliers: [
         { palier: "1 → 2", quetes: "10", cumul: "10", duree: "2 semaines" },
@@ -2094,7 +2075,6 @@ export const textes = {
         { palier: "9 → 10", quetes: "18", cumul: "118", duree: "18 semaines" },
         { palier: "Rang S", quetes: "18", cumul: "136", duree: "environ 5 mois" },
       ],
-      paliersDuRang: "Paliers",
       statsTitre: "Les six axes du joueur",
       statsAide:
         "Chaque exercice nourrit un ou plusieurs axes. Valider une quête déforme le profil dans une direction précise : un joueur qui ne fait que gainage et pompes verra sa Force monter et sa Vitesse stagner. Ici, ces axes sont des volumes de travail, montrés en barres.",
@@ -2192,7 +2172,6 @@ export const textes = {
       repos:
         "Un jour de repos posé à l'avance ne casse pas la série. Un jour par semaine, et c'est encouragé : le muscle se construit pendant le repos.",
       semaineTitre: "La semaine type (match le week-end)",
-      semaineColonnes: { jour: "Jour", dominante: "Dominante", contenu: "Contenu", duree: "Durée" },
       semaine: [
         { jour: "Lundi", dominante: "Bas du corps · force", contenu: "Sections IV et V, plus gainage. Pas d'explosif : les jambes sortent du match.", duree: "25 min" },
         { jour: "Mardi", dominante: "Cardio intense", contenu: "Fractionné 30/30 ou côtes courtes, après un échauffement complet.", duree: "35 min" },
@@ -2312,6 +2291,7 @@ export const textes = {
 
   // XI Quête, onglet Santé (D83) : des données de santé, privées au joueur.
   sante: {
+    bientot: "Le suivi Santé n'est pas encore ouvert. Le club te préviendra.",
     enCours: "Enregistrement…",
     prive:
       "Ton suivi santé est à toi seul : ni tes coéquipiers, ni ton entraîneur, ni le club n'y ont accès. Rien n'entre dans le classement.",
@@ -2521,8 +2501,6 @@ export const textes = {
     destinationTous: "Shorts",
     destinationTousAide:
       "Le fil de tous les clubs : supporters, staff et joueurs de 15 ans et plus, si l'espace supporter du club est publié. Pas dans l'onglet Club.",
-    destinationTousNonPublie:
-      "L'espace supporter du club n'est pas publié : un Short mis dans Shorts ne sera vu par personne d'autre que toi tant qu'il ne l'est pas.",
     dansClub: "Dans l'onglet Club",
     dansTous: "Dans l'onglet Shorts",
     deplacerVersClub: "Mettre dans Club",

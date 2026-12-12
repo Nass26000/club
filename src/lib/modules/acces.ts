@@ -69,9 +69,6 @@ export type Acces = {
   lectureIncomplete: boolean;
 };
 
-/** Le code d'erreur d'une action refusée par le garde (traduit par `messageErreurBase`). */
-export const CODE_MODULE_FERME = "MODULE_FERME" as const;
-
 type LigneFermee = { module: string; role: string };
 
 /**

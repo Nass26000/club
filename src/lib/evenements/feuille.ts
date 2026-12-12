@@ -167,11 +167,18 @@ export function colonnesDeLaLigne(saisie: SaisieLigne) {
   };
 }
 
+type ColonnesLigne = ReturnType<typeof colonnesDeLaLigne>;
+
+/** Vrai si ce qui est en base dit déjà exactement ce qu'on veut écrire. */
+export function ligneInchangee(enBase: ColonnesLigne, voulue: ColonnesLigne): boolean {
+  return (Object.keys(voulue) as (keyof ColonnesLigne)[]).every((cle) => enBase[cle] === voulue[cle]);
+}
+
 /**
- * Enregistre la feuille entière. On réécrit chaque ligne plutôt que de
- * calculer un écart : la feuille est courte. Les nouvelles lignes partent en un
- * seul envoi ; les autres ensemble (la base ne laisse pas tout réécrire d'un
- * coup). Un refus est toujours levé, et renvoyer la feuille la complète.
+ * Enregistre la feuille entière. Les nouvelles lignes partent en un seul envoi ;
+ * parmi les autres, seules celles qui ont changé sont réécrites, ensemble
+ * (corriger un but ne réécrit pas 40 joueurs). Un refus est toujours levé, et
+ * renvoyer la feuille la complète.
  */
 export async function enregistrerFeuille(
   clubId: string,
@@ -182,11 +189,13 @@ export async function enregistrerFeuille(
 
   const { data: existantes, error: erreurLecture } = await supabase
     .from("feuille_match")
-    .select("id, joueur_id")
+    .select(
+      "id, joueur_id, titulaire, minute_entree, minute_sortie, buts, passes_d, cartons_jaunes, carton_rouge"
+    )
     .eq("evenement_id", evenementId)
-    .returns<{ id: string; joueur_id: string }[]>();
+    .returns<({ id: string; joueur_id: string } & ColonnesLigne)[]>();
   leverSiErreur(erreurLecture);
-  const parJoueur = new Map((existantes ?? []).map((ligne) => [ligne.joueur_id, ligne.id]));
+  const parJoueur = new Map((existantes ?? []).map((ligne) => [ligne.joueur_id, ligne]));
 
   const nouvelles = saisies
     .filter((saisie) => !parJoueur.has(saisie.joueurId))
@@ -204,12 +213,13 @@ export async function enregistrerFeuille(
 
   await Promise.all(
     saisies.map(async (saisie) => {
-      const ligneId = parJoueur.get(saisie.joueurId);
-      if (ligneId === undefined) return;
+      const enBase = parJoueur.get(saisie.joueurId);
+      const voulue = colonnesDeLaLigne(saisie);
+      if (enBase === undefined || ligneInchangee(enBase, voulue)) return;
       const { data, error } = await supabase
         .from("feuille_match")
-        .update(colonnesDeLaLigne(saisie))
-        .eq("id", ligneId)
+        .update(voulue)
+        .eq("id", enBase.id)
         .select("id");
       leverSiErreur(error);
       // Refusée par la base, une modification touche zéro ligne SANS erreur (D60).

@@ -457,10 +457,6 @@ export function moduleParId(id: string): DefinitionModule | null {
   return PAR_ID.get(id) ?? null;
 }
 
-export function estIdModule(id: string): id is IdModule {
-  return PAR_ID.has(id);
-}
-
 export function estColonne(valeur: string): valeur is Colonne {
   return (COLONNES as readonly string[]).includes(valeur);
 }

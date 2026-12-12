@@ -97,6 +97,7 @@ export function FilShorts({
 
   return (
     <div className="fixed inset-0 z-40 bg-fond" data-test="plein-ecran-shorts">
+      <h1 className="sr-only">{P.titre}</h1>
       <div
         className="absolute inset-x-0 top-0 z-10 grid grid-cols-[2.75rem_1fr_2.75rem] items-center gap-2 bg-gradient-to-b from-fond/70 to-transparent px-3 pb-6 text-texte"
         style={{ paddingTop: "max(0.75rem, var(--zone-haut))" }}

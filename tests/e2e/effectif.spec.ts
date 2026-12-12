@@ -474,13 +474,15 @@ test.describe("module Effectif", () => {
     await expect(page.getByTestId("choix-style")).toHaveValue("passes_courtes");
 
     // Chaque menu déroulant change l'aperçu ; un réglage à la main rend la présélection « personnalisée ».
-    await page.getByTestId("choix-dispositif").selectOption("3-5-2");
+    // (Un dispositif avec des latéraux : les consignes les font monter plus bas.)
+    await page.getByTestId("choix-dispositif").selectOption("4-4-2");
     await expect(page.getByTestId("nom-preselection")).toHaveText("Personnalisée");
     await expect(apercu.getByTestId("carte-tactique")).toHaveCount(11);
     await page.getByTestId("choix-approche").selectOption("basse");
     const basse = await hauteur();
     await page.getByTestId("choix-approche").selectOption("haute");
-    expect(await hauteur()).toBeLessThan(basse);
+    // Relu jusqu'à ce que l'aperçu soit redessiné (il glisse vers sa place).
+    await expect.poll(hauteur).toBeLessThan(basse);
     // En modification aussi : la zone s'allume, et le rôle se règle sous l'aperçu.
     await apercu.getByTestId("carte-tactique").nth(4).click();
     expect(await apercu.getByTestId("zone-active").count()).toBeGreaterThan(0);
@@ -583,7 +585,9 @@ test.describe("module Effectif", () => {
     const avant = await carteLateral.evaluate((element) => element.getBoundingClientRect().top);
     await lateraux.check();
     await expect(lateraux).toBeChecked();
-    expect(await carteLateral.evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(avant);
+    await expect
+      .poll(() => carteLateral.evaluate((element) => element.getBoundingClientRect().top))
+      .toBeLessThan(avant);
     // Une consigne contraire décoche l'autre.
     await page.getByTestId("consigne-rester_en_position").check();
     await expect(lateraux).not.toBeChecked();
@@ -607,7 +611,7 @@ test.describe("module Effectif", () => {
     await expect(page.getByTestId("consigne-rester_en_position")).toBeChecked();
     // Le dispositif de la tactique active est devenu la formation de la composition.
     await page.getByTestId("onglet-gestion").click();
-    await expect(page.getByTestId("choix-formation")).toHaveValue("3-5-2");
+    await expect(page.getByTestId("choix-formation")).toHaveValue("4-4-2");
     await expect(page.getByTestId("choix-formation")).toBeDisabled();
   });
 });

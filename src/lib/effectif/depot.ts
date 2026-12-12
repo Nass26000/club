@@ -138,7 +138,9 @@ export async function lireEffectif(
       .from("equipes")
       .select("id, club_id, saison_id, nom, categorie")
       .eq("club_id", clubId)
-      .order("categorie", { ascending: true })
+      // L'équipe première d'abord, comme dans `listerEquipes`.
+      .order("categorie", { ascending: false })
+      .order("nom", { ascending: true })
       .returns<
         { id: string; club_id: string; saison_id: string | null; nom: string; categorie: Equipe["categorie"] }[]
       >(),

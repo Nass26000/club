@@ -2126,3 +2126,30 @@ logo d'origine) : `docs/club/logo-fcm.svg`, et l'image à déposer `docs/club/lo
 couleurs du logo (bleu, jaune) ne suivent pas la charte, et ne sont montrées que dans l'image.
 Le logo est déposé depuis le compte du responsable : l'application n'a pas de clé capable
 d'écrire à sa place (et n'en aura pas).
+
+**D111 · 12 déc. 2026 · L'audit de qualité : plus rapide, plus sûr, mieux tenu sur le téléphone.**
+Demandé par Nassim, absent pendant le travail : « fais un audit de qualité du code, plus
+responsive, plus rapide, et répare là où ça crée des bugs ». Quatre relectures (rapidité,
+affichage, sécurité, justesse), puis une visite de toutes les pages avec les quatre comptes de
+démo. Aucune migration, rien en ligne, aucun style redessiné. Ce qui change de comportement :
+- **Mesure par vidéo (question 26, la réponse recommandée)** : la valeur est recalculée par le
+  serveur depuis les deux images marquées et la cadence du fichier. Une détente (unité « cm »)
+  est convertie : 0,50 s de vol donnent 30,7 cm, et non plus « 0,50 cm ». Un test vidéo n'accepte
+  que « s » ou « cm ».
+- **Feuille de match** : un titulaire sans minute d'entrée est compté entré à la minute 0 ;
+  avant, ses buts étaient effacés en silence. Un but ou un carton noté pour un joueur jamais
+  entré est toujours refusé par la base, mais l'écran nomme le joueur.
+- **Membre « jusqu'au »** : il garde son accès jusqu'à cette date, comme la base l'accepte déjà ;
+  avant, une date future lui coupait l'accès le jour même.
+- **Retirer un accord** (nom public, partage) reste possible quand XI Évolution est fermé, comme
+  l'effacement des données (D104) ; le donner, non.
+- **Se déconnecter** ne ferme que l'appareil utilisé, et marche même si le serveur ne répond pas.
+- **Double appui** : les boutons de création se bloquent pendant l'envoi ; une mesure ou un
+  événement de comportement renvoyé n'est compté qu'une fois.
+- **Pages d'erreur** en français, avec un retour ; en-têtes de protection du navigateur ; le
+  fichier CSV ne peut plus être lu comme une formule par Excel.
+- **Serveur de développement** : son cache sur disque est coupé (arrivé à 2 Go, il faisait
+  recharger les pages en boucle). **Tests de droits** : un fichier à la fois, pour ne plus buter
+  sur la limite d'inscriptions de Supabase.
+**Ce que ça coûte** : les autres appareils restent connectés après une déconnexion ; le premier
+affichage d'un écran en développement est un peu plus long.

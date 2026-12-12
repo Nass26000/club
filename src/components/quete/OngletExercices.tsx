@@ -132,7 +132,7 @@ export function FicheExercice({
   const prevention = EXERCICES_PREVENTION.includes(exercice.numero);
   return (
     <details className="verre group p-3" data-test="fiche-quete">
-      <summary className="flex cursor-pointer list-none items-center gap-3">
+      <summary className="-my-2.5 flex min-h-11 cursor-pointer list-none items-center gap-3">
         <span className="w-8 shrink-0 text-sm font-bold text-secondaire tabular-nums">
           {String(exercice.numero).padStart(3, "0")}
         </span>

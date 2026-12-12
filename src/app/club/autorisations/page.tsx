@@ -13,7 +13,7 @@ import { textes } from "@/textes/fr";
 
 const A = textes.autorisations;
 
-export const metadata: Metadata = { title: A.titre };
+export const metadata: Metadata = { title: `${A.titre} · ${textes.application.nom}` };
 // Les cases dépendent du club et de la session : jamais de version en cache.
 export const dynamic = "force-dynamic";
 

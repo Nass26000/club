@@ -283,7 +283,10 @@ export const listerEquipes = cache(async function listerEquipes(clubId: string):
     .from("equipes")
     .select("id, club_id, saison_id, nom, categorie")
     .eq("club_id", clubId)
-    .order("categorie", { ascending: true })
+    // L'équipe première d'abord (« seniors_r3 » avant « reserve ») : c'est elle
+    // que les écrans ouvrent quand aucune n'est choisie.
+    .order("categorie", { ascending: false })
+    .order("nom", { ascending: true })
     .returns<LigneEquipe[]>();
   leverSiErreur(error);
   return (data ?? []).map((ligne) => ({

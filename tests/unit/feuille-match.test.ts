@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   colonnesDeLaLigne,
   DUREE_MATCH,
+  ligneInchangee,
   minutesJouees,
   statsSansEntree,
   TITULAIRES_ATTENDUS,
@@ -120,5 +121,25 @@ describe("ce qui part en base (D111)", () => {
       minute_entree: 60,
       passes_d: 1,
     });
+  });
+});
+
+describe("ce qui est réécrit en base", () => {
+  const saisie = {
+    joueurId: "a",
+    titulaire: true,
+    minuteEntree: null,
+    minuteSortie: null,
+    buts: 2,
+    passesD: 0,
+    cartonsJaunes: 0,
+    cartonRouge: false,
+  };
+
+  it("une ligne identique n'est pas réécrite, un but corrigé l'est", () => {
+    const enBase = { ...colonnesDeLaLigne(saisie), id: "1", joueur_id: "a" };
+    expect(ligneInchangee(enBase, colonnesDeLaLigne(saisie))).toBe(true);
+    expect(ligneInchangee(enBase, colonnesDeLaLigne({ ...saisie, buts: 3 }))).toBe(false);
+    expect(ligneInchangee(enBase, colonnesDeLaLigne({ ...saisie, minuteSortie: 70 }))).toBe(false);
   });
 });

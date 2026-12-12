@@ -8,14 +8,12 @@
  * garde sa place et ses points, sans nom ni photo.
  */
 
-import { dansLaListe } from "@/lib/forme";
 
 import { type JourResume, lundiDe, rangDuPalier, rejouer } from "./calculs";
 import type { ProfilQuete, RangQuete } from "./types";
 
 export const CATEGORIES_CLASSEMENT = ["points", "semaine", "serie", "validees"] as const;
 export type CategorieClassement = (typeof CATEGORIES_CLASSEMENT)[number];
-export const estCategorieClassement = dansLaListe(CATEGORIES_CLASSEMENT);
 
 /** Les totaux d'un joueur, recalculés par la base (`quete_totaux`, 0014) ou par `totauxDe`. */
 export type TotauxQuete = {

@@ -9,6 +9,7 @@ import { Champ } from "@/components/Champ";
 import { KpiInfo } from "@/components/KpiInfo";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { CadreEvaluations } from "@/components/OngletsEvaluations";
+import { leverSiErreur } from "@/lib/club/erreurs";
 import { lireClubActif } from "@/lib/club/session";
 import { exigerModule } from "@/lib/modules/acces";
 import {
@@ -73,16 +74,25 @@ export default async function PageSaisie({
   let joueurs: JoueurMesurable[] = [];
   let tentatives: Tentative[] = [];
   let videos = new Map<string, VideoMesure>();
+  let tientLAtelier = false;
   let souci: unknown = null;
 
   try {
-    atelier = await lireAtelier(id);
+    // Tout en même temps : au bord du terrain, l'écran se recharge à chaque mesure.
+    const supabase = await clientServeur();
+    const [atelierLu, tous, tentativesLues, droit] = await Promise.all([
+      lireAtelier(id),
+      listerJoueursDeLAtelier(clubId),
+      listerTentatives(id),
+      // Le droit de saisir est vérifié par la base, pas par l'affichage. On le lui
+      // demande quand même, pour ne pas montrer un formulaire qui sera refusé.
+      supabase.rpc("tient_l_atelier", { p_atelier: id }),
+    ]);
+    leverSiErreur(droit.error);
+    tientLAtelier = droit.data === true;
+    atelier = atelierLu;
     if (atelier !== null) {
       const groupe = atelier.groupe;
-      const [tous, tentativesLues] = await Promise.all([
-        listerJoueursDeLAtelier(clubId),
-        listerTentatives(id),
-      ]);
       joueurs = tous.filter((joueur) => joueurDansLeGroupe(joueur.postes, groupe));
       tentatives = tentativesLues;
       videos = await listerVideos(tentatives);
@@ -108,12 +118,8 @@ export default async function PageSaisie({
     );
   }
 
-  // Le droit de saisir est vérifié par la base, pas par l'affichage. On le lui
-  // demande quand même, pour ne pas montrer un formulaire qui sera refusé.
-  const supabase = await clientServeur();
-  const { data: tientLAtelier } = await supabase.rpc("tient_l_atelier", { p_atelier: id });
   const sousTitre = `${atelier.protocoleNom} · ${libelleGroupe(atelier.groupe)}`;
-  if (tientLAtelier !== true) {
+  if (!tientLAtelier) {
     return (
       <Cadre sousTitre={sousTitre}>
         <p className="message-attention" data-test="pas-evaluateur">

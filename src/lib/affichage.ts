@@ -38,11 +38,6 @@ export function libellePied(pied: PiedFort): string {
   return textes.pieds[pied];
 }
 
-export function formaterPourcentage(valeur: number | null): string {
-  if (valeur === null) return "—";
-  return `${formaterNombre(valeur, 0)} %`;
-}
-
 /** Les mois, en français : dates, onglets et titre du calendrier. */
 export const MOIS = [
   "janvier",

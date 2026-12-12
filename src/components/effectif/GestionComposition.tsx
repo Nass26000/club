@@ -429,11 +429,12 @@ export function GestionComposition({
       )}
 
       {/* La barre d'enregistrement : toujours accessible, au-dessus du pouce. */}
-      {/* Pas pendant un déplacement : elle couvrirait le bandeau qui guide le geste. */}
+      {/* Collée en bas dès qu'on a modifié ; sinon elle attend sous la liste, sans couvrir le terrain.
+          Pas pendant un déplacement : elle couvrirait le bandeau qui guide le geste. */}
       {modifiable && enMain === null && caseEnAttente === null && (aEnregistrer || message !== null) ? (
         <div
           className="barre-enregistrement"
-          data-repos={aEnregistrer ? "non" : "oui"}
+          data-repos={modifie ? "non" : "oui"}
           data-test="barre-enregistrement"
         >
           <MessageRetour

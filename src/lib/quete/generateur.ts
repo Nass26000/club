@@ -16,7 +16,6 @@ import {
   ALLEGEMENT_MANQUE_1,
   ALLEGEMENT_MANQUE_2,
   ALLEGEMENT_SEMAINE,
-  COEFFICIENTS,
   COURSE_DU_MARDI,
   DUREE_PAR_RANG,
   EXERCICES_PAR_RANG,
@@ -154,11 +153,6 @@ export function volumeAuPalier(
   if (coefficient === 1) return volume;
   if (typeof volume === "number") return arrondir(volume * coefficient, exercice.unite);
   return { series: volume.series, repetitions: Math.max(1, Math.round(volume.repetitions * coefficient)) };
-}
-
-/** §03 : le coefficient du palier (pour le guide). */
-export function coefficientDuPalier(palier: number): number {
-  return COEFFICIENTS[Math.min(9, Math.max(0, palier - 1))] ?? 1;
 }
 
 // ------------------------------------------------------------------ Composition
