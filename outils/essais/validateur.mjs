@@ -7,7 +7,8 @@
 // validateur. Ce script crée ce compte (fictif), range son mot de passe tiré
 // au sort dans `tests/.validateur-essai.json` (jamais versionné), puis affiche
 // la ligne à jouer dans l'éditeur SQL : l'application ne peut pas, exprès,
-// nommer un validateur. Relancé, il retrouve le même compte.
+// nommer un validateur. Relancé, il retrouve le même compte et range les clubs
+// d'essai laissés dans la liste des clubs à valider.
 //
 // Jamais en production : on n'y nomme que de vraies personnes.
 
@@ -59,3 +60,19 @@ if (existsSync(FICHIER)) {
 console.log(
   `insert into public.validateurs (user_id) values ('${identifiant}') on conflict do nothing;`
 );
+
+// Déjà validateur : il retire de la liste les clubs inventés par les tests, pour
+// que le vrai validateur ne voie que de vrais clubs. Seulement si TOUS les
+// responsables ont une adresse d'essai : jamais un vrai club, ni celui de démo.
+const { data: clubs } = await client.rpc("clubs_a_valider");
+const dEssai = (clubs ?? []).filter((club) => {
+  const adresses = (club.responsables ?? "").split(" ; ");
+  return /^ESSAI/u.test(club.nom) && adresses.every((morceau) => morceau.endsWith("@clubxi-test.fr"));
+});
+for (const club of dEssai) {
+  const { error } = await client.rpc("decider_validation_club", { p_club: club.id, p_valide: false });
+  if (error !== null) arreter(`Retrait impossible : ${error.message}`);
+}
+if (clubs !== null) {
+  console.log(`-- ${dEssai.length} clubs d'essai retirés de la liste ; ${clubs.length - dEssai.length} restent.`);
+}

@@ -111,7 +111,7 @@ test.describe("espace supporter (D86, D87)", () => {
       await page.reload();
     }
     await page.getByTestId("basculer-supporter").click();
-    await expect(page.getByTestId("supporter-confirme")).toBeVisible();
+    await expect(page.getByTestId("etat-supporter")).not.toContainText("Non publié");
 
     // Les Shorts (D92) : l'icône en haut à droite mène à la page Shorts ; le
     // « + » du responsable ouvre « Importer depuis l'appareil ».

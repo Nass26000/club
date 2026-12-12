@@ -527,9 +527,8 @@ l'ajoute après la V1 ? Si oui, il faudra que tu sois administrateur de la page 
 
 ## 34. Ce que l'audit du 12 décembre te laisse à décider (D111)
 
-**Répondu le 12 décembre : « Oui, prépare-les »** (D112). Tout est écrit. Il te reste à jouer la
-migration 0027 (`docs/APPLIQUER-UNE-MIGRATION.md`), puis, avant l'ouverture au club, à suivre
-`docs/VERIFIER-LES-EMAILS.md`.
+**Répondu le 12 décembre : « Oui, prépare-les »** (D112). Tout est fait, migration 0027
+jouée. Il te reste, avant l'ouverture au club, à suivre `docs/VERIFIER-LES-EMAILS.md`.
 
 Quatre points demandaient une migration ou un choix.
 

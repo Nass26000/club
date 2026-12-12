@@ -17,12 +17,12 @@ Claude met ce fichier à jour à la fin de chaque session.
 > - **Tests** : les tests de droits tournent un fichier à la fois (environ 15 min) ;
 >   `tests/e2e/audit.spec.ts` garde les bugs trouvés ; `retrait-accords.test.ts` garde le
 >   droit de retirer un accord quand le module est fermé.
-> - **Question 34, répondue : « Oui, prépare-les »** (D112). Écrit et relu : effacer un joueur
+> - **Question 34, répondue : « Oui, prépare-les »** (D112). Fait : effacer un joueur
 >   d'un bloc, valider un club avant publication, journal de 12 mois, écrans de vérification
->   des e-mails. **Reste à Nassim** : jouer la migration **0027** puis
->   `supabase/donnees/prive/validateurs.sql` ; avant l'ouverture, `docs/VERIFIER-LES-EMAILS.md`.
->   Après la 0027 : relancer `tests/rls/effacement-validation.test.ts` et `supporter.spec.ts`
->   (ils attendent la base).
+>   des e-mails. Migration **0027 jouée** le 12 décembre (droits 108/108).
+>   **Reste à Nassim**, avant l'ouverture au club : `docs/VERIFIER-LES-EMAILS.md`.
+>   Après une série de tests, `npm run essais:validateur` range les clubs d'essai de la liste
+>   « Clubs à valider ».
 > - **À faire avant la mise en ligne** : choisir pour Vercel une région proche de la base
 >   Supabase (chaque écran fait plusieurs allers-retours) ; confirmation des e-mails (D15).
 > - **Piège** : « remplir avec des joueurs fictifs » n'existe pas en production ; les

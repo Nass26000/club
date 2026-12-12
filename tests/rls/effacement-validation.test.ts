@@ -98,7 +98,7 @@ describe.skipIf(!PRET)("effacer un joueur, valider un club (RLS, 0027)", () => {
       club_id: club,
       libelle: "Journée d'essai",
       date: new Date().toISOString().slice(0, 10),
-      statut: "en_cours",
+      type: "reference",
     });
     const atelier = await inserer("ateliers", {
       club_id: club,
