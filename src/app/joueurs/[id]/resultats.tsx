@@ -109,7 +109,7 @@ export async function ResultatsEvaluation({
           {resultats.map((resultat, index) => (
             <li
               key={`${resultat.journee.id}-${resultat.atelier.id}`}
-              className="rounded-xl border border-secondaire/20 p-3"
+              className="verre p-3"
               data-test="resultat-joueur"
             >
               <p className="text-sm font-semibold text-texte" data-test="nom-test">
@@ -221,7 +221,7 @@ export async function ResultatsEvaluation({
 function LigneDimension({ ligne }: { ligne: LigneProfil }) {
   return (
     <li
-      className="flex items-baseline justify-between gap-3 rounded-xl border border-secondaire/20 px-3 py-2"
+      className="flex items-baseline justify-between gap-3 verre px-3 py-2"
       data-test="ligne-dimension"
     >
       <span className="min-w-0">

@@ -69,7 +69,7 @@ export function OngletAujourdhui({
       <section className="panneau" data-test="quete-validee">
         <TitrePanneau icone={CircleCheckBig}>{T.queteValidee}</TitrePanneau>
         <p className="mt-2 flex items-baseline gap-2">
-          <span className="font-titre text-4xl font-black italic text-accent" data-test="xp-gagnee">
+          <span className="font-titre text-4xl font-bold tracking-tight text-accent" data-test="xp-gagnee">
             +{xp} {T.xp}
           </span>
           <span className="text-sm text-texte/80">{T.xpGagnee}</span>

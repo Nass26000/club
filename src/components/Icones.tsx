@@ -28,12 +28,12 @@ export function Ballon({ className = "size-4" }: { className?: string }) {
   );
 }
 
-/** La marque d'un rendez-vous (D77) : un ballon pour un match, une pastille verte sinon. */
+/** La marque d'un rendez-vous : un ballon violet pour un match, une pastille verte sinon (D113). */
 export function MarqueEvenement({ type }: { type: "match" | "seance" }) {
   return (
-    <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center" aria-hidden="true">
+    <span className={`tuile-titre ${type === "match" ? "tuile-violette" : ""}`} aria-hidden="true">
       {type === "match" ? (
-        <Ballon className="size-5 text-accent" />
+        <Ballon className="size-6" />
       ) : (
         <span className="pastille-entrainement" />
       )}
@@ -70,35 +70,50 @@ export function LogoClubXI() {
 }
 
 /**
- * Le cercle XI du bas de l'écran (D81) : un anneau argenté et lumineux, « XI »
- * en blanc, une virgule orange au-dessus et une verte en dessous — d'après le
- * modèle de Nassim, avec les couleurs de la charte (l'orange remplace le jaune).
+ * Le cercle XI (D81, redessiné par D113) : un anneau de métal, un disque de
+ * verre noir, « XI » en blanc, une virgule orange au-dessus et une verte en
+ * dessous. Le modèle de Nassim, avec le relief et la lumière des maquettes.
  */
 export function LogoCercle() {
+  const id = useId();
+  const metal = `${id}-metal`;
+  const verre = `${id}-verre`;
+  const halo = `${id}-halo`;
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" className="size-full">
-      <circle cx="50" cy="50" r="47" className="fill-fond stroke-texte/70" strokeWidth="3" />
-      <circle cx="50" cy="50" r="42" className="fill-carte stroke-accent" strokeWidth="2.5" />
-      <path
-        d="M22 44C34 28 58 22 76 28c6 2 8 7 4 13"
-        fill="none"
-        className="stroke-incertain"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M26 60c-4 10 6 17 22 15c14-2 24-8 30-14"
-        fill="none"
-        className="stroke-accent"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
+      <defs>
+        <linearGradient id={metal} x1="0.15" y1="0" x2="0.85" y2="1">
+          <stop offset="0" stopColor="var(--texte)" />
+          <stop offset="0.3" stopColor="var(--secondaire)" />
+          <stop offset="0.5" stopColor="var(--texte)" />
+          <stop offset="0.74" stopColor="var(--secondaire)" stopOpacity="0.55" />
+          <stop offset="1" stopColor="var(--texte)" />
+        </linearGradient>
+        <radialGradient id={verre} cx="0.5" cy="0.12" r="1">
+          <stop offset="0" stopColor="var(--texte)" stopOpacity="0.26" />
+          <stop offset="0.4" stopColor="var(--carte)" />
+          <stop offset="1" stopColor="var(--fond)" />
+        </radialGradient>
+        <radialGradient id={halo}>
+          <stop offset="0.55" stopColor="var(--accent)" stopOpacity="0" />
+          <stop offset="1" stopColor="var(--accent)" stopOpacity="0.36" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="49" fill={`url(#${metal})`} />
+      <circle cx="50" cy="50" r="44.6" fill="var(--fond)" />
+      <circle cx="50" cy="50" r="42.6" fill={`url(#${verre})`} />
+      <circle cx="50" cy="50" r="42.6" fill={`url(#${halo})`} />
+      <circle cx="50" cy="50" r="42.6" fill="none" className="stroke-accent" strokeWidth="1.5" />
+      {/* Les deux virgules : fines aux bouts, épaisses au milieu. */}
+      <path className="fill-incertain" d="M19 43C31 25 57 17 77 25c8 3 10 10 5 18 1-8-2-11-8-13-19-6-39 0-55 13z" />
+      <path className="fill-accent" d="M22 56c-2 13 8 22 24 21 15-1 27-9 34-20-9 8-21 14-34 15-13 1-21-5-24-16z" />
       <text
-        x="51"
-        y="62"
+        x="49"
+        y="61"
         textAnchor="middle"
-        className="fill-texte font-titre"
-        fontSize="34"
+        className="fill-texte"
+        fontFamily="var(--police-titre)"
+        fontSize="32"
         fontWeight="900"
         fontStyle="italic"
       >

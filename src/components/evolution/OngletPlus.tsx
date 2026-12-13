@@ -154,7 +154,7 @@ function Defis({ maquette }: { maquette: MaquetteHorsV1 }) {
           <div className="min-w-0">
             <TitrePanneau icone={Trophy}>{textes.evolution.defisTitre}</TitrePanneau>
             <PastilleMaquette />
-            <p className="mt-1 text-xs text-texte/80 italic">{textes.evolution.defisSousTitre}</p>
+            <p className="mt-1 text-xs text-texte/80">{textes.evolution.defisSousTitre}</p>
           </div>
           <span className="pastille-verte shrink-0 gap-1.5" data-test="total-points">
             <Star className="size-4" aria-hidden="true" />
@@ -288,7 +288,7 @@ function Conseils({ espace, maquette }: { espace: EspaceJoueur; maquette: Maquet
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-2">
-              <p className="font-titre text-xl font-black italic text-texte">
+              <p className="font-titre text-xl font-bold tracking-tight text-texte">
                 {textes.evolution.assistantTitre}
               </p>
               <PastilleMaquette />

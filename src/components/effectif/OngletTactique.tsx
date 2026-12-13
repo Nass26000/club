@@ -17,6 +17,7 @@ import {
   type Tactique,
 } from "@/lib/effectif/tactique";
 import { FORMATIONS, type Formation } from "@/lib/effectif/types";
+import { ChevronLeft, ChevronRight } from "@/components/Pictos";
 import { textes } from "@/textes/fr";
 
 import { Champ } from "../Champ";
@@ -116,7 +117,7 @@ export function OngletTactique({
         onChoisir={setSelection}
         test={edition ? "apercu-dispositif" : "terrain-tactique"}
       />
-      <div className="tactique-panneau-role mt-3 rounded-2xl border border-cyan/50 bg-carte p-3">
+      <div className="tactique-panneau-role panneau panneau-phare mt-4 p-3.5">
         <PanneauRole
           courante={courante}
           setCourante={setCourante}
@@ -133,9 +134,9 @@ export function OngletTactique({
     <div data-test="onglet-tactique">
 
       {/* En-tête : le nom, « Active », et les autres tactiques de l'équipe. */}
-      <div className="mb-3 text-center">
-        <h2 className="text-2xl text-texte" data-test="nom-tactique">{courante.nom}</h2>
-        <p className="mt-1 flex flex-wrap items-center justify-center gap-2 text-sm">
+      <div className="mb-3">
+        <h2 className="text-2xl" data-test="nom-tactique">{courante.nom}</h2>
+        <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
           {courante.active ? (
             <span className="flex shrink-0 items-center gap-1 font-semibold text-accent" data-test="tactique-active">
               <span aria-hidden className="flex size-4 items-center justify-center rounded-full bg-accent text-[10px] text-fond">✓</span>
@@ -180,7 +181,7 @@ export function OngletTactique({
       {!edition ? (
         <>
           {terrain}
-          <dl className="mt-4 grid grid-cols-3 gap-2 text-center" data-test="reglages-tactique">
+          <dl className="grille-chiffres grille-trois mt-5" data-test="reglages-tactique">
             {([
               [textes.tactique.dispositif, courante.dispositif, "valeur-dispositif"],
               [textes.tactique.styleConstruction, textes.styles[courante.style], undefined],
@@ -188,13 +189,13 @@ export function OngletTactique({
             ] as const).map(([libelle, valeur, test]) => (
               <div key={libelle}>
                 <dt className="text-xs text-secondaire">{libelle}</dt>
-                <dd className="mt-1 font-titre text-lg font-black italic text-texte" data-test={test}>{valeur}</dd>
+                <dd className="mt-1.5 text-lg font-bold tracking-tight text-texte" data-test={test}>{valeur}</dd>
               </div>
             ))}
           </dl>
           <p className="mt-3 text-center text-xs text-secondaire">{textes.tactique.lienComposition}</p>
           {modifiable ? (
-            <button type="button" className="bouton-principal mx-auto mt-4 max-w-xs" onClick={() => setEdition(true)} data-test="modifier-tactique">
+            <button type="button" className="bouton-principal mt-5" onClick={() => setEdition(true)} data-test="modifier-tactique">
               {textes.tactique.modifier}
             </button>
           ) : (
@@ -216,14 +217,14 @@ export function OngletTactique({
             </Champ>
 
             {/* Présélection tactique : ◀ nom ▶, description, pictogramme. */}
-            <section className="rounded-2xl border border-accent/50 bg-fond/60 p-3" data-test="preselection">
+            <section className="panneau p-4" data-test="preselection">
               <h3 className="text-sm text-texte">{textes.tactique.preselection}</h3>
               <div className="mt-2 flex items-center justify-between gap-2">
-                <button type="button" className="bouton-fleche" onClick={() => choisirPreselection(-1)} aria-label={textes.tactique.preselectionPrecedente} data-test="preselection-precedente">◀</button>
-                <span className="min-w-0 flex-1 text-center font-titre text-base font-black uppercase italic text-texte" data-test="nom-preselection">
+                <button type="button" className="bouton-fleche" onClick={() => choisirPreselection(-1)} aria-label={textes.tactique.preselectionPrecedente} data-test="preselection-precedente"><ChevronLeft className="size-5" weight="fill" aria-hidden="true" /></button>
+                <span className="min-w-0 flex-1 text-center font-titre text-base font-bold tracking-tight text-texte" data-test="nom-preselection">
                   {courante.preselection === null ? textes.tactique.preselectionPersonnalisee : textes.preselections[courante.preselection].nom}
                 </span>
-                <button type="button" className="bouton-fleche" onClick={() => choisirPreselection(1)} aria-label={textes.tactique.preselectionSuivante} data-test="preselection-suivante">▶</button>
+                <button type="button" className="bouton-fleche" onClick={() => choisirPreselection(1)} aria-label={textes.tactique.preselectionSuivante} data-test="preselection-suivante"><ChevronRight className="size-5" weight="fill" aria-hidden="true" /></button>
               </div>
               <div className="mt-2 flex items-center gap-3">
                 <span className="shrink-0"><PictoPreselection id={courante.preselection} /></span>
@@ -234,7 +235,7 @@ export function OngletTactique({
             </section>
 
             {/* Les trois réglages, en menus déroulants obligatoires. */}
-            <div className="divide-y divide-secondaire/20 rounded-2xl border border-secondaire/20">
+            <div className="divide-y divide-secondaire/20 verre">
               <Champ id="dispositif" libelle={textes.tactique.dispositif} className="px-3 py-2.5">
                 <select id="dispositif" className="champ py-2.5 font-semibold" required value={courante.dispositif} onChange={(e) => regler({ dispositif: e.target.value as Formation })} data-test="choix-dispositif">
                   {FORMATIONS.map((formation) => <option key={formation} value={formation}>{formation}</option>)}

@@ -1,3 +1,4 @@
+import { MarqueEvenement } from "@/components/Icones";
 import { accesRapideActif } from "@/lib/comptes/demo";
 import { textes } from "@/textes/fr";
 import type { Metadata } from "next";
@@ -82,9 +83,10 @@ export default async function ApercuApplication() {
               <li key={rdv.id}>
                 <Link
                   href="/demo/evolution?onglet=entrainement"
-                  className="verre flex items-center gap-4 p-4"
+                  className="carte-rendez-vous items-center"
+                  data-type={rdv.type}
                 >
-                  <CalendarDays className="size-5 shrink-0 text-accent" aria-hidden="true" />
+                  <MarqueEvenement type={rdv.type} />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">
                       {rdv.type === "match"

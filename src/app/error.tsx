@@ -1,5 +1,6 @@
 "use client";
 
+import { LogoClubXI } from "@/components/Icones";
 import { textes } from "@/textes/fr";
 
 const T = textes.interface;
@@ -12,7 +13,10 @@ const T = textes.interface;
 export default function PageErreur({ retry }: { error: Error; retry: () => void }) {
   return (
     <main className="mx-auto w-full max-w-md px-5 py-10" data-test="page-erreur">
-      <section className="panneau">
+      <p className="page-seule-logo">
+        <LogoClubXI />
+      </p>
+      <section className="panneau panneau-phare">
         <h1 className="text-xl text-texte">{T.erreurTitre}</h1>
         <p className="mt-2 text-sm text-secondaire">{T.erreurAide}</p>
         <button type="button" className="bouton-principal mt-5" onClick={() => retry()}>

@@ -161,7 +161,7 @@ export function MarquageVideo({
   }
 
   return (
-    <fieldset className="space-y-3 rounded-xl border border-secondaire/20 p-3">
+    <fieldset className="space-y-3 verre p-3">
       <legend className="px-1 text-sm text-secondaire">{textes.saisie.titreVideo}</legend>
       <p className="text-xs text-secondaire">{textes.saisie.videoAide}</p>
 

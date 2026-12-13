@@ -112,7 +112,7 @@ export default async function PageEntrainement({
   if (equipes.length === 0) {
     return (
       <Cadre sousTitre={sousTitre} onglets={estStaff}>
-        <p className="panneau text-sm text-secondaire" data-test="aucune-equipe-entrainement">
+        <p className="panneau etat-vide" data-test="aucune-equipe-entrainement">
           {textes.entrainement.aucuneEquipe}
         </p>
       </Cadre>
@@ -158,7 +158,7 @@ export default async function PageEntrainement({
           {textes.entrainement.aVenir}
         </TitrePanneau>
         {aVenir.length === 0 ? (
-          <p className="panneau mt-2 text-sm text-secondaire" data-test="aucun-a-venir">
+          <p className="panneau etat-vide mt-2" data-test="aucun-a-venir">
             {textes.entrainement.aucunAVenir}
             {estStaff ? ` ${textes.entrainement.aucunAVenirStaff}` : ""}
           </p>
@@ -182,7 +182,7 @@ export default async function PageEntrainement({
           {textes.entrainement.passes}
         </TitrePanneau>
         {passes.length === 0 ? (
-          <p className="panneau mt-2 text-sm text-secondaire" data-test="aucun-passe">
+          <p className="panneau etat-vide mt-2" data-test="aucun-passe">
             {textes.entrainement.aucunPasse}
           </p>
         ) : (
@@ -227,7 +227,7 @@ function CarteEntrainement({
       <LienSiOuvert
         ouvert={avecCalendrier}
         href={`/evenements/${evenement.id}`}
-        className={`panneau block ${annule ? "opacity-70" : ""}`}
+        className={`carte-rendez-vous flex-col items-stretch gap-0 ${annule ? "opacity-70" : ""}`}
       >
         <p className="flex items-baseline justify-between gap-3">
           <span className="font-semibold text-texte" data-test="date-entrainement">

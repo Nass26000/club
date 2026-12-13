@@ -47,7 +47,7 @@ export function OngletClassement({
         <>
           {/* Les intitulés sont cachés aux lecteurs d'écran (chaque ligne se
               lit seule) ; le ⓘ du classement (D106), lui, reste atteignable. */}
-          <p className="grid grid-cols-[2rem_1fr_2.5rem_4.5rem] items-center gap-2 px-2 pb-2 text-[0.65rem] font-bold tracking-wide text-texte/60 uppercase">
+          <p className="grid grid-cols-[2rem_1fr_2.5rem_4.5rem] max-[379px]:grid-cols-[2rem_1fr_1.5rem_3.5rem] items-center gap-2 px-2 pb-2 text-[0.65rem] font-bold tracking-wide text-texte/60 uppercase">
             <span className="text-center" aria-hidden="true">{T.colonnes.place}</span>
             <span className="pl-12" aria-hidden="true">{T.colonnes.joueur}</span>
             <span className="text-center" aria-hidden="true">{T.colonnes.rang}</span>
@@ -92,7 +92,7 @@ function Miniature({ ligne, photo }: { ligne: LigneClassee; photo: string | null
   if (ligne.nomme) {
     return (
       <span
-        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-carte text-sm font-bold text-texte"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full border border-texte/15 bg-carte max-[379px]:hidden text-sm font-bold text-texte"
         aria-hidden="true"
         data-test="miniature"
       >
@@ -102,7 +102,7 @@ function Miniature({ ligne, photo }: { ligne: LigneClassee; photo: string | null
   }
   return (
     <span
-      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-carte text-texte/50"
+      className="flex size-10 shrink-0 items-center justify-center rounded-full border border-texte/15 bg-carte max-[379px]:hidden text-texte/50"
       aria-hidden="true"
       data-test="silhouette"
     >
@@ -138,7 +138,7 @@ function LigneDuClassement({
 
   return (
     <li
-      className={`verre grid grid-cols-[2rem_1fr_2.5rem_4.5rem] items-center gap-2 px-2 py-2 ${ligne.estMoi ? "border-accent" : ""}`}
+      className={`verre grid grid-cols-[2rem_1fr_2.5rem_4.5rem] max-[379px]:grid-cols-[2rem_1fr_1.5rem_3.5rem] items-center gap-2 px-2 py-2 ${ligne.estMoi ? "border-accent" : ""}`}
       data-test={ligne.estMoi ? "ligne-moi" : ligne.nomme ? "ligne-nommee" : "ligne-masquee"}
     >
       <span
@@ -159,7 +159,7 @@ function LigneDuClassement({
       )}
 
       <span
-        className="font-titre text-center text-xl font-black italic text-accent"
+        className="font-titre text-center text-xl font-bold tracking-tight text-accent"
         aria-label={`${T.colonnes.rang} ${ligne.rang}`}
         data-test="rang-classe"
       >

@@ -43,7 +43,7 @@ export function EffacerModulesFermes({
 
   return (
     <section className="panneau mt-4" data-test="effacer-modules-fermes">
-      <TitrePanneau icone={Lock}>{T.titre}</TitrePanneau>
+      <TitrePanneau icone={Lock} teinte="turquoise">{T.titre}</TitrePanneau>
       {message === undefined ? null : (
         <p
           role="status"

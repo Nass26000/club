@@ -124,8 +124,8 @@ test.describe("espace supporter (D86, D87)", () => {
       expect(boite).not.toBeNull();
       expect(barre).not.toBeNull();
       if (boite !== null && barre !== null) {
-        // En haut à droite : collée au bord droit de la barre, dans sa hauteur.
-        expect(barre.x + barre.width - (boite.x + boite.width)).toBeLessThan(20);
+        // En haut à droite : à la marge de la page (20 px, D113), dans la hauteur de la barre.
+        expect(barre.x + barre.width - (boite.x + boite.width)).toBeLessThanOrEqual(21);
         expect(boite.y).toBeGreaterThanOrEqual(barre.y - 1);
         expect(boite.y + boite.height).toBeLessThanOrEqual(barre.y + barre.height + 1);
       }

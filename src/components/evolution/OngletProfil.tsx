@@ -60,10 +60,8 @@ export function OngletProfil({ espace }: { espace: EspaceJoueur }) {
             <p className="mt-2 text-sm text-secondaire">{textes.evolution.aucunRendezVous}</p>
           ) : (
             <div className="mt-3 space-y-1.5">
-              <p className="flex items-start gap-2 font-semibold text-texte">
-                <MarqueEvenement type={prochain.type} />
-                <span>{titreEvenement(prochain)}</span>
-              </p>
+              <MarqueEvenement type={prochain.type} />
+              <p className="font-semibold break-words text-texte">{titreEvenement(prochain)}</p>
               <p className="text-sm text-accent">
                 {formaterDate(prochain.date)}
                 {prochain.heure === null ? "" : ` · ${prochain.heure}`}

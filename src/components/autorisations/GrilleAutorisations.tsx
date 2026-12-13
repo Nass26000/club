@@ -120,7 +120,7 @@ export function GrilleAutorisations({
             >
               <th scope="row" className="px-1 py-1.5 text-left font-normal">
                 <span className="flex min-w-0 items-center gap-2">
-                  <span className="tuile-titre size-7" aria-hidden="true">
+                  <span className="tuile-titre size-7 max-[379px]:hidden" aria-hidden="true">
                     <IconeModule cle={ligne.icone} className="size-4" weight="fill" />
                   </span>
                   <span className="min-w-0 text-texte">{ligne.libelle}</span>

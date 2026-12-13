@@ -505,7 +505,8 @@ test.describe("module Effectif", () => {
     // a été retiré le 5 déc. : il faisait doublon avec ce panneau).
     await page.getByTestId("objectif-suivant").click();
     await expect(page.getByTestId("nom-objectif")).toHaveText("Attaquer");
-    await expect(page.getByTestId("panneau-role")).toContainText("✓");
+    // Les points forts du rôle, chacun avec sa coche dessinée.
+    await expect(page.getByTestId("panneau-role").getByRole("list").first().locator("li svg").first()).toBeVisible();
     await capturer(page, "tactique-edition-390", true);
 
     // Sur ordinateur (le faux téléphone, D64) : une seule colonne, des cartes
@@ -521,7 +522,7 @@ test.describe("module Effectif", () => {
       const ordinateur = await contexte.newPage();
       await ordinateur.goto("/effectif?onglet=tactique");
       // En consultation : le terrain grandit avec la hauteur de l'écran, sans
-      // se déformer (4/5), et le panneau du rôle se place à sa droite.
+      // se déformer (3/4, D113), et le panneau du rôle se place à sa droite.
       await expect(ordinateur.getByTestId("terrain-tactique")).toBeVisible({ timeout: 30_000 });
       const consultation = await ordinateur.evaluate(() => {
         const terrain = document.querySelector('[data-test="terrain-tactique"]')!.getBoundingClientRect();
@@ -529,7 +530,7 @@ test.describe("module Effectif", () => {
         return { largeur: terrain.width, hauteur: terrain.height, droite: terrain.right, haut: terrain.top, panneauGauche: panneau.left, panneauHaut: panneau.top };
       });
       expect(consultation.hauteur, "le terrain prend la hauteur de l'écran").toBeGreaterThan(640);
-      expect(consultation.largeur / consultation.hauteur, "le terrain n'est pas déformé").toBeCloseTo(0.8, 2);
+      expect(consultation.largeur / consultation.hauteur, "le terrain n'est pas déformé").toBeCloseTo(0.75, 2);
       expect(consultation.panneauGauche, "le panneau du rôle est à droite du terrain").toBeGreaterThan(consultation.droite);
       expect(consultation.panneauHaut, "le panneau du rôle est visible sans descendre").toBeLessThan(consultation.haut + 200);
       // Nouveau contexte sans cache : en développement, la page met plusieurs

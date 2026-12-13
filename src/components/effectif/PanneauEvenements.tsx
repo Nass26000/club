@@ -51,7 +51,7 @@ export function PanneauEvenements({
         </button>
       </div>
       <div className="flex-1 overflow-y-auto px-4 py-3">
-        <section className="rounded-2xl border border-accent/40 p-3" data-test="score-comportemental">
+        <section className="verre p-3" data-test="score-comportemental">
           <h4 className="text-sm text-secondaire">
             {T.scoreTitre}
             <KpiInfo id="effectif.scoreComportement" />

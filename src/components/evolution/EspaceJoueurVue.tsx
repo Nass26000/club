@@ -87,7 +87,7 @@ export function EspaceJoueurVue({
       <CarteIdentite espace={espace} />
 
       <nav
-        className="panneau mt-4 flex gap-0.5 overflow-x-auto p-1 [scrollbar-width:none]"
+        className="effectif-onglets mt-4"
         aria-label={textes.evolution.navigation}
         data-test="onglets-evolution"
       >
@@ -96,13 +96,11 @@ export function EspaceJoueurVue({
           const contenu = (
             <>
               <Icone className="size-5 shrink-0" aria-hidden="true" />
-              <span className="w-full text-[0.6875rem] leading-tight font-semibold">
-                {textes.evolution.onglets[cle]}
-              </span>
+              {textes.evolution.onglets[cle]}
             </>
           );
           const classe =
-            "onglet-module min-h-16 min-w-[4.75rem] flex-1 flex-col justify-center gap-1 px-1 py-2 text-center";
+            "onglet-module";
           return cle === actif ? (
             <span
               key={cle}
@@ -116,7 +114,7 @@ export function EspaceJoueurVue({
             <Link
               key={cle}
               href={`${base}?onglet=${cle}`}
-              className={`${classe} border-transparent bg-transparent`}
+              className={`${classe}`}
               data-test={`onglet-evolution-${cle}`}
             >
               {contenu}
@@ -169,7 +167,7 @@ function CarteIdentite({ espace }: { espace: EspaceJoueur }) {
         </p>
       )}
 
-      <section className="panneau mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-3" data-test="carte-identite">
+      <section className="panneau panneau-phare mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-3" data-test="carte-identite">
         <Portrait
           joueur={{
             prenom: identite.prenom,
@@ -187,7 +185,7 @@ function CarteIdentite({ espace }: { espace: EspaceJoueur }) {
               {formaterNombre(identite.numero)}
             </p>
           )}
-          <p className="font-titre text-2xl font-black italic text-texte" data-test="nom-joueur">
+          <p className="font-titre text-2xl font-bold tracking-tight text-texte" data-test="nom-joueur">
             {identite.prenom} {identite.nom}
           </p>
           <p className="text-sm text-texte/80">{libellePostes(identite.postes)}</p>
@@ -202,7 +200,7 @@ function CarteIdentite({ espace }: { espace: EspaceJoueur }) {
           ) : (
             <>
               <p className="mt-1 flex items-baseline gap-2">
-                <span className="font-titre text-4xl font-black italic text-accent" data-test="bilan-progres">
+                <span className="font-titre text-4xl font-bold tracking-tight text-accent" data-test="bilan-progres">
                   {formaterNombre(bilan.progres)}
                 </span>
                 <span className="text-base text-texte">{textes.evolution.enProgres}</span>

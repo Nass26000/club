@@ -533,22 +533,23 @@ describe("l'icône des Shorts en haut à droite (D92)", () => {
 });
 
 describe("le cercle XI seul, en bas au centre (10 déc. 2026 : barres retirées)", () => {
-  const apple = readFileSync(join(process.cwd(), "src", "app", "apple.css"), "utf8");
-  const globals = readFileSync(join(process.cwd(), "src", "app", "globals.css"), "utf8");
+  const navigation = readFileSync(
+    join(process.cwd(), "src", "app", "design", "navigation.css"),
+    "utf8"
+  );
   const menu = readFileSync(join(process.cwd(), "src", "components", "MenuApplication.tsx"), "utf8");
 
   it("ni barre latérale ni barre de raccourcis : les modules ne s'ouvrent que par le cercle XI", () => {
-    for (const source of [apple, menu]) {
+    for (const source of [navigation, menu]) {
       expect(source).not.toContain("dock-mobile");
       expect(source).not.toContain("navigation-laterale");
     }
   });
 
   it("le XI est au centre en bas, et l'arc du menu est centré sur lui", () => {
-    expect(globals).toMatch(/\.cercle-raccourcis \{\s*position: fixed;\s*left: 50%;/u);
-    expect(globals).toContain("transform: translateX(-50%);");
-    // Plus de règle qui le range à droite, ni de centre d'arc décalé.
-    expect(apple).not.toMatch(/\.cercle-raccourcis \{[^}]*right:/u);
-    expect(apple).not.toContain("--centre-xi");
+    expect(navigation).toMatch(/\.cercle-raccourcis \{\s*position: fixed;\s*left: 50%;/u);
+    expect(navigation).toContain("transform: translateX(-50%);");
+    // Plus de règle qui le range à droite, du disque.
+    expect(navigation).not.toMatch(/\.cercle-raccourcis \{[^}]*right:/u);
   });
 });

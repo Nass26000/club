@@ -1,0 +1,451 @@
+/*
+ * DESIGN SYSTEM CLUB XI (D113) — ce qui passe par-dessus la page : fenêtres,
+ * feuilles du bas, confirmation, barre d'enregistrement, bulles ⓘ.
+ *
+ * Seuls `transform` et `opacity` s'animent : le téléphone les confie à la carte
+ * graphique, sans recalculer la page. Une feuille monte du bas et y redescend.
+ */
+.fenetre-joueur {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.fenetre-joueur-voile {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--fond) 76%, transparent);
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+.fenetre-joueur-panneau,
+.feuille-shorts {
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--rayon-feuille) var(--rayon-feuille) 0 0;
+  background:
+    radial-gradient(70% 34% at 0% 0%, color-mix(in srgb, var(--turquoise) 15%, transparent), transparent 100%) padding-box,
+    radial-gradient(60% 30% at 100% 0%, color-mix(in srgb, var(--violet) 14%, transparent), transparent 100%) padding-box,
+    linear-gradient(180deg, var(--carte), color-mix(in srgb, var(--carte) 70%, var(--fond))) padding-box,
+    var(--bord-lumineux) border-box;
+  box-shadow: var(--ombre-flottante);
+}
+
+.fenetre-joueur-panneau {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 28rem;
+  max-height: 90%;
+  padding-bottom: var(--zone-bas);
+  transform: translateY(100%);
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+.fenetre-joueur-contenu {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.fenetre-joueur[data-etat="ouvert"] .fenetre-joueur-voile {
+  opacity: 1;
+}
+
+.fenetre-joueur[data-etat="ouvert"] .fenetre-joueur-panneau {
+  transform: translateY(0);
+}
+
+.fenetre-joueur[data-etat="sortie"] .fenetre-joueur-panneau {
+  transition-timing-function: ease-in;
+}
+
+/* Le contenu reçu apparaît en fondu, sans saut. */
+.fenetre-joueur-apparition {
+  animation: apparition 180ms ease-out;
+}
+
+/* La pop-up sportive : plus haute, actions en pied. */
+.fenetre-sportive {
+  max-width: 32rem;
+  max-height: 94%;
+  /* Le panneau « Événements » glisse depuis la droite sans dépasser (D100). */
+  overflow: hidden;
+}
+
+.entete-sportive {
+  border-bottom: 1px solid var(--trait-discret);
+}
+
+/* Le rond de verre qui ferme une fenêtre. */
+.bouton-fermer {
+  display: flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--trait-discret);
+  border-radius: var(--rayon-plein);
+  background: var(--verre-appuye);
+  color: var(--texte);
+  font-size: 1.25rem;
+}
+
+/* D100 : le panneau « Événements » de la carte, qui arrive de la droite et
+   repart par la droite (même chemin à l'aller et au retour). */
+.panneau-evenements {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  border-radius: inherit;
+  background: var(--carte);
+  transform: translateX(100%);
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.panneau-evenements[data-ouvert="true"] {
+  transform: translateX(0);
+}
+
+/* La fenêtre de fiche : plein écran sur téléphone (le clavier ne cache pas
+   les boutons : seule la zone du milieu défile), centrée au-delà. */
+.fenetre-fiche {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background:
+    radial-gradient(70% 26% at 100% 0%, color-mix(in srgb, var(--violet) 16%, transparent), transparent 100%),
+    radial-gradient(70% 26% at 0% 0%, color-mix(in srgb, var(--turquoise) 14%, transparent), transparent 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--carte) 60%, var(--fond)), var(--fond));
+  color: var(--texte);
+  overflow: hidden;
+}
+
+.fenetre-fiche::backdrop {
+  background: color-mix(in srgb, var(--fond) 82%, transparent);
+}
+
+@supports (height: 100dvh) {
+  .fenetre-fiche {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+}
+
+.fenetre-confirmation {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: color-mix(in srgb, var(--fond) 82%, transparent);
+  animation: apparition var(--duree-courte) ease-out;
+}
+
+/* Par-dessus une page : le panneau y est plein, rien ne se lit au travers. */
+.fenetre-confirmation .panneau {
+  --surface-panneau: var(--surface-elevee);
+  --surface-panneau-bas: var(--carte);
+}
+
+/* Le panneau qui monte du bas, pour publier un Short. */
+.feuille-shorts-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: color-mix(in srgb, var(--fond) 72%, transparent);
+  animation: apparition 200ms ease-out;
+}
+
+.feuille-shorts {
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  max-height: 90%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1.25rem max(1.25rem, var(--zone-bas));
+  animation: feuille-monte 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  outline: none;
+}
+
+@keyframes feuille-monte {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Au-delà du téléphone : les fenêtres s'ouvrent au centre. */
+@media (min-width: 768px) {
+  .fenetre-joueur {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .fenetre-joueur-panneau {
+    max-width: 560px;
+    border-bottom: 1px solid transparent;
+    border-radius: var(--rayon-feuille);
+    transform: translateY(1.5rem) scale(0.97);
+    opacity: 0;
+    transition-property: transform, opacity;
+  }
+
+  .fenetre-joueur[data-etat="ouvert"] .fenetre-joueur-panneau {
+    transform: none;
+    opacity: 1;
+  }
+
+  .fenetre-fiche {
+    inset: 0;
+    margin: auto;
+    width: min(840px, calc(100vw - 64px));
+    height: min(850px, calc(100dvh - 64px));
+    max-height: calc(100dvh - 64px);
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon-feuille);
+  }
+
+  .feuille-shorts-fond {
+    align-items: center;
+  }
+
+  .feuille-shorts {
+    border-bottom: 1px solid transparent;
+    border-radius: var(--rayon-feuille);
+  }
+}
+
+/* La barre d'enregistrement : collée en bas, au-dessus du pouce et du cercle XI. */
+.barre-enregistrement {
+  position: sticky;
+  bottom: var(--hauteur-raccourcis, 0px);
+  z-index: 15;
+  margin-top: 8px;
+  border: 1px solid var(--trait-discret);
+  border-radius: var(--rayon-xl);
+  padding: 10px;
+  background: color-mix(in srgb, var(--carte) 88%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: var(--ombre-flottante);
+}
+
+/* Plus rien à enregistrer : le message reste lisible, mais ne couvre plus le terrain. */
+.barre-enregistrement[data-repos="oui"] {
+  position: static;
+  border-color: transparent;
+  padding: 0;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Le bandeau « remplacement » de l'Effectif, collé en bas lui aussi. */
+.bandeau-remplacement {
+  bottom: calc(var(--hauteur-raccourcis, 0px) + 0.5rem);
+}
+
+/*
+ * La bulle ⓘ (D106, `BulleInfo`, `KpiInfo`). Le bouton est minuscule et ne
+ * pousse rien autour de lui ; sa zone tactile (24 px) déborde par un
+ * pseudo-élément. La bulle est en verre sombre, posée en `absolute` dans l'enveloppe (jamais `fixed` : `.appareil`
+ * porte un `transform`). Couleurs de la charte seulement.
+ */
+.kpi-info {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.kpi-info-bouton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Annule les 44 px des boutons (couche base) : la ligne ne grandit pas. */
+  min-height: 0;
+  width: 1.1em;
+  height: 1.1em;
+  margin: 0 0.1em;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--secondaire);
+  font-size: inherit;
+  transition: color 150ms ease;
+}
+
+/* La zone tactile : 24 px au moins, centrée sur l'icône, invisible. */
+.kpi-info-bouton::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(24px, 100%);
+  height: max(24px, 100%);
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+}
+
+/* Au doigt (téléphone) : une zone de toucher de 40 px autour du petit ⓘ,
+   invisible, sans agrandir le dessin ni la ligne. */
+@media (pointer: coarse) {
+  .kpi-info-bouton::before {
+    width: max(40px, 100%);
+    height: max(40px, 100%);
+  }
+}
+
+.kpi-info-bouton:hover,
+.kpi-info-bouton[aria-expanded="true"] {
+  color: var(--accent);
+}
+
+.kpi-info-bouton:focus-visible {
+  color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.kpi-info-icone {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.kpi-info-bulle {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 18;
+  display: block;
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 1rem));
+  overflow-y: auto;
+  padding: 0.7rem 0.8rem 0.75rem;
+  border-radius: var(--rayon-l);
+  border: 1px solid var(--trait);
+  background: linear-gradient(165deg, var(--surface-elevee), var(--carte) 70%);
+  box-shadow: var(--reflet), var(--ombre-flottante);
+  /* Le texte de la bulle ne prend rien de ce qui l'entoure (titre, en-tête de
+     tableau en majuscules, chiffres en gras…). */
+  color: var(--texte);
+  font-family: var(--police-interface);
+  font-size: 0.8125rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  outline: none;
+  animation: kpi-info-entree 160ms ease-out;
+}
+
+.kpi-info-bulle[data-cote="haut"] {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+/* Pas encore placée : mesurée, mais invisible (un seul rendu). */
+.kpi-info-bulle:not([data-pret]) {
+  visibility: hidden;
+  animation: none;
+}
+
+.kpi-info-bulle:focus-visible {
+  border-color: var(--accent);
+}
+
+.kpi-info-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.kpi-info-titre {
+  display: block;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.kpi-info-texte {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.kpi-info-fermer {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.25rem -0.35rem 0 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--secondaire);
+}
+
+.kpi-info-fermer:hover,
+.kpi-info-fermer:focus-visible {
+  color: var(--texte);
+}
+
+@keyframes kpi-info-entree {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+.kpi-info-bulle[data-cote="haut"] {
+  animation-name: kpi-info-entree-haut;
+}
+
+@keyframes kpi-info-entree-haut {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-info-bulle,
+  .kpi-info-bulle[data-cote="haut"] {
+    animation: none;
+  }
+  .kpi-info-bouton {
+    transition: none;
+  }
+}

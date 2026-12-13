@@ -59,7 +59,7 @@ export function GET(requete: Request): Response {
   html, body { margin: 0; height: 100%; }
   body {
     background:
-      radial-gradient(ellipse at 50% 35%, #16201d 0%, #0b1210 45%, #050a09 100%);
+      radial-gradient(ellipse at 50% 35%, #12262e 0%, #08151b 45%, #030b10 100%);
     font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif;
     overflow: hidden;
   }
@@ -98,7 +98,7 @@ export function GET(requete: Request): Response {
   .ecran {
     position: relative; width: 393px; height: 852px;
     border-radius: 55px; overflow: hidden;
-    background: #050a09;
+    background: #030b10;
     isolation: isolate;
   }
   /* Reflet très léger sur la vitre. */
@@ -143,7 +143,7 @@ export function GET(requete: Request): Response {
   /* L'application, sur tout l'écran : 393 × 852. */
   .page {
     position: absolute; inset: 0; width: 393px; height: 852px;
-    border: 0; display: block; background: #050a09; z-index: 1;
+    border: 0; display: block; background: #030b10; z-index: 1;
   }
 
   /* Barre d'accueil, par-dessus l'application. */

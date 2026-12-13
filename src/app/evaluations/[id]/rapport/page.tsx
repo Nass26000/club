@@ -64,7 +64,7 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
   if (journee === null) {
     return (
       <Cadre>
-        <p className="panneau text-sm text-secondaire" data-test="journee-introuvable">
+        <p className="panneau etat-vide" data-test="journee-introuvable">
           {textes.journees.introuvable}
         </p>
       </Cadre>
@@ -111,7 +111,7 @@ export default async function PageRapport({ params }: { params: Promise<{ id: st
       </Link>
 
       {blocs.length === 0 ? (
-        <p className="panneau mt-4 text-sm text-secondaire" data-test="aucune-mesure">
+        <p className="panneau etat-vide mt-4" data-test="aucune-mesure">
           {textes.rapport.aucuneMesure}
         </p>
       ) : (

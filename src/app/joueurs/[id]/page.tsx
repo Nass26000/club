@@ -1,3 +1,4 @@
+import { FilAriane } from "@/components/EnTeteModule";
 import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { Activity, Eye, ShieldCheck, Timer, UserRound, Users } from "@/components/Pictos";
 import { Suspense } from "react";
@@ -164,13 +165,13 @@ export default async function PageFicheJoueur({
         .join(" · ")}
     >
       {parametres.enregistre === "1" ? (
-        <p className="panneau mb-4 text-sm text-accent" data-test="enregistre">
+        <p className="message-succes mb-4" data-test="enregistre">
           {textes.fiche.enregistre}
         </p>
       ) : null}
 
       {parametres.photo === "1" || parametres.photo === "0" ? (
-        <p className="panneau mb-4 text-sm text-accent" data-test="photo-enregistree">
+        <p className="message-succes mb-4" data-test="photo-enregistree">
           {parametres.photo === "1" ? textes.fiche.photoEnregistree : textes.fiche.photoRetiree}
         </p>
       ) : null}
@@ -258,7 +259,7 @@ export default async function PageFicheJoueur({
               {joueur.postes.map((poste, rang) => (
                 <span
                   key={poste}
-                  className={`rounded-xl border px-3 py-2 text-sm ${
+                  className={`rounded-full border px-3 py-1.5 text-sm ${
                     rang === 0
                       ? "border-accent bg-accent/10 text-texte"
                       : "border-secondaire/30 text-secondaire"
@@ -336,7 +337,7 @@ export default async function PageFicheJoueur({
 
       {/* ---------------- Consentements ---------------- */}
       <section className="panneau mb-4" data-test="section-consentements">
-        <TitrePanneau icone={ShieldCheck}>{textes.fiche.titreConsentements}</TitrePanneau>
+        <TitrePanneau icone={ShieldCheck} teinte="turquoise">{textes.fiche.titreConsentements}</TitrePanneau>
         <ul className="mt-3 space-y-2 text-sm">
           <LigneConsentement
             libelle={textes.fiche.consentementDonnees}
@@ -417,7 +418,7 @@ export default async function PageFicheJoueur({
 
       {estLeTitulaire ? (
         <section className="panneau mb-4" data-test="section-mon-consentement">
-          <TitrePanneau icone={ShieldCheck}>{textes.fiche.monConsentement}</TitrePanneau>
+          <TitrePanneau icone={ShieldCheck} teinte="turquoise">{textes.fiche.monConsentement}</TitrePanneau>
           <p className="mt-1 text-xs text-secondaire">{textes.fiche.monConsentementAide}</p>
           <p className="mt-3 text-sm" data-test="etat-consentement-partage">
             {joueur.consentementPartageLe === null
@@ -495,7 +496,7 @@ export default async function PageFicheJoueur({
       {/* ---------------- Journal des accès ---------------- */}
       {estResponsable ? (
         <section className="panneau mb-4" data-test="section-acces">
-          <TitrePanneau icone={Eye}>{textes.fiche.titreAcces}</TitrePanneau>
+          <TitrePanneau icone={Eye} teinte="turquoise">{textes.fiche.titreAcces}</TitrePanneau>
           <p className="mt-1 text-xs text-secondaire">{textes.fiche.sousTitreAcces}</p>
 
           {acces.length === 0 ? (
@@ -577,19 +578,21 @@ function Cadre({
 }) {
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link
-          href={espaceJoueur ? "/evolution" : "/effectif"}
-          className="-my-3 inline-block py-3 text-sm text-secondaire underline"
-          data-test="retour-fiche"
-        >
-          {espaceJoueur ? textes.menu.evolution : textes.fiche.retourEffectif}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent" data-test="nom-joueur">
+      <header className="entete-module">
+        <FilAriane
+          retour={
+            espaceJoueur
+              ? { libelle: textes.menu.evolution, href: "/evolution" }
+              : { libelle: textes.fiche.retourEffectif, href: "/effectif" }
+          }
+          ici={titre ?? textes.effectif.titre}
+          test="retour-fiche"
+        />
+        <h1 className="titre-ecran" data-test="nom-joueur">
           {titre ?? textes.effectif.titre}
         </h1>
         {sousTitre === null || sousTitre === undefined ? null : (
-          <p className="mt-1 text-sm text-secondaire">{sousTitre}</p>
+          <p className="sous-titre">{sousTitre}</p>
         )}
       </header>
       {children}

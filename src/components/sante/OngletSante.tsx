@@ -250,7 +250,7 @@ function Nutrition({
           <KpiInfo id="sante.kcalJour" />
         </span>
         <span className="text-right">
-          <span className="font-titre text-3xl font-black text-accent italic tabular-nums" data-test="kcal-du-jour">
+          <span className="font-titre text-3xl font-bold tracking-tight text-accent tabular-nums" data-test="kcal-du-jour">
             {formaterNombre(total)}
           </span>{" "}
           <span className="text-sm text-texte/70">{N.kcal}</span>
@@ -403,7 +403,7 @@ function Poids({
         >
           <Footprints className="size-5 text-accent" aria-hidden="true" />
           <span className="text-[0.6875rem] leading-tight font-bold text-texte/80 uppercase">{T.pas.titre}</span>
-          <span className="font-titre text-xl font-black text-accent italic tabular-nums" data-test="pas-du-jour">
+          <span className="font-titre text-xl font-bold tracking-tight text-accent tabular-nums" data-test="pas-du-jour">
             {pas === null ? T.pas.nonSaisi : formaterNombre(pas)}
           </span>
           <span className="text-[0.6875rem] text-secondaire">{T.pas.aujourdhui}</span>

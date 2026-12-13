@@ -35,7 +35,7 @@ export function ClubsAValider({
       ) : (
         <ul className="mt-3 space-y-3">
           {clubs.map((club) => (
-            <li key={club.id} className="rounded-xl border border-secondaire/20 p-3" data-test="club-a-valider" data-club={club.id}>
+            <li key={club.id} className="verre p-3" data-test="club-a-valider" data-club={club.id}>
               <p className="break-words text-texte">
                 {club.nom}
                 {club.ville === "" ? "" : ` · ${club.ville}`}

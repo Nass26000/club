@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from "@/components/Pictos";
+import { CalendarDays, ChevronLeft, ChevronRight, Filtres } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -117,11 +117,10 @@ export default async function PageCalendrier({
     <Cadre sections={sections} mois={mois}>
       <ErreurDeLAdresse code={parametres.erreur} />
 
-      <form className="panneau mb-4" method="get" data-test="filtre-equipe">
+      <form className="mb-5 flex items-stretch gap-2 max-[379px]:flex-col" method="get" data-test="filtre-equipe">
         <input type="hidden" name="mois" value={mois} />
-        <label className="etiquette" htmlFor="equipe">
+        <label className="rangee-reglage min-w-0 flex-1" htmlFor="equipe">
           {textes.evenements.champEquipe}
-        </label>
         <select
           id="equipe"
           name="equipe"
@@ -135,7 +134,9 @@ export default async function PageCalendrier({
             </option>
           ))}
         </select>
-        <button type="submit" className="bouton-secondaire mt-3 w-full">
+        </label>
+        <button type="submit" className="bouton-secondaire">
+          <Filtres className="size-5" aria-hidden="true" />
           {textes.effectif.filtrer}
         </button>
       </form>
@@ -149,7 +150,7 @@ export default async function PageCalendrier({
         >
           <ChevronLeft className="size-5" aria-hidden="true" />
         </Link>
-        <span className="text-xl font-bold text-texte" data-test="mois-affiche">
+        <span className="inline-block text-xl font-bold tracking-tight text-texte first-letter:uppercase" data-test="mois-affiche">
           {libelleMois(mois)}
         </span>
         <Link
@@ -174,7 +175,7 @@ export default async function PageCalendrier({
         {textes.evenements.titreRendezVous}
       </TitrePanneau>
       {duMois.length === 0 ? (
-        <p className="panneau mt-3 text-sm text-secondaire" data-test="aucun-ce-mois">
+        <p className="panneau etat-vide mt-3" data-test="aucun-ce-mois">
           {textes.evenements.aucunCeMois}
         </p>
       ) : (
@@ -199,7 +200,7 @@ function CarteEvenement({ evenement }: { evenement: Evenement }) {
   const annule = evenement.annuleLe !== null;
 
   return (
-    <li className="panneau p-4" data-test="evenement">
+    <li className="carte-rendez-vous" data-type={evenement.type} data-test="evenement">
       <Link href={`/evenements/${evenement.id}`} className="flex items-start gap-3">
         <MarqueEvenement type={evenement.type} />
         <span className="min-w-0">

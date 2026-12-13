@@ -3,6 +3,7 @@
 import {
   ArrowLeftRight,
   ChartNoAxesColumn,
+  Check,
   Clock,
   Plus,
   TrafficCone,
@@ -134,7 +135,9 @@ export function BibliothequeExercices({
         data-test="reglage-groupe"
       >
         <div className="flex gap-3">
-          <Users className="icone-titre mt-0.5" aria-hidden="true" />
+          <span className="tuile-titre" aria-hidden="true">
+            <Users className="size-6" weight="fill" />
+          </span>
           <div>
             <h2 id="titre-reglage" className="text-lg leading-tight">
               {T.reglageTitre}
@@ -143,13 +146,13 @@ export function BibliothequeExercices({
           </div>
         </div>
 
-        <div className="verre mt-4 flex items-center justify-between gap-3 p-3">
-          <span className="flex items-center gap-2 text-sm font-semibold" id="libelle-joueurs">
-            <UsersRound className="size-5" aria-hidden="true" />
+        <div className="verre mt-4 flex items-center justify-between gap-2 p-3">
+          <span className="flex min-w-0 items-center gap-2 text-sm font-semibold" id="libelle-joueurs">
+            <UsersRound className="size-5 shrink-0 max-[379px]:hidden" aria-hidden="true" />
             {T.nombreJoueurs}
           </span>
           <div
-            className="flex items-center gap-2"
+            className="flex shrink-0 items-center gap-2 max-[379px]:gap-0.5"
             role="group"
             aria-labelledby="libelle-joueurs"
           >
@@ -164,7 +167,7 @@ export function BibliothequeExercices({
               −
             </button>
             <output
-              className="w-10 text-center text-2xl font-black tabular-nums text-accent"
+              className="w-10 text-center text-2xl font-bold tabular-nums text-accent"
               aria-live="polite"
               data-test="nombre-joueurs"
             >
@@ -191,7 +194,7 @@ export function BibliothequeExercices({
             <KpiInfo id="entrainement.intensite" className="-ml-1.5" />
           </p>
           <div
-            className="segments mt-2 grid grid-cols-3 gap-1 rounded-xl border border-texte/20 p-1"
+            className="segments mt-2 grid grid-cols-3 gap-1 verre p-1"
             role="group"
             aria-labelledby="libelle-intensite"
           >
@@ -217,14 +220,16 @@ export function BibliothequeExercices({
         aria-labelledby="titre-propose"
         data-test="entrainement-propose"
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 gap-3">
-            <TrafficCone className="icone-titre mt-0.5" aria-hidden="true" />
+        <div className="flex items-start justify-between gap-3 max-[379px]:flex-wrap">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="tuile-titre" aria-hidden="true">
+              <TrafficCone className="size-6" weight="fill" />
+            </span>
             <h2 id="titre-propose" className="text-lg leading-tight">
               {T.proposeTitre}
             </h2>
           </div>
-          <p className="flex shrink-0 flex-col items-end gap-1 text-xs">
+          <p className="flex shrink-0 flex-col items-end gap-1 text-xs max-[379px]:flex-row max-[379px]:items-center max-[379px]:gap-2">
             <span className="text-texte/80">
               {T.dureeTotale}
               <KpiInfo id="entrainement.dureeTotale" />
@@ -494,7 +499,7 @@ export function BibliothequeExercices({
 
         {visibles.length === 0 && filtre === "mes" && !tablePrete ? null : visibles.length ===
           0 ? (
-          <p className="panneau mt-3 text-sm text-secondaire" data-test="aucun-exercice">
+          <p className="panneau etat-vide mt-3" data-test="aucun-exercice">
             {filtre === "mes" ? T.aucunMes : T.aucunExercice}
           </p>
         ) : (
@@ -508,10 +513,11 @@ export function BibliothequeExercices({
                   actions={
                     dansLEntrainement.has(exercice.id) ? (
                       <span
-                        className="py-2 text-sm font-semibold text-accent"
+                        className="flex items-center gap-1.5 py-2 text-sm font-semibold text-accent"
                         data-test="deja-dans-entrainement"
                       >
-                        ✓ {T.dejaAjoute}
+                        <Check className="size-4" aria-hidden="true" />
+                        {T.dejaAjoute}
                       </span>
                     ) : (
                       <button

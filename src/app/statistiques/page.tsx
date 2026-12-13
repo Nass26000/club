@@ -121,14 +121,14 @@ export default async function PageStatistiques({
   return (
     <Cadre sections={sections} classement={classement}>
       {bilan === null || bilan.joues === 0 ? (
-        <p className="panneau text-sm text-secondaire" data-test="aucun-match">
+        <p className="panneau etat-vide" data-test="aucun-match">
           {textes.statistiques.aucunMatch}
         </p>
       ) : (
-        <section className="panneau" data-test="bilan-club">
+        <section className="panneau panneau-phare" data-test="bilan-club">
           <TitrePanneau icone={Trophy}>{textes.statistiques.titreBilan}</TitrePanneau>
 
-          <dl className="mt-3 grid grid-cols-4 gap-y-3 text-center">
+          <dl className="grille-chiffres mt-5">
             <Chiffre libelle={textes.statistiques.joues} info="stats.joues" valeur={bilan.joues} />
             <Chiffre libelle={textes.statistiques.gagnes} info="stats.gagnes" valeur={bilan.gagnes} accent />
             <Chiffre libelle={textes.statistiques.nuls} info="stats.nuls" valeur={bilan.nuls} />
@@ -158,7 +158,7 @@ export default async function PageStatistiques({
       )}
 
       {classees.length === 0 ? (
-        <p className="panneau mt-4 text-sm text-secondaire" data-test="aucune-ligne">
+        <p className="panneau etat-vide mt-4" data-test="aucune-ligne">
           {AFFICHAGE[classement].vide}
         </p>
       ) : (
@@ -242,7 +242,7 @@ function Chiffre({
   return (
     <div>
       <dd
-        className={`text-xl tabular-nums ${accent ? "text-accent" : "text-texte"}`}
+        className={`text-2xl font-semibold tracking-tight tabular-nums ${accent ? "text-accent" : "text-texte"}`}
         data-test="chiffre-bilan"
       >
         {formaterNombre(valeur)}

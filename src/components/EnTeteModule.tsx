@@ -37,26 +37,15 @@ export function EnTeteModule({
   onglets?: readonly Onglet[];
 }) {
   return (
-    <header className="entete-module mb-6">
-      {/* Le fil d'Ariane : « Accueil › Entraînement » (D77). */}
-      <p className="flex min-w-0 items-center gap-1.5 text-sm">
-        <Link
-          href={retour?.href ?? "/accueil"}
-          className="lien-fil -my-2.5 inline-block shrink-0 py-2.5 text-texte/75 underline-offset-4 hover:underline"
-          data-test="retour"
-        >
-          {retour?.libelle ?? textes.accueil.titre}
-        </Link>
-        <ChevronRight className="size-4 shrink-0 text-texte/50" aria-hidden="true" />
-        <span className="truncate font-medium text-texte">{module}</span>
-      </p>
+    <header className="entete-module">
+      <FilAriane retour={retour ?? { libelle: textes.accueil.titre, href: "/accueil" }} ici={module} />
 
-      <h1 className="titre-ecran mt-2 text-accent" data-test="titre-module">
+      <h1 className="titre-ecran" data-test="titre-module">
         {module}
       </h1>
 
       {sousTitre === undefined ? null : (
-        <p className="mt-1 text-sm text-texte/80">{sousTitre}</p>
+        <p className="sous-titre">{sousTitre}</p>
       )}
 
       {onglets.length === 0 ? null : (
@@ -67,6 +56,32 @@ export function EnTeteModule({
         />
       )}
     </header>
+  );
+}
+
+/** Le fil d'Ariane : « Accueil › Entraînement » (D77), le même sur tous les écrans. */
+export function FilAriane({
+  retour,
+  ici,
+  test = "retour",
+}: {
+  retour: { libelle: string; href: string };
+  /** L'écran où l'on est. */
+  ici: string;
+  test?: string;
+}) {
+  return (
+    <p className="flex min-w-0 items-center gap-1.5">
+      <Link
+        href={retour.href}
+        className="lien-fil -my-2.5 inline-block shrink-0 py-2.5 underline-offset-4 hover:underline"
+        data-test={test}
+      >
+        {retour.libelle}
+      </Link>
+      <ChevronRight className="size-4 shrink-0 text-texte/50" aria-hidden="true" />
+      <span className="truncate font-medium text-texte">{ici}</span>
+    </p>
   );
 }
 
@@ -86,7 +101,7 @@ export function RangeeOnglets({
 }) {
   return (
     <nav
-      className={`onglets-segmentes -mx-4 ${marge} flex gap-2 overflow-x-auto px-4 pb-1`}
+      className={`onglets-segmentes ${marge}`}
       aria-label={textes.interface.sections}
       data-test={tests.rangee}
     >
@@ -97,7 +112,7 @@ export function RangeeOnglets({
             {/* L'onglet choisi prend l'icône pleine, comme la barre d'onglets d'un iPhone. */}
             {Icone === undefined ? null : (
               <Icone
-                className="size-4"
+                className="size-5"
                 weight={onglet.actif === true ? "fill" : undefined}
                 aria-hidden="true"
               />
@@ -108,7 +123,7 @@ export function RangeeOnglets({
         return onglet.actif === true ? (
           <span
             key={onglet.href}
-            className="onglet-module onglet-module-actif shrink-0 px-3.5"
+            className="onglet-module onglet-module-actif"
             data-test={tests.actif}
             aria-current="page"
           >
@@ -118,7 +133,7 @@ export function RangeeOnglets({
           <Link
             key={onglet.href}
             href={onglet.href}
-            className="onglet-module shrink-0 px-3.5"
+            className="onglet-module"
             data-test={tests.lien}
           >
             {contenu}

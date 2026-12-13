@@ -82,7 +82,7 @@ export default async function PageProtocoles({
   return (
     <Cadre>
       {parametres.enregistre === "1" ? (
-        <p className="panneau mb-4 text-sm text-accent" data-test="enregistre">
+        <p className="message-succes mb-4" data-test="enregistre">
           {textes.fiche.enregistre}
         </p>
       ) : null}
@@ -97,7 +97,7 @@ export default async function PageProtocoles({
       </Link>
 
       {protocoles.length === 0 ? (
-        <p className="panneau mt-4 text-sm text-secondaire" data-test="aucun-protocole">
+        <p className="panneau etat-vide mt-4" data-test="aucun-protocole">
           {textes.protocoles.aucun}
         </p>
       ) : (
@@ -242,7 +242,7 @@ function MessageMesure({ code }: { code: string | undefined }) {
   const message = code === undefined ? undefined : MESSAGES_MESURE[code];
   if (message === undefined) return null;
   return (
-    <p className="panneau mb-4 text-sm text-accent" data-test="message-mesure">
+    <p className="message-succes mb-4" data-test="message-mesure">
       {message}
     </p>
   );
@@ -281,7 +281,7 @@ function MesuresEnCours({
           return (
             <li
               key={mesure.atelierId}
-              className="rounded-xl border border-secondaire/30 p-3"
+              className="verre p-3"
               data-test="mesure-en-cours"
             >
               <p className="font-semibold text-texte" data-test="mesure-en-cours-test">

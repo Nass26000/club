@@ -148,7 +148,7 @@ export default async function PageFeuille({
       }`}
     >
       {parametres.enregistre === "1" ? (
-        <p className="panneau mb-4 text-sm text-accent" data-test="enregistre">
+        <p className="message-succes mb-4" data-test="enregistre">
           {textes.fiche.enregistre}
         </p>
       ) : null}
@@ -169,7 +169,7 @@ export default async function PageFeuille({
 
       {lignes.length === 0 ? null : (
         <section className="mb-6" data-test="composition">
-          <TitrePanneau icone={Shirt} className="mb-3">{textes.terrain.titulaires}</TitrePanneau>
+          <TitrePanneau icone={Shirt} teinte="violette" className="mb-3">{textes.terrain.titulaires}</TitrePanneau>
           {lignes.some((ligne) => ligne.titulaire) ? (
             <VueTerrain
               joueurs={lignes
@@ -189,7 +189,7 @@ export default async function PageFeuille({
               lien={(joueurId) => `/joueurs/${joueurId}`}
             />
           ) : (
-            <p className="panneau text-sm text-secondaire" data-test="aucun-titulaire">
+            <p className="panneau etat-vide" data-test="aucun-titulaire">
               {textes.terrain.aucunTitulaire}
             </p>
           )}
@@ -197,7 +197,7 @@ export default async function PageFeuille({
       )}
 
       {lignes.length === 0 ? (
-        <p className="panneau text-sm text-secondaire" data-test="aucun-joueur-equipe">
+        <p className="panneau etat-vide" data-test="aucun-joueur-equipe">
           {textes.feuille.aucunJoueurEquipe}
         </p>
       ) : (

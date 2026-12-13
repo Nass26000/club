@@ -14,7 +14,7 @@ mesure une détente verticale sur une vidéo au ralenti en avançant image par i
   - Critère : étant donné une adresse e-mail et un mot de passe de 8 caractères ou plus,
     quand la personne s'inscrit, alors elle est connectée immédiatement et son nom
     s'affiche sur l'accueil. Les invitations par lien arrivent au Palier 2.
-- **Charte (DESIGN.md)** : les 8 couleurs en jetons Tailwind, Montserrat Black Italique
+- **Charte (DESIGN.md)**, *remplacée par le design system D113* : les 8 couleurs en jetons Tailwind, Montserrat Black Italique
   pour les titres, Inter pour le texte et les chiffres.
   - Critère : aucune couleur hors du tableau de DESIGN.md dans le code ; bouton vert =
     texte noir ; aucun violet ni magenta.
@@ -67,7 +67,7 @@ n'a qu'un accueil provisoire · maquettes écran par écran.
 - `src/app/labo/video/` → **E17 prototype** : choisir un fichier vidéo, cadence affichée,
   boutons ◀ ▶ image par image, numéro d'image courant, marquer décollage et
   atterrissage, temps de vol et hauteur en centimètres.
-- `src/app/manifest.ts` + icônes : nom CLUB XI, couleur de fond `#050A09`.
+- `src/app/manifest.ts` + icônes : nom CLUB XI, couleur de fond `#030B10` (D113).
 
 ### Fonctions `lib/metier` (calculs purs, testables)
 - `hauteurDetente(tempsDeVolSecondes)` → mètres, `h = g·t²/8`, g = 9,81.
@@ -138,7 +138,7 @@ Ce que Nassim fait lui-même pour valider la recette.
 1. Sur l'ordinateur : `npm run dev`, ouvrir `http://localhost:3000`, créer un compte
    avec son adresse. Il est connecté tout de suite, sans e-mail à cliquer (D15).
 2. Regarder l'écran : fond noir profond, boutons vert citron à texte noir, titres en
-   majuscules italiques, chiffres alignés. Aucun mot d'anglais, aucun violet.
+   majuscules italiques, chiffres alignés. Aucun mot d'anglais. *(D113 : fond bleu nuit, titres blancs droits.)*
 3. Se déconnecter, se reconnecter. Essayer un mauvais mot de passe : le message est en
    français et compréhensible.
 4. Depuis son iPhone, sur le même Wi-Fi : ouvrir l'adresse `http://<adresse IP de

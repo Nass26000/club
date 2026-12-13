@@ -1,0 +1,100 @@
+/*
+ * DESIGN SYSTEM CLUB XI (D113) — les jetons.
+ *
+ * Toutes les valeurs graphiques de l'application sont ici, et nulle part
+ * ailleurs. Les couleurs viennent de `src/lib/charte.ts` ; le reste (surfaces,
+ * lueurs, rayons, ombres, durées) en est tiré par transparence (color-mix).
+ *
+ * Un nouvel écran n'a rien à inventer : il prend les classes de
+ * `composants.css`, qui lisent ces jetons.
+ */
+:root {
+  /* ---- Couleurs (copie des jetons de la charte, lisible en CSS) ---- */
+  --fond: theme("colors.fond");
+  --carte: theme("colors.carte");
+  --accent: theme("colors.accent");
+  --texte: theme("colors.texte");
+  --secondaire: theme("colors.secondaire");
+  --cyan: theme("colors.cyan");
+  --turquoise: theme("colors.turquoise");
+  --violet: theme("colors.violet");
+  --magenta: theme("colors.magenta");
+  --incertain: theme("colors.incertain");
+  --erreur: theme("colors.erreur");
+
+  /* ---- Matières (dessinées par outils/fond/generer-matieres.py) ---- */
+  --matiere-aurore: url("./matieres/aurore.webp");
+  --matiere-pelouse: url("./matieres/pelouse.webp");
+
+  /* ---- Surfaces : du plus profond au plus proche de l'œil ---- */
+  --surface-panneau: color-mix(in srgb, var(--carte) 92%, transparent);
+  --surface-panneau-bas: color-mix(in srgb, color-mix(in srgb, var(--carte) 62%, var(--fond)) 92%, transparent);
+  --surface-elevee: color-mix(in srgb, var(--texte) 7%, var(--carte));
+  --surface-creuse: color-mix(in srgb, var(--fond) 72%, transparent);
+  --verre: color-mix(in srgb, var(--texte) 5%, transparent);
+  --verre-appuye: color-mix(in srgb, var(--texte) 10%, transparent);
+
+  /* ---- Bords et traits ---- */
+  --trait-discret: color-mix(in srgb, var(--texte) 11%, transparent);
+  --trait: color-mix(in srgb, var(--texte) 20%, transparent);
+  --trait-fort: color-mix(in srgb, var(--texte) 34%, transparent);
+  /* Le bord d'un panneau : lumière turquoise en haut à gauche, verte en bas à droite. */
+  --bord-lumineux: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--turquoise) 46%, var(--carte)) 0%,
+    color-mix(in srgb, var(--texte) 15%, var(--carte)) 26%,
+    color-mix(in srgb, var(--texte) 10%, var(--carte)) 70%,
+    color-mix(in srgb, var(--accent) 42%, var(--carte)) 100%
+  );
+  --bord-phare: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--turquoise) 88%, var(--carte)) 0%,
+    color-mix(in srgb, var(--texte) 18%, var(--carte)) 30%,
+    color-mix(in srgb, var(--texte) 12%, var(--carte)) 62%,
+    color-mix(in srgb, var(--accent) 88%, var(--carte)) 100%
+  );
+
+  /* ---- Lueurs et ombres ---- */
+  --lueur-accent: 0 0 22px -5px color-mix(in srgb, var(--accent) 62%, transparent);
+  --lueur-accent-forte: 0 0 26px -2px color-mix(in srgb, var(--accent) 78%, transparent);
+  --lueur-cyan: 0 0 22px -3px color-mix(in srgb, var(--cyan) 75%, transparent);
+  --reflet: inset 0 1px 0 color-mix(in srgb, var(--texte) 13%, transparent);
+  --ombre-panneau: 0 14px 34px -20px color-mix(in srgb, var(--fond) 100%, transparent);
+  --ombre-flottante: 0 24px 64px -18px var(--fond), 0 4px 16px -6px var(--fond);
+
+  /* ---- Rayons ---- */
+  --rayon-s: 10px;
+  --rayon-m: 14px;
+  --rayon-l: 18px;
+  --rayon-xl: 24px;
+  --rayon-feuille: 30px;
+  --rayon-plein: 999px;
+  /* Les tuiles d'icône : la part d'arrondi des icônes d'un iPhone. */
+  --rayon-icone: 27%;
+
+  /* ---- Espacements des écrans ---- */
+  --marge-ecran: 20px;
+  --largeur-ecran: 1120px;
+
+  /* ---- Typographie : celle du téléphone (San Francisco sur iPhone), Inter ailleurs ---- */
+  --police-interface:
+    -apple-system, BlinkMacSystemFont, var(--police-texte), "Segoe UI", Roboto, sans-serif;
+  --titre-geant: clamp(2rem, 7.6vw, 2.75rem);
+  --titre-section: 1.3rem;
+  --titre-panneau: 1.125rem;
+
+  /* ---- Mouvement ---- */
+  --duree-appui: 100ms;
+  --duree-courte: 180ms;
+  --duree-feuille: 320ms;
+  --courbe-sortie: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Les zones à laisser libres en haut et en bas de l'iPhone (heure, Dynamic
+     Island, barre d'accueil). Sur un vrai téléphone : celles du téléphone.
+     Dans l'écran d'iPhone dessiné (D107), l'aperçu les pose lui-même. */
+  --zone-haut: env(safe-area-inset-top);
+  --zone-bas: env(safe-area-inset-bottom);
+  --zone-gauche: env(safe-area-inset-left);
+  --zone-droite: env(safe-area-inset-right);
+  color-scheme: dark;
+}

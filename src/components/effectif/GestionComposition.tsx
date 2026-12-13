@@ -23,6 +23,8 @@ import {
   type Formation,
   type LigneComposition,
 } from "@/lib/effectif/types";
+import { Baguette, UserRound, UsersRound } from "@/components/Pictos";
+import { TraceTerrain } from "@/components/Terrain";
 import { formaterHorodatage } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
 import { messageErreurBase } from "@/lib/messages";
@@ -230,11 +232,11 @@ export function GestionComposition({
   return (
     <div data-test="gestion-composition">
       {/* La formation, et l'état de la composition. */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <label className="flex items-center gap-2 text-sm text-secondaire">
+      <div className="mb-3 flex items-stretch gap-2 max-[379px]:flex-col">
+        <label className="rangee-reglage rangee-reglage-serree min-w-0 flex-[1.15] gap-2">
           {textes.module.formation}
           <select
-            className="champ w-auto py-2 text-base font-semibold text-texte"
+            className="champ"
             value={etat.formation}
             disabled={!modifiable || formationImposee !== null}
             title={formationImposee === null ? undefined : textes.tactique.lienComposition}
@@ -257,7 +259,7 @@ export function GestionComposition({
         {modifiable ? (
           <button
             type="button"
-            className="bouton-secondaire px-3 py-2 text-sm"
+            className="bouton-secondaire flex-1 px-3 text-left text-[0.8125rem] leading-tight"
             onClick={() =>
               appliquer(
                 proposer(
@@ -272,6 +274,7 @@ export function GestionComposition({
             }
             data-test="proposer"
           >
+            <Baguette className="size-5 shrink-0" aria-hidden="true" />
             {textes.module.proposer}
           </button>
         ) : null}
@@ -302,16 +305,12 @@ export function GestionComposition({
       )}
 
       <section
-        className="terrain-formation relative mb-4 overflow-hidden rounded-2xl border border-secondaire/25"
+        className="terrain-formation pelouse mb-4"
         aria-label={textes.module.titulaires}
         data-test="terrain-titulaires"
       >
-        <div aria-hidden className="pointer-events-none absolute inset-3 rounded-md border border-texte/15" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-3 top-1/2 h-px bg-texte/15" />
-        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-texte/15" />
-        <div aria-hidden className="pointer-events-none absolute bottom-3 left-1/2 h-[14%] w-[44%] -translate-x-1/2 border border-b-0 border-texte/15" />
-        <div aria-hidden className="pointer-events-none absolute left-1/2 top-3 h-[14%] w-[44%] -translate-x-1/2 border border-t-0 border-texte/15" />
-
+        <TraceTerrain />
+        <div className="surface-jeu">
         {cases.map((laCase, emplacement) => {
           const ligne = titulaireDe(emplacement);
           const joueur = ligne === undefined ? undefined : parId.get(ligne.joueur);
@@ -331,12 +330,8 @@ export function GestionComposition({
                 data-test="case-vide"
                 {...deposable({ type: "case", emplacement })}
               >
-                <span className="flex size-11 items-center justify-center rounded-full border border-dashed border-accent/60 text-sm text-accent">
-                  {laCase.poste}
-                </span>
-                <span className="rounded bg-fond/80 px-1 text-[0.6875rem] text-secondaire">
-                  {textes.module.caseVide}
-                </span>
+                <span className="poste-vide">{laCase.poste}</span>
+                <span className="etiquette-terrain">{textes.module.caseVide}</span>
               </button>
             );
           }
@@ -366,12 +361,13 @@ export function GestionComposition({
             </button>
           );
         })}
+        </div>
       </section>
 
       {/* Le mode « remplacement » : où poser le joueur en main. */}
       {enMain !== null || caseEnAttente !== null ? (
         <div
-          className="bandeau-remplacement sticky z-10 mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-accent/50 bg-carte/95 p-3 shadow-lg backdrop-blur"
+          className="bandeau-remplacement sticky z-10 mb-4 flex flex-wrap items-center gap-2 panneau p-3"
           role="status"
           data-test="mode-remplacement"
         >
@@ -420,7 +416,7 @@ export function GestionComposition({
       ))}
 
       {joueurs.length === 0 ? (
-        <p className="panneau text-sm text-secondaire">{textes.module.aucunJoueurEquipe}</p>
+        <p className="panneau etat-vide">{textes.module.aucunJoueurEquipe}</p>
       ) : (
         <p className="mb-4 text-xs text-secondaire">
           {textes.module.aideSelection}{" "}
@@ -535,13 +531,18 @@ function Bandeau({
 
   return (
     <section
-      className="mb-4 rounded-2xl border border-secondaire/20 bg-carte/60 p-3"
+      className="panneau mb-3 px-4 py-3.5"
       data-test={`bandeau-${groupe}s`}
       {...deposable({ type: "groupe", statut: groupe })}
     >
-      <h2 className="mb-2 flex items-baseline gap-2 text-base text-texte">
+      <h2 className={`flex items-center gap-2.5 text-base ${joueurs.length === 0 ? "" : "mb-3"}`}>
+        {groupe === "remplacant" ? (
+          <UsersRound className="size-5" aria-hidden="true" />
+        ) : (
+          <UserRound className="size-5" aria-hidden="true" />
+        )}
         {groupe === "remplacant" ? textes.module.remplacants : textes.module.reservistes}
-        <span className="font-texte text-sm font-normal not-italic text-secondaire" data-test="compteur">
+        <span className="font-texte text-sm font-normal text-secondaire" data-test="compteur">
           ({formaterNombre(joueurs.length)})
         </span>
       </h2>

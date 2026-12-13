@@ -9,7 +9,7 @@ import { textes } from "@/textes/fr";
 
 /**
  * Manifeste et icônes de l'application installée sur l'écran d'accueil (E01).
- * Fond `#050A09`, nom CLUB XI, aucun logo de ligue ou de club tiers.
+ * Fond `#030B10`, nom CLUB XI, aucun logo de ligue ou de club tiers.
  */
 describe("manifeste de l'application", () => {
   const manifeste = manifest();
@@ -22,7 +22,7 @@ describe("manifeste de l'application", () => {
 
   it("utilise le noir profond de la charte en fond et en couleur de thème", () => {
     expect(manifeste.background_color).toBe(COULEURS.fond);
-    expect(manifeste.background_color).toBe("#050A09");
+    expect(manifeste.background_color).toBe("#030B10");
     expect(manifeste.theme_color).toBe(COULEURS.fond);
   });
 

@@ -17,6 +17,7 @@ import { messageErreurBase } from "@/lib/messages";
 import { textes } from "@/textes/fr";
 
 import { FenetreFiche } from "./FenetreFiche";
+import { ClipboardList, Liste, Strategie, TriangleAlert, UsersRound, type Icone } from "@/components/Pictos";
 import { GestionComposition } from "./GestionComposition";
 import { MessageRetour, type Retour } from "./Indicateurs";
 import { ListeEffectif } from "./ListeEffectif";
@@ -26,6 +27,13 @@ import { OngletTactique } from "./OngletTactique";
 
 export type Onglet = "gestion" | "liste" | "tactique" | "consignes" | "evenements";
 /** D100 : « Événements », pour le staff seulement, à la place de l'ancien « Rôles ». */
+const ICONE_ONGLET = {
+  gestion: UsersRound,
+  liste: Liste,
+  tactique: Strategie,
+  consignes: ClipboardList,
+  evenements: TriangleAlert,
+} as const satisfies Record<Onglet, Icone>;
 const ONGLETS: readonly Onglet[] = ["gestion", "liste", "tactique", "consignes", "evenements"];
 
 /**
@@ -172,13 +180,13 @@ export function ModuleEffectif({
 
   return (
     <>
-      {/* L'équipe, puis les quatre onglets. */}
+      {/* L'équipe, puis les onglets. */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {donnees.equipes.length > 0 ? (
-          <label className="flex min-w-0 flex-1 items-center gap-2">
-            <span className="sr-only">{textes.module.choixEquipe}</span>
+          <label className="rangee-reglage w-full">
+            {textes.module.choixEquipe}
             <select
-              className="champ py-2 font-semibold"
+              className="champ"
               value={equipe?.id ?? ""}
               onChange={(evenement) => {
                 // Changer d'équipe recharge l'écran : on ne perd pas une composition en silence.
@@ -201,7 +209,7 @@ export function ModuleEffectif({
             </select>
           </label>
         ) : null}
-        <div className="effectif-onglets grid w-full grid-cols-2 gap-2" role="tablist">
+        <div className="effectif-onglets w-full" role="tablist">
           {ONGLETS.filter((valeur) => valeur !== "evenements" || peutCreer).map((valeur) => (
             <button
               key={valeur}
@@ -210,10 +218,14 @@ export function ModuleEffectif({
               id={`onglet-${valeur}`}
               aria-controls="panneau-effectif"
               aria-selected={onglet === valeur}
-              className={`onglet-module ${onglet === valeur ? "onglet-module-actif" : ""} ${valeur === "evenements" ? "col-span-2" : ""}`}
+              className={`onglet-module ${onglet === valeur ? "onglet-module-actif" : ""}`}
               onClick={() => changerOnglet(valeur)}
               data-test={onglet === valeur ? "onglet-actif" : `onglet-${valeur}`}
             >
+              {(() => {
+                const Dessin = ICONE_ONGLET[valeur];
+                return <Dessin className="size-5" weight={onglet === valeur ? "fill" : undefined} aria-hidden="true" />;
+              })()}
               {valeur === "gestion"
                 ? textes.tactique.ongletComposition
                 : valeur === "liste"
@@ -232,7 +244,7 @@ export function ModuleEffectif({
       <div id="panneau-effectif" role="tabpanel" aria-labelledby={`onglet-${onglet}`}>
       {onglet === "gestion" ? (
         equipe === null || composition === null ? (
-          <p className="panneau text-sm text-secondaire" data-test="aucune-equipe">
+          <p className="panneau etat-vide" data-test="aucune-equipe">
             {textes.module.aucuneEquipe}
           </p>
         ) : (
@@ -250,7 +262,7 @@ export function ModuleEffectif({
         )
       ) : onglet === "tactique" || onglet === "consignes" ? (
         equipe === null ? (
-          <p className="panneau text-sm text-secondaire">{textes.module.aucuneEquipe}</p>
+          <p className="panneau etat-vide">{textes.module.aucuneEquipe}</p>
         ) : onglet === "tactique" ? (
           <OngletTactique
             tactiques={tactiques}

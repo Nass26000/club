@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { X } from "@/components/Pictos";
 import type { Equipe } from "@/lib/club/types";
 import { formaterDate } from "@/lib/affichage";
 import {
@@ -289,12 +290,12 @@ export function FenetreFiche({
           </h2>
           <button
             type="button"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-secondaire/40 text-xl"
+            className="bouton-fermer"
             aria-label={textes.module.fermer}
             onClick={fermer}
             data-test="fermer-fiche"
           >
-            <span aria-hidden>×</span>
+            <X className="size-5" aria-hidden="true" />
           </button>
         </header>
 
@@ -306,8 +307,8 @@ export function FenetreFiche({
               <button
                 key={nom}
                 type="button"
-                className={`shrink-0 rounded-lg px-3 py-2 text-left text-sm font-semibold ${
-                  section === nom ? "bg-accent text-fond" : "text-secondaire"
+                className={`bouton-onglet flex-none whitespace-nowrap px-3.5 text-left ${
+                  section === nom ? "onglet-module-actif" : "text-secondaire"
                 }`}
                 onClick={() => setSection(nom)}
                 aria-current={section === nom ? "true" : undefined}
@@ -387,7 +388,7 @@ export function FenetreFiche({
                     )}
                   </Grille>
 
-                  <fieldset className="space-y-2 rounded-xl border border-secondaire/20 p-3">
+                  <fieldset className="space-y-2 verre p-3">
                     <legend className="px-1 text-sm text-secondaire">{textes.module.consentements}</legend>
                     {mineur ? <p className="message-attention">{textes.module.mineur}</p> : null}
                     <Case libelle={textes.module.consentementDonnees} coche={saisie.consentementDonnees === true} onChange={(valeur) => changer("consentementDonnees", valeur)} />
@@ -672,7 +673,7 @@ function Statistiques({ joueur }: { joueur: JoueurEffectif | null }) {
               [textes.module.cartonsRouges, temps.cartonsRouges],
             ] as const
           ).map(([libelle, valeur]) => (
-            <div key={libelle} className="rounded-xl border border-secondaire/20 bg-fond px-2 py-2 text-center">
+            <div key={libelle} className="verre px-2 py-2 text-center">
               <dt className="text-[11px] text-secondaire">{libelle}</dt>
               <dd className="mt-1 text-xl font-semibold tabular-nums text-texte">{formaterNombre(valeur)}</dd>
             </div>
@@ -736,7 +737,7 @@ function Evaluations({
         <label className="etiquette" htmlFor="dateNotes">{textes.module.dateEvaluation}</label>
         <input id="dateNotes" type="date" className="champ" max={aujourdhui} value={dateNotes} onChange={(e) => setDateNotes(e.target.value)} />
       </div>
-      <ul className="divide-y divide-secondaire/15 rounded-xl border border-secondaire/20">
+      <ul className="divide-y divide-secondaire/15 verre">
         {ATTRIBUTS.filter((attribut) => attribut !== "generale").map((attribut) => {
           const actuelle = joueur?.notes[attribut];
           const { min, max } = bornesNote(attribut);

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { TraceTerrain } from "@/components/Terrain";
 import type { Poste } from "@/lib/joueurs/types";
 import { formaterNombre } from "@/lib/metier";
 import { textes } from "@/textes/fr";
@@ -45,18 +46,9 @@ export function VueTerrain({
 
   return (
     <div data-test="vue-terrain">
-      {/* Le terrain : des lignes blanches discrètes, rien de décoratif. */}
-      <div className="rounded-2xl border border-secondaire/20 bg-carte p-3">
-        <div className="relative space-y-3 rounded-xl border border-secondaire/25 px-2 py-4">
-          {/* Rond central et surface, en très discret. */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-secondaire/20"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute left-1/2 top-1/2 size-20 -translate-x-1/2 -translate-y-1/2 rounded-full border border-secondaire/20"
-          />
+      <div className="pelouse">
+        <TraceTerrain className="opacity-70" />
+        <div className="relative z-1 flex min-h-96 flex-col justify-around gap-3 px-3 py-8">
 
           {lignes.map((ligne) =>
             ligne.joueurs.length === 0 ? null : (
@@ -93,7 +85,7 @@ function CarteTerrain({ joueur, href }: { joueur: JoueurSurLeTerrain; href: stri
   return (
     <Link
       href={href}
-      className="w-[7.5rem] rounded-xl border px-2 py-2 text-center border-secondaire/30 bg-fond"
+      className="w-[7.5rem] rounded-xl border border-texte/30 bg-fond/85 px-2 py-2 text-center"
       data-test="carte-terrain"
     >
       <span

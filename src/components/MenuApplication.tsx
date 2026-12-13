@@ -212,6 +212,9 @@ function MenuCercle({
           style={style}
           data-test="menu-cercle"
         >
+          <span className="menu-cercle-logo" aria-hidden="true">
+            <LogoClubXI />
+          </span>
           <div className="menu-cercle-centre">
             <div className="menu-cercle-disque" aria-hidden="true" />
             <nav

@@ -18,6 +18,7 @@ import {
 } from "@/lib/metier";
 import { messageErreur, messageErreurMesure } from "@/lib/messages";
 import { lireCadence } from "@/lib/video/cadence";
+import { ChevronLeft, ChevronRight } from "@/components/Pictos";
 import { textes } from "@/textes/fr";
 import type { IdIndicateur } from "@/textes/indicateurs";
 
@@ -245,7 +246,7 @@ export function LaboDetente() {
               disabled={!mesurable}
               onClick={() => allerAImage(imageDemandee - 1)}
             >
-              ◀
+              <ChevronLeft className="size-5" weight="fill" aria-hidden="true" />
             </button>
 
             <div className="text-center">
@@ -263,7 +264,7 @@ export function LaboDetente() {
               disabled={!mesurable}
               onClick={() => allerAImage(imageDemandee + 1)}
             >
-              ▶
+              <ChevronRight className="size-5" weight="fill" aria-hidden="true" />
             </button>
           </div>
 

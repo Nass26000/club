@@ -1,0 +1,797 @@
+/*
+ * DESIGN SYSTEM CLUB XI (D113) — les mises en page propres à un module.
+ * Seulement de la disposition et des assemblages : les matières viennent des
+ * jetons, les briques de `composants.css`.
+ */
+
+/* ---------------------------------------------------------------------------
+   En-tête de module
+   --------------------------------------------------------------------------- */
+.entete-module {
+  margin-bottom: 22px;
+}
+
+.entete-module > p:first-child {
+  font-size: 0.875rem;
+  color: color-mix(in srgb, var(--texte) 72%, transparent);
+}
+
+.entete-module .titre-ecran {
+  margin-top: 8px;
+}
+
+.entete-module .sous-titre {
+  margin-top: 8px;
+  max-width: 42rem;
+  color: var(--secondaire);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------------------
+   Accueil
+   --------------------------------------------------------------------------- */
+.accueil-entete {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.accueil-entete h1 {
+  margin-top: 8px;
+}
+
+.accueil-entete > a {
+  flex-shrink: 0;
+}
+
+/* La date, puis la météo en un bandeau arrondi où tout se suit (D109). */
+.accueil-entete-meteo {
+  display: block;
+}
+
+.accueil-entete-meteo h1 {
+  margin-top: 0;
+}
+
+.accueil-date {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--secondaire);
+}
+
+.meteo-accueil {
+  margin-top: 14px;
+}
+
+.meteo-absente,
+.meteo-bandeau {
+  border: 1px solid var(--trait-discret);
+  border-radius: var(--rayon-plein);
+  background: linear-gradient(180deg, var(--surface-panneau), var(--surface-panneau-bas));
+  box-shadow: var(--reflet);
+}
+
+.meteo-absente {
+  padding: 10px 16px;
+  font-size: 0.75rem;
+  color: var(--secondaire);
+}
+
+.meteo-bandeau {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  font-size: 0.67rem;
+  letter-spacing: -0.015em;
+  color: var(--texte);
+}
+
+.meteo-bandeau::-webkit-scrollbar {
+  display: none;
+}
+
+.meteo-bandeau > li {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+}
+
+.meteo-bandeau > li + li {
+  margin-left: 4px;
+  padding-left: 4px;
+  border-left: 1px solid var(--trait-discret);
+}
+
+.meteo-ville,
+.meteo-nom-jour,
+.meteo-temperature,
+.meteo-max {
+  font-weight: 600;
+}
+
+.meteo-ville {
+  max-width: 6.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meteo-degres {
+  display: flex;
+  gap: 2px;
+}
+
+.meteo-min {
+  color: var(--secondaire);
+}
+
+.meteo-source {
+  margin-top: 5px;
+  padding-right: 14px;
+  font-size: 0.625rem;
+  color: var(--secondaire);
+  text-align: right;
+}
+
+/* Sous la météo, le logo du club, son nom et le rôle (D110). */
+.accueil-club {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 0 4px;
+}
+
+.accueil-club-nom {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--texte);
+}
+
+.logo-club-fiche {
+  box-shadow: 0 0 0 1px var(--trait);
+}
+
+/* La grande carte : une pelouse sous la nuit, la lumière sur les bords. */
+.hero-club {
+  position: relative;
+  overflow: hidden;
+  min-height: 258px;
+  border: 1px solid transparent;
+  border-radius: var(--rayon-feuille);
+  padding: 26px;
+  background:
+    linear-gradient(105deg, color-mix(in srgb, var(--carte) 98%, transparent) 34%, color-mix(in srgb, var(--fond) 46%, transparent) 100%) padding-box,
+    repeating-linear-gradient(112deg, color-mix(in srgb, var(--accent) 12%, transparent) 0 46px, transparent 46px 92px) padding-box,
+    var(--matiere-pelouse) center / 170px padding-box,
+    var(--bord-phare) border-box;
+  box-shadow:
+    var(--reflet),
+    0 0 40px -22px color-mix(in srgb, var(--accent) 90%, transparent);
+}
+
+.hero-contenu {
+  position: relative;
+  z-index: 1;
+  max-width: 460px;
+}
+
+.hero-club h2 {
+  margin-top: 20px;
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+.hero-club h2 em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.hero-club p:not(.surtitre) {
+  max-width: 300px;
+  margin-top: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--texte) 80%, transparent);
+}
+
+.hero-club .bouton-secondaire {
+  display: inline-flex;
+  margin-top: 22px;
+  background: color-mix(in srgb, var(--fond) 58%, transparent);
+}
+
+.hero-terrain {
+  position: absolute;
+  top: -70px;
+  right: -170px;
+  width: 330px;
+  height: 430px;
+  color: color-mix(in srgb, var(--texte) 34%, transparent);
+  transform: rotate(22deg);
+}
+
+.hero-terrain svg {
+  width: 100%;
+  height: 100%;
+}
+
+.accueil-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.accueil-grille > .panneau {
+  margin-top: 0;
+}
+
+.accueil-section-titre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 28px 0 14px;
+}
+
+.accueil-section-titre h2 {
+  font-size: var(--titre-section);
+}
+
+.accueil-section-titre > span {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  color: var(--secondaire);
+}
+
+.raccourcis-grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.carte-raccourci {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  border: 1px solid transparent;
+  border-radius: var(--rayon-xl);
+  padding: 17px;
+  background:
+    linear-gradient(180deg, var(--surface-panneau), var(--surface-panneau-bas)) padding-box,
+    var(--bord-lumineux) border-box;
+  box-shadow: var(--reflet);
+}
+
+.carte-raccourci:hover {
+  background:
+    linear-gradient(180deg, var(--surface-elevee), var(--carte)) padding-box,
+    var(--bord-phare) border-box;
+}
+
+.carte-raccourci > svg:last-child {
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  color: var(--secondaire);
+}
+
+.carte-raccourci > span {
+  display: flex;
+  width: 2.9rem;
+  height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--rayon-icone);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--teinte, var(--accent)) 32%, transparent),
+    color-mix(in srgb, var(--teinte, var(--accent)) 11%, transparent)
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--texte) 16%, transparent);
+  color: var(--teinte, var(--accent));
+}
+
+.carte-raccourci > span svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Deux familles d'icônes qui alternent, comme sur la maquette des réglages. */
+.raccourcis-grille > :nth-child(4n + 2) {
+  --teinte: var(--violet);
+}
+
+.raccourcis-grille > :nth-child(4n + 3) {
+  --teinte: var(--cyan);
+}
+
+.carte-raccourci strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.carte-raccourci p {
+  margin-top: 4px;
+  color: var(--secondaire);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.resume-chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 20px;
+  border: 1px solid var(--trait-discret);
+  border-radius: var(--rayon-xl);
+  padding: 20px 0;
+  background: linear-gradient(180deg, var(--surface-panneau), var(--surface-panneau-bas));
+  box-shadow: var(--reflet);
+}
+
+.resume-chiffres > div {
+  border-right: 1px solid var(--trait-discret);
+  padding: 0 16px;
+}
+
+.resume-chiffres > div:last-child {
+  border: 0;
+}
+
+.resume-chiffres dt {
+  font-size: 0.75rem;
+  color: var(--secondaire);
+}
+
+.resume-chiffres dd {
+  margin-top: 6px;
+  font-size: 1.75rem;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+
+/* Une page sans barre du haut (adresse inconnue, panne) : le logo seul. */
+.page-seule-logo {
+  margin: calc(var(--zone-haut) + 1.5rem) 0 2rem;
+  font-size: 2rem;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------------------
+   Connexion : la porte d'entrée.
+   --------------------------------------------------------------------------- */
+.appareil-ecran > main:has([data-test="formulaire-authentification"]) {
+  max-width: 460px;
+}
+
+.appareil-ecran > main.connexion-page {
+  display: flex;
+  max-width: 1080px;
+  min-height: 100dvh;
+  align-items: center;
+  gap: 90px;
+  margin: auto;
+  padding: calc(var(--zone-haut) + 36px) 22px calc(var(--zone-bas) + 36px);
+}
+
+.connexion-presentation {
+  display: none;
+  flex: 1;
+}
+
+.connexion-formulaire {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+}
+
+.connexion-formulaire > header {
+  margin-bottom: 26px;
+  text-align: center;
+}
+
+.connexion-formulaire .logo-accueil {
+  font-size: 2.3rem;
+}
+
+.connexion-formulaire > header h2 {
+  margin-top: 28px;
+  font-size: 1.9rem;
+  letter-spacing: -0.035em;
+}
+
+.connexion-formulaire header > p {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--secondaire);
+}
+
+.connexion-presentation h2 {
+  margin-top: 32px;
+  font-size: 3.7rem;
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+}
+
+.connexion-presentation h2 span {
+  color: var(--accent);
+}
+
+.connexion-presentation > p {
+  max-width: 340px;
+  margin-top: 24px;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--secondaire);
+}
+
+.connexion-preuve {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 44px;
+  font-size: 0.8125rem;
+  color: var(--secondaire);
+}
+
+.connexion-preuve > span {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--trait-discret);
+  border-radius: var(--rayon-icone);
+  color: var(--accent);
+}
+
+.connexion-apercu {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: 0.875rem;
+  color: var(--secondaire);
+}
+
+.connexion-apercu:hover {
+  color: var(--texte);
+}
+
+[data-test="bandeau-demo"] {
+  border: 1px solid var(--trait-discret);
+  background: var(--surface-panneau);
+  color: var(--secondaire);
+  font-size: 0.75rem;
+}
+
+[data-test="bandeau-demo"] > p:first-child {
+  color: var(--texte);
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------------------
+   Calendrier
+   --------------------------------------------------------------------------- */
+
+/* La pastille d'un jour : verte pour un entraînement. Le match a son ballon violet. */
+.pastille-entrainement {
+  display: block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: var(--rayon-plein);
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+/* Aujourd'hui : la case pleine, verte, texte noir. */
+.case-aujourdhui {
+  border-radius: var(--rayon-m);
+  background: var(--accent);
+  color: var(--fond);
+  box-shadow: var(--lueur-accent);
+}
+
+/* Sur le vert plein, toutes les marques (score, ballon, « annulé ») s'écrivent
+   en noir : leurs couleurs habituelles y seraient illisibles. */
+.case-aujourdhui * {
+  color: var(--fond);
+}
+
+.case-aujourdhui .pastille-entrainement {
+  background: var(--fond);
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Shorts (D92)
+   --------------------------------------------------------------------------- */
+
+/* Les deux onglets « Club » et « Shorts » : des gélules posées sur la vidéo. */
+.pilule-shorts {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--texte) 34%, transparent);
+  border-radius: var(--rayon-plein);
+  padding: 6px 18px;
+  background: color-mix(in srgb, var(--fond) 46%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  color: var(--texte);
+  font-size: 0.875rem;
+  font-weight: 650;
+  touch-action: manipulation;
+  transition: transform var(--duree-appui) ease-out;
+}
+
+.pilule-shorts:active {
+  transform: scale(0.95);
+}
+
+.pilule-shorts[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--accent) 72%, transparent);
+  background: color-mix(in srgb, color-mix(in srgb, var(--accent) 34%, var(--fond)) 88%, transparent);
+  box-shadow: inset 0 0 14px -2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* Le « + » du responsable : vert, dessin noir. */
+.bouton-plus-short {
+  display: flex;
+  width: 3.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--rayon-l);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--texte) 26%, var(--accent)), var(--accent) 60%);
+  box-shadow: var(--lueur-accent-forte);
+  color: var(--fond);
+  touch-action: manipulation;
+  transition: transform var(--duree-appui) ease-out;
+}
+
+.bouton-plus-short:active {
+  transform: scale(0.93);
+}
+
+/* ---------------------------------------------------------------------------
+   Espace supporter : actus (D93) et « Mon équipe » (D94)
+   --------------------------------------------------------------------------- */
+.carte-article {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--trait-discret);
+  border-radius: var(--rayon-xl);
+  background: linear-gradient(180deg, var(--surface-panneau), var(--surface-panneau-bas));
+  box-shadow: var(--reflet);
+  transition:
+    transform 120ms ease-out,
+    border-color 120ms ease-out;
+}
+
+.carte-article:hover {
+  border-color: var(--trait);
+}
+
+.carte-article:active {
+  transform: scale(0.98);
+}
+
+.carte-article:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.carte-article-sans-photo {
+  @apply aspect-[3/2];
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--violet) 22%, transparent), transparent 100%),
+    radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--turquoise) 18%, transparent), transparent 100%), var(--carte);
+  color: var(--secondaire);
+}
+
+/* Le tableau d'affichage, coupé en deux par une diagonale de lumière. */
+.tableau-affichage {
+  display: block;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--rayon-xl);
+  background:
+    linear-gradient(180deg, var(--surface-panneau), var(--surface-panneau-bas)) padding-box,
+    var(--bord-phare) border-box;
+  box-shadow: var(--reflet);
+}
+
+.tableau-moities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: linear-gradient(
+    100deg,
+    transparent calc(50% - 1px),
+    color-mix(in srgb, var(--accent) 60%, transparent) calc(50% - 1px),
+    color-mix(in srgb, var(--turquoise) 60%, transparent) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+
+.moitie-tableau {
+  min-width: 0;
+  padding: 14px;
+}
+
+.moitie-tableau:first-child {
+  padding-right: 22px;
+}
+
+.moitie-tableau:last-child {
+  padding-left: 22px;
+}
+
+.titre-moitie {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--secondaire);
+}
+
+/* Le score (plein, vert, texte noir) ou l'heure (verre vert). */
+.hexagone {
+  display: flex;
+  min-width: 5rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  clip-path: polygon(14% 0, 86% 0, 100% 50%, 86% 100%, 14% 100%, 0 50%);
+}
+
+.hexagone-plein {
+  background: var(--accent);
+  color: var(--fond);
+}
+
+.hexagone-vide {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------------
+   Autorisations (D103, D104) : une case par module et par espace, dans une
+   zone de 44 px qui ne fait pas grandir la ligne au-delà.
+   --------------------------------------------------------------------------- */
+.case-autorisation-zone {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--rayon-m);
+  cursor: pointer;
+}
+
+.case-autorisation-zone:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.case-autorisation {
+  cursor: pointer;
+}
+
+.case-autorisation:disabled,
+.case-autorisation-zone:has(:disabled) {
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------------------
+   Au-delà du téléphone
+   --------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .accueil-grille {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+
+  .raccourcis-grille {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .hero-club {
+    padding: 40px;
+  }
+
+  .hero-terrain {
+    right: 40px;
+    width: 380px;
+  }
+
+  .resume-chiffres > div {
+    padding-inline: 24px;
+  }
+}
+
+@media (min-width: 900px) {
+  .connexion-presentation {
+    display: block;
+  }
+
+  .connexion-formulaire {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Un formulaire trop large se lit mal : il garde une colonne de lecture. */
+  .appareil-ecran > main:has(> form):not(:has(.liste-demo)) {
+    max-width: 850px;
+  }
+
+  .liste-demo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .liste-demo > li {
+    margin: 0;
+  }
+
+  .filtres-demo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: end;
+  }
+
+  .filtres-demo > * {
+    margin-top: 0;
+  }
+
+  .filtres-demo > button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-contenu {
+    max-width: 290px;
+  }
+
+  .accueil-entete {
+    align-items: flex-start;
+  }
+
+  .accueil-entete > a {
+    min-height: 44px;
+    padding: 10px;
+    font-size: 0;
+  }
+
+  .accueil-entete > a svg {
+    width: 18px;
+    height: 18px;
+  }
+}

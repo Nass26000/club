@@ -229,7 +229,7 @@ export function QueteVue({
         {actif === "sante" && joueur !== null && sante !== null ? (
           sante.lecture.etat === "base-pas-a-jour" ? (
             // Un joueur lit ceci : pas un mot de migration ni de base.
-            <p className="panneau mt-4 text-sm text-secondaire" data-test="base-pas-a-jour">
+            <p className="panneau etat-vide mt-4" data-test="base-pas-a-jour">
               {textes.sante.bientot}
             </p>
           ) : (

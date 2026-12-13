@@ -83,7 +83,7 @@ export function OngletProgression({
               {tuile.libelle}
               <KpiInfo id={tuile.info} />
             </p>
-            <p className="font-titre text-3xl font-black italic text-accent">
+            <p className="font-titre text-3xl font-bold tracking-tight text-accent">
               {formaterNombre(tuile.valeur)}
             </p>
           </li>
@@ -104,7 +104,7 @@ export function OngletProgression({
           <>
             <p className="mt-3 text-sm text-texte/80">{textes.evolution.meilleurRang}</p>
             <p className="flex items-baseline gap-2" data-test="meilleur-rang">
-              <span className="font-titre text-4xl font-black italic text-accent">
+              <span className="font-titre text-4xl font-bold tracking-tight text-accent">
                 {ordinal(meilleur.rang.rang)}
               </span>
               <span className="text-sm text-texte">

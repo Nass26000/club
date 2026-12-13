@@ -7,7 +7,6 @@ import { COULEURS } from "@/lib/charte";
 import { textes } from "@/textes/fr";
 
 import "./globals.css";
-import "./apple.css";
 
 // Texte courant et chiffres : Inter. Titres : Montserrat Black Italique (DESIGN.md).
 const inter = Inter({

@@ -62,7 +62,7 @@ export default async function PageNouveauProtocole({
         </p>
       ) : null}
 
-      <form action={enregistrerProtocole} className="space-y-4" data-test="formulaire-protocole">
+      <form action={enregistrerProtocole} className="panneau space-y-4" data-test="formulaire-protocole">
         {existant === null ? null : (
           <input type="hidden" name="protocoleId" value={existant.id} />
         )}

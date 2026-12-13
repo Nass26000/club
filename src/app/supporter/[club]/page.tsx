@@ -302,7 +302,7 @@ function ActuDuClub({ espace, aujourdhui }: { espace: EspaceSupporter; aujourdhu
   const actus = actusDuClub(espace, aujourdhui);
   if (actus.length === 0 && espace.actus.length === 0) {
     return (
-      <p className="panneau text-sm text-secondaire" data-test="aucune-actu">
+      <p className="panneau etat-vide" data-test="aucune-actu">
         {T.aucuneActu}
       </p>
     );
@@ -453,7 +453,7 @@ function Accueil({
       {avecMatchs ? (
         <>
           <section className="panneau" data-test="dernier-match">
-            <TitrePanneau icone={ListChecks}>{T.dernierMatch}</TitrePanneau>
+            <TitrePanneau icone={ListChecks} teinte="violette">{T.dernierMatch}</TitrePanneau>
             <div className="mt-3">
               {dernier === undefined ? (
                 <p className="text-sm text-secondaire">{T.aucunMatchJoue}</p>
@@ -467,7 +467,7 @@ function Accueil({
             </div>
           </section>
           <section className="panneau" data-test="prochain-match">
-            <TitrePanneau icone={CalendarDays}>{T.prochainMatch}</TitrePanneau>
+            <TitrePanneau icone={CalendarDays} teinte="violette">{T.prochainMatch}</TitrePanneau>
             <div className="mt-3">
               {prochain === undefined ? (
                 <p className="text-sm text-secondaire">{T.aucunMatchAVenir}</p>
@@ -510,7 +510,7 @@ function Matchs({ espace, aujourdhui }: { espace: EspaceSupporter; aujourdhui: s
   return (
     <div className="space-y-4" data-test="onglet-matchs">
       <div data-test="matchs-resultats">
-        <TitrePanneau icone={ListChecks} className="mb-3 px-1">
+        <TitrePanneau icone={ListChecks} teinte="violette" className="mb-3 px-1">
           {T.onglets.resultats}
         </TitrePanneau>
         <ListeMatchs
@@ -520,7 +520,7 @@ function Matchs({ espace, aujourdhui }: { espace: EspaceSupporter; aujourdhui: s
         />
       </div>
       <div data-test="matchs-a-venir">
-        <TitrePanneau icone={CalendarDays} className="mb-3 px-1">
+        <TitrePanneau icone={CalendarDays} teinte="violette" className="mb-3 px-1">
           {T.onglets.calendrier}
         </TitrePanneau>
         <ListeMatchs
@@ -585,7 +585,7 @@ function Classements({
     espace.classements[0];
   if (choisi === undefined) {
     return (
-      <p className="panneau text-sm text-secondaire" data-test="classement-vide">
+      <p className="panneau etat-vide" data-test="classement-vide">
         {T.pasDeClassement}
       </p>
     );

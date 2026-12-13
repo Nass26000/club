@@ -90,7 +90,7 @@ export default async function PageClassement({
   if (equipe === undefined) {
     return (
       <Cadre sections={sections}>
-        <p className="panneau text-sm text-secondaire" data-test="aucune-equipe">
+        <p className="panneau etat-vide" data-test="aucune-equipe">
           {T.aucuneEquipe}
         </p>
       </Cadre>
@@ -162,7 +162,7 @@ export default async function PageClassement({
       </section>
 
       <section className="panneau" data-test="prochains-matchs">
-        <TitrePanneau icone={CalendarDays}>{T.prochainsMatchs}</TitrePanneau>
+        <TitrePanneau icone={CalendarDays} teinte="violette">{T.prochainsMatchs}</TitrePanneau>
         {matchs.length === 0 ? (
           <p className="mt-3 text-sm text-secondaire">{T.aucunMatchAVenir}</p>
         ) : (

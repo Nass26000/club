@@ -65,7 +65,12 @@ import {
   NewspaperIcon,
   NotePencilIcon,
   PencilSimpleLineIcon,
+  ArchiveIcon,
+  ListBulletsIcon,
   PlayIcon,
+  StrategyIcon,
+  MagicWandIcon,
+  FadersHorizontalIcon,
   PlusCircleIcon,
   PulseIcon,
   RankingIcon,
@@ -219,6 +224,11 @@ export const Users = /*#__PURE__*/ facon(UsersIcon, "Users");
 export const UsersRound = /*#__PURE__*/ facon(UsersThreeIcon, "UsersRound");
 export const Utensils = /*#__PURE__*/ facon(ForkKnifeIcon, "Utensils");
 export const VolumeX = /*#__PURE__*/ facon(SpeakerSlashIcon, "VolumeX");
+export const Archiver = /*#__PURE__*/ facon(ArchiveIcon, "Archiver");
+export const Liste = /*#__PURE__*/ facon(ListBulletsIcon, "Liste");
+export const Strategie = /*#__PURE__*/ facon(StrategyIcon, "Strategie");
+export const Baguette = /*#__PURE__*/ facon(MagicWandIcon, "Baguette");
+export const Filtres = /*#__PURE__*/ facon(FadersHorizontalIcon, "Filtres");
 export const ArrowLeftRight = /*#__PURE__*/ facon(ArrowsLeftRightIcon, "ArrowLeftRight");
 export const Bot = /*#__PURE__*/ facon(RobotIcon, "Bot");
 export const ChartNoAxesColumn = /*#__PURE__*/ facon(ChartBarIcon, "ChartNoAxesColumn");

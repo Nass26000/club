@@ -69,7 +69,7 @@ export function OngletStatistiques({ stats }: { stats: StatsJoueur | null }) {
                 {tuile.libelle}
                 {tuile.info === null ? null : <KpiInfo id={tuile.info} />}
               </p>
-              <p className="font-titre text-3xl font-black italic text-accent">
+              <p className="font-titre text-3xl font-bold tracking-tight text-accent">
                 {formaterNombre(tuile.valeur)}
               </p>
             </li>

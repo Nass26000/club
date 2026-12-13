@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Heart, Play, Share2, VolumeX } from "@/components/Pictos";
+import { ArrowLeft, Heart, Play, Share2, Shorts, VolumeX } from "@/components/Pictos";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -16,7 +16,7 @@ const P = textes.pageShorts;
 const LIBELLES: Record<OngletShorts, string> = { club: P.filClub, tous: P.filTous };
 
 /** Une ombre pour que les boutons restent lisibles sur une vidéo claire. */
-const OMBRE = "drop-shadow-[0_1px_3px_rgb(5_10_9/0.9)]"; // le fond de la charte
+const OMBRE = "drop-shadow-[0_1px_3px_var(--fond)]";
 
 /**
  * La page Shorts (D89, D92), façon TikTok : en plein écran sur fond noir, une
@@ -135,6 +135,9 @@ export function FilShorts({
           className="flex h-full flex-col items-center justify-center gap-4 px-8 text-center text-sm text-secondaire"
           data-test="aucun-short"
         >
+          <span className="tuile-titre size-16 rounded-3xl" aria-hidden="true">
+            <Shorts className="size-8" weight="fill" />
+          </span>
           {vide}
         </div>
       ) : (

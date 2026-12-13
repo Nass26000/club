@@ -1,3 +1,4 @@
+import { FilAriane } from "@/components/EnTeteModule";
 import { Activity, Timer } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -140,14 +141,15 @@ export default async function PageFicheJoueur({
 
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href="/demo/effectif" className="text-sm text-secondaire underline">
-          {textes.fiche.retourEffectif}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent" data-test="nom-joueur">
+      <header className="entete-module">
+        <FilAriane
+          retour={{ libelle: textes.fiche.retourEffectif, href: "/demo/effectif" }}
+          ici={`${joueur.prenom} ${joueur.nom}`}
+        />
+        <h1 className="titre-ecran" data-test="nom-joueur">
           {joueur.prenom} {joueur.nom}
         </h1>
-        <p className="mt-1 text-sm text-secondaire">
+        <p className="sous-titre">
           {equipe.nom} · {textes.fiche.numero} {formaterNombre(joueur.numero)}
         </p>
       </header>
@@ -155,7 +157,7 @@ export default async function PageFicheJoueur({
       <BandeauDemo />
 
       {parametres.enregistre === "1" ? (
-        <p className="panneau mb-4 text-sm text-accent" data-test="enregistre">
+        <p className="message-succes mb-4" data-test="enregistre">
           {textes.fiche.enregistre}
         </p>
       ) : null}

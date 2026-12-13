@@ -1,0 +1,845 @@
+/*
+ * DESIGN SYSTEM CLUB XI (D113) — les composants partagés.
+ *
+ * Chaque brique n'existe qu'une fois : un écran écrit `className="panneau"`,
+ * `"bouton-principal"`, `"champ"`… et n'a ni couleur ni ombre à choisir.
+ * Dans `@layer components` : une classe Tailwind posée sur l'élément gagne.
+ */
+@layer components {
+  /* ---- Panneaux de verre -------------------------------------------------- */
+
+  /*
+   * Le panneau : verre sombre, reflet en haut, bord de lumière. Pas de
+   * `backdrop-filter` ici : il enfermerait les fenêtres `fixed` dans le panneau,
+   * et vingt flous sur une page ralentiraient un téléphone.
+   */
+  .panneau {
+    padding: 20px;
+    border: 1px solid transparent;
+    border-radius: var(--rayon-xl);
+    background:
+      radial-gradient(90% 70% at 0% 0%, color-mix(in srgb, var(--turquoise) 8%, transparent), transparent 100%) padding-box,
+      radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 100%) padding-box,
+      linear-gradient(180deg, var(--surface-panneau), var(--surface-panneau-bas)) padding-box,
+      var(--bord-lumineux) border-box;
+    box-shadow: var(--reflet), var(--ombre-panneau);
+  }
+
+  /* Le panneau phare d'un écran (un seul) : la lumière des maquettes, plus franche. */
+  .panneau-phare {
+    background:
+      radial-gradient(70% 62% at 0% 0%, color-mix(in srgb, var(--turquoise) 20%, transparent), transparent 100%) padding-box,
+      radial-gradient(58% 52% at 100% 100%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 100%) padding-box,
+      linear-gradient(180deg, var(--surface-panneau), var(--surface-panneau-bas)) padding-box,
+      var(--bord-phare) border-box;
+    box-shadow:
+      var(--reflet),
+      0 0 34px -18px color-mix(in srgb, var(--turquoise) 70%, transparent),
+      var(--ombre-panneau);
+  }
+
+  /* Le petit cadre de verre : une case dans un panneau, une ligne de liste. */
+  .verre {
+    border: 1px solid var(--trait-discret);
+    border-radius: var(--rayon-l);
+    background: linear-gradient(180deg, var(--verre), color-mix(in srgb, var(--texte) 2.5%, transparent));
+  }
+
+  /* ---- Titres ------------------------------------------------------------- */
+
+  .titre-ecran {
+    font-size: var(--titre-geant);
+    font-weight: 750;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: var(--texte);
+  }
+
+  .titre-panneau {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: var(--titre-panneau);
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--texte);
+  }
+
+  /* La tuile d'icône d'un titre : verre teinté de vert, coins d'icône d'iPhone. */
+  .tuile-titre {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--rayon-icone);
+    color: var(--accent);
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--accent) 30%, transparent),
+      color-mix(in srgb, var(--accent) 11%, transparent)
+    );
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--texte) 16%, transparent);
+  }
+
+  /* La deuxième famille (les matchs, les vidéos) et la troisième (les données). */
+  .tuile-violette {
+    color: var(--violet);
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--violet) 32%, transparent),
+      color-mix(in srgb, var(--violet) 12%, transparent)
+    );
+  }
+
+  .tuile-turquoise {
+    color: var(--cyan);
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--cyan) 27%, transparent),
+      color-mix(in srgb, var(--cyan) 10%, transparent)
+    );
+  }
+
+  .icone-titre {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+
+  .surtitre {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--secondaire);
+  }
+
+  .surtitre > span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* ---- Champs ------------------------------------------------------------- */
+
+  .etiquette {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: color-mix(in srgb, var(--texte) 88%, transparent);
+  }
+
+  .champ {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 11px 16px;
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon-m);
+    background-color: var(--surface-creuse);
+    color: var(--texte);
+    /* 16 px au moins : en dessous, l'iPhone zoome toute la page au toucher (D91). */
+    font-size: 1rem;
+    outline: none;
+    transition:
+      border-color var(--duree-courte) ease-out,
+      box-shadow var(--duree-courte) ease-out;
+  }
+
+  /* Un réglage sur une ligne : son nom, puis sa liste, dans un même cadre de verre. */
+  .rangee-reglage {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid var(--trait-discret);
+    border-radius: var(--rayon-l);
+    padding: 5px 5px 5px 14px;
+    background: linear-gradient(180deg, var(--surface-panneau), var(--surface-panneau-bas));
+    box-shadow: var(--reflet);
+    color: color-mix(in srgb, var(--texte) 84%, transparent);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .rangee-reglage > .champ {
+    flex: 1;
+    min-height: 44px;
+    padding-block: 8px;
+    padding-left: 12px;
+    font-weight: 600;
+  }
+
+  /* La même, à côté d'un bouton : la flèche se rapproche pour laisser lire la valeur. */
+  .rangee-reglage-serree > select.champ {
+    padding-left: 10px;
+    padding-right: 1.75rem;
+    background-position: right 0.5rem center;
+  }
+
+  .champ::placeholder {
+    color: var(--secondaire);
+    opacity: 0.85;
+  }
+
+  /* La flèche des listes : dessinée ici, Safari et Chrome ne posent pas la même. */
+  select.champ {
+    appearance: none;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.95rem center;
+    background-repeat: no-repeat;
+    background-size: 1.15rem;
+    text-overflow: ellipsis;
+  }
+
+  select.champ option {
+    background: var(--carte);
+    color: var(--texte);
+  }
+
+  /* Un champ de date garde sinon sa largeur à lui : deux côte à côte (début,
+     fin) débordaient d'un téléphone, qui dézoomait alors toute la page. */
+  .champ[type="date"],
+  .champ[type="time"] {
+    padding-inline: 12px;
+  }
+
+  textarea.champ {
+    min-height: 7rem;
+  }
+
+  .champ:hover:not(:disabled) {
+    border-color: var(--trait-fort);
+  }
+
+  .champ:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+
+  .champ:disabled {
+    opacity: 0.55;
+  }
+
+  .champ-en-erreur .champ {
+    border-color: var(--erreur);
+  }
+
+  input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon-s);
+    padding: 7px 14px;
+    background: var(--verre-appuye);
+    color: var(--texte);
+    font-weight: 600;
+  }
+
+  /* ---- Boutons ------------------------------------------------------------ */
+
+  /* Bouton vert → texte noir (règle de la charte). Un seul par écran, en principe. */
+  .bouton-principal {
+    @apply bg-accent text-fond;
+    display: flex;
+    width: 100%;
+    min-height: 50px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: var(--rayon-l);
+    padding: 12px 20px;
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--texte) 26%, transparent), transparent 58%);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--texte) 45%, transparent),
+      var(--lueur-accent);
+  }
+
+  .bouton-principal:hover:not(:disabled) {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--texte) 45%, transparent),
+      var(--lueur-accent-forte);
+  }
+
+  .bouton-principal:disabled {
+    opacity: 0.42;
+    box-shadow: none;
+  }
+
+  .bouton-secondaire {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon-l);
+    padding: 11px 16px;
+    background: linear-gradient(180deg, var(--verre-appuye), var(--verre));
+    color: var(--texte);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    box-shadow: var(--reflet);
+  }
+
+  .bouton-secondaire:hover:not(:disabled),
+  .bouton-fleche:hover:not(:disabled),
+  .bouton-action:hover:not(:disabled) {
+    border-color: var(--trait-fort);
+    background: color-mix(in srgb, var(--texte) 13%, transparent);
+  }
+
+  .bouton-secondaire:disabled {
+    opacity: 0.45;
+  }
+
+  .bouton-onglet {
+    flex: 1;
+    min-height: 44px;
+    border: 1px solid transparent;
+    border-radius: var(--rayon-plein);
+    padding: 8px 12px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  /* Flèches ‹ › (mois, présélection, rôle, objectif) : un carré de verre arrondi. */
+  .bouton-fleche {
+    display: flex;
+    width: 2.9rem;
+    height: 2.9rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--trait);
+    border-radius: var(--rayon-m);
+    background: linear-gradient(180deg, var(--verre-appuye), var(--verre));
+    color: var(--texte);
+    box-shadow: var(--reflet);
+  }
+
+  .bouton-fleche:disabled {
+    color: color-mix(in srgb, var(--secondaire) 45%, transparent);
+  }
+
+  /* ---- Onglets : une gélule de verre, le choisi en vert lumineux ----------- */
+
+  .onglet-module {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 1px solid transparent;
+    border-radius: var(--rayon-plein);
+    padding: 9px 12px;
+    color: color-mix(in srgb, var(--texte) 86%, transparent);
+    font-size: 0.875rem;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+
+  .onglet-module:hover {
+    background: var(--verre);
+    color: var(--texte);
+  }
+
+  .onglet-module-actif,
+  .onglet-module-actif:hover {
+    border-color: color-mix(in srgb, var(--accent) 72%, transparent);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--accent) 24%, var(--fond)),
+      color-mix(in srgb, var(--accent) 34%, var(--fond))
+    );
+    color: var(--texte);
+    font-weight: 650;
+    box-shadow:
+      inset 0 0 16px -2px color-mix(in srgb, var(--accent) 52%, transparent),
+      0 0 18px -7px color-mix(in srgb, var(--accent) 80%, transparent);
+  }
+
+  .onglet-module-actif svg {
+    color: var(--accent);
+  }
+
+  .onglet-module:focus-visible {
+    outline: 2px solid var(--texte);
+    outline-offset: 2px;
+  }
+
+  /* ---- Pastilles ---------------------------------------------------------- */
+
+  .pastille {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    border-radius: var(--rayon-plein);
+    padding: 3px 11px;
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .pastille-verte {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--rayon-s);
+    padding: 4px 10px;
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    color: var(--accent);
+    font-weight: 650;
+  }
+
+  /* ---- Messages : succès, attention, erreur, vide -------------------------- */
+
+  .message-erreur,
+  .message-attention,
+  .message-succes {
+    border: 1px solid;
+    border-radius: var(--rayon-l);
+    padding: 13px 16px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .message-erreur {
+    border-color: color-mix(in srgb, var(--erreur) 46%, transparent);
+    background: color-mix(in srgb, var(--erreur) 12%, var(--fond));
+    color: color-mix(in srgb, var(--erreur) 78%, var(--texte));
+  }
+
+  .message-attention {
+    border-color: color-mix(in srgb, var(--incertain) 44%, transparent);
+    background: color-mix(in srgb, var(--incertain) 11%, var(--fond));
+    color: var(--incertain);
+  }
+
+  .message-succes {
+    border-color: color-mix(in srgb, var(--accent) 44%, transparent);
+    background: color-mix(in srgb, var(--accent) 11%, var(--fond));
+    color: var(--accent);
+  }
+
+  /* « Rien pour l'instant » : une tuile ⓘ, un trait, la phrase. Se pose avec
+     `panneau` sur un simple paragraphe. */
+  .etat-vide {
+    position: relative;
+    min-height: 84px;
+    padding-left: 92px;
+    align-content: center;
+    color: color-mix(in srgb, var(--texte) 84%, transparent);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .etat-vide::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 18px;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--rayon-icone);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11.2v5M12 7.8v.01'/%3E%3C/svg%3E")
+        center / 1.35rem no-repeat,
+      color-mix(in srgb, var(--texte) 12%, transparent);
+    transform: translateY(-50%);
+  }
+
+  .etat-vide::after {
+    content: "";
+    position: absolute;
+    inset: 20px auto 20px 75px;
+    width: 1px;
+    background: var(--trait);
+  }
+
+  /* ---- Chiffres ----------------------------------------------------------- */
+
+  .mesure {
+    font-size: 1.9rem;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  /* Une grille de chiffres séparés par des traits qui s'effacent (« Le bilan »). */
+  .grille-chiffres {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .grille-chiffres > * {
+    position: relative;
+    padding: 12px 4px;
+    text-align: center;
+  }
+
+  .grille-chiffres > *:not(:nth-child(4n))::after {
+    content: "";
+    position: absolute;
+    inset: 12% 0 12% auto;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--trait) 45%, transparent);
+  }
+
+  .grille-chiffres > *:nth-child(n + 5) {
+    border-top: 1px solid var(--trait-discret);
+  }
+
+  /* Trois valeurs côte à côte. */
+  .grille-trois {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .grille-trois > *:not(:nth-child(3n))::after {
+    content: "";
+    position: absolute;
+    inset: 12% 0 12% auto;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--trait) 45%, transparent);
+  }
+
+  .grille-trois > *:nth-child(3n)::after {
+    content: none;
+  }
+
+  /* ---- Une carte de rendez-vous : le liseré dit entraînement ou match ------ */
+
+  .carte-rendez-vous {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    overflow: hidden;
+    border: 1px solid var(--trait-discret);
+    border-radius: var(--rayon-l);
+    padding: 14px 14px 14px 18px;
+    background: linear-gradient(180deg, var(--surface-panneau), var(--surface-panneau-bas));
+    box-shadow: var(--reflet);
+  }
+
+  .carte-rendez-vous::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--liser, var(--accent));
+    box-shadow: 0 0 14px var(--liser, var(--accent));
+  }
+
+  .carte-rendez-vous[data-type="match"] {
+    --liser: var(--violet);
+  }
+
+  a.carte-rendez-vous:hover {
+    border-color: var(--trait);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Les rangées d'onglets : une gélule de verre qui défile au doigt.
+   --------------------------------------------------------------------------- */
+.onglets-segmentes,
+.effectif-onglets {
+  display: flex;
+  gap: 2px;
+  margin-inline: 0;
+  padding: 4px;
+  overflow-x: auto;
+  border: 1px solid var(--trait-discret);
+  border-radius: var(--rayon-plein);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--carte) 88%, transparent),
+    color-mix(in srgb, color-mix(in srgb, var(--texte) 5%, var(--carte)) 88%, transparent)
+  );
+  box-shadow: var(--reflet);
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+}
+
+.onglets-segmentes::-webkit-scrollbar,
+.effectif-onglets::-webkit-scrollbar {
+  display: none;
+}
+
+.onglets-segmentes > *,
+.effectif-onglets > * {
+  flex: 1 0 auto;
+  padding-inline: 13px;
+  scroll-snap-align: start;
+}
+
+.onglets-segmentes > .onglet-module {
+  gap: 6px;
+  padding-inline: 10px;
+  font-size: 0.8125rem;
+  letter-spacing: -0.015em;
+}
+
+.onglets-segmentes > .onglet-module > svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+/* L'icône au-dessus du mot : quatre ou cinq onglets tiennent sur un téléphone. */
+.effectif-onglets > .onglet-module {
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 10px;
+  font-size: 0.6875rem;
+  letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------------------------
+   Réponse immédiate au toucher (D75, « aucune latence ») : chaque bouton
+   s'enfonce dès que le doigt le touche, sans attendre le serveur, et
+   `touch-action: manipulation` supprime l'attente du double-tap sur iPhone.
+   Seul `transform` s'anime : le téléphone le confie à la carte graphique.
+   --------------------------------------------------------------------------- */
+.bouton-principal,
+.bouton-secondaire,
+.onglet-module,
+.bouton-fleche,
+.puce-filtre,
+.bouton-reglage,
+.bouton-action,
+.carte-raccourci {
+  touch-action: manipulation;
+  transition-property: transform, background-color, border-color, color, opacity;
+  transition-duration: var(--duree-appui);
+  transition-timing-function: ease-out;
+}
+
+.bouton-principal:active,
+.bouton-secondaire:active,
+.onglet-module:active,
+.bouton-fleche:active,
+.puce-filtre:active,
+.bouton-reglage:active,
+.bouton-action:active {
+  transform: scale(0.965);
+}
+
+.carte-raccourci:active {
+  transform: scale(0.985);
+}
+
+/* ---- Puces de filtre et réglages : choisis = verre vert, comme les onglets ---- */
+.puce-filtre {
+  display: inline-flex;
+  min-height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  border: 1px solid var(--trait-discret);
+  border-radius: var(--rayon-plein);
+  padding: 8px 17px;
+  background: linear-gradient(180deg, var(--surface-elevee), var(--carte));
+  color: var(--texte);
+  font-size: 0.875rem;
+  font-weight: 550;
+  box-shadow: var(--reflet);
+}
+
+.bouton-reglage {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-m);
+  padding: 10px 12px;
+  background: var(--verre);
+  color: var(--texte);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.puce-filtre[aria-pressed="true"],
+.puce-filtre[aria-current="true"],
+.bouton-reglage[aria-pressed="true"],
+.bouton-reglage:has(input:checked) {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 24%, var(--fond)),
+    color-mix(in srgb, var(--accent) 34%, var(--fond))
+  );
+  color: var(--texte);
+  box-shadow: inset 0 0 14px -2px color-mix(in srgb, var(--accent) 48%, transparent);
+}
+
+/* Le bouton radio caché garde l'anneau de focus au clavier. */
+.bouton-reglage:has(input:focus-visible) {
+  outline: 2px solid var(--texte);
+  outline-offset: 2px;
+}
+
+.bouton-reglage:disabled {
+  border-color: var(--trait-discret);
+  color: color-mix(in srgb, var(--secondaire) 50%, transparent);
+}
+
+/* Un choix en segments (l'intensité) : seul le segment choisi a un cadre. */
+.segments .bouton-reglage:not([aria-pressed="true"]) {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Une rangée de puces qui défile sans barre visible. */
+.rangee-defilante {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.rangee-defilante::-webkit-scrollbar {
+  display: none;
+}
+
+.bouton-action {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--trait-discret);
+  border-radius: 13px;
+  background: linear-gradient(180deg, var(--verre-appuye), var(--verre));
+  color: var(--texte);
+}
+
+/* Effacer : le dessin en rouge, pour ne pas le confondre avec « modifier ». */
+.bouton-action.text-erreur {
+  color: var(--erreur);
+}
+
+.bouton-action:disabled {
+  opacity: 0.4;
+}
+
+/* ---- Interrupteur : celui des Réglages d'un iPhone, 44 px de cible ---- */
+.interrupteur[type="checkbox"] {
+  display: inline-block;
+  position: relative;
+  width: 3.2rem;
+  height: 1.95rem;
+  min-height: 1.95rem;
+  flex-shrink: 0;
+  appearance: none;
+  border: 0;
+  border-radius: var(--rayon-plein);
+  background: color-mix(in srgb, var(--texte) 20%, transparent);
+  cursor: pointer;
+  transition: background-color var(--duree-courte) ease-out;
+}
+
+.interrupteur[type="checkbox"]::before {
+  content: none;
+}
+
+.interrupteur[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: var(--rayon-plein);
+  background: var(--texte);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--fond) 55%, transparent);
+  transition: transform 240ms var(--courbe-sortie);
+}
+
+.interrupteur[type="checkbox"]:checked {
+  background: var(--accent);
+}
+
+.interrupteur[type="checkbox"]:checked::after {
+  transform: translateX(1.25rem);
+}
+
+.interrupteur:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.interrupteur:disabled {
+  cursor: not-allowed;
+}
+
+/* ---- Chargement ---- */
+.squelette {
+  border-radius: var(--rayon-l);
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--texte) 6%, transparent) 30%,
+    color-mix(in srgb, var(--texte) 13%, transparent) 50%,
+    color-mix(in srgb, var(--texte) 6%, transparent) 70%
+  );
+  animation: pulsation 1.3s ease-in-out infinite;
+}
+
+@keyframes pulsation {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes apparition {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Menus qui se déplient : « Voir tout le classement », « Voir les 9 matchs » ---- */
+.menu-deroulant {
+  display: flex;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.menu-deroulant::-webkit-details-marker {
+  display: none;
+}
+
+.menu-deroulant::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 150ms ease-out;
+}
+
+details[open] > .menu-deroulant::after {
+  transform: translateY(1px) rotate(-135deg);
+}

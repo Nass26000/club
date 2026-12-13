@@ -1,0 +1,550 @@
+/*
+ * DESIGN SYSTEM CLUB XI (D113) — la navigation : la barre du haut, l'icône des
+ * Shorts, le cercle XI et son menu (D81, D90, D108).
+ */
+
+/* ---- La barre du haut : transparente sur la lumière, verre dès qu'on défile ---- */
+.barre-application {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  /* iPhone : ni sous l'heure, ni sous l'encoche quand on le tient en largeur. */
+  padding: var(--zone-haut) var(--zone-droite) 0 var(--zone-gauche);
+  border-bottom: 1px solid var(--trait-discret);
+  background: color-mix(in srgb, var(--fond) 62%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+@supports (animation-timeline: scroll()) {
+  .barre-application {
+    animation: barre-en-verre linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 72px;
+    /* Une page qui ne défile pas n'a pas d'animation : la barre y reste transparente. */
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @keyframes barre-en-verre {
+    from {
+      background-color: transparent;
+      -webkit-backdrop-filter: blur(0) saturate(100%);
+      backdrop-filter: blur(0) saturate(100%);
+    }
+
+    to {
+      background-color: color-mix(in srgb, var(--fond) 62%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(18px) saturate(150%);
+    }
+  }
+}
+
+.barre-interieure {
+  max-width: var(--largeur-ecran);
+  min-height: 70px;
+  margin-inline: auto;
+  padding-inline: var(--marge-ecran);
+}
+
+/* Le logo (D82) : « CLUB XI » blanc, italique très gras, la virgule verte autour de « XI ». */
+.logo-club-xi {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28em;
+  font-family: var(--police-titre), sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--texte);
+}
+
+.logo-xi {
+  position: relative;
+  display: inline-block;
+}
+
+.logo-xi svg {
+  position: absolute;
+  left: -0.42em;
+  right: -0.5em;
+  top: -0.42em;
+  bottom: -0.5em;
+  width: calc(100% + 0.92em);
+  height: calc(100% + 0.92em);
+  overflow: visible;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 45%, transparent));
+}
+
+.logo-barre {
+  padding-left: 0.15rem;
+  font-size: 1.35rem;
+}
+
+.logo-accueil {
+  display: flex;
+  justify-content: center;
+  padding-block: 0.6rem;
+  font-size: 2.6rem;
+}
+
+/* Le chemin (« Espace club › Effectif ») : seulement quand la place est là. */
+.chemin-application,
+.statut-application {
+  display: none;
+}
+
+/* Une icône de la barre (D92) : un carré de verre très arrondi. */
+.icone-shorts {
+  display: flex;
+  width: 2.9rem;
+  height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--trait);
+  border-radius: 15px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--texte) 18%, transparent),
+    color-mix(in srgb, var(--texte) 6%, transparent)
+  );
+  box-shadow: var(--reflet);
+  color: var(--texte);
+  touch-action: manipulation;
+  transition: transform var(--duree-appui) ease-out;
+}
+
+.barre-interieure .icone-shorts {
+  right: var(--marge-ecran);
+}
+
+.icone-shorts:active {
+  transform: scale(0.92);
+}
+
+.icone-shorts[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------------------
+   Le cercle XI : en bas au centre, seul menu de l'application (D81, D108).
+   --------------------------------------------------------------------------- */
+.cercle-raccourcis {
+  position: fixed;
+  left: 50%;
+  bottom: max(0.6rem, var(--zone-bas));
+  z-index: 31;
+  width: 5rem;
+  height: 5rem;
+  transform: translateX(-50%);
+}
+
+.bouton-xi {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--rayon-plein);
+  box-shadow:
+    0 0 26px -6px color-mix(in srgb, var(--accent) 70%, transparent),
+    0 10px 26px -10px var(--fond);
+  touch-action: manipulation;
+  transition:
+    transform 120ms ease-out,
+    opacity 160ms ease-out,
+    scale 160ms ease-out;
+}
+
+.bouton-xi:active {
+  transform: scale(0.94);
+}
+
+.bouton-xi:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* L'anneau d'attente autour du XI (`TemoinNavigation`) : après 150 ms seulement. */
+.temoin-navigation {
+  position: absolute;
+  inset: -5px;
+  border: 2.5px solid transparent;
+  border-top-color: var(--accent);
+  border-right-color: color-mix(in srgb, var(--turquoise) 70%, transparent);
+  border-radius: var(--rayon-plein);
+  pointer-events: none;
+  opacity: 0;
+  animation:
+    temoin-apparait 120ms ease-out 150ms forwards,
+    temoin-tourne 800ms linear infinite;
+}
+
+@keyframes temoin-apparait {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes temoin-tourne {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Le voile : la page s'éteint, quatre lumières montent des coins. */
+.voile-raccourcis {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background:
+    radial-gradient(58% 26% at 0% 4%, color-mix(in srgb, var(--turquoise) 44%, transparent), transparent 100%),
+    radial-gradient(56% 30% at 100% 0%, color-mix(in srgb, color-mix(in srgb, var(--magenta) 45%, var(--violet)) 46%, transparent), transparent 100%),
+    radial-gradient(58% 30% at 0% 100%, color-mix(in srgb, color-mix(in srgb, var(--magenta) 45%, var(--violet)) 44%, transparent), transparent 100%),
+    radial-gradient(56% 30% at 100% 96%, color-mix(in srgb, var(--turquoise) 46%, transparent), transparent 100%),
+    color-mix(in srgb, var(--fond) 90%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  animation: fondu 220ms ease-out both;
+}
+
+/* Le logo en tête du menu ouvert. */
+.menu-cercle-logo {
+  position: absolute;
+  top: calc(var(--zone-haut) + 1.4rem);
+  left: 50%;
+  translate: -50% 0;
+  font-size: 1.6rem;
+  animation: fondu var(--duree-feuille) ease-out both;
+}
+
+/*
+ * Le menu du cercle XI (D90) : un disque de verre qui sort du cercle XI.
+ *   · 6 entrées au plus (data-mode="arc") : le disque est centré sur le XI du
+ *     bas, les tuiles en arc au-dessus ;
+ *   · au-delà (data-mode="cercle") : le disque monte au milieu de l'écran, un
+ *     grand XI au centre, les tuiles tout autour.
+ * Les places (--x, --y) et la taille (--diametre-disque, --echelle-tuile) sont
+ * calculées par `dispositionDuCercle` (src/lib/navigation/menu.ts).
+ * Le mouvement imite un ressort sans rebond (amorti critique, ~0,4 s), à la
+ * manière d'iOS ; il sort du XI et y rentre par le même chemin.
+ */
+.menu-cercle {
+  --ressort: cubic-bezier(0.22, 1, 0.36, 1);
+  --duree-ressort: 420ms;
+  /* Le centre du XI du bas : sa marge, plus la moitié de ses 5 rem. */
+  --centre-xi: calc(max(0.6rem, var(--zone-bas)) + 2.5rem);
+  position: fixed;
+  inset: 0;
+  z-index: 32;
+  pointer-events: none;
+}
+
+@supports (animation-timing-function: linear(0, 1)) {
+  .menu-cercle {
+    /* 1 − (1 + ωt)·e^(−ωt), ω = 8 : un ressort amorti, sans dépassement. */
+    --ressort: linear(0, 0.062 5%, 0.191 10%, 0.337 15%, 0.475 20%, 0.594 25%, 0.692 30%, 0.829 40%, 0.908 50%, 0.952 60%, 0.976 70%, 0.988 80%, 1);
+  }
+}
+
+.menu-cercle-centre {
+  position: absolute;
+  left: 50%;
+  bottom: var(--centre-xi);
+  width: 0;
+  height: 0;
+}
+
+.menu-cercle[data-mode="cercle"] .menu-cercle-centre {
+  bottom: auto;
+  top: 47%;
+}
+
+.menu-cercle-centre ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Le disque : verre nuit, contour de lumière (turquoise, violet, magenta, vert). */
+.menu-cercle-disque {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--diametre-disque);
+  height: var(--diametre-disque);
+  translate: -50% -50%;
+  border: 1.5px solid transparent;
+  border-radius: var(--rayon-plein);
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--fond) 70%, transparent), transparent 70%) padding-box,
+    linear-gradient(165deg, color-mix(in srgb, var(--carte) 96%, var(--turquoise)), color-mix(in srgb, var(--fond) 88%, var(--violet))) padding-box,
+    conic-gradient(
+        from 0deg,
+        var(--turquoise),
+        var(--cyan) 8%,
+        var(--violet) 18%,
+        color-mix(in srgb, var(--violet) 35%, var(--carte)) 24%,
+        var(--magenta) 32%,
+        color-mix(in srgb, var(--violet) 60%, var(--carte)) 42%,
+        color-mix(in srgb, var(--cyan) 45%, var(--carte)) 52%,
+        var(--turquoise) 64%,
+        color-mix(in srgb, var(--cyan) 40%, var(--carte)) 74%,
+        var(--accent) 86%,
+        var(--turquoise)
+      )
+      border-box;
+  box-shadow:
+    -10px -8px 46px -22px var(--turquoise),
+    16px 12px 50px -20px var(--magenta),
+    -14px 18px 50px -24px var(--turquoise),
+    0 24px 70px -20px var(--fond);
+  animation: disque-sort var(--duree-ressort) var(--ressort) both;
+}
+
+@keyframes disque-sort {
+  from {
+    opacity: 0;
+    scale: 0.18;
+  }
+}
+
+.menu-cercle[data-mode="cercle"] .menu-cercle-disque {
+  /* Il monte du XI du bas jusqu'au milieu de l'écran. */
+  animation-name: disque-monte;
+}
+
+@keyframes disque-monte {
+  from {
+    opacity: 0;
+    scale: 0.18;
+    translate: -50% calc(53dvh - var(--centre-xi) - 50%);
+  }
+}
+
+/* Chaque tuile part du centre et file à sa place, l'une après l'autre. */
+.menu-cercle-place {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: calc(var(--x) - 50%) calc(var(--y) - 50%);
+  pointer-events: auto;
+  animation: tuile-sort var(--duree-ressort) var(--ressort) both;
+  animation-delay: calc(var(--rang) * 18ms);
+}
+
+@keyframes tuile-sort {
+  from {
+    opacity: 0;
+    scale: 0.4;
+    translate: -50% -50%;
+  }
+}
+
+/* La fermeture refait le chemin à l'envers, plus vite. */
+.menu-cercle[data-etat="fermeture"] .menu-cercle-disque,
+.menu-cercle[data-etat="fermeture"] .menu-cercle-place,
+.menu-cercle[data-etat="fermeture"] .bouton-xi-centre,
+.menu-cercle[data-etat="fermeture"] .menu-cercle-logo,
+.menu-cercle[data-etat="fermeture"] .menu-cercle-email {
+  animation-direction: reverse;
+  animation-duration: 200ms;
+  animation-delay: 0ms;
+  animation-timing-function: ease-in;
+  pointer-events: none;
+}
+
+/* Une tuile : l'icône façon iPhone, son nom dessous. */
+.tuile-menu {
+  display: flex;
+  width: 4.7rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+  scale: var(--echelle-tuile, 1);
+  /* Jamais sous 10 px à l'écran, même quand le disque rétrécit ses tuiles. */
+  font-size: max(0.69rem, calc(0.64rem / var(--echelle-tuile, 1)));
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.15;
+  color: var(--texte);
+  text-align: center;
+  touch-action: manipulation;
+}
+
+.tuile-icone {
+  display: flex;
+  width: 3.35rem;
+  height: 3.35rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-icone);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--texte) 22%, var(--carte)),
+    color-mix(in srgb, var(--texte) 7%, var(--carte)) 70%
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--texte) 26%, transparent),
+    0 8px 18px -10px var(--fond);
+  color: color-mix(in srgb, var(--texte) 92%, var(--cyan));
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+.tuile-menu:active .tuile-icone {
+  transform: scale(0.9);
+}
+
+/* Un nom un peu plus large que sa tuile s'écrit en entier (« Entraînement ») : les
+   tuiles voisines sont décalées en hauteur, il ne les touche pas. */
+.tuile-libelle {
+  max-width: 7.4em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px var(--fond);
+}
+
+/* L'écran où l'on est : tuile verte, dessin noir (bouton vert = texte noir). */
+.tuile-menu[aria-current="page"] .tuile-icone {
+  border-color: color-mix(in srgb, var(--texte) 30%, var(--accent));
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--fond) 12%, var(--accent)), var(--accent) 78%);
+  color: var(--fond);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--texte) 55%, transparent),
+    0 0 26px -1px color-mix(in srgb, var(--accent) 78%, transparent);
+}
+
+.tuile-menu[aria-current="page"] .tuile-libelle {
+  color: var(--accent);
+}
+
+.tuile-deconnexion .tuile-icone {
+  border-color: color-mix(in srgb, var(--erreur) 55%, transparent);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--erreur) 38%, var(--carte)),
+    color-mix(in srgb, var(--erreur) 12%, var(--carte)) 72%
+  );
+  color: var(--erreur);
+}
+
+.tuile-deconnexion:disabled {
+  opacity: 0.6;
+}
+
+.tuile-menu:focus-visible {
+  outline: none;
+}
+
+.tuile-menu:focus-visible .tuile-icone {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Le grand XI au centre du disque : il referme. */
+.bouton-xi.bouton-xi-centre {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 7rem;
+  height: 7rem;
+  translate: -50% -50%;
+  pointer-events: auto;
+  box-shadow:
+    -8px -6px 30px -10px var(--turquoise),
+    8px 10px 34px -10px var(--accent);
+  animation: xi-monte var(--duree-ressort) var(--ressort) both;
+}
+
+@keyframes xi-monte {
+  from {
+    scale: 0.75;
+    translate: -50% calc(53dvh - var(--centre-xi) - 50%);
+  }
+}
+
+/* L'e-mail du compte, en petit sous le disque (au-dessus de l'arc). */
+.menu-cercle-email {
+  position: absolute;
+  left: 50%;
+  max-width: calc(100% - 2rem);
+  translate: -50% 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  color: var(--secondaire);
+  text-shadow: 0 1px 4px var(--fond);
+  animation: fondu var(--duree-ressort) ease-out both;
+}
+
+@keyframes fondu {
+  from {
+    opacity: 0;
+  }
+}
+
+.menu-cercle[data-mode="arc"] .menu-cercle-email {
+  bottom: calc(var(--centre-xi) + var(--diametre-disque) / 2 + 0.6rem);
+}
+
+.menu-cercle[data-mode="cercle"] .menu-cercle-email {
+  top: calc(47% + var(--diametre-disque) / 2 + 0.9rem);
+}
+
+/* Disque au milieu : le XI du bas y est monté, il s'efface. Arc : il reste
+   par-dessus le disque, c'est lui qui referme. */
+.cercle-raccourcis[data-ouvert="oui"] {
+  z-index: 33;
+}
+
+.cercle-raccourcis[data-ouvert="oui"][data-mode="cercle"] .bouton-xi {
+  opacity: 0;
+  scale: 0.6;
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .barre-interieure {
+    min-height: 78px;
+  }
+
+  .chemin-application {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-left: 28px;
+    font-size: 0.8125rem;
+    color: var(--secondaire);
+  }
+
+  .chemin-application > span:last-child {
+    color: var(--texte);
+  }
+
+  .statut-application {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    padding-right: 64px;
+    font-size: 0.75rem;
+    color: var(--texte);
+    text-shadow: 0 1px 6px var(--fond);
+  }
+
+  .statut-application > span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+}

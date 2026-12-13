@@ -1,0 +1,244 @@
+/*
+ * DESIGN SYSTEM CLUB XI (D113) — le socle : textes, cibles tactiles, et le
+ * fond lumineux commun à tous les écrans.
+ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Une ancre (#rendez-vous…) s'arrête sous la barre du haut, pas derrière. */
+    scroll-padding-top: calc(var(--zone-haut) + 84px);
+    background: var(--fond);
+  }
+
+  /* Chiffres tabulaires : les mesures s'alignent en colonne (DESIGN.md). */
+  body {
+    background: var(--fond);
+    font-family: var(--police-interface);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.011em;
+  }
+
+  /* Titres façon Apple : gras, droits, majuscule au début seulement. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--police-interface);
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+
+  /* Cibles tactiles : 44 px minimum (TRD §8). */
+  button,
+  input,
+  select {
+    min-height: 44px;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  /* Cases à cocher et boutons radio : dessinés comme ceux d'iOS. La case garde
+     sa taille ; c'est toute sa ligne, texte compris, qui se touche. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    min-height: 0;
+    margin: 0;
+    border: 1.5px solid var(--trait-fort);
+    border-radius: 8px;
+    background: var(--surface-creuse);
+    transition:
+      background-color var(--duree-appui) ease-out,
+      border-color var(--duree-appui) ease-out;
+  }
+
+  input[type="radio"] {
+    border-radius: var(--rayon-plein);
+  }
+
+  input[type="checkbox"]::before {
+    content: "";
+    width: 0.8rem;
+    height: 0.8rem;
+    background: var(--fond);
+    clip-path: polygon(12% 50%, 0 63%, 38% 100%, 100% 22%, 87% 10%, 37% 72%);
+    scale: 0;
+    transition: scale var(--duree-appui) ease-out;
+  }
+
+  input[type="radio"]::before {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: var(--rayon-plein);
+    background: var(--fond);
+    scale: 0;
+    transition: scale var(--duree-appui) ease-out;
+  }
+
+  input[type="checkbox"]:checked,
+  input[type="radio"]:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  input[type="checkbox"]:checked::before,
+  input[type="radio"]:checked::before {
+    scale: 1;
+  }
+
+  input[type="checkbox"]:focus-visible,
+  input[type="radio"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]) {
+    min-height: 44px;
+  }
+
+  /* Curseurs et lecteurs : l'accent partout où le navigateur dessine lui-même. */
+  input[type="range"],
+  progress {
+    accent-color: var(--accent);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   L'appareil : le cadre de tous les écrans.
+   --------------------------------------------------------------------------- */
+.appareil {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100dvh;
+  background: var(--fond);
+}
+
+/*
+ * Le fond lumineux : le faisceau turquoise et l'arc violet en haut à droite.
+ * Une image légère (30 Ko) déjà dessinée, plutôt que des flous calculés par le
+ * téléphone à chaque image : elle défile avec la page et ne coûte rien.
+ */
+.appareil::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 34rem;
+  max-height: 100%;
+  pointer-events: none;
+  background: var(--matiere-aurore) top right / min(128%, 50rem) auto no-repeat;
+}
+
+/* Deux lueurs très faibles en bas de l'écran. Elles ne défilent pas. */
+.appareil::after {
+  content: "";
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(52% 30% at 0% 96%, color-mix(in srgb, var(--violet) 15%, transparent), transparent 100%),
+    radial-gradient(46% 34% at 100% 78%, color-mix(in srgb, var(--turquoise) 12%, transparent), transparent 100%),
+    radial-gradient(60% 34% at 0% 24%, color-mix(in srgb, var(--turquoise) 7%, transparent), transparent 100%);
+}
+
+.appareil-ecran {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.appareil-ecran:focus {
+  outline: none;
+}
+
+.appareil-ecran > main {
+  width: 100%;
+  max-width: var(--largeur-ecran);
+  padding: 22px max(var(--marge-ecran), var(--zone-droite)) 40px max(var(--marge-ecran), var(--zone-gauche));
+}
+
+/* Écran sans barre du haut : rien d'autre ne le protège de l'heure et de l'encoche. */
+.appareil:not(:has(.barre-application)) .appareil-ecran > main {
+  padding-top: calc(var(--zone-haut) + 32px);
+}
+
+/* Le cercle XI garde déjà sa place sous la page : pas une seconde marge vide. */
+.appareil:has(.cercle-raccourcis) {
+  --hauteur-raccourcis: calc(6.4rem + var(--zone-bas));
+}
+
+.appareil:has(.cercle-raccourcis) .appareil-ecran {
+  padding-bottom: var(--hauteur-raccourcis);
+}
+
+.appareil:has(.cercle-raccourcis) .appareil-ecran > main {
+  padding-bottom: 16px;
+}
+
+.aller-au-contenu {
+  position: fixed;
+  top: -100px;
+  left: 20px;
+  z-index: 100;
+  border-radius: var(--rayon-m);
+  padding: 12px 20px;
+  background: var(--accent);
+  color: var(--fond);
+  font-weight: 600;
+}
+
+.aller-au-contenu:focus {
+  top: 12px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --marge-ecran: 36px;
+  }
+
+  .appareil-ecran > main {
+    padding-top: 32px;
+  }
+}

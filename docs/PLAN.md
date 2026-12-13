@@ -4,7 +4,26 @@ Budget : ~11 h/semaine, ~150 h au total, du 30 novembre 2026 au 28 février 2027
 Chaque palier se termine par une recette validée par Nassim (`/recette-palier`).
 Claude met ce fichier à jour à la fin de chaque session.
 
-## Où on en est — 12 décembre 2026
+## Où on en est — 13 décembre 2026
+
+> **Refonte graphique de toute l'application** d'après les maquettes de Nassim, décision
+> **D113** (`docs/DESIGN.md`, section Style ; modèles `docs/maquettes/D113-modele-*`).
+> Aucune migration, aucun droit changé, aucune fonction ajoutée.
+> **Validée par Nassim le 13 décembre : ce design est la référence.**
+> - Design system central : `src/app/design/` ; couleurs dans `src/lib/charte.ts`.
+>   `apple.css` n'existe plus, `globals.css` ne fait qu'assembler.
+> - Un seul terrain (`src/components/Terrain.tsx`), grille de 20 zones (4 colonnes × 5 lignes).
+> - **Vérifié le 13 décembre** : `npm run verify` (1360 tests, droits compris), les parcours
+>   Playwright, la construction de production, 60 écrans visités à 320, 360, 393, 768, 1024 px
+>   (et les principaux à 1440) sans débordement, contrastes et lecteurs d'écran (axe).
+>   Captures : `docs/maquettes/D113-resultat-*.jpg`.
+> - **Écran d'iPhone sur ordinateur (D107)** : gardé ; les pages s'adaptent déjà aux tablettes et
+>   aux grands écrans si Nassim veut le lever un jour.
+> - **Pas encore vérifié** : un vrai iPhone, Safari, l'onglet Santé ouvert.
+> - **Piège** : les règles écrites hors de `@layer` passent devant les classes de Tailwind, et
+>   `sm:`, `md:`, `lg:` sont interdites (utiliser `large:`).
+
+### La nuit du 12 décembre 2026
 
 > **La nuit du 12 décembre (Nassim absent)** : audit de qualité complet, décision **D111**.
 > Quatre relectures, visite de toutes les pages avec les quatre comptes de démo,
@@ -315,8 +334,9 @@ l'API avec la clé publique ne sert à rien, on se heurte d'abord aux droits.
 
 - **Le style passe par les classes communes** (D77) : `.panneau`, `.verre`,
   `.bouton-principal`, `.bouton-secondaire`, `.onglet-module`, `.pastille`, et
-  `TitrePanneau` pour un titre avec icône. Pas de `backdrop-filter` sur un panneau ou la
-  barre du haut (il enferme les fenêtres `fixed`). Après un changement visuel, relancer
+  `TitrePanneau` pour un titre avec icône. Pas de `backdrop-filter` sur un
+  panneau : il enferme les fenêtres `fixed`. La barre du haut en a un (D113), parce
+  qu'aucune fenêtre ne s'ouvre à l'intérieur. Après un changement visuel, relancer
   les captures de tous les écrans : `CAPTURES_TOUT=<dossier> npx playwright test
   tests/e2e/captures.spec.ts` (le parcours est sauté sans cette variable).
 - **Jamais `md:` (ni `sm:`, `lg:`, `xl:`) dans un composant : écrire `large:`** (D73).

@@ -211,7 +211,7 @@ export function FormulaireAuthentification({
           {lien === "confirme" ? textes.connexion.confirmee : textes.connexion.lienPerime}
         </p>
       )}
-      <div className="mb-5 flex gap-2 rounded-xl border border-secondaire/20 p-1">
+      <div className="verre mb-5 flex gap-1 rounded-full p-1">
         {ONGLETS.map(([valeur, libelle]) => (
           <button
             key={valeur}
@@ -220,7 +220,7 @@ export function FormulaireAuthentification({
             aria-pressed={mode === valeur}
             data-test={`onglet-${valeur}`}
             className={`bouton-onglet ${
-              mode === valeur ? "bg-accent text-fond" : "text-secondaire"
+              mode === valeur ? "onglet-module-actif" : "text-secondaire"
             }`}
           >
             {libelle}
@@ -246,7 +246,7 @@ export function FormulaireAuthentification({
                   aria-pressed={profil === valeur}
                   data-test={`choix-${valeur}`}
                   className={`bouton-onglet ${
-                    profil === valeur ? "bg-accent text-fond" : "text-secondaire"
+                    profil === valeur ? "onglet-module-actif" : "text-secondaire"
                   }`}
                 >
                   {libelle}

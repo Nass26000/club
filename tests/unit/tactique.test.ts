@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  COLONNES,
+  LIGNES,
   APPROCHES,
   appliquerPreselection,
   basculerConsigne,
@@ -161,7 +163,41 @@ describe("zones d'activité", () => {
   it("le pressing à la perte étend la zone des attaquants vers le haut, quand c'est possible", () => {
     const sans = zonesActivite(6, tactique());
     const avec = zonesActivite(6, tactique({ consignes: ["pressing_apres_perte"] }));
-    expect(avec.size).toBeGreaterThan(sans.size);
+    const plusHaute = (zones: Set<string>) => Math.min(...[...zones].map((cle) => Number(cle.split(":")[1])));
+    expect(plusHaute(avec)).toBeLessThan(plusHaute(sans));
+    expect(avec.size).toBeGreaterThanOrEqual(sans.size);
+  });
+
+  it("la grille fait 20 zones : 4 colonnes × 5 lignes, sans vide ni chevauchement (D113)", () => {
+    expect([COLONNES, LIGNES]).toEqual([4, 5]);
+    expect(COLONNES * LIGNES).toBe(20);
+  });
+
+  it("un joueur dans l'axe a une zone symétrique : les deux colonnes du milieu", () => {
+    const colonnes = (emplacement: number) =>
+      [...new Set([...zonesActivite(emplacement, tactique())].map((cle) => Number(cle.split(":")[0])))].sort();
+    expect(colonnes(0)).toEqual([1, 2]);
+    expect(colonnes(6)).toEqual([1, 2]);
+    expect(colonnes(9)).toEqual([1, 2]);
+  });
+
+  it("à gauche et à droite, deux joueurs en miroir ont des zones en miroir, dans tous les dispositifs", () => {
+    let paires = 0;
+    for (const formation of FORMATIONS) {
+      const t = tactique({ dispositif: formation, roles: rolesComplets(formation, {}) });
+      const positions = positionsTactiques(t);
+      positions.forEach((gauche, i) => {
+        const j = positions.findIndex((p) => p.x === 100 - gauche.x && p.y === gauche.y);
+        if (gauche.x >= 50 || j < 0 || t.roles[String(i)]?.role !== t.roles[String(j)]?.role) return;
+        paires += 1;
+        const miroir = [...zonesActivite(j, t)].map((cle) => {
+          const [c, l] = cle.split(":").map(Number) as [number, number];
+          return `${COLONNES - 1 - c}:${l}`;
+        });
+        expect(miroir.sort(), `${formation}, case ${i}`).toEqual([...zonesActivite(i, t)].sort());
+      });
+    }
+    expect(paires).toBeGreaterThan(10);
   });
 
   it("les cellules restent dans la grille", () => {
@@ -171,9 +207,9 @@ describe("zones d'activité", () => {
         for (const cle of zonesActivite(emplacement, t)) {
           const [c, l] = cle.split(":").map(Number) as [number, number];
           expect(c).toBeGreaterThanOrEqual(0);
-          expect(c).toBeLessThan(5);
+          expect(c).toBeLessThan(4);
           expect(l).toBeGreaterThanOrEqual(0);
-          expect(l).toBeLessThan(6);
+          expect(l).toBeLessThan(5);
         }
       }
     }

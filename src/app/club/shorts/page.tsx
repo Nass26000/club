@@ -91,14 +91,14 @@ export default async function PageShorts({
             </p>
           ) : null}
           <section className="panneau mb-4" data-test="section-envoi-short">
-            <TitrePanneau icone={Plus}>{T.envoyerTitre}</TitrePanneau>
+            <TitrePanneau icone={Plus} teinte="violette">{T.envoyerTitre}</TitrePanneau>
             <p className="mt-2 text-sm text-secondaire">{T.publierDepuisPage}</p>
             <Link href="/shorts?fil=club" className="bouton-principal mt-3" data-test="ouvrir-page-shorts">
               {T.ouvrirPageShorts}
             </Link>
           </section>
           <section className="panneau mb-4" data-test="liste-shorts">
-            <TitrePanneau icone={Clapperboard}>{T.listeTitre}</TitrePanneau>
+            <TitrePanneau icone={Clapperboard} teinte="violette">{T.listeTitre}</TitrePanneau>
             {shorts.length === 0 ? (
               <p className="mt-3 text-sm text-secondaire" data-test="aucun-short">
                 {T.aucun}

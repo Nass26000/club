@@ -29,7 +29,7 @@ import { textes } from "@/textes/fr";
 
 import { KpiInfo } from "../KpiInfo";
 import { Portrait } from "../PortraitJoueur";
-import { ChevronRight } from "@/components/Pictos";
+import { ChevronRight, X } from "@/components/Pictos";
 
 import { PanneauEvenements } from "./PanneauEvenements";
 
@@ -160,7 +160,7 @@ export function FenetreSportive({
               <p className="mt-1 text-sm text-secondaire">{joueur.prenom}</p>
               <h2 id={titreId} className="flex items-center gap-2 truncate text-xl leading-tight text-texte" data-test="nom-fenetre">
                 {pays === null ? null : (
-                  <span className="not-italic" aria-hidden>
+                  <span aria-hidden>
                     {drapeau(pays)}
                   </span>
                 )}
@@ -173,12 +173,12 @@ export function FenetreSportive({
             <button
               ref={fermer}
               type="button"
-              className="absolute right-3 top-1 flex size-11 items-center justify-center rounded-full border border-secondaire/40 text-xl text-texte"
+              className="bouton-fermer absolute right-3 top-1"
               aria-label={textes.module.fermer}
               onClick={refermer}
               data-test="fermer-fenetre"
             >
-              <span aria-hidden>×</span>
+              <X className="size-5" aria-hidden="true" />
             </button>
           </header>
 
@@ -202,7 +202,7 @@ export function FenetreSportive({
               </div>
             )}
             {/* Disponibilité, toujours en tête : c'est la première question du staff. */}
-            <p className="mb-3 flex items-center gap-2 rounded-xl border border-secondaire/20 bg-fond px-3 py-2 text-sm" data-test="disponibilite-fenetre">
+            <p className="mb-3 flex items-center gap-2 verre px-3 py-2 text-sm" data-test="disponibilite-fenetre">
               <IconeDisponibilite disponibilite={joueur.disponibilite} />
               <span className="text-secondaire">
                 {textes.module.disponibilite}
@@ -214,7 +214,7 @@ export function FenetreSportive({
               </span>
             </p>
 
-            <section className="rounded-2xl border border-secondaire/20 bg-fond/60 p-3" data-test="infos-joueur">
+            <section className="verre p-3" data-test="infos-joueur">
               <h3 className="mb-2 text-sm text-texte">{textes.module.infosJoueur}</h3>
               <div className="grid grid-cols-1 gap-x-4 min-[440px]:grid-cols-2">
                 <dl className="divide-y divide-secondaire/15">
@@ -452,7 +452,7 @@ function EditionRole({ joueur, onFini }: { joueur: JoueurEffectif; onFini: () =>
 
   return (
     <form
-      className="mt-4 space-y-3 rounded-2xl border border-accent/40 p-3"
+      className="verre mt-4 space-y-3 p-3"
       onSubmit={(evenement) => {
         evenement.preventDefault();
         const note = noteGenerale.trim() === "" ? null : Number(noteGenerale);

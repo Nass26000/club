@@ -575,6 +575,19 @@ export const textes = {
     },
   },
 
+  /** Les noms trop longs pour une carte du terrain (le nom entier est dans le panneau du rôle). */
+  rolesTactiquesCourts: {
+    gardien_libero: "Libéro",
+    lateral_offensif: "Lat. offensif",
+    defenseur_central: "Défenseur",
+    meneur_recule: "Men. reculé",
+    box_to_box: "Box-to-box",
+    meneur_offensif: "Men. offensif",
+    ombre_attaquant: "Ombre",
+    ailier_interieur: "Ailier int.",
+    attaquant_de_cote: "Att. de côté",
+    renard: "Renard",
+  },
   rolesTactiques: {
     gardien: { nom: "Gardien", description: "Reste dans sa surface et se concentre sur les arrêts.", forces: ["Arrêts", "Placement"], attention: ["Jeu au pied peu sollicité"] },
     gardien_libero: { nom: "Gardien libéro", description: "Sort loin de sa ligne pour couper les ballons dans la profondeur et participe à la relance.", forces: ["Couverture de la profondeur", "Relance"], attention: ["Exposé aux frappes lointaines"] },
@@ -607,6 +620,7 @@ export const textes = {
   /** Le module Effectif refondu (D67 à D71). */
   module: {
     titre: "Effectif",
+    sousTitre: "Votre groupe, la composition et la tactique.",
     ongletListe: "Liste de l'effectif",
     choixEquipe: "Équipe",
     formation: "Formation",

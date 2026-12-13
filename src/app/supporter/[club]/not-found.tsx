@@ -12,7 +12,7 @@ export default function ClubIntrouvable() {
   return (
     <CadreEcran>
       <EnTeteModule module={T.titre} retour={{ libelle: T.choisirTitre, href: "/supporter/choisir" }} />
-      <p className="panneau text-sm text-secondaire" data-test="club-introuvable">
+      <p className="panneau etat-vide" data-test="club-introuvable">
         {T.clubIntrouvable}
       </p>
       <form action={changerDeClub} className="mt-4">

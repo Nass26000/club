@@ -68,7 +68,7 @@ export default async function PageAccueil() {
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
       {/* La date et la météo sur 3 jours, à la place du « Bonjour » (D109). */}
       <header className="accueil-entete accueil-entete-meteo">
-        <h1 className="titre-ecran text-texte first-letter:uppercase" data-test="accueil-date">
+        <h1 className="titre-ecran first-letter:uppercase" data-test="accueil-date">
           {new Intl.DateTimeFormat("fr-FR", {
             weekday: "long",
             day: "numeric",

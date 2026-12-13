@@ -46,9 +46,9 @@ export default async function PageCompteSupporter({ searchParams }: { searchPara
       <section className="panneau" data-test="mon-compte">
         <TitrePanneau icone={UserRound}>{T.compteTitre}</TitrePanneau>
         <dl className="mt-3 space-y-1.5 text-sm">
-          <div className="flex justify-between gap-3">
+          <div className="flex flex-wrap justify-between gap-x-3">
             <dt className="text-secondaire">{T.compteEmail}</dt>
-            <dd className="truncate text-right text-texte">{email ?? ""}</dd>
+            <dd className="min-w-0 break-all text-texte">{email ?? ""}</dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt className="text-secondaire">{T.compteClub}</dt>

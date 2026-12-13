@@ -1,3 +1,4 @@
+import { EnTeteModule } from "@/components/EnTeteModule";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -188,7 +189,7 @@ async function compositionInitiale(
 function Cadre({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-6 pb-28 large:max-w-3xl">
-      <h1 className="titre-ecran mb-4 text-accent">{textes.module.titre}</h1>
+      <EnTeteModule module={textes.module.titre} sousTitre={textes.module.sousTitre} />
       {children}
     </main>
   );

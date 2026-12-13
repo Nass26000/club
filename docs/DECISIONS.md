@@ -35,7 +35,7 @@ route plutôt que d'exécuter.
 | D1 | Le projet repart de zéro sous le nom CLUB XI. |
 | D2 | Périmètre V1 : socle, M02, EVAL, M05, une partie de M01, exigences XI-01 à XI-08. |
 | D3 | Caméras et capteurs mis de côté jusqu'à la décision du porteur du projet. |
-| D4 | Charte figée : fond #050A09, accent vert citron #5AF502. |
+| D4 | ~~Charte figée : fond #050A09, accent vert citron #5AF502.~~ Remplacée par D113 (l'accent #5AF502 reste). |
 | D5 | Aucune note globale sans test validé ; mesures brutes et « non évalué ». |
 | D6 | Application web responsive d'abord ; application installée après le pilote. |
 | D7 | Règle L1 : V1 uniquement en français. L'arabe seulement après décision écrite du porteur. |
@@ -2176,3 +2176,24 @@ club attend Nassim avant de publier, et corriger une faute dans son nom oblige �
 de 12 mois, on ne saura plus qui a consulté une fiche ; il faudra un service d'envoi d'e-mails.
 Corrigé au passage, dans Effectif : après un changement d'onglet, l'écran remontait en haut avec un
 temps de retard, et un toucher sur une carte pouvait se perdre.
+
+**D113 · 13 déc. 2026 · Refonte graphique de toute l'application, d'après les maquettes de Nassim.**
+Remplace la palette de D4, l'interdiction du violet et du magenta, et le style de D77 et D102.
+Modèles : `docs/maquettes/D113-modele-*`. Référence : `docs/DESIGN.md`, section Style.
+- **Direction** : le verre d'Apple, la lumière d'EA Sports FC 26. Noir bleuté, lumière turquoise
+  et violette, vert CLUB XI pour ce qui compte, titres blancs.
+- **Un design system central** (`src/app/design/`, onze couleurs dans `src/lib/charte.ts`) :
+  `apple.css` disparaît, `globals.css` ne fait plus qu'assembler.
+- **Terrains** : un seul tracé réglementaire sur une seule pelouse. La grille des zones passe de
+  5 × 6 à **4 colonnes × 5 lignes, 20 zones**, comme demandé. Sans colonne au milieu, un joueur
+  dans l'axe occupe les deux colonnes centrales. C'est un affichage : rien ne change dans la base.
+- **Les images sont des références graphiques, pas des fonctions** : ni cloche de notifications,
+  ni barre du bas, ni paiements, ni onglets inventés.
+- **Inchangé** : le logo, l'icône de l'application, les droits, les adresses, les données, et
+  l'écran d'iPhone sur ordinateur (D107). Les pages s'adaptent pourtant jusqu'à 1440 px.
+**Ce que ça coûte** : la sobriété de la charte d'origine, et plus de soin pour garder un texte
+lisible sur la lumière ; les cartes du terrain abrègent les noms de rôle trop longs (le nom entier
+est dans le panneau du rôle).
+**Validé par Nassim le 13 décembre 2026** : « l'application doit être comme ça, c'est très bien ».
+C'est la référence : on part de ce design, on ne le change pas sans lui. L'écran d'iPhone sur
+ordinateur (D107) reste.

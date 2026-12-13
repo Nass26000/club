@@ -1,0 +1,74 @@
+/*
+ * DESIGN SYSTEM CLUB XI (D113) — les préférences du téléphone : réduire les
+ * animations, réduire la transparence, augmenter le contraste. En dernier :
+ * ces règles l'emportent sur toutes les autres.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Un simple fondu, rien ne bouge. */
+  .menu-cercle-disque,
+  .menu-cercle-place,
+  .bouton-xi.bouton-xi-centre,
+  .menu-cercle-email,
+  .menu-cercle-logo {
+    animation: fondu 150ms ease-out both !important;
+  }
+
+  /* L'anneau d'attente doit tourner : c'est lui qui dit « je cherche ». */
+  .temoin-navigation {
+    animation:
+      temoin-apparait 120ms ease-out 150ms forwards,
+      temoin-tourne 1600ms linear infinite !important;
+  }
+
+  .panneau-evenements {
+    transform: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .panneau-evenements[data-ouvert="true"] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --surface-panneau: var(--carte);
+    --surface-panneau-bas: var(--carte);
+  }
+
+  .barre-application {
+    animation: none;
+    background: var(--fond);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .voile-raccourcis,
+  .barre-enregistrement,
+  .pilule-shorts {
+    background: var(--fond);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --trait-discret: color-mix(in srgb, var(--texte) 45%, transparent);
+    --trait: color-mix(in srgb, var(--texte) 62%, transparent);
+    --trait-fort: color-mix(in srgb, var(--texte) 80%, transparent);
+    --secondaire: color-mix(in srgb, var(--texte) 82%, var(--fond));
+  }
+}

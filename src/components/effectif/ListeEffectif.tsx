@@ -14,6 +14,7 @@ import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { POSTES, type Poste } from "@/lib/joueurs/types";
 import { formaterNombre } from "@/lib/metier";
 import { messageErreurBase } from "@/lib/messages";
+import { Archiver, ChevronLeft, ChevronRight, Trash2, Filtres, History, PencilLine } from "@/components/Pictos";
 import { textes } from "@/textes/fr";
 
 import { Champ } from "../Champ";
@@ -154,12 +155,12 @@ export function ListeEffectif({
 
   return (
     <div data-test="liste-effectif">
-      <nav className="-mx-4 mb-3 flex gap-1 overflow-x-auto border-b border-secondaire/20 px-4" aria-label={textes.module.ongletListe}>
+      <nav className="rangee-defilante mb-4" aria-label={textes.module.ongletListe}>
         {sousOnglets.map((onglet) => (
           <button
             key={onglet.id}
             type="button"
-            className={`shrink-0 border-b-2 px-3 py-2 text-sm font-semibold ${sousOnglet === onglet.id ? "border-accent text-accent" : "border-transparent text-secondaire"}`}
+            className="puce-filtre shrink-0"
             onClick={() => {
               setSousOnglet(onglet.id);
               setPage(1);
@@ -192,6 +193,7 @@ export function ListeEffectif({
           onClick={() => setFiltresOuverts((avant) => !avant)}
           data-test="bouton-filtres"
         >
+          <Filtres className="size-5" aria-hidden="true" />
           {textes.module.filtres}
         </button>
       </div>
@@ -267,7 +269,7 @@ export function ListeEffectif({
           ) : null}
         </div>
       ) : (
-        <ul className="divide-y divide-secondaire/15 overflow-hidden rounded-2xl border border-secondaire/20 bg-carte" data-test="liste-joueurs">
+        <ul className="divide-y divide-secondaire/15 overflow-hidden verre" data-test="liste-joueurs">
           {/* Les intitulés restent cachés aux lecteurs d'écran ; le ⓘ de la
               disponibilité (D106), lui, reste atteignable. */}
           <li className="hidden grid-cols-[3rem_minmax(0,2fr)_3rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] items-center gap-2 px-3 py-2 text-xs text-secondaire large:grid">
@@ -285,8 +287,8 @@ export function ListeEffectif({
           {visibles.map((joueur) => {
             const age = ageCalcule(joueur.dateNaissance, aujourdhui);
             return (
-              <li key={joueur.id} className={`grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 large:grid-cols-[3rem_minmax(0,2fr)_3rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] ${joueur.archiveLe === null ? "" : "opacity-60"}`} data-test="joueur">
-                <span className="flex size-9 items-center justify-center rounded-lg border border-accent/60 text-sm font-semibold tabular-nums text-accent">
+              <li key={joueur.id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-2 large:grid-cols-[3rem_minmax(0,2fr)_3rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_auto] ${joueur.archiveLe === null ? "" : "opacity-60"}`} data-test="joueur">
+                <span className="hidden size-9 items-center justify-center rounded-lg border border-accent/60 text-sm font-semibold tabular-nums text-accent large:flex">
                   {joueur.numero === null ? "–" : formaterNombre(joueur.numero)}
                 </span>
                 <button type="button" className="flex min-h-11 min-w-0 items-center gap-2 text-left" onClick={() => onOuvrir(joueur.id)} data-test="ouvrir-joueur" data-joueur={joueur.id}>
@@ -297,8 +299,14 @@ export function ListeEffectif({
                     </span>
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-bold uppercase text-texte" data-test="nom-du-joueur">{joueur.nom}</span>
-                    <span className="block truncate text-xs text-secondaire">
+                    <span className="flex items-baseline gap-1.5">
+                      {/* Au téléphone, le numéro précède le nom : le nom garde toute sa place. */}
+                      {joueur.numero === null ? null : (
+                        <span className="shrink-0 text-sm font-bold tabular-nums text-accent large:hidden">{formaterNombre(joueur.numero)}</span>
+                      )}
+                      <span className="block truncate text-sm font-bold uppercase text-texte" data-test="nom-du-joueur">{joueur.nom}</span>
+                    </span>
+                    <span className="block text-xs leading-snug text-secondaire large:truncate">
                       {joueur.prenom}
                       <span className="large:hidden">
                         {age === null ? "" : ` · ${formaterNombre(age)} ${textes.fiche.ans}`}
@@ -328,20 +336,20 @@ export function ListeEffectif({
                   {joueur.peutModifier ? (
                     <>
                       <button type="button" className="bouton-action" onClick={() => onOuvrir(joueur.id)} aria-label={`${textes.module.modifier} ${joueur.prenom} ${joueur.nom}`} data-test="modifier-joueur">
-                        <svg viewBox="0 0 16 16" className="size-4" aria-hidden><path d="M11 2.5 13.5 5 6 12.5 3 13l.5-3z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
+                        <PencilLine className="size-5" aria-hidden="true" />
                       </button>
                       <button type="button" className="bouton-action" disabled={enCours} onClick={() => archiver(joueur)} aria-label={`${joueur.archiveLe === null ? textes.module.archiver : textes.module.restaurer} ${joueur.prenom} ${joueur.nom}`} data-test={joueur.archiveLe === null ? "archiver-joueur" : "restaurer-joueur"}>
                         {joueur.archiveLe === null ? (
-                          <svg viewBox="0 0 16 16" className="size-4" aria-hidden><path d="M2 3h12v3H2zM3 6v7h10V6M6.5 9h3" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+                          <Archiver className="size-5" aria-hidden="true" />
                         ) : (
-                          <svg viewBox="0 0 16 16" className="size-4" aria-hidden><path d="M3 8a5 5 0 1 0 1.5-3.5M3 2.5V5h2.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+                          <History className="size-5" aria-hidden="true" />
                         )}
                       </button>
                     </>
                   ) : null}
                   {estResponsable ? (
                     <button type="button" className="bouton-action text-erreur" onClick={() => setASupprimer(joueur)} aria-label={`${textes.module.supprimer} ${joueur.prenom} ${joueur.nom}`} data-test="supprimer-joueur">
-                      <svg viewBox="0 0 16 16" className="size-4" aria-hidden><path d="M3 4h10M6 4V2.5h4V4M4.5 4l.7 9.5h5.6l.7-9.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
+                      <Trash2 className="size-5" aria-hidden="true" />
                     </button>
                   ) : null}
                 </span>
@@ -360,9 +368,9 @@ export function ListeEffectif({
             </select>
           </label>
           <span className="flex items-center gap-2">
-            <button type="button" className="bouton-secondaire px-3 py-2" disabled={pageCourante <= 1} onClick={() => setPage(pageCourante - 1)} aria-label={textes.module.precedente}>‹</button>
+            <button type="button" className="bouton-secondaire px-3 py-2" disabled={pageCourante <= 1} onClick={() => setPage(pageCourante - 1)} aria-label={textes.module.precedente}><ChevronLeft className="size-5" aria-hidden="true" /></button>
             <span className="text-sm tabular-nums" data-test="page-courante">{`${textes.module.page} ${pageCourante} ${textes.module.sur} ${pages}`}</span>
-            <button type="button" className="bouton-secondaire px-3 py-2" disabled={pageCourante >= pages} onClick={() => setPage(pageCourante + 1)} aria-label={textes.module.suivante} data-test="page-suivante">›</button>
+            <button type="button" className="bouton-secondaire px-3 py-2" disabled={pageCourante >= pages} onClick={() => setPage(pageCourante + 1)} aria-label={textes.module.suivante} data-test="page-suivante"><ChevronRight className="size-5" aria-hidden="true" /></button>
           </span>
         </div>
       ) : null}

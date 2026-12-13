@@ -1,39 +1,45 @@
 # CLUB XI — Charte graphique et écrans
 
-Charte figée (décision D4). Aucune couleur hors de ce tableau.
+Design system **D113** (13 décembre 2026). Il remplace la palette de D4 et le style de D77 et
+D102. Aucune couleur hors de ce tableau.
 
 ## Couleurs
 
-| Rôle | Nom | Code | Contraste sur fond |
+| Rôle | Nom, jeton | Code | Contraste sur fond |
 |---|---|---|---|
-| Fond principal | Noir profond | `#050A09` | — |
-| Cartes et panneaux | Noir vert | `#0F1A17` | — |
-| Accent : boutons, sélection, progression | Vert citron XI | `#5AF502` | 13,8:1 |
-| Titres et texte | Blanc | `#F2F7F5` | 18,4:1 |
-| Texte secondaire, « non évalué » | Gris | `#8A9A95` | 6,8:1 |
-| Deuxième série de données | Cyan | `#20DDE8` | 11,9:1 |
-| Attention, « incertain » | Orange | `#FFB020` | 10,9:1 |
-| Erreur, « indisponible » | Rouge | `#FF4D4F` | 6,1:1 |
+| Fond principal | Noir de nuit, `fond` | `#030B10` | — |
+| Cartes et panneaux | Bleu nuit, `carte` | `#0B1920` | — |
+| Accent : action principale, onglet choisi, progression | Vert CLUB XI, `accent` | `#5AF502` | 13,7:1 |
+| Titres et texte | Blanc, `texte` | `#F4F8FA` | 18,6:1 |
+| Texte secondaire, « non évalué » | Gris bleu, `secondaire` | `#9DABB5` | 8,4:1 |
+| Joueur choisi, deuxième série de données | Cyan, `cyan` | `#20DDE8` | 11,9:1 |
+| Lumière des bords et du fond | Turquoise, `turquoise` | `#14D9BC` | 11,0:1 |
+| Matchs, vidéos | Violet, `violet` | `#B884FF` | 7,3:1 |
+| Lumière du fond et du menu seulement | Magenta, `magenta` | `#E24DFF` | 6,4:1 |
+| Attention, « incertain » | Orange, `incertain` | `#FFB020` | 10,8:1 |
+| Erreur, « indisponible » | Rouge, `erreur` | `#FF4D4F` | 6,1:1 |
 
-Jetons Tailwind (`tailwind.config`) : `fond`, `carte`, `accent`, `texte`, `secondaire`,
-`cyan`, `incertain`, `erreur`.
+Les codes sont dans `src/lib/charte.ts`, nulle part ailleurs ; Tailwind et les feuilles de
+style les lisent là.
 
-## Typographie (polices gratuites)
-- Titres : **Montserrat Black Italique**, en MAJUSCULES.
-- Texte courant et chiffres : **Inter** (chiffres tabulaires pour les mesures).
+## Typographie
+- Interface : la police du téléphone sur iPhone (San Francisco), **Inter** ailleurs. Titres
+  droits, gras, blancs, une majuscule au début ; chiffres tabulaires pour les mesures.
+- Logo et cercle XI seulement : **Montserrat Black Italique**.
 
 ## Règles d'usage
-- Bouton vert → texte noir.
-- Violet et magenta : marketing uniquement, jamais dans l'application.
+- Bouton vert → texte noir. Un seul bouton vert par écran, en principe.
+- Le vert dit « c'est ici » : action principale, onglet choisi, valeur, réussite. Les titres
+  sont blancs.
+- Violet = match ou vidéo ; vert = entraînement. Jamais la couleur seule : il y a toujours un
+  mot ou un dessin avec.
 - Aucun logo de ligue, de compétition ou de club tiers, y compris sur la carte partageable.
 - Pas de test validé → « non évalué » en gris. Marge d'erreur > progrès → « incertain » en orange.
 - Mesure affichée : `4,21 s ± 0,05 s` (virgule décimale française, unité, marge).
 - **Shorts (D92)** : en haut à droite de tous les écrans (à la place de l'ancien ☰), un
-  rond de verre au bord vert avec un clap blanc et plein (vert plein sur la page
-  Shorts). Sur la page : deux pilules transparentes arrondies « Club » et « Shorts »
-  (choisie : blanche, texte noir, liseré vert) ; le « + » du responsable en bas au
-  centre, rectangle blanc arrondi, « + » noir, deux ombres décalées verte et blanche ;
-  panneau du bas en verre au bord vert.
+  carré de verre très arrondi avec un clap blanc. Sur la page : deux gélules de verre
+  « Club » et « Shorts » (choisie : verre vert) ; le « + » vert du responsable en bas au
+  centre ; panneau du bas en verre.
 - **Actu football (D93)** : cartes d'articles en verre (`.carte-article`), la première en
   pleine largeur, les deux suivantes côte à côte ; photo 3:2 en haut, titre sur 3 lignes
   au plus ; sans photo, l'icône journal (jamais le logo de L'Équipe). Classements et
@@ -42,34 +48,54 @@ Jetons Tailwind (`tailwind.config`) : `fond`, `carte`, `accent`, `texte`, `secon
   qui se retourne). Aucun logo d'équipe ni de compétition.
 - **Mon équipe (D94)** : `.tableau-affichage`, rectangle de verre au bord vert coupé en
   deux par une diagonale verte de 2 px (dégradé en biais à 100°). Titres des moitiés en
-  petites capitales vertes ; score dans un `.hexagone-plein` (vert, texte noir), heure
+  petit, gris ; score dans un `.hexagone-plein` (vert, texte noir), heure
   dans un `.hexagone-vide` (vert pâle, texte vert) ; l'équipe suivie écrite en vert.
 - Navigation (D64, D77, D81, puis **D90**) : en haut, le logo (et l'icône des Shorts, D92) ; **le cercle XI**, en
   bas au centre, est le **seul menu** (le ☰ a disparu). Un toucher ouvre un disque de verre
   qui porte **toutes** les entrées du rôle actif (D74), plus « Déconnexion » :
   sans club 4 tuiles, joueur 7, supporter 8, entraîneur 10, responsable 12. Sur un
   ordinateur, l'application s'affiche dans un écran de téléphone au centre, à la taille
-  d'un iPhone 12 Pro Max (428 × 926, D91) ; sur un
+  d'un iPhone 15 Pro (393 × 852, D107) ; sur un
   téléphone, en plein écran.
 - ~~Barre latérale sur ordinateur et tablette ; 4 onglets en bas sur téléphone pour le
   joueur : Accueil, Calendrier, Progression, Profil.~~ Remplacé par D64.
 
-## Style (D77, 1er déc. 2026)
+## Style (D113, 13 déc. 2026)
 
-Modèle : deux maquettes de Nassim (Calendrier, Exercices), dans
-`docs/maquettes/D77-modele-calendrier.webp` et `D77-modele-exercices.webp`. Appliqué à tous les écrans par
-les classes communes de `src/app/globals.css`.
+Modèles : les maquettes de Nassim, `docs/maquettes/D113-modele-*`. Apple pour la matière et la
+retenue (verre, reflets, icônes, mouvement), EA Sports FC 26 pour la lumière et les terrains.
 
-- **Fond** : dégradé vert sombre, une lueur en haut à droite, une plus faible en bas à
-  gauche, un faisceau de lumière en biais. Il ne défile pas. Une image de fond (stade)
-  viendra plus tard : la poser dans `public/fond/`, puis remplir `--image-fond`.
-- **Panneaux** (`.panneau`) : verre sombre, bord vert lumineux, légère lueur verte.
-  Petits cadres à l'intérieur : `.verre`. Titre de panneau : `TitrePanneau`, une icône
-  verte devant, pleine, dans une petite tuile arrondie teintée de vert (`.tuile-titre`,
-  D90).
-- **Boutons** : `.bouton-principal` vert qui brille, texte noir ; `.bouton-secondaire`
-  en verre avec un trait vert en bas ; `.bouton-fleche` carré de verre ; onglets
-  (`.onglet-module`) plein vert quand ils sont choisis.
+**Où est quoi.** `src/app/globals.css` assemble, il ne contient aucune règle. Tout est dans
+`src/app/design/` :
+
+| Fichier | Contenu |
+|---|---|
+| `jetons.css` | couleurs, surfaces, traits, lueurs, rayons, espaces, police, durées |
+| `socle.css` | page, fond lumineux, focus, cases à cocher |
+| `composants.css` | panneaux, titres, champs, boutons, onglets, pastilles, messages, états vides, interrupteurs, squelettes |
+| `navigation.css` | barre du haut, cercle XI, menu du cercle |
+| `terrains.css` | pelouse, zones, cartes de joueurs, vignettes d'exercice |
+| `fenetres.css` | fenêtres, feuilles du bas, confirmation, barre d'enregistrement, bulles ⓘ |
+| `modules.css` | ce qui est propre à un module (accueil, connexion, calendrier, Shorts…) |
+| `preferences.css` | réduire les animations, la transparence ; augmenter le contraste |
+
+- **Fond** : noir bleuté ; un faisceau turquoise et un arc violet en haut à droite, qui
+  défilent avec la page (`matieres/aurore.webp`, dessinée par `outils/fond/generer-matieres.py`).
+- **Panneaux** : `.panneau` (verre sombre, reflet, bord de lumière) ; `.panneau-phare` pour
+  le plus important de l'écran ; `.verre` pour une case à l'intérieur.
+- **Titre de panneau** : `TitrePanneau`, une icône pleine dans une tuile de verre vert,
+  violet ou turquoise (`teinte`) : violet pour les matchs et les vidéos, turquoise pour
+  l'historique et la sécurité ; dans Réglages, les teintes séparent les sections.
+- **Boutons** : `.bouton-principal`, `.bouton-secondaire`, `.bouton-fleche`, `.bouton-action`.
+- **Onglets** : une gélule de verre ; le choisi en verre vert lumineux, texte blanc
+  (`RangeeOnglets`, `.effectif-onglets` avec l'icône au-dessus du mot).
+- **Réglage sur une ligne** : `.rangee-reglage` (nom, puis liste).
+- **État vide** : `panneau etat-vide` sur un paragraphe.
+- **Terrains** : un seul tracé, `TraceTerrain` (`src/components/Terrain.tsx`), aux proportions
+  d'un terrain de 105 × 68 m, sur une seule pelouse (`.pelouse`). Les zones d'activité sont
+  fabriquées par le code : **4 colonnes × 5 lignes, 20 zones collées** qui couvrent toute la
+  surface de jeu. Zone active en vert, joueur choisi en cyan.
+- **Réglages du téléphone** respectés : animations réduites, transparence réduite, contraste.
 - **Icônes** (D90, façon Apple) : bibliothèque **Phosphor** (`@phosphor-icons/react`,
   licence MIT), la plus proche des SF Symbols (interdits hors des apps Apple). Un seul
   fichier l'importe : `src/components/Pictos.tsx` ; les écrans importent de lui. Le poids
@@ -102,8 +128,8 @@ les classes communes de `src/app/globals.css`.
   - l'e-mail du compte en petit sous le disque ;
   - Échap, un toucher à côté, le grand XI du centre ou une tuile le referment ;
     « Réduire les animations » : simple fondu ; « Réduire la transparence » : verre plein.
-- **Calendrier** : pastille verte pour un entraînement, ballon pour un match, légende
-  dessinée sous la grille.
+- **Calendrier** : pastille verte pour un entraînement, ballon violet pour un match, aujourd'hui
+  en case verte, légende dessinée sous la grille ; rendez-vous en cartes au liseré vert ou violet.
 
 ## Écrans (numéros E01 à E19, dont E02 supprimé)
 
@@ -149,7 +175,7 @@ dans `src/components/evolution/`.
 
 Module à onglets (`EnTeteModule`, icônes) : Aujourd'hui, Progression, Exercices, Guide
 (Exercices et Guide seulement pour le staff). **Carte de rang** : la lettre du rang dans un
-carré au bord vert, son titre en Montserrat Black Italique, la barre des quêtes validées
+carré au bord vert, son titre en gras, la barre des quêtes validées
 (vert plein sur fond translucide), trois tuiles en verre (série avec une flamme orange, XP,
 titres) et les titres en pastilles vertes. Quête du jour : blocs numérotés en petites
 capitales vertes, une ligne en verre par exercice (case à cocher, numéro gris, nom,

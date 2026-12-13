@@ -25,13 +25,13 @@ export function OngletsEntrainement({ actif }: { actif: "programme" | "exercices
     },
   ] as const;
   return (
-    <nav className="mb-5 grid grid-cols-2 gap-2" aria-label={textes.entrainement.titre}>
+    <nav className="onglets-segmentes mb-5" aria-label={textes.entrainement.titre}>
       {onglets.map((onglet) => (
         <Link
           key={onglet.cle}
           href={onglet.href}
           prefetch
-          className={`onglet-module py-3 text-base ${actif === onglet.cle ? "onglet-module-actif" : ""}`}
+          className={`onglet-module ${actif === onglet.cle ? "onglet-module-actif" : ""}`}
           aria-current={actif === onglet.cle ? "page" : undefined}
           data-test={`onglet-entrainement-${onglet.cle}`}
         >

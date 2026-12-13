@@ -58,7 +58,7 @@ export function OngletProgression({
                 data-test={actuel ? "rang-actuel" : "rang"}
               >
                 <span
-                  className={`font-titre w-6 text-xl font-black italic ${actuel ? "text-accent" : "text-texte/60"}`}
+                  className={`font-titre w-6 text-xl font-bold tracking-tight ${actuel ? "text-accent" : "text-texte/60"}`}
                 >
                   {rang}
                 </span>

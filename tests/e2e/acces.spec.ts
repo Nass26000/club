@@ -23,14 +23,14 @@ test.describe("accès aux écrans", () => {
     await expect(page.getByTestId("onglet-connexion")).toHaveText("Se connecter");
     await expect(page.getByTestId("onglet-inscription")).toHaveText("Créer un compte");
 
-    // Fond noir profond de la charte (#050A09 = rgb(5, 10, 9)).
+    // Fond noir profond de la charte (#030B10 = rgb(3, 11, 16)).
     const fond = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(fond).toBe("rgb(5, 10, 9)");
+    expect(fond).toBe("rgb(3, 11, 16)");
 
     // Bouton vert → texte noir.
     const bouton = page.getByTestId("envoyer");
     await expect(bouton).toHaveCSS("background-color", "rgb(90, 245, 2)");
-    await expect(bouton).toHaveCSS("color", "rgb(5, 10, 9)");
+    await expect(bouton).toHaveCSS("color", "rgb(3, 11, 16)");
   });
 
   test("E01 montre l'aide « ajouter à l'écran d'accueil » sur iPhone", async ({ page }) => {

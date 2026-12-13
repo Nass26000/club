@@ -1,7 +1,6 @@
 "use client";
 
 import "./globals.css";
-import "./apple.css";
 
 import PageErreur from "./error";
 

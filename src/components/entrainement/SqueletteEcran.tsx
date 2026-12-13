@@ -11,17 +11,14 @@ export function SqueletteEcran({ titre }: { titre: string }) {
   return (
     <CadreEcran>
       <div aria-busy="true" aria-live="polite" data-test="squelette">
-        <p className="h-4 w-20 rounded bg-carte" />
-        <h1 className="titre-ecran mt-3 text-accent">{titre}</h1>
+        <p className="squelette h-4 w-20" />
+        <h1 className="titre-ecran mt-3">{titre}</h1>
         <p className="sr-only">{textes.application.chargement}</p>
-        <div className="mt-6 grid grid-cols-2 gap-2">
-          <div className="h-11 animate-pulse rounded-xl bg-carte" />
-          <div className="h-11 animate-pulse rounded-xl bg-carte" />
-        </div>
+        <div className="squelette mt-6 h-13 rounded-full" />
         <div className="mt-5 space-y-3">
-          <div className="h-28 animate-pulse rounded-2xl bg-carte" />
-          <div className="h-28 animate-pulse rounded-2xl bg-carte" />
-          <div className="h-28 animate-pulse rounded-2xl bg-carte" />
+          <div className="squelette h-28" />
+          <div className="squelette h-28" />
+          <div className="squelette h-28" />
         </div>
       </div>
     </CadreEcran>

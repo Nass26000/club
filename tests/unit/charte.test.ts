@@ -6,8 +6,9 @@ import { describe, expect, it } from "vitest";
 import { COULEURS } from "@/lib/charte";
 
 /**
- * Critère de la spec : « aucune couleur hors du tableau de DESIGN.md dans le
- * code ; bouton vert = texte noir ; aucun violet ni magenta ».
+ * Le design system (D113, qui remplace la palette de D4) : aucune couleur hors
+ * du tableau de DESIGN.md dans le code ; bouton vert = texte noir ; le violet et
+ * le magenta existent, mais seulement par leurs jetons.
  */
 
 const JETONS_ATTENDUS = [
@@ -17,9 +18,19 @@ const JETONS_ATTENDUS = [
   "texte",
   "secondaire",
   "cyan",
+  "turquoise",
+  "violet",
+  "magenta",
   "incertain",
   "erreur",
 ] as const;
+
+/** Toutes les feuilles du design system, dans l'ordre où `globals.css` les charge. */
+const ENTREE = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+const FEUILLES = [...ENTREE.matchAll(/@import "\.\/(design\/[a-z]+\.css)";/gu)].map((m) => m[1] ?? "");
+const STYLES = FEUILLES.map((feuille) =>
+  readFileSync(join(process.cwd(), "src/app", feuille), "utf8")
+).join("\n");
 
 const CODES_DE_LA_CHARTE = new Set(Object.values(COULEURS).map((code) => code.toLowerCase()));
 
@@ -45,20 +56,23 @@ const SOURCES = fichiersSous(join(process.cwd(), "src"), [".ts", ".tsx", ".css"]
     !chemin.endsWith(join("app", "apercu-iphone", "route.ts"))
 );
 
-describe("charte graphique (D4)", () => {
-  it("définit les huit jetons attendus, aux codes exacts de DESIGN.md", () => {
+describe("charte graphique (D113)", () => {
+  it("définit les onze jetons attendus, aux codes exacts de DESIGN.md", () => {
     expect(Object.keys(COULEURS).sort()).toEqual([...JETONS_ATTENDUS].sort());
-    expect(COULEURS.fond).toBe("#050A09");
-    expect(COULEURS.carte).toBe("#0F1A17");
+    expect(COULEURS.fond).toBe("#030B10");
+    expect(COULEURS.carte).toBe("#0B1920");
     expect(COULEURS.accent).toBe("#5AF502");
-    expect(COULEURS.texte).toBe("#F2F7F5");
-    expect(COULEURS.secondaire).toBe("#8A9A95");
+    expect(COULEURS.texte).toBe("#F4F8FA");
+    expect(COULEURS.secondaire).toBe("#9DABB5");
     expect(COULEURS.cyan).toBe("#20DDE8");
+    expect(COULEURS.turquoise).toBe("#14D9BC");
+    expect(COULEURS.violet).toBe("#B884FF");
+    expect(COULEURS.magenta).toBe("#E24DFF");
     expect(COULEURS.incertain).toBe("#FFB020");
     expect(COULEURS.erreur).toBe("#FF4D4F");
   });
 
-  it("expose les huit jetons à Tailwind, et remplace la palette par défaut", () => {
+  it("expose les jetons à Tailwind, et remplace la palette par défaut", () => {
     const configuration = readFileSync(join(process.cwd(), "tailwind.config.ts"), "utf8");
     // Les codes viennent de src/lib/charte.ts : une seule source de vérité.
     expect(configuration).toContain("COULEURS");
@@ -68,21 +82,24 @@ describe("charte graphique (D4)", () => {
     expect(avantExtend).toContain("colors:");
 
     // Et la feuille de style charge bien cette configuration.
-    const styles = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
-    expect(styles).toContain('@config "../../tailwind.config.ts"');
+    expect(ENTREE).toContain('@config "../../tailwind.config.ts"');
   });
 
-  it("les polices de la charte sont déclarées : Montserrat titres, Inter texte", () => {
+  it("les polices sont déclarées : Montserrat pour le logo, Inter pour l'interface", () => {
     const miseEnPage = readFileSync(join(process.cwd(), "src/app/layout.tsx"), "utf8");
     expect(miseEnPage).toContain("Montserrat");
     expect(miseEnPage).toContain('weight: "900"');
     expect(miseEnPage).toContain('style: "italic"');
     expect(miseEnPage).toContain("Inter");
 
-    const styles = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
-    // Titres en MAJUSCULES et chiffres tabulaires pour les mesures (DESIGN.md).
-    expect(styles).toContain("text-transform: uppercase");
-    expect(styles).toContain("font-variant-numeric: tabular-nums");
+    // Chiffres tabulaires pour les mesures (DESIGN.md).
+    expect(STYLES).toContain("font-variant-numeric: tabular-nums");
+  });
+
+  it("assemble tout le design system, et `globals.css` ne contient aucune règle", () => {
+    const presentes = readdirSync(join(process.cwd(), "src/app/design")).filter((f) => f.endsWith(".css"));
+    expect([...FEUILLES].sort()).toEqual(presentes.map((f) => `design/${f}`).sort());
+    expect(ENTREE.replace(/\/\*[\s\S]*?\*\//gu, "")).not.toContain("{");
   });
 
   it("n'écrit aucune couleur hors charte dans le code", () => {
@@ -97,16 +114,15 @@ describe("charte graphique (D4)", () => {
     expect(hors).toEqual([]);
   });
 
-  it("n'utilise aucune classe de couleur hors charte (ni violet, ni magenta)", () => {
+  it("n'utilise aucune classe de couleur hors charte (la palette de Tailwind)", () => {
     const interdites =
-      /\b(?:bg|text|border|from|to|via|ring|fill|stroke|decoration|outline|shadow)-(?:purple|violet|fuchsia|pink|magenta|rose|indigo|red|green|blue|yellow|orange|amber|lime|emerald|teal|sky|slate|gray|grey|zinc|neutral|stone)\b/u;
+      /\b(?:bg|text|border|from|to|via|ring|fill|stroke|decoration|outline|shadow)-(?:purple|fuchsia|pink|rose|indigo|red|green|blue|yellow|orange|amber|lime|emerald|teal|sky|slate|gray|grey|zinc|neutral|stone)\b|-(?:violet|magenta|turquoise)-\d/u;
     const fautifs = SOURCES.filter((chemin) => interdites.test(readFileSync(chemin, "utf8")));
     expect(fautifs).toEqual([]);
   });
 
   it("garde le texte des boutons verts en noir (classe bouton-principal)", () => {
-    const styles = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
-    const bloc = styles.slice(styles.indexOf(".bouton-principal"));
+    const bloc = STYLES.slice(STYLES.indexOf(".bouton-principal {"));
     const corps = bloc.slice(0, bloc.indexOf("}"));
     expect(corps).toContain("bg-accent");
     expect(corps).toContain("text-fond");

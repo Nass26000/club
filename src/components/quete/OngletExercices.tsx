@@ -101,7 +101,7 @@ export function OngletExercices({
       {SECTIONS_QUETE.filter((choix) => visibles.some((exercice) => exercice.section === choix.cle)).map(
         (choix) => (
           <div key={choix.cle} className="mt-4">
-            <h3 className="font-titre text-lg font-black italic text-texte">
+            <h3 className="font-titre text-lg font-bold tracking-tight text-texte">
               {T.section} {choix.cle} · {choix.titre}
             </h3>
             <p className="text-xs text-secondaire">{choix.accroche}</p>
@@ -162,7 +162,7 @@ export function FicheExercice({
         </div>
         <dl className="grid grid-cols-3 gap-2 text-xs">
           {(["debutant", "intermediaire", "expert"] as const).map((niveau) => (
-            <div key={niveau} className="rounded-lg border border-texte/15 p-2">
+            <div key={niveau} className="verre p-2">
               <dt className="font-bold text-texte">{T.niveaux[niveau]}</dt>
               <dd className="mt-1 text-texte/80">{exercice[niveau]}</dd>
             </div>

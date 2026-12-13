@@ -11,6 +11,7 @@ import {
   type Tactique,
 } from "@/lib/effectif/tactique";
 import { formaterNombre } from "@/lib/metier";
+import { Check, ChevronLeft, ChevronRight } from "@/components/Pictos";
 import { textes } from "@/textes/fr";
 
 import { KpiInfo } from "../KpiInfo";
@@ -44,7 +45,7 @@ export function OngletConsignes({
   return (
     <div data-test="onglet-consignes">
       <div className="grid gap-4 large:grid-cols-2">
-        <section className="rounded-2xl border border-accent/50 bg-fond/60 p-3" data-test="consignes-equipe">
+        <section className="panneau p-3" data-test="consignes-equipe">
           <h2 className="text-base text-texte">{textes.tactique.sousEquipe}</h2>
           <p className="mt-1 text-xs text-secondaire">
             {textes.styles[courante.style]} · {textes.tactique.consignesAide}
@@ -138,7 +139,7 @@ export function PanneauRole({
         )}
         <div className="min-w-0">
           <p className="flex items-baseline gap-2 text-sm">
-            <span className={`font-titre text-xl font-black italic ${note === null ? "text-secondaire" : "text-cyan"}`} aria-label={textes.tactique.noteGenerale}>
+            <span className={`font-titre text-xl font-bold tracking-tight ${note === null ? "text-secondaire" : "text-cyan"}`} aria-label={textes.tactique.noteGenerale}>
               {note === null ? textes.module.noteNonEvaluee : formaterNombre(note)}
             </span>
             <KpiInfo id="effectif.noteGenerale" className="-ml-1.5 self-center" />
@@ -153,22 +154,22 @@ export function PanneauRole({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-texte/30 bg-fond/70 p-3 text-center">
+      <div className="verre p-3 text-center">
         <p className="text-xs text-secondaire">{textes.tactique.role}</p>
         <div className="flex items-center justify-between">
-          <button type="button" className="bouton-fleche" disabled={!modifiable || possibles.length < 2} onClick={() => changer({ role: defiler(possibles, actuel.role, -1) })} aria-label={textes.tactique.rolePrecedent} data-test="role-precedent">◀</button>
-          <p className="font-titre text-lg font-black uppercase italic text-texte" data-test="nom-role">{texteRole.nom}</p>
-          <button type="button" className="bouton-fleche" disabled={!modifiable || possibles.length < 2} onClick={() => changer({ role: defiler(possibles, actuel.role, 1) })} aria-label={textes.tactique.roleSuivant} data-test="role-suivant">▶</button>
+          <button type="button" className="bouton-fleche" disabled={!modifiable || possibles.length < 2} onClick={() => changer({ role: defiler(possibles, actuel.role, -1) })} aria-label={textes.tactique.rolePrecedent} data-test="role-precedent"><ChevronLeft className="size-5" weight="fill" aria-hidden="true" /></button>
+          <p className="font-titre text-lg font-bold tracking-tight text-texte" data-test="nom-role">{texteRole.nom}</p>
+          <button type="button" className="bouton-fleche" disabled={!modifiable || possibles.length < 2} onClick={() => changer({ role: defiler(possibles, actuel.role, 1) })} aria-label={textes.tactique.roleSuivant} data-test="role-suivant"><ChevronRight className="size-5" weight="fill" aria-hidden="true" /></button>
         </div>
         <p className="text-sm text-texte/90">{texteRole.description}</p>
       </div>
 
-      <div className="text-center">
+      <div className="verre p-3 text-center">
         <p className="text-xs text-secondaire">{textes.tactique.objectif}</p>
         <div className="flex items-center justify-between">
-          <button type="button" className="bouton-fleche" disabled={!modifiable} onClick={() => changer({ objectif: defiler(OBJECTIFS_ROLE, actuel.objectif, -1) })} aria-label={textes.tactique.objectifPrecedent} data-test="objectif-precedent">◀</button>
-          <p className="font-titre text-lg font-black uppercase italic text-texte" data-test="nom-objectif">{textes.objectifsRole[actuel.objectif].nom}</p>
-          <button type="button" className="bouton-fleche" disabled={!modifiable} onClick={() => changer({ objectif: defiler(OBJECTIFS_ROLE, actuel.objectif, 1) })} aria-label={textes.tactique.objectifSuivant} data-test="objectif-suivant">▶</button>
+          <button type="button" className="bouton-fleche" disabled={!modifiable} onClick={() => changer({ objectif: defiler(OBJECTIFS_ROLE, actuel.objectif, -1) })} aria-label={textes.tactique.objectifPrecedent} data-test="objectif-precedent"><ChevronLeft className="size-5" weight="fill" aria-hidden="true" /></button>
+          <p className="font-titre text-lg font-bold tracking-tight text-texte" data-test="nom-objectif">{textes.objectifsRole[actuel.objectif].nom}</p>
+          <button type="button" className="bouton-fleche" disabled={!modifiable} onClick={() => changer({ objectif: defiler(OBJECTIFS_ROLE, actuel.objectif, 1) })} aria-label={textes.tactique.objectifSuivant} data-test="objectif-suivant"><ChevronRight className="size-5" weight="fill" aria-hidden="true" /></button>
         </div>
         <p className="text-sm text-texte/90">{textes.objectifsRole[actuel.objectif].description}</p>
       </div>
@@ -176,7 +177,7 @@ export function PanneauRole({
       <div className="grid grid-cols-2 gap-3 text-xs">
         <ul className="space-y-1" aria-label={textes.tactique.forces}>
           {texteRole.forces.map((force) => (
-            <li key={force} className="flex items-start gap-1 text-texte"><span className="text-accent" aria-hidden>✓</span>{force}</li>
+            <li key={force} className="flex items-start gap-1 text-texte"><Check className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden="true" />{force}</li>
           ))}
         </ul>
         <ul className="space-y-1" aria-label={textes.tactique.attention}>

@@ -260,7 +260,7 @@ export default async function PageParametres({
   if (contexte.basePasAJour) {
     return (
       <CadreEcran>
-        <h1 className="titre-ecran text-accent">{textes.parametres.titre}</h1>
+        <h1 className="titre-ecran">{textes.parametres.titre}</h1>
         <BasePasAJour className="mt-4" />
       </CadreEcran>
     );
@@ -288,7 +288,7 @@ export default async function PageParametres({
   } catch (souci) {
     return (
       <CadreEcran>
-        <h1 className="titre-ecran text-accent">{textes.parametres.titre}</h1>
+        <h1 className="titre-ecran">{textes.parametres.titre}</h1>
         <MessageErreur souci={souci} className="mt-4" />
       </CadreEcran>
     );
@@ -401,7 +401,7 @@ export default async function PageParametres({
 
       {/* ---------------- Saisons ---------------- */}
       <section className="panneau mb-4" data-test="section-saisons">
-        <TitrePanneau icone={CalendarRange}>{textes.parametres.sectionSaisons}</TitrePanneau>
+        <TitrePanneau teinte="violette" icone={CalendarRange}>{textes.parametres.sectionSaisons}</TitrePanneau>
 
         {saisons.length === 0 ? (
           <p className="mt-2 text-sm text-secondaire">{textes.parametres.aucuneSaison}</p>
@@ -410,7 +410,7 @@ export default async function PageParametres({
             {saisons.map((saison) => (
               <li
                 key={saison.id}
-                className="rounded-xl border border-secondaire/20 p-3"
+                className="verre p-3"
                 data-test="saison"
               >
                 <form action={enregistrerSaison} className="space-y-2">
@@ -461,7 +461,7 @@ export default async function PageParametres({
 
       {/* ---------------- Équipes ---------------- */}
       <section className="panneau mb-4" data-test="section-equipes">
-        <TitrePanneau icone={Users}>{textes.parametres.sectionEquipes}</TitrePanneau>
+        <TitrePanneau teinte="turquoise" icone={Users}>{textes.parametres.sectionEquipes}</TitrePanneau>
 
         {equipes.length === 0 ? (
           <p className="mt-2 text-sm text-secondaire">{textes.parametres.aucuneEquipe}</p>
@@ -470,7 +470,7 @@ export default async function PageParametres({
             {equipes.map((equipe) => (
               <li
                 key={equipe.id}
-                className="rounded-xl border border-secondaire/20 p-3"
+                className="verre p-3"
                 data-test="equipe"
               >
                 <form action={enregistrerEquipe} className="space-y-2">
@@ -506,7 +506,7 @@ export default async function PageParametres({
 
       {/* ---------------- Membres et rôles ---------------- */}
       <section className="panneau mb-4" data-test="section-membres">
-        <TitrePanneau icone={UserCog}>{textes.parametres.sectionMembres}</TitrePanneau>
+        <TitrePanneau teinte="turquoise" icone={UserCog}>{textes.parametres.sectionMembres}</TitrePanneau>
 
         {membres.length === 0 ? (
           <p className="mt-2 text-sm text-secondaire">{textes.parametres.aucunMembre}</p>
@@ -515,7 +515,7 @@ export default async function PageParametres({
             {membres.map((membre) => (
               <li
                 key={membre.adhesionId}
-                className="rounded-xl border border-secondaire/20 p-3"
+                className="verre p-3"
                 data-test="membre"
               >
                 <p className="text-texte">
@@ -579,7 +579,7 @@ export default async function PageParametres({
 
       {/* ---------------- Invitations ---------------- */}
       <section className="panneau mb-4" data-test="section-invitations">
-        <TitrePanneau icone={MailPlus}>{textes.parametres.sectionInvitations}</TitrePanneau>
+        <TitrePanneau teinte="violette" icone={MailPlus}>{textes.parametres.sectionInvitations}</TitrePanneau>
 
         {invitations.length === 0 ? (
           <p className="mt-2 text-sm text-secondaire">{textes.parametres.aucuneInvitation}</p>
@@ -588,7 +588,7 @@ export default async function PageParametres({
             {invitations.map((invitation) => (
               <li
                 key={invitation.id}
-                className="rounded-xl border border-secondaire/20 p-3"
+                className="verre p-3"
                 data-test="invitation"
               >
                 <p className="text-texte">
@@ -674,7 +674,7 @@ export default async function PageParametres({
 
       {/* ---------------- Journal d'audit ---------------- */}
       <section className="panneau" data-test="section-audit">
-        <TitrePanneau icone={ScrollText}>{textes.parametres.sectionAudit}</TitrePanneau>
+        <TitrePanneau icone={ScrollText} teinte="turquoise">{textes.parametres.sectionAudit}</TitrePanneau>
         <p className="mt-1 text-sm text-secondaire">{textes.parametres.auditAide}</p>
 
         {audit.length === 0 ? (

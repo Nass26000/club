@@ -1,3 +1,4 @@
+import { FilAriane } from "@/components/EnTeteModule";
 import { NotebookPen } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -90,7 +91,7 @@ export default async function PageEvenement({
       } · ${evenement.equipeNom}${evenement.competition === null ? "" : ` · ${evenement.competition}`}`}
     >
       {parametres.enregistre === "1" ? (
-        <p className="panneau mb-4 text-sm text-accent" data-test="enregistre">
+        <p className="message-succes mb-4" data-test="enregistre">
           {textes.fiche.enregistre}
         </p>
       ) : null}
@@ -211,15 +212,20 @@ function Cadre({
 }) {
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href={`/${retour}`} className="-my-3 inline-block py-3 text-sm text-secondaire underline" data-test="retour-evenement">
-          {retour === "entrainement" ? textes.entrainement.titre : textes.evenements.titreCalendrier}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent" data-test="titre-evenement">
+      <header className="entete-module">
+        <FilAriane
+          retour={{
+            libelle: retour === "entrainement" ? textes.entrainement.titre : textes.evenements.titreCalendrier,
+            href: `/${retour}`,
+          }}
+          ici={titre ?? textes.evenements.titreCalendrier}
+          test="retour-evenement"
+        />
+        <h1 className="titre-ecran" data-test="titre-evenement">
           {titre ?? textes.evenements.titreCalendrier}
         </h1>
         {sousTitre === undefined ? null : (
-          <p className="mt-1 text-sm text-secondaire">{sousTitre}</p>
+          <p className="sous-titre">{sousTitre}</p>
         )}
       </header>
       {children}

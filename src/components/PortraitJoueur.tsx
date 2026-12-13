@@ -26,7 +26,7 @@ export function Portrait({
     <span className={`relative block ${dimension} shrink-0`}>
       {joueur.photo === null ? (
         <span
-          className={`flex ${dimension} items-center justify-center rounded-full border border-secondaire/30 bg-fond font-titre font-black italic text-secondaire ${
+          className={`flex ${dimension} items-center justify-center portrait-rond rounded-full border border-texte/25 bg-carte font-bold tracking-tight text-texte ${
             taille === "grand" ? "text-3xl" : "text-base"
           }`}
           aria-hidden
@@ -44,7 +44,7 @@ export function Portrait({
           // Taille réservée d'avance : la page ne saute pas quand la photo arrive (D91).
           width={taille === "grand" ? 112 : 56}
           height={taille === "grand" ? 112 : 56}
-          className={`${dimension} rounded-full border border-secondaire/30 object-cover`}
+          className={`${dimension} portrait-rond rounded-full border border-texte/25 object-cover`}
           decoding="async"
           draggable={false}
         />

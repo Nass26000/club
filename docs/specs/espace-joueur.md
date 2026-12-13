@@ -59,7 +59,7 @@ Conformément à `CLAUDE.md` (« propose-la et note-la, ne la code pas »), ils 
 s'appuient ni sur la présence (supprimée par D74), ni sur la santé (M08), ni sur des
 capteurs (D3). Les « conseils » de la maquette sont écrits à partir des rangs du joueur
 fictif, pas par une IA. Les couleurs des défis spéciaux sont prises dans la charte
-(orange, cyan, vert) : ni violet ni magenta.
+(orange, cyan, vert).
 
 ## Droits
 

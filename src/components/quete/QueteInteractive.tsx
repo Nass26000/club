@@ -94,7 +94,7 @@ export function QueteInteractive({
               <li key={question} className="verre p-3">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm text-texte">{T.checklist[question]}</span>
-                  <span className="segments grid shrink-0 grid-cols-2 gap-1 rounded-xl border border-texte/20 p-1">
+                  <span className="segments grid shrink-0 grid-cols-2 gap-1 verre p-1">
                     {[true, false].map((valeur) => (
                       <button
                         key={String(valeur)}
@@ -217,7 +217,7 @@ export function QueteInteractive({
 
         <div className="panneau">
           <p className="flex items-baseline gap-2">
-            <span className="shrink-0 font-titre text-3xl font-black whitespace-nowrap italic text-accent" data-test="xp-a-gagner">
+            <span className="shrink-0 font-titre text-3xl font-bold tracking-tight whitespace-nowrap text-accent" data-test="xp-a-gagner">
               {xp} {T.xp}
             </span>
             <span className="text-xs text-texte/80">{T.xpAGagner}</span>

@@ -74,7 +74,7 @@ test.describe("les écrans d'évaluation sur un téléphone", () => {
 
     // Bouton vert, texte noir : la charte, vérifiée et pas seulement écrite.
     await expect(bouton).toHaveCSS("background-color", "rgb(90, 245, 2)");
-    await expect(bouton).toHaveCSS("color", "rgb(5, 10, 9)");
+    await expect(bouton).toHaveCSS("color", "rgb(3, 11, 16)");
   });
 
   test("rien ne dépasse en largeur sur les écrans d'évaluation", async ({ page }) => {
@@ -181,6 +181,7 @@ test.describe("« Mesurer » sur chaque test (D101)", () => {
     await premier.locator('input[name="valeur"]').fill("4,32");
     await premier.getByTestId("enregistrer-mesure").click();
     await expect(coach.getByTestId("enregistre")).toBeVisible();
+    await capturer(coach, "atelier");
 
     // De retour sur Tests : un joueur mesuré, et il publie.
     await coach.goto("/evaluations/tests");

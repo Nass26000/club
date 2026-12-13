@@ -22,7 +22,7 @@ import { textes } from "@/textes/fr";
  *  - sur une capture de télévision, chaque case porte le résultat en toutes
  *    lettres. À 375 pixels de large, une case fait moins de cinquante pixels :
  *    on y met un ballon pour un match (et son score s'il est joué), une
- *    pastille verte pour un entraînement (D77). Le détail, domicile ou
+ *    pastille verte pour un entraînement (D77, violet pour les matchs : D113). Le détail, domicile ou
  *    extérieur compris, est juste en dessous, en liste ;
  *  - les cases des mois voisins restent VIDES. Une case grisée du mois d'à
  *    côté se touche par erreur une fois sur trois avec le pouce.
@@ -52,6 +52,8 @@ export function GrilleCalendrier({
 
   return (
     <section data-test="grille-calendrier">
+      <div className="panneau panneau-phare px-2.5 pt-3 pb-0">
+        <div className="mx-auto w-fit max-w-full capitalize">
       <RangeeOnglets
         marge="mb-3"
         tests={{ rangee: "onglets-mois", actif: "mois-actif", lien: "onglet-mois" }}
@@ -61,8 +63,7 @@ export function GrilleCalendrier({
           actif: candidat === mois,
         }))}
       />
-
-      <div className="panneau px-2 pt-3 pb-0">
+        </div>
         <div className="grid grid-cols-7 gap-1">
           {JOURS_COURTS.map((jour, index) => (
             <div
@@ -97,7 +98,7 @@ export function GrilleCalendrier({
             </span>
             <span className="h-5 w-px bg-texte/20" aria-hidden="true" />
             <span className="flex items-center gap-2">
-              <Ballon className="size-5 text-accent" />
+              <Ballon className="size-5 text-violet" />
               {textes.evenements.legendeMatch}
             </span>
           </p>
@@ -127,7 +128,7 @@ function Case({
     <>
       <span
         className={`block text-center text-sm font-semibold ${
-          cEstAujourdhui ? "text-accent" : "text-texte"
+          cEstAujourdhui ? "text-fond" : "text-texte"
         }`}
       >
         {formaterNombre(numero)}
@@ -141,7 +142,7 @@ function Case({
   );
 
   const classes = `min-h-14 rounded-xl px-0.5 py-1.5 ${
-    cEstAujourdhui ? "case-aujourdhui" : "border-2 border-transparent"
+    cEstAujourdhui ? "case-aujourdhui" : ""
   }`;
 
   if (premier === undefined) {
@@ -178,7 +179,7 @@ function Marque({ evenement }: { evenement: Evenement }) {
     if (resultat !== null) {
       return (
         <span className="flex flex-col items-center" data-test="marque-score">
-          <Ballon className="size-4 text-accent" />
+          <Ballon className="size-4 text-violet" />
           <span
             className={`text-[0.6875rem] font-semibold tabular-nums ${COULEUR_DU_RESULTAT[resultat]}`}
           >
@@ -192,7 +193,7 @@ function Marque({ evenement }: { evenement: Evenement }) {
     // du mois, juste en dessous (D77).
     return (
       <span data-test="marque-match" title={textes.evenements.legendeMatch}>
-        <Ballon className="size-4 text-accent" />
+        <Ballon className="size-4 text-violet" />
         <span className="sr-only">{textes.evenements.legendeMatch}</span>
       </span>
     );

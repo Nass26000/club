@@ -1,0 +1,281 @@
+/*
+ * DESIGN SYSTEM CLUB XI (D113) — les terrains.
+ *
+ * Une seule pelouse (`.pelouse`) et un seul tracé (`TraceTerrain`, dans
+ * `src/components/Terrain.tsx`) pour toute l'application : composition,
+ * tactique, consignes, postes du joueur, vue par lignes, vignettes d'exercice.
+ */
+
+/* L'herbe : un carreau qui se répète, des bandes de tonte, un éclairage de stade. */
+.pelouse {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--fond));
+  border-radius: var(--rayon-xl);
+  background:
+    radial-gradient(ellipse 78% 62% at 50% 44%, transparent 30%, color-mix(in srgb, var(--fond) 52%, transparent) 100%),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--accent) 9%, transparent) 0 12.5%,
+      color-mix(in srgb, var(--fond) 24%, transparent) 12.5% 25%
+    ),
+    var(--matiere-pelouse) center / 170px;
+  box-shadow:
+    0 0 30px -16px color-mix(in srgb, var(--accent) 80%, transparent),
+    inset 0 0 26px -8px color-mix(in srgb, var(--fond) 90%, transparent);
+}
+
+/* Les lignes blanches, les cages : posées sur toute la pelouse. */
+.trace-terrain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: color-mix(in srgb, var(--texte) 78%, transparent);
+}
+
+/*
+ * La surface de jeu : exactement l'intérieur des lignes blanches (mêmes marges
+ * que `TraceTerrain`). Les 20 zones et les joueurs se placent dedans.
+ */
+.surface-jeu {
+  position: absolute;
+  inset: 3.6% 4%;
+  z-index: 1;
+}
+
+/* La grille tactique : 4 colonnes × 5 lignes, 20 zones collées, sans vide. */
+.grille-zones {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--lignes), minmax(0, 1fr));
+  pointer-events: none;
+}
+
+.zone-jeu {
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--texte) 17%, transparent);
+}
+
+/* Sans fondu : la zone s'allume dès que le joueur est touché. */
+.zone-jeu[data-active="oui"] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 66%, transparent),
+    color-mix(in srgb, var(--accent) 46%, transparent)
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 85%, transparent);
+}
+
+/* ---- Composition : les cartes se dimensionnent sur la largeur du TERRAIN
+   (container query), pas sur l'écran : onze joueurs tiennent à 320 px. ---- */
+.terrain-formation {
+  container-type: inline-size;
+  width: min(100%, 36rem);
+  aspect-ratio: 3 / 4;
+  margin-inline: auto;
+}
+
+.case-terrain {
+  z-index: 1;
+  touch-action: manipulation;
+  transition: transform 120ms ease-out;
+}
+
+.case-terrain:focus-visible,
+.carte-joueur:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--rayon-m);
+}
+
+/* Une case vide : le poste dans un rond cerclé de blanc, « Choisir » dessous. */
+.poste-vide {
+  display: flex;
+  width: clamp(2.6rem, 13cqw, 3.5rem);
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--texte);
+  border-radius: var(--rayon-plein);
+  background: color-mix(in srgb, color-mix(in srgb, var(--accent) 12%, var(--fond)) 84%, transparent);
+  color: var(--texte);
+  font-size: clamp(0.8rem, 4cqw, 1.05rem);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.etiquette-terrain {
+  border-radius: 8px;
+  padding: 2px 8px;
+  background: color-mix(in srgb, var(--fond) 80%, transparent);
+  color: var(--texte);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.carte-terrain-joueur {
+  width: clamp(3.9rem, 21cqw, 6rem);
+}
+
+.carte-terrain-joueur .size-14 {
+  width: clamp(2.6rem, 12.5cqw, 3.75rem);
+  height: clamp(2.6rem, 12.5cqw, 3.75rem);
+}
+
+.carte-terrain-joueur .portrait-rond {
+  border: 2px solid var(--texte);
+}
+
+.carte-bandeau-joueur {
+  min-height: 4.5rem;
+}
+
+.carte-bandeau-joueur .size-14 {
+  width: 2.9rem;
+  height: 2.9rem;
+}
+
+.carte-joueur {
+  transition: transform 120ms ease-out;
+  touch-action: manipulation; /* pas d'attente du double-tap sur iPhone */
+}
+
+.carte-joueur:active {
+  transform: scale(0.94);
+}
+
+/* ---- Tactique et Consignes (D72) ---- */
+.terrain-tactique {
+  container-type: inline-size;
+  width: min(100%, 36rem);
+  aspect-ratio: 3 / 4;
+  margin-inline: auto;
+}
+
+.carte-tactique {
+  --demi-carte: clamp(1.95rem, 10.4cqw, 3.3rem);
+  z-index: 1;
+  width: calc(var(--demi-carte) * 2);
+  min-height: 0;
+  border: 1px solid color-mix(in srgb, var(--texte) 34%, transparent);
+  border-radius: clamp(10px, 3.4cqw, 18px);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, color-mix(in srgb, var(--accent) 9%, var(--carte)) 93%, transparent),
+    color-mix(in srgb, color-mix(in srgb, var(--accent) 5%, var(--fond)) 93%, transparent)
+  );
+  box-shadow: 0 6px 16px -8px var(--fond);
+  color: var(--texte);
+  letter-spacing: -0.02em;
+  touch-action: manipulation;
+}
+
+/* Les coins arrondis restent touchables : la zone d'appui est le rectangle entier. */
+.carte-tactique::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+}
+
+.carte-tactique .nom-tactique {
+  font-size: clamp(0.6875rem, 3.5cqw, 1rem);
+  font-weight: 700;
+}
+
+.carte-tactique .detail-tactique {
+  font-size: clamp(0.59rem, 2.75cqw, 0.8125rem);
+  line-height: 1.22;
+  color: color-mix(in srgb, var(--texte) 88%, transparent);
+}
+
+.carte-tactique .poste-tactique {
+  align-self: center;
+  min-width: 56%;
+  margin-top: 3px;
+  border-radius: var(--rayon-plein);
+  padding: 1px 8px;
+  background: color-mix(in srgb, var(--fond) 78%, transparent);
+  color: var(--accent);
+  font-size: clamp(0.64rem, 3cqw, 0.875rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* Le joueur choisi : carte pleine, cyan, et la lumière qui va avec. */
+.carte-tactique-choisie {
+  z-index: 2;
+  border-color: color-mix(in srgb, var(--texte) 45%, var(--cyan));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--texte) 16%, var(--cyan)), var(--cyan));
+  box-shadow: var(--lueur-cyan);
+  color: var(--fond);
+}
+
+.carte-tactique-choisie .detail-tactique {
+  color: var(--fond);
+}
+
+.carte-tactique-choisie .poste-tactique {
+  background: var(--fond);
+  color: var(--cyan);
+}
+
+/* Retour d'appui SANS changer la taille : rétrécie sous le doigt, la case
+   laissait un appui près du bord finir dehors, et le clic était perdu (la zone
+   d'activité ne venait pas). On éclaircit, la cible ne bouge pas. */
+.case-terrain:active,
+button.carte-tactique:active {
+  filter: brightness(1.2);
+}
+
+/* Petit téléphone : le terrain s'allonge (la vraie proportion, 68 × 105), pour
+   que les lignes de joueurs ne se touchent pas. */
+@media (max-width: 379px) {
+  .terrain-formation,
+  .terrain-tactique {
+    aspect-ratio: 0.64;
+  }
+}
+
+/* Grand écran : le terrain à gauche, aussi haut que l'écran le permet, et le
+   panneau du rôle à sa droite. Téléphone : une colonne. */
+@media (min-width: 1024px) {
+  .tactique-terrain-role {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  .tactique-terrain-role > .tactique-aide {
+    grid-column: 1 / -1;
+  }
+
+  .tactique-terrain-role > .tactique-panneau-role {
+    margin-top: 0;
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+
+/* ---- Les vignettes dessinées des exercices : la même herbe, un dessin vert. ---- */
+.vignette-exercice {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  border-radius: var(--rayon-m);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--fond) 58%, transparent), color-mix(in srgb, var(--fond) 74%, transparent)),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 12%, transparent) 0 16.66%, transparent 16.66% 33.33%),
+    var(--matiere-pelouse) center / 130px;
+}
+
+/* Les cartes hors de l'écran ne sont pas dessinées tant qu'on n'y arrive pas. */
+.carte-exercice {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 9rem;
+}

@@ -99,7 +99,7 @@ export default async function PageJournee({
   if (journee === null) {
     return (
       <Cadre>
-        <p className="panneau text-sm text-secondaire" data-test="journee-introuvable">
+        <p className="panneau etat-vide" data-test="journee-introuvable">
           {textes.journees.introuvable}
         </p>
       </Cadre>
@@ -206,7 +206,7 @@ export default async function PageJournee({
       <TitrePanneau icone={ClipboardList} className="mt-6 mb-3">{textes.journees.titreAteliers}</TitrePanneau>
 
       {ateliers.length === 0 ? (
-        <p className="panneau text-sm text-secondaire" data-test="aucun-atelier">
+        <p className="panneau etat-vide" data-test="aucun-atelier">
           {textes.journees.aucunAtelier}
         </p>
       ) : (
@@ -294,7 +294,7 @@ export default async function PageJournee({
       )}
 
       {publiee ? null : protocoles.length === 0 ? (
-        <p className="panneau mt-4 text-sm text-secondaire" data-test="aucun-protocole">
+        <p className="panneau etat-vide mt-4" data-test="aucun-protocole">
           {textes.journees.aucunProtocole}
         </p>
       ) : protocolesOuverts.length === 0 ? null : (

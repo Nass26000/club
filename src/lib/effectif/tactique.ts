@@ -294,15 +294,29 @@ export function positionsTactiques(
   });
 }
 
-/** La grille des zones : 5 colonnes (gauche → droite), 6 lignes (attaque → but). */
-export const COLONNES = 5;
-export const LIGNES = 6;
+/**
+ * La grille des zones (D113) : 4 colonnes (gauche → droite) × 5 lignes
+ * (attaque → but), soit 20 zones collées qui couvrent toute la surface de jeu.
+ */
+export const COLONNES = 4;
+export const LIGNES = 5;
 
-function celluleDe(laCase: Case): [number, number] {
-  return [
-    Math.min(COLONNES - 1, Math.floor((laCase.x / 100) * COLONNES)),
-    Math.min(LIGNES - 1, Math.floor((laCase.y / 100) * LIGNES)),
-  ];
+/**
+ * Avec 4 colonnes, aucune n'est au milieu : un joueur qui tient l'axe (à moins
+ * de 8 % du centre) occupe les DEUX colonnes centrales, sa zone reste centrée.
+ */
+const DEMI_AXE = 8;
+
+function ligneDe(laCase: Case): number {
+  return Math.min(LIGNES - 1, Math.floor((laCase.y / 100) * LIGNES));
+}
+
+function colonnesDe(laCase: Case): number[] {
+  if (Math.abs(laCase.x - 50) < DEMI_AXE) return [COLONNES / 2 - 1, COLONNES / 2];
+  // Compté depuis la touche la plus proche : la droite est le miroir de la gauche,
+  // même pour un joueur posé pile sur la limite de deux colonnes (x = 25 et 75).
+  const depuisLaTouche = Math.floor((Math.min(laCase.x, 100 - laCase.x) / 100) * COLONNES);
+  return [laCase.x < 50 ? depuisLaTouche : COLONNES - 1 - depuisLaTouche];
 }
 
 /**
@@ -319,24 +333,31 @@ export function zonesActivite(
   if (laCase === undefined) return new Set();
   const role = rolesComplets(tactique.dispositif, tactique.roles)[String(emplacement)];
   const motif = ROLES[role?.role ?? ""]?.motif ?? [[0, 0]];
-  const [colonne, ligne] = celluleDe(laCase);
-  const versAxe = colonne < 2 ? 1 : colonne > 2 ? -1 : 0;
+  const colonnes = colonnesDe(laCase);
+  const ligne = ligneDe(laCase);
+  // Dans l'axe, « vers l'axe » et « vers la touche » ne bougent pas.
+  const versAxe = colonnes.length > 1 ? 0 : (colonnes[0] ?? 0) < COLONNES / 2 ? 1 : -1;
 
-  const cellules = motif.map(([dx, dy]) => {
-    const decalage = dx === "i" ? versAxe : dx === "e" ? -versAxe : dx;
-    return [colonne + decalage, ligne + dy] as const;
-  });
+  const cellules = colonnes.flatMap((colonne) =>
+    motif.map(([dx, dy]) => {
+      const decalage = dx === "i" ? versAxe : dx === "e" ? -versAxe : dx;
+      return [colonne + decalage, ligne + dy] as const;
+    })
+  );
 
   const plusHaute = Math.min(...cellules.map(([, l]) => l));
   const plusBasse = Math.max(...cellules.map(([, l]) => l));
   const ajouts: (readonly [number, number])[] = [];
+  const ajouterLigne = (suivante: number) => {
+    for (const colonne of colonnes) ajouts.push([colonne, suivante]);
+  };
   const reste = tactique.consignes.includes("rester_en_position");
-  if (!reste && role?.objectif === "attaquer") ajouts.push([colonne, plusHaute - 1]);
-  if (!reste && role?.objectif === "defendre") ajouts.push([colonne, plusBasse + 1]);
+  if (!reste && role?.objectif === "attaquer") ajouterLigne(plusHaute - 1);
+  if (!reste && role?.objectif === "defendre") ajouterLigne(plusBasse + 1);
   const offensif = est(laCase, "milieu", "offensif", "ailier", "pointe");
-  if (tactique.consignes.includes("pressing_apres_perte") && offensif) ajouts.push([colonne, plusHaute - 1]);
+  if (tactique.consignes.includes("pressing_apres_perte") && offensif) ajouterLigne(plusHaute - 1);
   if (tactique.consignes.includes("repli_rapide") && est(laCase, "ailier", "pointe", "offensif")) {
-    ajouts.push([colonne, plusBasse + 1]);
+    ajouterLigne(plusBasse + 1);
   }
 
   return new Set(

@@ -90,12 +90,14 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   « incertain » (orange). Jamais de comparaison entre deux versions d'un protocole.
 - Rangs : calculés à la volée (vues SQL ou fonctions), jamais stockés. (La place d'une
   équipe dans sa poule, module Classement D85, est recopiée de la FFF : une donnée saisie.)
-- Charte figée : fond #050A09, accent #5AF502, bouton vert = texte noir. Violet et
-  magenta interdits dans l'app. Aucun logo de ligue, compétition ou club tiers.
-  Style des écrans (D77) : fond dégradé, panneaux « verre » au bord vert lumineux,
-  icônes façon Apple (Phosphor, importées seulement par `src/components/Pictos.tsx`, D90),
-  cercle XI en bas au centre, seul menu de l'application (D81, D90) : voir
-  `docs/DESIGN.md`, section Style.
+- **Design system (D113, validé par Nassim : la référence ; remplace la palette de D4 et le style de D77)** : fond #030B10,
+  accent #5AF502, bouton vert = texte noir, titres blancs ; violet pour les matchs et les vidéos,
+  turquoise et magenta pour la lumière. Les couleurs sont dans `src/lib/charte.ts`, tout le style
+  dans `src/app/design/` (`globals.css` assemble, sans aucune règle) : on réutilise ces briques,
+  on n'écrit ni couleur ni ombre dans un écran. Aucun logo de ligue, compétition ou club tiers.
+  Icônes façon Apple (Phosphor, importées seulement par `src/components/Pictos.tsx`, D90) ;
+  un seul terrain, `src/components/Terrain.tsx`, 20 zones (4 × 5) ; cercle XI en bas au centre,
+  seul menu de l'application (D81, D90) : voir `docs/DESIGN.md`, section Style.
 - Mise en page : les 36 captures de `docs/specs/mise-en-page.md` sont le modèle, et
   chaque information qu'on y voit va dans le module qui lui revient. Les règles
   ci-dessus l'emportent quand elles se contredisent (pas de note, pas de radar).

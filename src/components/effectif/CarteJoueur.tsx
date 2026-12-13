@@ -63,11 +63,11 @@ export function CarteJoueur({
       <span className={`carte-terrain-joueur relative flex flex-col items-center rounded-xl ${contour}`}>
         <span className="relative">
           {portrait}
-          <span className="absolute -left-3 top-0 flex flex-col items-center gap-0.5">
+          <span className="absolute -left-3.5 top-0 flex flex-col items-center gap-0.5 rounded-md bg-fond/70 p-0.5">
             <IconeMoral niveau={joueur.moral} taille={12} />
             <IconeForme niveau={joueur.forme} taille={12} />
           </span>
-          <span className="absolute -right-5 top-1">{noteAffichee}</span>
+          <span className="absolute -right-4 top-0 flex min-w-5 justify-center rounded-md bg-fond/70 px-1 py-0.5">{noteAffichee}</span>
           {capitaine ? (
             <span
               className="absolute -bottom-0.5 -left-1 flex size-4 items-center justify-center rounded-sm bg-texte text-[10px] font-black text-fond"
@@ -83,7 +83,7 @@ export function CarteJoueur({
             </span>
           ) : null}
         </span>
-        <span className="mt-1 flex max-w-[5.2rem] items-center gap-1 rounded-md border border-secondaire/30 bg-fond/85 px-1 py-0.5">
+        <span className="mt-1 flex max-w-[5.8rem] items-center gap-0.5 rounded-md bg-fond/85 px-1 py-0.5">
           {etiquettePoste}
           <span className="truncate text-[11px] font-semibold text-texte" data-test="nom-sur-terrain">
             {joueur.nom}
@@ -95,7 +95,7 @@ export function CarteJoueur({
 
   return (
     <span
-      className={`carte-bandeau-joueur flex h-full w-full items-center gap-2 rounded-xl border border-secondaire/25 bg-carte px-2 py-2 ${contour}`}
+      className={`carte-bandeau-joueur flex h-full w-full items-center gap-2 verre px-2 py-2 ${contour}`}
     >
       <span className="flex flex-col items-center gap-1">
         <span className="flex items-center gap-0.5">

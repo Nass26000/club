@@ -1,3 +1,4 @@
+import { FilAriane } from "@/components/EnTeteModule";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -48,12 +49,10 @@ export default async function PageEffectif({
 
   return (
     <main className="mx-auto w-full max-w-md px-4 pt-10 pb-28">
-      <header className="mb-6">
-        <Link href="/accueil" className="text-sm text-secondaire underline">
-          {textes.accueil.titre}
-        </Link>
-        <h1 className="titre-ecran mt-2 text-accent">{textes.effectif.titre}</h1>
-        <p className="mt-1 text-sm text-secondaire">{textes.effectif.sousTitre}</p>
+      <header className="entete-module">
+        <FilAriane retour={{ libelle: textes.accueil.titre, href: "/accueil" }} ici={textes.effectif.titre} />
+        <h1 className="titre-ecran">{textes.effectif.titre}</h1>
+        <p className="sous-titre">{textes.effectif.sousTitre}</p>
       </header>
 
       <BandeauDemo />
@@ -119,7 +118,7 @@ export default async function PageEffectif({
       </p>
 
       {joueurs.length === 0 ? (
-        <p className="panneau text-sm text-secondaire" data-test="aucun-joueur">
+        <p className="panneau etat-vide" data-test="aucun-joueur">
           {textes.effectif.aucunJoueur}
         </p>
       ) : (

@@ -88,7 +88,7 @@ export function OngletGuide() {
         <ul className="space-y-1.5">
           {RANGS_QUETE.map((rang) => (
             <li key={rang} className="verre flex items-start gap-3 px-3 py-2">
-              <span className="font-titre w-6 text-xl font-black italic text-accent">{rang}</span>
+              <span className="font-titre w-6 text-xl font-bold tracking-tight text-accent">{rang}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-bold text-texte">{T.titresRangs[rang]}</span>
                 <span className="block text-xs text-texte/80">{T.sensRangs[rang]}</span>
@@ -321,7 +321,7 @@ export function OngletGuide() {
             <li key={note}>{note}</li>
           ))}
         </ul>
-        <p className="mt-4 font-titre text-base font-black italic text-accent">{G.fin}</p>
+        <p className="mt-4 font-titre text-base font-bold tracking-tight text-accent">{G.fin}</p>
       </Panneau>
     </div>
   );

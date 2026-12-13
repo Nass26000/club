@@ -111,7 +111,7 @@ export default async function PageSaisie({
   if (atelier === null) {
     return (
       <Cadre>
-        <p className="panneau text-sm text-secondaire" data-test="atelier-introuvable">
+        <p className="panneau etat-vide" data-test="atelier-introuvable">
           {textes.saisie.atelierIntrouvable}
         </p>
       </Cadre>
@@ -136,7 +136,7 @@ export default async function PageSaisie({
   return (
     <Cadre sousTitre={sousTitre}>
       {parametres.enregistre === "1" ? (
-        <p className="panneau mb-4 text-sm text-accent" data-test="enregistre">
+        <p className="message-succes mb-4" data-test="enregistre">
           {textes.saisie.enregistre}
         </p>
       ) : null}
@@ -172,7 +172,7 @@ export default async function PageSaisie({
       </section>
 
       {joueurs.length === 0 ? (
-        <p className="panneau mt-4 text-sm text-secondaire" data-test="aucun-joueur">
+        <p className="panneau etat-vide mt-4" data-test="aucun-joueur">
           {textes.saisie.aucunJoueur}
         </p>
       ) : (
@@ -199,7 +199,7 @@ export default async function PageSaisie({
                       return (
                         <li
                           key={tentative.id}
-                          className="rounded-xl border border-secondaire/20 p-3"
+                          className="verre p-3"
                           data-test="ligne-mesure"
                         >
                           <p className="mesure text-xl" data-test="valeur-mesure">
@@ -342,7 +342,7 @@ export default async function PageSaisie({
                       </>
                     )}
 
-                    <fieldset className="space-y-3 rounded-xl border border-secondaire/20 p-3">
+                    <fieldset className="space-y-3 verre p-3">
                       <legend className="px-1 text-sm text-secondaire">
                         {textes.saisie.titreDuel}
                       </legend>

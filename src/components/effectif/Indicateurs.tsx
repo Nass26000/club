@@ -26,7 +26,7 @@ type Niveau = { niveau: number | null; taille?: number };
 function cadre(niveau: number | null, taille: number, libelle: string) {
   const etat =
     niveau === null ? textes.module.nonRenseigne : textes.niveaux[niveau as 1 | 2 | 3 | 4 | 5];
-  const couleur = niveau === null ? "text-secondaire/50" : COULEUR_NIVEAU[niveau];
+  const couleur = niveau === null ? "text-secondaire" : COULEUR_NIVEAU[niveau];
   return {
     width: taille, height: taille, viewBox: "0 0 16 16", className: couleur, role: "img",
     "aria-label": `${libelle} : ${etat}`,
@@ -51,9 +51,9 @@ export function IconeMoral({ niveau, taille = 14 }: Niveau) {
   return (
     <svg {...cadre(niveau, taille, textes.module.moral)}>
       <circle cx="8" cy="8" r="7" fill="currentColor" />
-      <circle cx="5.6" cy="6.3" r="1" fill="#050A09" />
-      <circle cx="10.4" cy="6.3" r="1" fill="#050A09" />
-      <path d={`M4.8 10 Q8 ${10 + courbe} 11.2 10`} fill="none" stroke="#050A09" strokeWidth="1.4" strokeLinecap="round" />
+      <circle cx="5.6" cy="6.3" r="1" fill="var(--fond)" />
+      <circle cx="10.4" cy="6.3" r="1" fill="var(--fond)" />
+      <path d={`M4.8 10 Q8 ${10 + courbe} 11.2 10`} fill="none" stroke="var(--fond)" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   );
 }
@@ -77,18 +77,18 @@ export function IconeDisponibilite({
 }) {
   const libelle =
     disponibilite === null ? textes.module.nonRenseigne : textes.disponibilites[disponibilite];
-  const couleur = disponibilite === null ? "text-secondaire/50" : COULEUR_DISPO[disponibilite];
+  const couleur = disponibilite === null ? "text-secondaire" : COULEUR_DISPO[disponibilite];
   return (
     <svg width={taille} height={taille} viewBox="0 0 16 16" className={couleur} role="img" aria-label={`${textes.module.disponibilite} : ${libelle}`}>
       <circle cx="8" cy="8" r="7" fill="currentColor" />
       {disponibilite === "disponible" ? (
-        <path d="M4.6 8.2 7 10.5l4.4-4.6" fill="none" stroke="#050A09" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M4.6 8.2 7 10.5l4.4-4.6" fill="none" stroke="var(--fond)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       ) : disponibilite === "reprise" || disponibilite === "absent" ? (
-        <path d="M8 4.5V8l2.4 1.6" fill="none" stroke="#050A09" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M8 4.5V8l2.4 1.6" fill="none" stroke="var(--fond)" strokeWidth="1.6" strokeLinecap="round" />
       ) : disponibilite === null ? (
-        <path d="M5 8h6" stroke="#050A09" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M5 8h6" stroke="var(--fond)" strokeWidth="1.6" strokeLinecap="round" />
       ) : (
-        <path d="m5.4 5.4 5.2 5.2m0-5.2-5.2 5.2" stroke="#050A09" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="m5.4 5.4 5.2 5.2m0-5.2-5.2 5.2" stroke="var(--fond)" strokeWidth="1.8" strokeLinecap="round" />
       )}
     </svg>
   );
@@ -148,7 +148,7 @@ export function NoteGenerale({ joueur, grande }: { joueur: JoueurEffectif; grand
   const lue = note === null ? textes.module.nonEvalue : `${note} ${textes.module.noteSur99}`;
   return (
     <span
-      className={`font-titre ${taille} font-black italic leading-none ${teinte}`}
+      className={`font-titre ${taille} font-bold leading-none tracking-tight ${teinte}`}
       data-test={grande ? "note-generale" : "note-generale-carte"}
       aria-label={`${textes.module.noteGenerale} : ${lue}`}
     >
@@ -162,7 +162,7 @@ export function ListeMesures({ profil }: { profil: ApercuJoueur["profil"] }) {
   return (
     <ul className="mt-2 space-y-1.5">
       {profil.map((ligne) => (
-        <li key={ligne.dimension} className="flex items-baseline justify-between gap-3 rounded-lg border border-secondaire/15 px-3 py-1.5 text-sm">
+        <li key={ligne.dimension} className="flex items-baseline justify-between gap-3 verre px-3 py-1.5 text-sm">
           <span className="truncate text-texte">{ligne.dimension}</span>
           {ligne.mesure === null ? (
             <span className="shrink-0 text-secondaire">{textes.module.nonEvalue}</span>

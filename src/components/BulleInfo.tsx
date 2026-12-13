@@ -42,7 +42,7 @@ import { textes } from "@/textes/fr";
  * décalée pour rester dans l'écran et dans tout cadre qui défile autour d'elle
  * (tableau qui défile, faux téléphone) ; au-dessus s'il n'y a pas la place
  * dessous. Jamais `position: fixed` (`.appareil` porte un `transform`), jamais
- * l'API Popover (iOS 16). Style : `.kpi-info…` dans `globals.css`.
+ * l'API Popover (iOS 16). Style : `.kpi-info…` dans `design/fenetres.css`.
  */
 export function BulleInfo({
   titre,

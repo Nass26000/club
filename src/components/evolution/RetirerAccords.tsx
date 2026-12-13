@@ -32,7 +32,7 @@ export function RetirerAccords({
 }) {
   return (
     <section className="panneau mt-4" id="accord-supporter" data-test="retirer-accords">
-      <TitrePanneau icone={Lock}>{T.titre}</TitrePanneau>
+      <TitrePanneau icone={Lock} teinte="turquoise">{T.titre}</TitrePanneau>
       <ErreurDeLAdresse code={erreur} />
       {enregistre ? (
         <p className="message-succes mt-3 text-sm" role="status">
