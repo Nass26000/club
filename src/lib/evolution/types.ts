@@ -8,7 +8,6 @@
 
 import type { Sens } from "@/lib/evaluation/types";
 import type { TypeEvenement } from "@/lib/evenements/types";
-import type { Categorie } from "@/lib/exercices/types";
 import type { PiedFort, Poste } from "@/lib/joueurs/types";
 import type { LectureProgression } from "@/lib/metier";
 
@@ -77,46 +76,6 @@ export type IdentiteJoueur = {
   equipes: string[];
 };
 
-/** Un défi ou une quête de la maquette (hors V1 : M09). */
-export type QueteMaquette = {
-  titre: string;
-  detail: string;
-  fait: number;
-  objectif: number;
-  points: number;
-};
-
-export type DefiSpecial = {
-  titre: string;
-  detail: string;
-  points: number;
-  couleur: "incertain" | "cyan" | "accent";
-};
-
-export type ConseilMaquette = {
-  titre: string;
-  detail: string;
-  /** Le test que ce conseil vise : on le verra au prochain retest. */
-  testVise: string;
-  categorie: Categorie;
-  dureeMin: number | null;
-};
-
-/**
- * Ce qui n'existe que dans la maquette (hors V1, `docs/PRD.md` §5) : défis et
- * quêtes, conseils, recommandations. Jamais rempli par la vraie page.
- */
-export type MaquetteHorsV1 = {
-  points: number;
-  defiDuMoment: QueteMaquette & { joursRestants: number };
-  quetesSemaine: QueteMaquette[];
-  defisSpeciaux: DefiSpecial[];
-  recompenses: { titre: string; points: number; obtenue: boolean }[];
-  conseils: ConseilMaquette[];
-  focusTactique: string;
-  recommandations: ConseilMaquette[];
-};
-
 export type EspaceJoueur = {
   identite: IdentiteJoueur;
   tests: TestSuivi[];
@@ -124,5 +83,4 @@ export type EspaceJoueur = {
   stats: StatsJoueur | null;
   /** La fiche complète (détail des tentatives, carte à partager). */
   ficheHref: string | null;
-  maquette: MaquetteHorsV1 | null;
 };

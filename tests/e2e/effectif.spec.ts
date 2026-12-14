@@ -115,6 +115,32 @@ test.describe("module Effectif", () => {
     await expect(terrain.getByTestId("carte-joueur")).toHaveCount(11);
     await page.getByTestId("annuler-changements").click();
 
+    // ---- Rester appuyé ouvre la fenêtre, et elle reste quand le doigt se lève (D115) ----
+    const boite = (await premier.boundingBox())!;
+    await page.mouse.move(boite.x + boite.width / 2, boite.y + 20);
+    await page.mouse.down();
+    await expect(fenetre).toBeVisible();
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    await expect(fenetre.getByTestId("nom-fenetre")).toContainText(nom);
+    await page.keyboard.press("Escape");
+    await expect(fenetre).toHaveCount(0);
+
+    // ---- L'icône à côté du joueur : le remplacement, sans ouvrir la fenêtre (D115) ----
+    await expect(terrain.getByTestId("icone-remplacer")).toHaveCount(11);
+    const icone = terrain.getByTestId("icone-remplacer").first();
+    await icone.click();
+    await expect(page.getByTestId("mode-remplacement")).toBeVisible();
+    await expect(fenetre).toHaveCount(0);
+    await icone.click(); // un second toucher repose le joueur
+    await expect(page.getByTestId("mode-remplacement")).toHaveCount(0);
+    await icone.click();
+    // Toucher l'icône d'un autre joueur vaut toucher ce joueur.
+    await page.getByTestId("bandeau-remplacants").getByTestId("icone-remplacer").first().click();
+    await expect(terrain.locator(`[data-joueur="${idRemplacant}"]`)).toHaveCount(1);
+    await expect(terrain.getByTestId("carte-joueur")).toHaveCount(11);
+    await page.getByTestId("annuler-changements").click();
+
     // ---- La liste de l'effectif ----
     await page.getByTestId("onglet-liste").click();
     await expect(page).toHaveURL(/onglet=liste/u);
@@ -291,7 +317,7 @@ test.describe("module Effectif", () => {
     await expect(popup.getByTestId("pays-fenetre")).toHaveText("Algérie");
     // En bas de la carte, les styles de jeu écrits en toutes lettres, sans icône (5 déc.).
     await expect(popup.getByTestId("style-ecrit")).toHaveText(["Vitesse"]);
-    await expect(popup.getByTestId("styles-jeu").locator("svg")).toHaveCount(0);
+    await expect(popup.getByTestId("style-ecrit").locator("svg")).toHaveCount(0);
     await popup.getByTestId("action-role").click();
     await popup.getByLabel("Rôle", { exact: true }).fill("Ailier");
     await popup.getByTestId("saisie-note-generale").fill("78");
@@ -323,6 +349,75 @@ test.describe("module Effectif", () => {
     await expect(page.getByTestId("aucun-joueur")).toBeVisible({ timeout: 20_000 });
     await page.reload();
     await expect(page.getByTestId("compte")).toContainText("40");
+  });
+
+  test("la photo déposée dans la fiche se voit dans la carte et sur tous les terrains (D116)", async ({ page }) => {
+    test.setTimeout(240_000);
+    pret0009 ??= await colonneExiste("joueurs", "photo_le");
+    test.skip(!pret0009, "migration 0009 pas encore jouée");
+    await clubAvecEffectif(page, "eff-photo");
+
+    /** Une image est là ET s'est vraiment chargée (l'adresse signée répond). */
+    const chargee = async (image: ReturnType<Page["locator"]>) => {
+      await expect(image).toHaveCount(1, { timeout: 20_000 });
+      await expect
+        .poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth), { timeout: 20_000 })
+        .toBeGreaterThan(0);
+    };
+
+    // ---- La fiche d'un titulaire : on y dépose une photo ----
+    await page.getByTestId("onglet-gestion").click();
+    const terrain = page.getByTestId("terrain-titulaires");
+    const carte = terrain.getByTestId("carte-joueur").nth(2);
+    const idJoueur = await carte.getAttribute("data-joueur");
+    await expect(terrain.locator("img")).toHaveCount(0);
+    await carte.click();
+    const fenetre = page.getByTestId("fenetre-joueur");
+    await fenetre.getByTestId("action-modifier").click();
+    const fiche = page.getByTestId("fenetre-fiche");
+    const photoFiche = fiche.getByTestId("photo-fiche").locator("visible=true");
+    await photoFiche.locator("input[type=file]").setInputFiles("src/app/icon.png");
+    await chargee(photoFiche.locator("img"));
+    await fiche.getByTestId("fermer-fiche").click();
+    await expect(fiche).toHaveCount(0);
+
+    // ---- Composition, sans recharger, puis la carte avec les notes ----
+    await chargee(terrain.locator(`[data-joueur="${idJoueur}"] img`));
+    await capturer(page, "photo-composition");
+    if ((await fenetre.count()) === 0) await terrain.locator(`[data-joueur="${idJoueur}"]`).click();
+    await chargee(fenetre.locator("header img"));
+    await page.waitForTimeout(300);
+    await capturer(page, "photo-carte");
+
+    // ---- Tactique et Consignes ----
+    await page.goto("/effectif?onglet=tactique");
+    await chargee(page.getByTestId("terrain-tactique").getByTestId("photo-terrain").locator("img"));
+    await capturer(page, "photo-tactique", true);
+    await page.goto("/effectif?onglet=consignes");
+    await chargee(page.getByTestId("terrain-consignes").getByTestId("photo-terrain").locator("img"));
+
+    // ---- Le terrain de la feuille de match ----
+    await page.goto("/evenements/nouveau?type=match");
+    await page.getByTestId("champ-type").selectOption("match");
+    await page.getByTestId("champ-date").fill("2027-03-07");
+    await page.getByTestId("champ-adversaire").fill("Adversaire");
+    await page.getByTestId("creer-evenement").click();
+    await expect(page.getByTestId("titre-evenement")).toBeVisible();
+    await page.goto(`${page.url().split("?")[0]}/feuille`);
+    await page.locator(`input[name="titulaire-${idJoueur}"]`).check();
+    await page.getByTestId("enregistrer-feuille").click();
+    await expect(page.getByTestId("enregistre")).toBeVisible();
+    await chargee(page.getByTestId("vue-terrain").getByTestId("carte-terrain").locator("img"));
+    await capturer(page, "photo-feuille");
+
+    // ---- La fiche détaillée, d'où on la retire : les initiales reviennent partout ----
+    await page.goto(`/joueurs/${idJoueur}`);
+    await chargee(page.getByTestId("section-photo").locator("img"));
+    await page.getByTestId("retirer-photo").click();
+    await expect(page.getByTestId("photo-enregistree")).toBeVisible({ timeout: 20_000 });
+    await page.goto("/effectif?onglet=tactique");
+    await expect(page.getByTestId("carte-tactique").first()).toBeVisible();
+    await expect(page.getByTestId("photo-terrain")).toHaveCount(0);
   });
 
   test("événements de comportement : noter, score, bouton et panneau de la carte (D100)", async ({ page }) => {

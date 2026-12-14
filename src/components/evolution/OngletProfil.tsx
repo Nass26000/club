@@ -47,7 +47,7 @@ export function OngletProfil({ espace }: { espace: EspaceJoueur }) {
         <section className="panneau p-3" data-test="mes-postes">
           <TitrePanneau icone={Shirt} className="gap-2 text-sm">{textes.evolution.postesTitre}</TitrePanneau>
           <div className="mx-auto mt-2 max-w-32">
-            <TerrainPostes postes={espace.identite.postes} />
+            <TerrainPostes joueur={espace.identite} />
           </div>
           <p className="mt-1 text-center text-xs text-secondaire">
             {textes.evolution.piedFort} {libellePied(espace.identite.piedFort)}

@@ -7,7 +7,8 @@ import { moduleParId, type IdModule } from "@/lib/modules/registre";
 import type { EntreeMenu } from "@/lib/navigation/menu";
 
 /**
- * Les écrans de l'aperçu (`/demo`), et le module du registre que chacun montre :
+ * Les deux exemples restés sous `/demo` (D118 : le reste ouvre la vraie
+ * application ; « Vue d'ensemble » ramène à la connexion), et le module du registre que chacun montre :
  * le dessin de la tuile vient du registre (D103), l'adresse reste sous `/demo`.
  */
 const ECRANS_DEMO: readonly {
@@ -15,16 +16,8 @@ const ECRANS_DEMO: readonly {
   cle: string;
   libelle: string;
   href: string;
-  aussi?: readonly string[];
 }[] = [
   { module: "accueil", cle: "accueil", libelle: textes.interface.vueEnsemble, href: "/demo" },
-  {
-    module: "effectif",
-    cle: "effectif",
-    libelle: textes.menu.effectif,
-    href: "/demo/effectif",
-    aussi: ["/demo/joueurs"],
-  },
   {
     module: "evolution",
     cle: "evolution",

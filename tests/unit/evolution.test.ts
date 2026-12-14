@@ -264,12 +264,9 @@ describe("la maquette XI Évolution (D78)", () => {
     expect(axes.length).toBeGreaterThan(0);
   });
 
-  it("remplit chaque rubrique de « Plus »", () => {
-    expect(espace.maquette?.quetesSemaine.length).toBeGreaterThan(0);
-    expect(espace.maquette?.defisSpeciaux.length).toBeGreaterThan(0);
-    expect(espace.maquette?.conseils.length).toBeGreaterThan(0);
-    expect(espace.maquette?.recommandations.length).toBeGreaterThan(0);
+  it("a un prochain match et aucune rubrique hors V1 : les onglets de la vraie page (D118)", () => {
     expect(separerRendezVous(espace.aVenir).prochainMatch).not.toBeNull();
+    expect(espace).not.toHaveProperty("maquette");
   });
 
   it("n'écrit ni « séance », ni note sur 100, ni « niveau » (D74, D5)", () => {
@@ -280,7 +277,7 @@ describe("la maquette XI Évolution (D78)", () => {
   });
 
   it("ne parle ni de présence, ni de santé, ni de capteurs (hors V1)", () => {
-    const tout = JSON.stringify(espace.maquette);
+    const tout = JSON.stringify(espace);
     expect(tout).not.toMatch(/présence|pointage|calori|bien-être|km\b|GPS/iu);
   });
 
@@ -290,7 +287,6 @@ describe("la maquette XI Évolution (D78)", () => {
       "EspaceJoueurVue.tsx",
       "OngletProfil.tsx",
       "OngletProgression.tsx",
-      "OngletPlus.tsx",
     ]) {
       const source = readFileSync(`${dossier}/${fichier}`, "utf8");
       expect(source).not.toMatch(/<polygon/u);

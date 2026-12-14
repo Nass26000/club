@@ -102,7 +102,6 @@ export async function lireEspaceJoueur(clubId: string): Promise<LectureEspace> {
       aVenir,
       stats,
       ficheHref: `/joueurs/${ficheId}`,
-      maquette: null,
     },
   };
 }

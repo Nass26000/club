@@ -23,8 +23,10 @@ Pratique pour montrer l'application ou vérifier un écran dans chaque espace.
 | Joueur    | `demo-joueur@clubxi-demo.fr`    | `/evolution?onglet=profil` (fiche de Karim Amrani) |
 | Supporter | `demo-supporter@clubxi-demo.fr` | `/supporter`                |
 
-Les pages `/demo/*` (aperçu avec des données inventées) ne s'ouvrent, elles aussi,
-qu'avec l'accès rapide allumé ; sinon elles répondent « page introuvable ».
+Le lien **« Découvrir l'application »**, en bas de la page, ouvre le compte Admin : la
+démo est la vraie application, sans écran à part (D118). Restent deux exemples,
+`/demo/evolution` et `/demo/quete`, montrés à un compte sans fiche joueur ; ils ne
+s'ouvrent, eux aussi, qu'avec l'accès rapide allumé.
 
 ### Les 3 variables (dans `.env.local`, jamais dans le code)
 
@@ -52,9 +54,11 @@ npm run demo:preparer
 ```
 
 La commande crée (ou retrouve) les 4 comptes, le club « XI Démo FC » (numéro
-d'affiliation fictif `999000001`), Karim Amrani et une dizaine de coéquipiers,
-3 matchs joués avec leur score, 1 match et 1 entraînement à venir, et publie
-l'espace supporter du club. On peut la relancer : elle ne crée rien en double.
+d'affiliation fictif `999000001`), et le remplit comme un vrai club : 30 joueurs notés,
+la composition, la saison (matchs, feuilles, entraînements), le classement, deux
+journées de tests (`outils/demo/donnees.json` : joueurs, adversaires, notes et
+mesures inventés ; dates et scores repris du club pilote) ; puis elle publie
+l'espace supporter. On peut la relancer : elle ne crée rien en double.
 Elle n'utilise que la clé publique de Supabase (les mêmes droits que l'application),
 dit ce qu'elle a créé ou retrouvé, et n'affiche jamais le mot de passe.
 

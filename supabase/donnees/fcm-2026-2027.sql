@@ -11,8 +11,8 @@
 --
 -- AVANT de le jouer : dans l'application, Paramètres → Fiche du club, tape le
 -- numéro d'affiliation 528941 et enregistre. Le fichier ne vise QUE le club qui
--- porte ce numéro, s'il est le seul à le porter, avec une équipe « Seniors R3 »
--- et une équipe « Réserve ». Sinon, il s'arrête avec un message qui dit quoi
+-- porte ce numéro, s'il est le seul à le porter, avec une équipe « Seniors R3 ».
+-- Depuis D114 le club n'a plus de réserve : ses lignes sont sautées. Sinon, il s'arrête avec un message qui dit quoi
 -- faire, et n'écrit RIEN. (Le nom seul ne suffirait pas : n'importe quel compte
 -- peut appeler son club « Montélimar ». Le nom n'est plus exigé depuis le
 -- 3 décembre : le club de Nassim portait 528941 sous un autre nom ; le bilan
@@ -55,9 +55,7 @@ begin
   if v_r3 is null then
     raise exception 'Le club n''a pas d''équipe de catégorie « Seniors R3 ». Crée-la dans Paramètres, puis rejoue ce fichier.';
   end if;
-  if v_reserve is null then
-    raise exception 'Le club n''a pas d''équipe de catégorie « Réserve ». Crée-la dans Paramètres, puis rejoue ce fichier.';
-  end if;
+  -- Pas d'équipe « Réserve » (supprimée, D114) : ses matchs et son classement sont sautés.
 
   -- --- La fiche du club -----------------------------------------------
   -- Seulement les cases vides : ce que le responsable a saisi reste.
@@ -153,7 +151,7 @@ begin
       (v_reserve, '2027-05-22', '20:00', 'District 3 · Journée 21',      'C.O. Donzérois 2',       true,  null, null, null),
       (v_reserve, '2027-05-29', '13:00', 'District 3 · Journée 22',      'A.S.V.M 2',              false, null, null, null)
     ) as m(equipe, jour, heure, competition, adversaire, domicile, pour, contre, bilan)
-   where not exists (
+   where m.equipe is not null and not exists (
      select 1 from public.evenements x
       where x.club_id = v_club and x.equipe_id = m.equipe and x.type = 'match'
         and x.date = m.jour::date and x.adversaire = m.adversaire);
@@ -185,7 +183,7 @@ begin
   ) as l;
   end if;
 
-  if not exists (select 1 from public.classements where equipe_id = v_reserve) then
+  if v_reserve is not null and not exists (select 1 from public.classements where equipe_id = v_reserve) then
   insert into public.classements (club_id, equipe_id, competition, journee, arrete_le)
   values (v_club, v_reserve, 'District 3 · Poule C', 8, '2026-12-03')
   returning id into v_classement;

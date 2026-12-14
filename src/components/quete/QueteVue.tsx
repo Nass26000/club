@@ -221,7 +221,7 @@ export function QueteVue({
           ) : (
             <OngletClassement
               donnees={classement.donnees}
-              lienFiches={base.startsWith("/demo") ? "/demo/joueurs" : "/joueurs"}
+              lienFiches={base.startsWith("/demo") ? null : "/joueurs"}
               estJoueur={joueur !== null}
             />
           )

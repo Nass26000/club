@@ -2,6 +2,11 @@ import { initiales } from "@/lib/joueurs/composition";
 import { drapeau, nomDuPays } from "@/lib/joueurs/pays";
 import { formaterNombre } from "@/lib/metier";
 
+const DIMENSIONS = {
+  petit: { classe: "size-9", cote: 36 },
+  moyen: { classe: "size-14", cote: 56 },
+  grand: { classe: "size-28", cote: 112 },
+} as const;
 
 /**
  * La photo du joueur, ou ses initiales s'il n'en a pas. Le numéro et le
@@ -18,16 +23,18 @@ export function Portrait({
     nationalite: string | null;
     photo: string | null;
   };
-  taille: "moyen" | "grand";
+  /** « petit » : posé sur une carte de terrain. */
+  taille: "petit" | "moyen" | "grand";
 }) {
-  const dimension = taille === "grand" ? "size-28" : "size-14";
+  const dimension = DIMENSIONS[taille].classe;
+  const cote = DIMENSIONS[taille].cote;
   const pays = joueur.nationalite === null ? "" : drapeau(joueur.nationalite);
   return (
     <span className={`relative block ${dimension} shrink-0`}>
       {joueur.photo === null ? (
         <span
           className={`flex ${dimension} items-center justify-center portrait-rond rounded-full border border-texte/25 bg-carte font-bold tracking-tight text-texte ${
-            taille === "grand" ? "text-3xl" : "text-base"
+            taille === "grand" ? "text-3xl" : taille === "petit" ? "text-xs" : "text-base"
           }`}
           aria-hidden
         >
@@ -42,8 +49,8 @@ export function Portrait({
           src={joueur.photo}
           alt=""
           // Taille réservée d'avance : la page ne saute pas quand la photo arrive (D91).
-          width={taille === "grand" ? 112 : 56}
-          height={taille === "grand" ? 112 : 56}
+          width={cote}
+          height={cote}
           className={`${dimension} portrait-rond rounded-full border border-texte/25 object-cover`}
           decoding="async"
           draggable={false}

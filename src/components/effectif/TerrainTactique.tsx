@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 
+import { Portrait } from "@/components/PortraitJoueur";
 import { TraceTerrain } from "@/components/Terrain";
 import type { JoueurEffectif } from "@/lib/effectif/depot";
 import {
@@ -97,6 +98,15 @@ export function TerrainTactique({
         const choisi = selection === emplacement;
         const contenu = (
           <>
+            {/* La photo de la fiche (D116), au-dessus de la carte : elle ne cache aucun mot. */}
+            {joueur === undefined || joueur.photo === null ? null : (
+              <span className="photo-tactique" data-test="photo-terrain">
+                <Portrait
+                  joueur={{ prenom: joueur.prenom, nom: joueur.nom, numero: null, nationalite: null, photo: joueur.photo }}
+                  taille="petit"
+                />
+              </span>
+            )}
             <span className="nom-tactique block truncate">
               {joueur?.nom ?? textes.tactique.caseLibre}
             </span>
@@ -120,7 +130,10 @@ export function TerrainTactique({
         // du bord de plus d'une demi-largeur de carte.
         const style = {
           left: `clamp(var(--demi-carte), ${laCase.x}%, calc(100% - var(--demi-carte)))`,
-          top: `clamp(2rem, ${laCase.y}%, calc(100% - 2rem))`,
+          // Plus de place en haut quand une photo dépasse de la carte.
+          top: `clamp(${joueur === undefined || joueur.photo === null ? "2rem" : "3.4rem"}, ${laCase.y}%, calc(100% - 2rem))`,
+          // Le plus bas passe devant : la photo du gardien reste entière entre ses défenseurs.
+          zIndex: choisi ? 200 : Math.round(laCase.y) + 1,
         };
         return onChoisir === undefined ? (
           <span key={emplacement} className={classes} style={style} data-test="carte-tactique">

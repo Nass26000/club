@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Portrait } from "@/components/PortraitJoueur";
 import { TraceTerrain } from "@/components/Terrain";
 import type { Poste } from "@/lib/joueurs/types";
 import { formaterNombre } from "@/lib/metier";
@@ -7,7 +8,10 @@ import { textes } from "@/textes/fr";
 
 type JoueurSurLeTerrain = {
   id: string;
+  prenom: string;
   nom: string;
+  /** Adresse signée de la photo ; `null` : ses initiales. */
+  photo: string | null;
   numero: number | null;
   postes: readonly string[];
   /** Une ligne sous le nom : une mesure, des minutes… */
@@ -88,12 +92,15 @@ function CarteTerrain({ joueur, href }: { joueur: JoueurSurLeTerrain; href: stri
       className="w-[7.5rem] rounded-xl border border-texte/30 bg-fond/85 px-2 py-2 text-center"
       data-test="carte-terrain"
     >
+      <span className="mb-1 flex justify-center">
+        <Portrait joueur={{ ...joueur, numero: null, nationalite: null }} taille="petit" />
+      </span>
       <span
         className="block truncate text-xs font-semibold text-texte"
         data-test="nom-sur-terrain"
       >
         {joueur.numero === null ? "" : `${formaterNombre(joueur.numero)} · `}
-        {joueur.nom}
+        {`${joueur.prenom} ${joueur.nom}`.trim()}
       </span>
       {joueur.detail === undefined ? null : (
         <span className="mt-0.5 block truncate text-[11px] text-secondaire">

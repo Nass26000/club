@@ -2,7 +2,7 @@
 
 Application web responsive (téléphone d'abord) qui mesure l'effectif d'un club de foot,
 organise ses évaluations, organise les entraînements et tient la feuille de match.
-Pilote : un club de Régional 3 en France (seniors R3 + réserve). Semaine 0 : 3 mars 2027.
+Pilote : un club de Régional 3 en France (une seule équipe, les Seniors R3 : D114). Semaine 0 : 3 mars 2027.
 
 Le porteur du projet (Nassim) ne code pas. Explique tes choix en français simple,
 montre les preuves (sortie des tests, captures), ne demande jamais de copier-coller du code :
@@ -109,7 +109,8 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   effacent ou retirent un accord (RGPD). Une seule page de connexion, `/connexion` (D102).
 - **Accès rapide de démo (D105)** : comptes fictifs du club fictif « XI Démo FC », derrière
   `DEMO_LOGIN_ENABLED` (seul `"true"` l'allume, refusé en production) ; `/demo/*` fermé
-  sinon. Jamais un vrai compte, jamais le club FCM. Voir `README.md`.
+  sinon. Jamais un vrai compte, jamais le club FCM. Voir `README.md`. La démo est la vraie
+  application (D118) : aucun écran à part ; contenu dans `outils/demo/donnees.json`, sans aucun vrai joueur.
 - **Effacement, validation, journal (D112, migration 0027)** : un joueur s'efface seulement par
   `effacer_joueur()` (tout d'un bloc, responsable seul) ; un club publie seulement une fois validé
   par un validateur (table `validateurs`, remplie par l'éditeur SQL seulement) ; journal gardé 12 mois.
@@ -124,6 +125,9 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   **Exception décidée par Nassim (D89, question 28, élargie par D92)** : le visionnage
   d'un Short n'est pas journalisé, quel que soit le compte ; l'envoi, la mise en ligne et
   le retrait le sont.
+- **Données fictives (D117), demandées par Nassim** : dans le club FCM seulement, par
+  `supabase/donnees/fcm-donnees-fictives.sql` (lignes `f1c71f00…`), effacées avant la semaine 0 par
+  `fcm-donnees-fictives-effacer.sql`. Jamais de blessure, sanction, accord ni score inventés.
 - Jamais de secret dans le code. Les clés sont dans `.env.local` (non versionné).
 - Aucune fonction hors du périmètre de `docs/PRD.md`. Si une idée sort du périmètre,
   propose-la et note-la, ne la code pas.

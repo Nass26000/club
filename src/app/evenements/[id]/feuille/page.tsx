@@ -10,7 +10,7 @@ import { VueTerrain } from "@/components/VueTerrain";
 import { lireClubActif } from "@/lib/club/session";
 import { exigerModule } from "@/lib/modules/acces";
 import { enregistrerLaFeuille } from "@/lib/evenements/actions";
-import { listerJoueurs } from "@/lib/joueurs/depot";
+import { adressesPhotos, listerJoueurs } from "@/lib/joueurs/depot";
 import { lireEvenement } from "@/lib/evenements/depot";
 import {
   lireFeuille,
@@ -56,7 +56,7 @@ export default async function PageFeuille({
   let evenement: Awaited<ReturnType<typeof lireEvenement>> = null;
   let effectif: Awaited<ReturnType<typeof listerJoueurs>>["joueurs"] = [];
   let feuille: LigneFeuille[] = [];
-  let postesParJoueur = new Map<string, string[]>();
+  let photos = new Map<string, string>();
   let souci: unknown = null;
 
   try {
@@ -66,8 +66,10 @@ export default async function PageFeuille({
       const [feuilleLue, joueursLus] = await Promise.all([lireFeuille(id), listerJoueurs(clubId)]);
       feuille = feuilleLue;
       effectif = joueursLus.joueurs;
-      postesParJoueur = new Map(
-        effectif.map(({ joueur }) => [joueur.id, [...joueur.postes]])
+      // Les photos des seuls titulaires : ce sont eux qu'on voit sur le terrain.
+      const titulaires = new Set(feuille.filter((ligne) => ligne.titulaire).map((ligne) => ligne.joueurId));
+      photos = await adressesPhotos(
+        effectif.map(({ joueur }) => joueur).filter((joueur) => titulaires.has(joueur.id))
       );
     }
   } catch (probleme) {
@@ -109,6 +111,7 @@ export default async function PageFeuille({
   // Une ligne par joueur de l'équipe, plus ceux déjà portés sur la feuille et
   // qui n'y sont plus rattachés ; déjà remplie quand elle existe. La base ne
   // laisse de toute façon écrire que des joueurs de l'équipe du match.
+  const fiches = new Map(effectif.map(({ joueur }) => [joueur.id, joueur]));
   const parJoueur = new Map(feuille.map((ligne) => [ligne.joueurId, ligne]));
   const deLEquipe = effectif
     .filter(({ equipes }) => equipes.some((equipe) => equipe.id === evenement.equipeId))
@@ -176,9 +179,12 @@ export default async function PageFeuille({
                 .filter((ligne) => ligne.titulaire)
                 .map((ligne) => ({
                   id: ligne.joueurId,
-                  nom: ligne.joueurNom,
+                  // Un joueur parti du club n'a plus que le nom porté sur la feuille.
+                  prenom: fiches.get(ligne.joueurId)?.prenom ?? "",
+                  nom: fiches.get(ligne.joueurId)?.nom ?? ligne.joueurNom,
+                  photo: photos.get(ligne.joueurId) ?? null,
                   numero: ligne.numero,
-                  postes: postesParJoueur.get(ligne.joueurId) ?? [],
+                  postes: fiches.get(ligne.joueurId)?.postes ?? [],
                   detail:
                     ligne.minuteEntree === null
                       ? undefined

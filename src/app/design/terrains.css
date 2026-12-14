@@ -143,14 +143,72 @@
 .carte-joueur {
   transition: transform 120ms ease-out;
   touch-action: manipulation; /* pas d'attente du double-tap sur iPhone */
+  /* Rester appuyé ouvre la fenêtre du joueur : ni loupe, ni menu du téléphone. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .carte-joueur:active {
   transform: scale(0.94);
 }
 
+/* Les deux flèches à côté d'un joueur : le remplacer. Petites à l'œil, larges
+   sous le doigt (`::after`). */
+.bouton-remplacer {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  border-radius: var(--rayon-plein);
+  background: color-mix(in srgb, var(--fond) 92%, transparent);
+  color: var(--accent);
+  touch-action: manipulation;
+  transition: transform 120ms ease-out;
+}
+
+.bouton-remplacer::after {
+  position: absolute;
+  inset: -8px -12px -8px -4px;
+  content: "";
+}
+
+.bouton-remplacer:active {
+  transform: scale(0.9);
+}
+
+.bouton-remplacer[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--fond);
+}
+
+.bouton-remplacer:focus-visible {
+  outline: 2px solid var(--texte);
+  outline-offset: 2px;
+}
+
+/* Sur le bord droit du portrait, sous la note. */
+.bouton-remplacer-terrain {
+  --portrait: clamp(2.6rem, 12.5cqw, 3.75rem);
+  top: calc(var(--portrait) - 1.25rem);
+  left: calc(50% + var(--portrait) / 2 - 0.4rem);
+}
+
+.bouton-remplacer-bandeau {
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
 /* ---- Tactique et Consignes (D72) ---- */
 .terrain-tactique {
+  isolation: isolate; /* l'ordre des cartes reste dans le terrain */
   container-type: inline-size;
   width: min(100%, 36rem);
   aspect-ratio: 3 / 4;
@@ -173,6 +231,42 @@
   color: var(--texte);
   letter-spacing: -0.02em;
   touch-action: manipulation;
+}
+
+/* La photo du joueur, posée à cheval sur le haut de sa carte (D116). */
+.photo-tactique {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 0.45rem);
+  transform: translateX(-50%);
+}
+
+.photo-tactique .size-9 {
+  width: clamp(1.75rem, 10cqw, 3rem);
+  height: clamp(1.75rem, 10cqw, 3rem);
+}
+
+.photo-poste {
+  width: 24%; /* ce terrain-là est petit : la photo suit sa largeur */
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.photo-poste .size-9 {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.photo-tactique .portrait-rond,
+.photo-poste .portrait-rond {
+  border: 2px solid var(--texte);
+}
+
+.carte-tactique-choisie .photo-tactique .portrait-rond {
+  border-color: var(--cyan);
 }
 
 /* Les coins arrondis restent touchables : la zone d'appui est le rectangle entier. */
@@ -278,4 +372,14 @@ button.carte-tactique:active {
 .carte-exercice {
   content-visibility: auto;
   contain-intrinsic-size: auto 9rem;
+}
+
+/* Très petit téléphone : les deux flèches rentrent sur le portrait, pour ne pas
+   passer sous le voisin. */
+@media (max-width: 359px) {
+  .bouton-remplacer-terrain {
+    left: calc(50% + var(--portrait) / 2 - 0.95rem);
+    width: 1.35rem;
+    height: 1.35rem;
+  }
 }

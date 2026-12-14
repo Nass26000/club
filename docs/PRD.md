@@ -14,7 +14,7 @@ La V1 mesure l'effectif d'un club, organise ses évaluations et ses entraînemen
 tient la feuille de match. Elle sert de point de départ chiffré au pilote du club R3 :
 prouver, chiffres à l'appui, que CLUB XI fait progresser un club.
 
-- Pilote : club de Régional 3 en France, équipes **seniors R3** et **réserve**.
+- Pilote : club de Régional 3 en France, une seule équipe, les **seniors R3** (la réserve est retirée : D114).
   Nom, ville, effectif : **À COMPLÉTER**.
 - Lancement commercial visé : Algérie, d'abord les académies privées (hors V1).
 - Caméras et capteurs : hors périmètre. La vidéo du téléphone entre dans la V1

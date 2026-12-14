@@ -200,20 +200,24 @@ export function ListeEffectif({
 
       {filtresOuverts ? (
         <div className="panneau mb-3 grid grid-cols-2 gap-3 p-3 large:grid-cols-3" data-test="panneau-filtres">
-          <Champ id="f-equipe" libelle={textes.module.filtreEquipe}>
-            <select id="f-equipe" className="champ" value={equipe} onChange={(e) => { setEquipe(e.target.value); setPage(1); }} data-test="filtre-equipe">
-              <option value="">{textes.module.toutes}</option>
-              {equipes.map((element) => <option key={element.id} value={element.id}>{element.nom}</option>)}
-            </select>
-          </Champ>
-          <Champ id="f-categorie" libelle={textes.module.filtreCategorie}>
-            <select id="f-categorie" className="champ" value={categorie} onChange={(e) => { setCategorie(e.target.value); setPage(1); }}>
-              <option value="">{textes.module.toutes}</option>
-              {[...new Set(equipes.map((element) => element.categorie))].map((valeur) => (
-                <option key={valeur} value={valeur}>{textes.categories[valeur]}</option>
-              ))}
-            </select>
-          </Champ>
+          {equipes.length > 1 ? (
+            <>
+              <Champ id="f-equipe" libelle={textes.module.filtreEquipe}>
+                <select id="f-equipe" className="champ" value={equipe} onChange={(e) => { setEquipe(e.target.value); setPage(1); }} data-test="filtre-equipe">
+                  <option value="">{textes.module.toutes}</option>
+                  {equipes.map((element) => <option key={element.id} value={element.id}>{element.nom}</option>)}
+                </select>
+              </Champ>
+              <Champ id="f-categorie" libelle={textes.module.filtreCategorie}>
+                <select id="f-categorie" className="champ" value={categorie} onChange={(e) => { setCategorie(e.target.value); setPage(1); }}>
+                  <option value="">{textes.module.toutes}</option>
+                  {[...new Set(equipes.map((element) => element.categorie))].map((valeur) => (
+                    <option key={valeur} value={valeur}>{textes.categories[valeur]}</option>
+                  ))}
+                </select>
+              </Champ>
+            </>
+          ) : null}
           <Champ id="f-poste" libelle={textes.module.filtrePoste}>
             <select id="f-poste" className="champ" value={poste} onChange={(e) => { setPoste(e.target.value as Poste | ""); setPage(1); }} data-test="filtre-poste">
               <Options valeurs={POSTES} libelles={textes.postes} vide={textes.module.tous} />

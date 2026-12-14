@@ -170,12 +170,4 @@ test.describe("effectif et fiches joueurs", () => {
 
     await autre.close();
   });
-
-  test("la maquette répond toujours, avec son bandeau", async ({ page }) => {
-    // La maquette vit sous `/demo`, fermé sans l'interrupteur (D105).
-    test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
-    await page.goto("/demo/effectif");
-    await expect(page.getByTestId("joueur")).not.toHaveCount(0);
-    await expect(page.getByText("données fictives")).toBeVisible();
-  });
 });

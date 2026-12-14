@@ -2,10 +2,12 @@
 //
 // Lancer :  npm run demo:preparer
 //
-// Crée (ou retrouve) les 4 comptes de démo, le club « XI Démo FC », son
-// effectif (Karim Amrani et ses coéquipiers), 3 matchs joués, 1 match et
-// 1 entraînement à venir, et publie l'espace supporter du club. Relancer la
-// commande ne crée rien en double : elle retrouve ce qui existe déjà.
+// Crée (ou retrouve) les 4 comptes de démo et le club « XI Démo FC », puis le
+// remplit comme le vrai club (D118, `donnees.json` : rien de personnel) :
+// 30 joueurs avec leur fiche et leurs notes, la composition, le calendrier de
+// la saison, les feuilles de match, les entraînements, les tests, le
+// classement ; et publie l'espace supporter. Relancer la commande ne crée rien
+// en double : elle retrouve ce qui existe, et ne remplit que les cases vides.
 //
 // Garde-fous :
 //   · refuse sans DEMO_LOGIN_ENABLED=true, sans DEMO_MOT_DE_PASSE (16 signes
@@ -26,6 +28,7 @@ import { readFileSync } from "node:fs";
 const fixtures = JSON.parse(
   readFileSync(new URL("../../src/lib/demo/fixtures.json", import.meta.url), "utf8")
 );
+const donnees = JSON.parse(readFileSync(new URL("./donnees.json", import.meta.url), "utf8"));
 
 // ---------------------------------------------------------------------------
 // Les garde-fous
@@ -177,6 +180,16 @@ async function preparerClub(admin) {
       }),
       "création du club"
     );
+    // Une seule équipe, comme le club pilote (D114).
+    verifier(
+      await admin.client
+        .from("equipes")
+        .delete()
+        .eq("club_id", clubId)
+        .eq("nom", fixtures.club.equipeReserve)
+        .select("id"),
+      "une seule équipe"
+    );
     noter(`club « ${fixtures.club.nom} »`, "cree");
   } else {
     noter(`club « ${fixtures.club.nom} »`, "retrouve");
@@ -269,96 +282,291 @@ async function ficheJoueur(admin, clubId, equipeId, joueur) {
   return { id, userId: null, cree: true };
 }
 
-/** AAAA-MM-JJ, à `decalage` jours d'aujourd'hui. */
-function jour(decalage) {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() + decalage);
-  return date.toISOString().slice(0, 10);
+/** Par paquets : jamais une requête trop lourde pour la base. */
+async function ecrire(client, table, lignes, quoi) {
+  for (let debut = 0; debut < lignes.length; debut += 100) {
+    verifier(
+      await client
+        .from(table)
+        .upsert(lignes.slice(debut, debut + 100), { onConflict: "id", ignoreDuplicates: true }),
+      quoi
+    );
+  }
 }
 
-async function preparerCalendrier(admin, clubId, equipeId) {
-  const existants = verifier(
+/** Les adversaires de la première version de la démo (D105) : remplacés par la saison entière. */
+const ANCIENS_ADVERSAIRES = ["AS Exemple", "FC Imaginaire", "US Fictive", "Olympique Démo"];
+
+/** Combien de lignes cette table porte-t-elle pour le club ? */
+async function compter(client, table, clubId, quoi) {
+  const { count, error } = await client
+    .from(table)
+    .select("id", { count: "exact", head: true })
+    .eq("club_id", clubId);
+  if (error) arreter(`${quoi} : ${error.message}`);
+  return count ?? 0;
+}
+
+/** La fiche du club : les cases vides seulement, et un stade. */
+async function remplirFicheClub(admin, clubId) {
+  const inventee = {
+    ligue: "Ligue de démonstration",
+    district: "District de démonstration",
+    couleurs: "Vert et noir",
+    nombre_equipes: 1,
+  };
+  const club = verifier(
+    await admin.client.from("clubs").select(Object.keys(inventee).join(", ")).eq("id", clubId).single(),
+    "lecture de la fiche du club"
+  );
+  const manque = Object.fromEntries(Object.entries(inventee).filter(([cle]) => club[cle] === null));
+  if (Object.keys(manque).length > 0) {
+    verifier(await admin.client.from("clubs").update(manque).eq("id", clubId).select("id"), "fiche du club");
+  }
+  if ((await compter(admin.client, "club_stades", clubId, "lecture des stades")) === 0) {
+    verifier(
+      await admin.client
+        .from("club_stades")
+        .insert({ club_id: clubId, nom: "Stade municipal", adresse: "1 rue de l'Exemple", ordre: 1 }),
+      "stade du club"
+    );
+  }
+  noter("fiche du club", Object.keys(manque).length > 0 ? "cree" : "retrouve");
+}
+
+/** La saison commence le 1er juillet : les matchs et les entraînements d'avant comptent. */
+async function preparerSaison(admin, clubId) {
+  verifier(
     await admin.client
-      .from("evenements")
-      .select("id, type, date, adversaire")
-      .eq("club_id", clubId),
+      .from("saisons")
+      .update({ debut: "2026-07-01" })
+      .eq("club_id", clubId)
+      .gt("debut", "2026-07-01")
+      .select("id"),
+    "début de la saison"
+  );
+}
+
+/** Les cases VIDES des fiches : ce qu'on a changé en essayant la démo reste. */
+async function remplirFiches(admin, clubId, parNom) {
+  const fiches = verifier(
+    await admin.client.from("joueurs").select("*").eq("club_id", clubId),
+    "lecture des fiches"
+  );
+  let remplies = 0;
+  for (const joueur of donnees.joueurs) {
+    const fiche = fiches.find((ligne) => ligne.id === parNom.get(`${joueur.prenom} ${joueur.nom}`));
+    if (fiche === undefined) continue;
+    const manque = Object.fromEntries(
+      Object.entries(joueur.fiche).filter(
+        ([cle]) => fiche[cle] === null || (Array.isArray(fiche[cle]) && fiche[cle].length === 0)
+      )
+    );
+    if (Object.keys(manque).length === 0) continue;
+    verifier(
+      await admin.client.from("joueurs").update(manque).eq("id", fiche.id).select("id"),
+      `fiche de ${joueur.prenom} ${joueur.nom}`
+    );
+    remplies += 1;
+  }
+  noter(`${donnees.joueurs.length} fiches complètes`, remplies > 0 ? "cree" : "retrouve");
+}
+
+async function remplirNotes(admin, clubId, parNom) {
+  const deja = (await compter(admin.client, "notes_joueur", clubId, "lecture des notes")) > 0;
+  if (!deja) {
+    // Les plus anciennes d'abord, sans numéro : la base date et signe chaque note.
+    for (let debut = 0; debut < donnees.notes.length; debut += 100) {
+      verifier(
+        await admin.client.from("notes_joueur").insert(
+          donnees.notes.slice(debut, debut + 100).map(({ joueur, ...note }) => ({
+            club_id: clubId,
+            joueur_id: parNom.get(joueur),
+            ...note,
+          }))
+        ),
+        "notes du staff"
+      );
+    }
+  }
+  noter(`${donnees.notes.length} notes du staff`, deja ? "retrouve" : "cree");
+}
+
+async function remplirComposition(admin, clubId, equipeId, parNom) {
+  const deja = (await compter(admin.client, "compositions", clubId, "lecture de la composition")) > 0;
+  if (!deja) {
+    verifier(
+      await admin.client.rpc("enregistrer_composition", {
+        p_equipe: equipeId,
+        p_formation: "4-3-3",
+        p_capitaine: null,
+        p_lignes: donnees.joueurs.map((joueur) => ({
+          joueur: parNom.get(`${joueur.prenom} ${joueur.nom}`),
+          statut: joueur.statut,
+          emplacement: joueur.emplacement,
+        })),
+      }),
+      "composition"
+    );
+  }
+  noter("composition en 4-3-3", deja ? "retrouve" : "cree");
+}
+
+async function remplirCalendrier(admin, clubId, equipeId, parNom) {
+  const avant = verifier(
+    await admin.client.from("evenements").select("id, type, adversaire").eq("club_id", clubId),
     "lecture du calendrier"
   );
-  const aujourdhui = jour(0);
+  const deja = new Set(avant.map((ligne) => ligne.id));
 
-  for (const match of fixtures.matchsJoues) {
-    if (existants.some((ligne) => ligne.type === "match" && ligne.adversaire === match.adversaire)) {
-      noter(`match contre ${match.adversaire}`, "retrouve");
-      continue;
-    }
-    const cree = verifier(
-      await admin.client
-        .from("evenements")
-        .insert({
-          club_id: clubId,
-          equipe_id: equipeId,
-          type: "match",
-          date: jour(-match.joursAvant),
-          heure: match.heure,
-          lieu: match.lieu,
-          adversaire: match.adversaire,
-          domicile: match.domicile,
-          competition: match.competition,
-        })
-        .select("id"),
-      `match contre ${match.adversaire}`
+  // Les rendez-vous de la première version, et l'entraînement qu'elle posait.
+  const anciens = avant.filter(
+    (ligne) =>
+      ANCIENS_ADVERSAIRES.includes(ligne.adversaire) ||
+      (ligne.type === "seance" && !ligne.id.startsWith("de300000-") && deja.size <= 6)
+  );
+  if (anciens.length > 0) {
+    verifier(
+      await admin.client.from("evenements").delete().in("id", anciens.map((ligne) => ligne.id)).select("id"),
+      "anciens rendez-vous"
     );
-    // Le score se saisit après le match : une modification, comme dans l'application.
+    noter(`${anciens.length} anciens rendez-vous remplacés`, "cree");
+  }
+
+  const commun = { club_id: clubId, equipe_id: equipeId };
+  const matchs = donnees.matchs.filter((match) => !deja.has(match.id));
+  await ecrire(
+    admin.client,
+    "evenements",
+    matchs.map((match) => ({
+      ...commun,
+      type: "match",
+      id: match.id,
+      date: match.date,
+      heure: match.heure,
+      competition: match.competition,
+      adversaire: match.adversaire,
+      domicile: match.domicile,
+    })),
+    "matchs"
+  );
+  // Le score se saisit après le match : une modification, comme dans l'application.
+  for (const match of matchs.filter((ligne) => ligne.scorePour !== null)) {
     verifier(
       await admin.client
         .from("evenements")
-        .update({ score_pour: match.scorePour, score_contre: match.scoreContre })
-        .eq("id", cree[0].id)
+        .update({ score_pour: match.scorePour, score_contre: match.scoreContre, bilan: match.bilan })
+        .eq("id", match.id)
         .select("id"),
       `score du match contre ${match.adversaire}`
     );
-    noter(`match contre ${match.adversaire} (${match.scorePour}-${match.scoreContre})`, "cree");
   }
+  noter(`${donnees.matchs.length} matchs de la saison`, matchs.length > 0 ? "cree" : "retrouve");
 
-  const avenir = fixtures.matchAVenir;
-  if (existants.some((ligne) => ligne.type === "match" && ligne.adversaire === avenir.adversaire && ligne.date >= aujourdhui)) {
-    noter(`match à venir contre ${avenir.adversaire}`, "retrouve");
-  } else {
-    verifier(
-      await admin.client.from("evenements").insert({
-        club_id: clubId,
-        equipe_id: equipeId,
-        type: "match",
-        date: jour(avenir.joursApres),
-        heure: avenir.heure,
-        lieu: avenir.lieu,
-        adversaire: avenir.adversaire,
-        domicile: avenir.domicile,
-        competition: avenir.competition,
-      }),
-      `match à venir contre ${avenir.adversaire}`
-    );
-    noter(`match à venir contre ${avenir.adversaire}`, "cree");
-  }
+  const seances = donnees.seances.filter((seance) => !deja.has(seance.id));
+  await ecrire(
+    admin.client,
+    "evenements",
+    seances.map((seance) => ({ ...commun, type: "seance", ...seance })),
+    "entraînements"
+  );
+  noter(`${donnees.seances.length} entraînements`, seances.length > 0 ? "cree" : "retrouve");
 
-  const seance = fixtures.entrainementAVenir;
-  if (existants.some((ligne) => ligne.type === "seance" && ligne.date >= aujourdhui)) {
-    noter("entraînement à venir", "retrouve");
-  } else {
+  const nouvelles = new Set(matchs.map((match) => match.id));
+  const feuilles = donnees.feuilles.filter((ligne) => nouvelles.has(ligne.evenement_id));
+  await ecrire(
+    admin.client,
+    "feuille_match",
+    feuilles.map(({ joueur, ...ligne }) => ({ club_id: clubId, joueur_id: parNom.get(joueur), ...ligne })),
+    "feuilles de match"
+  );
+  noter("feuilles des matchs joués", feuilles.length > 0 ? "cree" : "retrouve");
+}
+
+async function remplirClassement(admin, clubId, equipeId) {
+  const deja = (await compter(admin.client, "classements", clubId, "lecture du classement")) > 0;
+  if (!deja) {
+    const { competition, journee, arreteLe, lignes } = donnees.classement;
     verifier(
-      await admin.client.from("evenements").insert({
-        club_id: clubId,
-        equipe_id: equipeId,
-        type: "seance",
-        date: jour(seance.joursApres),
-        heure: seance.heure,
-        lieu: seance.lieu,
-        objectif: seance.objectif,
+      await admin.client.rpc("enregistrer_classement", {
+        p_equipe: equipeId,
+        p_competition: competition,
+        p_journee: journee,
+        p_arrete_le: arreteLe,
+        p_lignes: lignes,
       }),
-      "entraînement à venir"
+      "classement"
     );
-    noter("entraînement à venir", "cree");
   }
+  noter("classement", deja ? "retrouve" : "cree");
+}
+
+/** Les tests : le responsable les prépare, le coach tient les ateliers et saisit. */
+async function remplirTests(admin, coach, clubId, parNom) {
+  const journees = verifier(
+    await admin.client.from("journees_eval").select("id, statut").eq("club_id", clubId),
+    "lecture des journées de tests"
+  );
+  const aFaire = [];
+  for (const journee of donnees.journees) {
+    const ateliers = donnees.ateliers.filter((atelier) => atelier.journee_id === journee.id).map(({ id }) => id);
+    const attendues = donnees.tentatives.filter((mesure) => ateliers.includes(mesure.atelier_id)).length;
+    const { count, error } = await admin.client
+      .from("tentatives")
+      .select("id", { count: "exact", head: true })
+      .eq("club_id", clubId)
+      .in("atelier_id", ateliers);
+    verifier({ data: [], error }, "lecture des mesures");
+    const publiee = journees.some((ligne) => ligne.id === journee.id && ligne.statut === "publiee");
+    if (publiee && (count ?? 0) >= attendues) continue;
+    // Une journée publiée est figée : le responsable la rouvre pour la compléter.
+    if (publiee) {
+      verifier(
+        await admin.client.from("journees_eval").update({ statut: "en_cours" }).eq("id", journee.id).select("id"),
+        `réouverture de « ${journee.libelle} »`
+      );
+    }
+    aFaire.push(journee);
+  }
+  if (aFaire.length > 0) {
+    await ecrire(
+      admin.client,
+      "protocoles",
+      donnees.protocoles.map((test) => ({ club_id: clubId, ...test })),
+      "tests"
+    );
+    for (const journee of aFaire) {
+      await ecrire(admin.client, "journees_eval", [{ club_id: clubId, ...journee }], "journée de tests");
+      const ateliers = donnees.ateliers.filter((atelier) => atelier.journee_id === journee.id);
+      await ecrire(
+        admin.client,
+        "ateliers",
+        ateliers.map((atelier) => ({ club_id: clubId, ...atelier })),
+        "ateliers"
+      );
+      // Seul le responsable nomme l'évaluateur, par la fonction de la base (D48).
+      for (const atelier of ateliers) {
+        verifier(
+          await admin.client.rpc("nommer_evaluateur", { p_atelier: atelier.id, p_evaluateur: coach.id }),
+          "évaluateur d'un atelier"
+        );
+      }
+      const siens = new Set(ateliers.map((atelier) => atelier.id));
+      await ecrire(
+        coach.client,
+        "tentatives",
+        donnees.tentatives
+          .filter((mesure) => siens.has(mesure.atelier_id))
+          .map(({ joueur, ...mesure }) => ({ club_id: clubId, joueur_id: parNom.get(joueur), ...mesure })),
+        "mesures"
+      );
+      verifier(
+        await admin.client.from("journees_eval").update({ statut: "publiee" }).eq("id", journee.id).select("id"),
+        `publication de « ${journee.libelle} »`
+      );
+    }
+  }
+  noter(`${donnees.journees.length} journées de tests`, aFaire.length > 0 ? "cree" : "retrouve");
 }
 
 // ---------------------------------------------------------------------------
@@ -392,16 +600,29 @@ verifier(
   "accord de Karim pour l'espace supporter"
 );
 
+// Les 30 joueurs, Karim compris : chacun retrouvé par son prénom et son nom.
+const parNom = new Map([["Karim Amrani", karim.id]]);
 let nouveaux = 0;
-for (const coequipier of fixtures.coequipiers) {
-  if ((await ficheJoueur(admin, clubId, equipeId, coequipier)).cree) nouveaux += 1;
+for (const joueur of donnees.joueurs) {
+  const nom = `${joueur.prenom} ${joueur.nom}`;
+  if (parNom.has(nom)) continue;
+  const fiche = await ficheJoueur(admin, clubId, equipeId, { ...joueur, numero: null });
+  parNom.set(nom, fiche.id);
+  if (fiche.cree) nouveaux += 1;
 }
 noter(
-  `${fixtures.coequipiers.length} coéquipiers${nouveaux > 0 ? ` (${nouveaux} nouveaux)` : ""}`,
+  `${parNom.size} joueurs${nouveaux > 0 ? ` (${nouveaux} nouveaux)` : ""}`,
   nouveaux > 0 ? "cree" : "retrouve"
 );
 
-await preparerCalendrier(admin, clubId, equipeId);
+await remplirFicheClub(admin, clubId);
+await preparerSaison(admin, clubId);
+await remplirFiches(admin, clubId, parNom);
+await remplirNotes(admin, clubId, parNom);
+await remplirComposition(admin, clubId, equipeId, parNom);
+await remplirCalendrier(admin, clubId, equipeId, parNom);
+await remplirClassement(admin, clubId, equipeId);
+await remplirTests(admin, coach, clubId, parNom);
 
 // L'espace supporter du club, publié (il exige le numéro d'affiliation).
 // Depuis la 0027 (D112), le club doit d'abord être validé par CLUB XI.

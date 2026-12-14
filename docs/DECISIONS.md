@@ -2197,3 +2197,77 @@ est dans le panneau du rôle).
 **Validé par Nassim le 13 décembre 2026** : « l'application doit être comme ça, c'est très bien ».
 C'est la référence : on part de ce design, on ne le change pas sans lui. L'écran d'iPhone sur
 ordinateur (D107) reste.
+
+**D114 · 13 déc. 2026 · Une seule équipe au club pilote : les Seniors R3.**
+Nassim : « tous ces joueurs dorénavant seront le vivier de l'équipe R3, l'équipe première […]
+supprime de l'application la deuxième équipe ».
+- Les 30 joueurs du FCM vont tous en Seniors R3 ; la deuxième équipe (« D1 », la réserve) est
+  supprimée avec ses 24 matchs, son classement, sa composition et ses invitations :
+  `supabase/donnees/fcm-une-seule-equipe.sql`, joué le 13 décembre. Tout ou rien ; il s'arrête si
+  cette équipe a un entraîneur ou une feuille de match remplie.
+- Avec une seule équipe, les choix d'équipe inutiles disparaissent (Calendrier, filtres de la
+  liste) ; l'Effectif écrit simplement le nom de l'équipe.
+- L'application sait toujours gérer plusieurs équipes : les droits par équipe ne changent pas.
+**Ce que ça coûte** : les matchs de la réserve ne se suivent plus ici. Son calendrier relevé à la
+FFF reste dans `supabase/donnees/fcm-2026-2027.sql` : on peut recréer l'équipe, pas les saisies.
+
+**D115 · 13 déc. 2026 · Composition : une icône de remplacement par joueur, sa carte en restant appuyé.**
+Nassim, maquette à l'appui : « qu'à côté de l'icône du joueur il y ait un petit icône remplacement,
+et si l'on reste sur l'icône du joueur on y verra un pop-up s'ouvrir ».
+- Deux flèches vertes à côté de chaque joueur (terrain, Remplaçants, Réservistes) : elles lancent
+  son remplacement sans ouvrir sa carte. Un second toucher l'annule.
+- Rester appuyé un peu moins d'une demi-seconde ouvre la carte ; le simple toucher l'ouvre encore.
+- La carte suit la maquette : elle flotte au milieu de l'écran, bord allumé, grande photo, note,
+  nom en capitales, deux colonnes séparées d'un trait, une icône par partie et par action.
+- **Ce que la maquette montre et que l'application n'invente pas** : « Tranchant » n'existe pas
+  chez nous ; les styles de jeu restent écrits en mots (5 déc.) ; pas de barre du bas (D81).
+**Ce que ça coûte** : au doigt, on ne glisse plus un joueur sur un autre (l'appui long ouvre sa
+carte) ; à la souris, rien ne change.
+
+**D116 · 13 déc. 2026 · La photo de la fiche se voit sur tous les terrains.**
+Nassim : « quand la photo du joueur est renseignée dans la fiche, qu'elle apparaisse dans la fiche
+du joueur avec les notes mais également sur tous les terrains de l'application ».
+- Une seule photo, déposée dans la fiche : elle se voit dans la carte avec les notes et sur les cinq
+  terrains (Composition, Tactique, Consignes, feuille de match, « Mes postes » d'Évolution).
+- Sans photo : les initiales en Composition et sur la feuille de match, la carte seule ailleurs.
+- Les droits ne changent pas (D65) : adresse privée valable une heure, rendue seulement à qui peut
+  voir la photo. Jamais dans l'espace supporter.
+**Ce que ça coûte** : sur un téléphone, la photo est petite en Tactique (elle dépasse du haut de la
+carte pour ne cacher aucun mot).
+
+**D117 · 14 déc. 2026 · Des données fictives mais cohérentes dans le club pilote, en attendant les vraies.**
+Nassim : « mets des données fictives mais cohérentes pour un club de R3 […] outrepasse les règles ».
+**Exception à D39 et à la règle « aucune donnée fictive en production »**, pour le club FCM seulement.
+- `supabase/donnees/fcm-donnees-fictives.sql` remplit ce qui est vide, jamais ce qui est saisi :
+  fiche et état du moment, notes (environ 50 à 80, échelle d'un R3), séances du mardi et du jeudi
+  depuis le 21 juillet, feuilles des matchs joués (les buts retombent sur le **vrai** score), deux
+  journées de tests publiées (8 septembre, 8 décembre).
+- **Jamais inventés** : blessure, maladie, carton rouge, comportement, retard, absence non prévenue,
+  accord d'un joueur, numéro de licence, photo, score d'un match. Buteurs, passeurs et cartons
+  jaunes, eux, le sont. L'espace supporter ne nomme qu'un buteur qui l'a accepté : un joueur qui a
+  accepté ne reçoit donc aucun faux but (ne pas faire accepter de joueur avant l'effacement). XI Quête et Santé appartiennent au joueur : rien n'y est mis.
+- Les tests fictifs sont déclarés « saisis » (pas de vidéo inventée) et leur consigne dit qu'ils
+  sont fictifs. Chaque ligne fictive se reconnaît (identifiant `f1c71f00…`, ou journal).
+- `supabase/donnees/fcm-donnees-fictives-effacer.sql` enlève tout ça et garde ce que le staff a saisi
+  ou corrigé. **À jouer avant la semaine 0 (3 mars 2027)** : sinon les vrais progrès se liraient à
+  côté de faux.
+**Ce que ça coûte** : jusqu'à l'effacement, un joueur ou un entraîneur du club voit de faux chiffres
+à côté de vrais noms, sans étiquette à l'écran ; il faut les prévenir. La taille fictive préremplit aussi l'onglet Santé d'un joueur qui l'ouvre : à lui
+de la corriger. Le début de saison passe au 1er juillet 2026 (la vraie date), et y reste.
+
+**D118 · 14 déc. 2026 · La démo est la copie conforme de l'application connectée.**
+Nassim : « ce qui apparaît dans le mode démo doit être la copie conforme de lorsque l'on se connecte ».
+Remplace D19 à D21 pour les écrans de l'effectif, et complète D105.
+- Plus d'écrans à part : `/demo`, `/demo/effectif` et `/demo/joueurs/…` ramènent à `/connexion`.
+  « Découvrir l'application » ouvre la **vraie** application sur le compte Admin de « XI Démo FC ».
+  Un changement dans l'application se voit donc aussitôt dans la démo.
+- Le club fictif est rempli comme le club pilote par `npm run demo:preparer`
+  (`outils/demo/donnees.json`) : mêmes modules, même calendrier, mêmes volumes.
+- L'exemple `/demo/evolution` a les mêmes onglets que la vraie page : « Plus » (défis, conseils,
+  hors V1) est retiré. `/demo/evolution` et `/demo/quete` ne servent qu'à « Voir un exemple ».
+- **Joueurs, adversaires, notes, feuilles et mesures sont inventés** : la démo s'ouvre sans mot de
+  passe, on n'y met jamais les vrais joueurs du FCM (D105). Les dates, les scores et les chiffres
+  du classement sont ceux du club pilote, déjà publics.
+- **« Karim Amrani » garde son nom, décidé par Nassim le 14 décembre** : il l'avait choisi pour D105.
+  C'est un joueur inventé, comme ses notes et ses mesures ; toute ressemblance est un hasard.
+**Ce que ça coûte** : dans la démo, une modification est vraiment enregistrée dans le club fictif.

@@ -29,7 +29,9 @@ import { textes } from "@/textes/fr";
 
 import { KpiInfo } from "../KpiInfo";
 import { Portrait } from "../PortraitJoueur";
-import { ChevronRight, X } from "@/components/Pictos";
+import {
+  ArrowLeftRight, ChartColumn, ChevronRight, ClipboardList, Shirt, Target, UserRound, X, type Icone,
+} from "@/components/Pictos";
 
 import { PanneauEvenements } from "./PanneauEvenements";
 
@@ -136,37 +138,33 @@ export function FenetreSportive({
     <div className="fenetre-joueur" data-etat={etat} data-test="fenetre-joueur">
       <div className="fenetre-joueur-voile" aria-hidden onClick={refermer} data-test="voile-fenetre" />
       <div role="dialog" aria-modal="true" aria-labelledby={titreId} className="fenetre-joueur-panneau fenetre-sportive">
-        <div className="flex justify-center pt-2 pb-1" aria-hidden>
-          <span className="h-1.5 w-12 rounded-full bg-secondaire/40" />
-        </div>
-
         <div className="fenetre-joueur-contenu">
           {/* En-tête : portrait, note générale, postes, drapeau et nom. */}
-          <header className="entete-sportive relative flex items-end gap-3 px-4 pt-2 pb-3">
+          <header className="entete-sportive" data-photo={joueur.photo === null ? "non" : "oui"}>
             <Portrait
               joueur={{ prenom: joueur.prenom, nom: joueur.nom, numero: joueur.numero, nationalite: null, photo: joueur.photo }}
               taille="grand"
             />
-            <div className="min-w-0 flex-1 pb-1">
-              <p className="flex items-baseline gap-2">
+            <div className="min-w-0 flex-1 pb-4">
+              <p className="flex flex-wrap items-baseline gap-x-2 pr-12">
                 <NoteGenerale joueur={joueur} grande />
                 <KpiInfo id="effectif.noteGenerale" className="self-center" />
-                <span className="truncate text-sm text-secondaire">
+                <span className="text-sm text-texte">
                   {[posteAffiche, ...joueur.postes.map((poste) => textes.postesCourts[poste])]
                     .filter((poste, index, liste): poste is string => poste !== null && liste.indexOf(poste) === index)
                     .join(" • ")}
                 </span>
               </p>
-              <p className="mt-1 text-sm text-secondaire">{joueur.prenom}</p>
-              <h2 id={titreId} className="flex items-center gap-2 truncate text-xl leading-tight text-texte" data-test="nom-fenetre">
+              <p className="mt-2 truncate text-sm text-secondaire">{joueur.prenom}</p>
+              <h2 id={titreId} className="nom-sportif" data-test="nom-fenetre">
                 {pays === null ? null : (
                   <span aria-hidden>
-                    {drapeau(pays)}
+                    {drapeau(pays)}{" "}
                   </span>
                 )}
-                <span className="truncate">{joueur.nom}</span>
+                {joueur.nom}
               </h2>
-              <p className={`text-xs ${pays === null ? "text-secondaire" : "text-texte"}`} data-test="pays-fenetre">
+              <p className={`mt-1 text-xs ${pays === null ? "text-secondaire" : "text-texte"}`} data-test="pays-fenetre">
                 {pays === null ? textes.equipe.nationaliteInconnue : nomDuPays(pays)}
               </p>
             </div>
@@ -183,40 +181,23 @@ export function FenetreSportive({
           </header>
 
           <div className="px-4 pb-4">
-            {/* D100 : les événements de comportement, à droite de la carte. */}
-            {evenements === null ? null : (
-              <div className="mb-3 flex justify-end">
-                <button
-                  ref={boutonEvenements}
-                  type="button"
-                  className="verre flex min-h-11 items-center gap-1 px-4 text-sm font-semibold text-texte"
-                  onClick={() => setVoirEvenements(true)}
-                  aria-expanded={voirEvenements}
-                  data-test="bouton-evenements"
-                >
-                  {evenements.length === 0
-                    ? textes.comportement.bouton
-                    : textes.comportement.boutonAvecNombre(evenements.length)}
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </button>
-              </div>
-            )}
             {/* Disponibilité, toujours en tête : c'est la première question du staff. */}
-            <p className="mb-3 flex items-center gap-2 verre px-3 py-2 text-sm" data-test="disponibilite-fenetre">
+            <p className="my-3 flex min-h-11 items-center gap-2 verre px-3 py-2 text-sm" data-test="disponibilite-fenetre">
               <IconeDisponibilite disponibilite={joueur.disponibilite} />
               <span className="text-secondaire">
                 {textes.module.disponibilite}
                 <KpiInfo id="effectif.disponibilite" />
               </span>
-              <span className="ml-auto font-semibold text-texte">
+              <span className="ml-auto text-right font-semibold text-texte">
                 {joueur.disponibilite === null ? textes.module.nonRenseigne : textes.disponibilites[joueur.disponibilite]}
                 {joueur.reprisePrevue === null ? "" : ` · ${textes.module.reprisePrevue} ${formaterDate(joueur.reprisePrevue)}`}
               </span>
             </p>
 
             <section className="verre p-3" data-test="infos-joueur">
-              <h3 className="mb-2 text-sm text-texte">{textes.module.infosJoueur}</h3>
-              <div className="grid grid-cols-1 gap-x-4 min-[440px]:grid-cols-2">
+              <TitreCarte icone={UserRound}>{textes.module.infosJoueur}</TitreCarte>
+              {/* Deux colonnes, même sur téléphone : l'état à gauche, les notes à droite. */}
+              <div className="colonnes-sportives">
                 <dl className="divide-y divide-secondaire/15">
                   <Ligne libelle={textes.module.energie} valeur={pourcent(joueur.energiePct)} />
                   <Ligne libelle={textes.module.condition} valeur={pourcent(joueur.conditionPct)} />
@@ -266,6 +247,24 @@ export function FenetreSportive({
 
             <StylesDeJeu styles={joueur.stylesJeu} />
 
+            {/* D100 : les événements de comportement, au staff du joueur seul. */}
+            {evenements === null ? null : (
+              <button
+                ref={boutonEvenements}
+                type="button"
+                className="mt-3 flex min-h-12 w-full items-center gap-2 verre px-3 text-sm font-semibold text-texte"
+                onClick={() => setVoirEvenements(true)}
+                aria-expanded={voirEvenements}
+                data-test="bouton-evenements"
+              >
+                <ClipboardList className="size-5 text-accent" aria-hidden="true" />
+                {evenements.length === 0
+                  ? textes.comportement.bouton
+                  : textes.comportement.boutonAvecNombre(evenements.length)}
+                <ChevronRight className="ml-auto size-4" aria-hidden="true" />
+              </button>
+            )}
+
             <Suspense fallback={<span className="squelette mt-4 block h-16 rounded-xl" data-test="squelette" />}>
               <Mesures apercu={apercu} />
             </Suspense>
@@ -290,13 +289,16 @@ export function FenetreSportive({
 
         {/* Les actions : collées en bas, toujours visibles. */}
         <footer className="grid grid-cols-3 gap-2 border-t border-secondaire/20 bg-carte px-3 pt-3 pb-3">
-          <button type="button" className="bouton-secondaire px-2 py-2 text-xs" onClick={onRemplacer} disabled={!modifiable} data-test="action-remplacer">
+          <button type="button" className="bouton-secondaire gap-1.5 px-2 py-2 text-xs" onClick={onRemplacer} disabled={!modifiable} data-test="action-remplacer">
+            <ArrowLeftRight className="size-5 shrink-0 text-accent" aria-hidden="true" />
             {textes.module.actionRemplacer}
           </button>
-          <button type="button" className="bouton-secondaire px-2 py-2 text-xs" onClick={() => setEditionRole((avant) => !avant)} disabled={!joueur.peutModifier} data-test="action-role">
+          <button type="button" className="bouton-secondaire gap-1.5 px-2 py-2 text-xs" onClick={() => setEditionRole((avant) => !avant)} disabled={!joueur.peutModifier} data-test="action-role">
+            <Shirt className="size-5 shrink-0 text-accent" aria-hidden="true" />
             {textes.module.actionRoleNote}
           </button>
-          <Link href={`/joueurs/${joueur.id}`} className="bouton-secondaire px-2 py-2 text-center text-xs" data-test="action-fiche">
+          <Link href={`/joueurs/${joueur.id}`} className="bouton-secondaire gap-1.5 px-2 py-2 text-left text-xs" data-test="action-fiche">
+            <ChartColumn className="size-5 shrink-0 text-accent" aria-hidden="true" />
             {textes.module.actionFiche}
           </Link>
           <button type="button" className={`bouton-secondaire px-2 py-2 text-xs ${titulaire && modifiable ? "" : "col-span-3"}`} onClick={onFiche} disabled={!joueur.peutModifier} data-test="action-modifier">
@@ -315,6 +317,16 @@ export function FenetreSportive({
         </footer>
       </div>
     </div>
+  );
+}
+
+/** Le titre d'une partie de la carte : son icône verte, puis le mot. */
+function TitreCarte({ icone: Picto, children }: { icone: Icone; children: React.ReactNode }) {
+  return (
+    <h3 className="mb-2 flex items-center gap-2 border-b border-secondaire/20 pb-2 text-base font-bold text-texte">
+      <Picto className="size-5 text-accent" aria-hidden="true" />
+      {children}
+    </h3>
   );
 }
 
@@ -337,13 +349,13 @@ function Ligne({
   test?: string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 py-1.5 text-sm">
-      <dt className="text-secondaire">
+    <div className="ligne-sportive">
+      <dt className={`text-secondaire ${info === undefined ? "" : "whitespace-nowrap"}`}>
         {libelle}
         {info}
       </dt>
-      <dd className={`flex items-center gap-1 text-right font-semibold ${valeur === null ? "text-secondaire/70" : "text-texte"}`} data-test={test}>
-        {icone}
+      <dd className={`flex min-w-0 items-center justify-end gap-1 text-right font-semibold ${valeur === null ? "text-secondaire/70" : "text-texte"}`} data-test={test}>
+        {valeur === null ? null : icone}
         {valeur ?? textes.module.nonRenseigne}
       </dd>
     </div>
@@ -354,7 +366,7 @@ function LigneNote({ attribut, joueur }: { attribut: Attribut; joueur: JoueurEff
   const note = joueur.notes[attribut];
   const ecart = note === undefined || note.precedente === null ? 0 : note.note - note.precedente;
   return (
-    <div className="flex items-center justify-between gap-2 py-1.5 text-sm" data-test="ligne-note">
+    <div className="ligne-sportive" data-test="ligne-note">
       <dt className="text-secondaire">{textes.attributs[attribut]}</dt>
       <dd className="flex items-baseline gap-1 font-semibold tabular-nums">
         {note === undefined ? (
@@ -379,13 +391,13 @@ function LigneNote({ attribut, joueur }: { attribut: Attribut; joueur: JoueurEff
 function LigneEtoiles({ joueur }: { joueur: JoueurEffectif }) {
   const note = joueur.notes.gestes_techniques;
   return (
-    <div className="flex items-center justify-between gap-2 py-1.5 text-sm">
-      <dt className="text-secondaire">{textes.module.gestesTechniques}</dt>
+    <div className="ligne-sportive">
+      <dt className="whitespace-nowrap text-secondaire">{textes.module.gestesTechniques}</dt>
       <dd className="font-semibold" aria-label={note === undefined ? textes.module.nonEvalue : `${note.note} ${textes.module.etoiles}`}>
         {note === undefined ? (
           <span className="text-secondaire/70">{textes.module.nonEvalue}</span>
         ) : (
-          <span className="tracking-tight text-accent" aria-hidden>
+          <span className="whitespace-nowrap text-xs tracking-tighter text-accent" aria-hidden>
             {"★".repeat(note.note)}
             <span className="text-secondaire/40">{"★".repeat(5 - note.note)}</span>
           </span>
@@ -403,8 +415,8 @@ function LigneEtoiles({ joueur }: { joueur: JoueurEffectif }) {
 function StylesDeJeu({ styles }: { styles: readonly StyleJeu[] }) {
   const presents = STYLES_JEU.filter((style) => styles.includes(style));
   return (
-    <section className="mt-4" data-test="styles-jeu">
-      <h3 className="mb-2 text-sm text-texte">{textes.module.stylesJeu}</h3>
+    <section className="mt-3 verre p-3" data-test="styles-jeu">
+      <TitreCarte icone={Target}>{textes.module.stylesJeu}</TitreCarte>
       {presents.length === 0 ? (
         <p className="text-sm text-secondaire">{textes.module.aucunStyle}</p>
       ) : (

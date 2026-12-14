@@ -70,7 +70,7 @@ test.describe("sur un ordinateur", () => {
 
   test("ni barre latérale ni barre de raccourcis : le cercle XI seul, en bas au centre", async ({ page }) => {
     test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
-    await page.goto("/demo");
+    await page.goto("/demo/quete");
     await expect(page.locator(".navigation-laterale, .dock-mobile")).toHaveCount(0);
     const cercle = await page.getByTestId("bouton-xi").boundingBox();
     const largeur = page.viewportSize()?.width ?? 0;
@@ -81,7 +81,7 @@ test.describe("sur un ordinateur", () => {
     page,
   }) => {
     test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
-    await page.goto("/demo/effectif");
+    await page.goto("/demo/quete");
     // À l'arrivée, l'application remonte en haut une fois prête : on recommence jusque-là.
     await expect(async () => {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

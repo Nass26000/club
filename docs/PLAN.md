@@ -23,6 +23,24 @@ Claude met ce fichier à jour à la fin de chaque session.
 > - **Piège** : les règles écrites hors de `@layer` passent devant les classes de Tailwind, et
 >   `sm:`, `md:`, `lg:` sont interdites (utiliser `large:`).
 
+> **Composition (D115)** : deux flèches à côté de chaque joueur pour le remplacer ; rester appuyé
+> sur lui (ou le toucher) ouvre sa carte, refaite d'après la maquette de Nassim.
+> **Démo = la vraie application (D118, 14 décembre)** : « Découvrir l'application » et les 4 boutons
+> ouvrent les vrais écrans sur « XI Démo FC », rempli comme un vrai club (30 joueurs inventés, saison,
+> feuilles, classement, tests) par `npm run demo:preparer`. Les anciens écrans `/demo` sont retirés.
+> **Données fictives au FCM (D117)** : `supabase/donnees/fcm-donnees-fictives.sql` **joué le
+> 14 décembre 2026**, vérifié dans l'application (30 notes, 28 buts = les vrais scores) ;
+> `fcm-donnees-fictives-effacer.sql` à jouer avant la semaine 0 (3 mars 2027).
+> **Photos (D116)** : la photo déposée dans la fiche se voit dans la carte et sur tous les terrains.
+>
+> **Une seule équipe au FCM (D114)** : `supabase/donnees/fcm-une-seule-equipe.sql` range les 30
+> joueurs en Seniors R3 et supprime la deuxième équipe. **Joué par Nassim et vérifié dans son
+> club le 13 décembre** : 30 joueurs en Seniors R3, une seule équipe, calendrier et classement R3
+> intacts. Le même soir, à sa demande, Claude a choisi
+> et **enregistré la composition** (4-3-3 : 11 titulaires, 7 remplaçants, 12 réservistes) et le
+> poste précis de chacun dans « Rôle », d'après ce que les joueurs avaient écrit. Elle fait foi
+> jusqu'à ce que Nassim la change. Pas de capitaine choisi.
+
 ### La nuit du 12 décembre 2026
 
 > **La nuit du 12 décembre (Nassim absent)** : audit de qualité complet, décision **D111**.
@@ -115,7 +133,7 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Centre d'évaluation | E09 à E12, E17, E19 | ~~onglets Journées et Tests (D74)~~ **un seul écran, Tests (D97, 5 déc.)** : les journées ne sont plus montrées ; **bouton « Mesurer » sur chaque test et « Mesures en cours » (D101, réponse à la question 31)**, tests versionnés, journées, ateliers, saisie, duel, rapport, export CSV, marquage vidéo, carte en texte | **essai avec une vraie vidéo**, hors réseau, envoi des vidéos, carte en image, en-tête à onglets |
 | Statistiques du club | — | buteurs, passeurs, temps de jeu, cartons, bilan ; pour le staff, range aussi le **Calendrier** et le **Classement** (rangée en tête, D98, 5 déc.) | — (voir les éléments écartés, plus bas) |
 | Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
-| Espace joueur « XI Évolution » | `/evolution`, `/demo/evolution` (D78) | profil, évaluations, progression (courbes, rangs, points forts), entraînement, statistiques ; maquette avec défis, conseils et recommandations (hors V1) | liste nominative du classement (D63) ; essai par un vrai joueur |
+| Espace joueur « XI Évolution » | `/evolution`, `/demo/evolution` (D78) | profil, évaluations, progression (courbes, rangs, points forts), entraînement, statistiques ; l'exemple a les mêmes onglets (D118) | liste nominative du classement (D63) ; essai par un vrai joueur |
 | XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; journées et tests privés au joueur ; **classement** (D80) par équipe ou club, nommé seulement pour qui l'accepte, les autres anonymes mais classés ; le staff voit le classement, les exercices et le guide ; 0013 et 0014 jouées, droits testés ; **onglet Santé** (D83, D84) : repas et total du jour, kcal estimées par photo (second accord, 8 par jour), historique, poids et courbe avec l'IMC, nombre de pas, au joueur seul après son accord, fermé aux moins de 15 ans, effacé après 12 mois et au départ | l'avis sur l'hébergement (question 27, A.2), **puis** jouer la 0015 ; la clé Anthropic dans `.env.local` ; essai par de vrais joueurs sur leur téléphone |
 | Fiche du club et Classement (D85) | Paramètres, `/classement` | fiche du FCM (affiliation, ligue, district, siège, couleurs, e-mail officiel), stades, bureau (noms et rôles seulement) ; compétition d'un match ; classement de la poule de chaque équipe, visible de tout le club, mis à jour à la main par le responsable ; données réelles du FCM relevées le 3 déc. (50 matchs, deux classements) dans `supabase/donnees/fcm-2026-2027.sql` | **jouer la 0016, taper 528941 dans la fiche, puis le fichier de données** ; ensuite seulement, les tests de droits `tests/rls/classement.test.ts` et le 2e parcours de `tests/e2e/classement.spec.ts` tournent (sautés avant) ; captures du classement rempli ; l'effectif du FCM à saisir ; essai au club |
 | Espace supporter (D86 à D89, D92 à D94) | `/supporter/connexion`, `/supporter/choisir`, `/supporter/[club]`, `/supporter/compte` | **compte supporter** (e-mail, mot de passe, 15 ans et plus), jamais membre du club ; son propre menu dans le cercle XI (D90) ; il choisit un club publié par son responsable (Paramètres) et en change : Actus (Actu club calculée depuis les matchs et le classement ; Actu football, D93 : 3 actus de L'Équipe, classements des grands championnats et de la Ligue des champions, dernière et prochaine journée, « Mon équipe » sur un tableau d'affichage (D94), liens officiels), dernier et prochain match, résultats, calendrier, classement, fiche publique, effectif public ; nom d'un joueur seulement avec son accord (XI Évolution → Profil), jamais avant 15 ans ; supprimer son compte ; actus écrites par le staff (`/club/actus`, D96) en tête de l'Actu club | 0018, 0019 et 0020 jouées (après la 0020 : droits 22/22 avec `shorts.test.ts`, et parcours 2/2 verts sur la base) ; 0021 jouée (Shorts pour tous, D92 : droits 13/13, parcours 2/2 sur la base) ; 0022 jouée (actus écrites, D96) ; 0023 jouée (un Short dans « Club » OU « Shorts », D99) ; Actu football (D93, D94 « Mon équipe ») : photos de L'Équipe au registre RGPD ; étape 3 (notifications : cloche, puis push après accord sur les clés VAPID) ; renommer le club (« CLUB DÉMO »), publier dans Paramètres ; essai par des supporters |
@@ -593,7 +611,7 @@ note dans `docs/IDEES-HORS-PERIMETRE.md` au lieu de le coder.
 - [x] Relecture `verificateur` contre la spec : trois points bloquants et douze
       écarts, tous corrigés (décisions D39 et D40)
 - [x] Migrations 0002 et 0003 jouées
-- [ ] Effectif seniors R3 et réserve réel saisi *(question 12)*
+- [x] Effectif seniors R3 réel saisi *(question 12 ; une seule équipe : D114)*
 - [ ] Recette validée
 
 ### Palier 4 · Entraînements et notifications · 4 janv. – 24 janv.

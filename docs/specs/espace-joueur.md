@@ -12,7 +12,7 @@ Modèles : `docs/maquettes/D78-modele-*.webp`.
 | Adresse | Pour qui | Données |
 |---|---|---|
 | `/evolution` | le joueur connecté (sa fiche, et seulement la sienne) | **vraies**, lues avec ses droits (RLS) |
-| `/demo/evolution` | tout le monde, par son adresse | **fictives** (D19), avec le bandeau « données fictives » |
+| `/demo/evolution` (mêmes onglets que la vraie page, D118) | tout le monde, par son adresse | **fictives** (D19), avec le bandeau « données fictives » |
 
 Les deux pages affichent les mêmes composants (`src/components/evolution/`), nourris par
 un même objet `EspaceJoueur` (`src/lib/evolution/types.ts`). La vraie page le construit
@@ -36,7 +36,6 @@ de la dernière journée.
 | **Progression** | quatre tuiles (tests mesurés, en progrès, incertains, journées) ; classement dans l'équipe par test ; courbe au choix du test ; points forts et axes de travail **d'après les rangs** ; historique de progression | niveau, missions, points, objectifs → tuiles de comptage ; « Classement 3e/24 » gardé, par test (XI-01) |
 | **Entraînement** | prochains entraînements (date, heure, lieu, objectif), prochain match, lien vers le programme | « Séance du jour » vidéo → prochain entraînement, sans vidéo |
 | **Statistiques** | matchs joués, titularisations, minutes, buts, passes décisives, cartons | — |
-| **Plus** (maquette seulement) | Défis & quêtes, Conseils, Recommandations, Statistiques | voir plus bas |
 
 ### Les courbes
 Une courbe ne relie que des mesures **du même test et de la même version** (jamais deux
@@ -53,13 +52,8 @@ recul déclaré se lit sans classement.
 ## Ce qui reste hors de la vraie application
 
 Défis & quêtes (points, récompenses), Conseils « IA » et Recommandations sont **hors du
-périmètre V1** (`docs/PRD.md` §5 : M09 missions/XP, propositions par IA, M08 santé).
-Conformément à `CLAUDE.md` (« propose-la et note-la, ne la code pas »), ils n'existent
-**que dans la maquette**, avec des données fictives et une pastille « Maquette ». Ils ne
-s'appuient ni sur la présence (supprimée par D74), ni sur la santé (M08), ni sur des
-capteurs (D3). Les « conseils » de la maquette sont écrits à partir des rangs du joueur
-fictif, pas par une IA. Les couleurs des défis spéciaux sont prises dans la charte
-(orange, cyan, vert).
+périmètre V1** (`docs/PRD.md` §5). Ils n'ont existé que dans l'onglet « Plus » de la
+maquette, **retiré par D118** : l'exemple a les mêmes onglets que la vraie page.
 
 ## Droits
 
@@ -80,7 +74,7 @@ résultats » et gagne un lien vers son espace.
   alors il voit son nom et « non évalué », jamais un chiffre inventé.
 - Étant donné un joueur, alors son menu et sa barre du bas proposent XI Évolution, et
   ceux du staff non.
-- Étant donné la maquette, alors chaque onglet et chaque rubrique de « Plus » affiche du
+- Étant donné la maquette, alors chaque onglet (les mêmes que la vraie page, D118) affiche du
   contenu, le bandeau « données fictives » est là, et aucune note sur 100 n'apparaît.
 - Courbe, bilan, points forts, historique : fonctions pures, testées
   (`tests/unit/evolution.test.ts`).

@@ -100,32 +100,60 @@ describe("le club de démo (fixtures.json)", () => {
       numero: 10,
     });
   });
+});
 
-  it("a une dizaine de coéquipiers tirés des listes de la démo, sans numéro en double", () => {
-    const listes = lire("src", "lib", "donnees", "demo.ts");
-    expect(fixtures.coequipiers.length).toBeGreaterThanOrEqual(8);
-    const numeros = new Set([fixtures.karim.numero]);
-    for (const joueur of fixtures.coequipiers) {
-      expect(listes).toContain(`"${joueur.prenom}"`);
-      expect(listes).toContain(`"${joueur.nom}"`);
-      expect(numeros.has(joueur.numero)).toBe(false);
-      numeros.add(joueur.numero);
-      for (const poste of joueur.postes) {
-        expect(["gardien", "defenseur", "milieu", "attaquant"]).toContain(poste);
-      }
-      expect(["droit", "gauche", "les_deux"]).toContain(joueur.piedFort);
+describe("le club de démo, rempli comme le vrai (outils/demo/donnees.json, D118)", () => {
+  const club = JSON.parse(lire("outils", "demo", "donnees.json")) as {
+    joueurs: {
+      prenom: string;
+      nom: string;
+      statut: string;
+      emplacement: number | null;
+      fiche: { numero: number; disponibilite: string };
+    }[];
+    matchs: { id: string; scorePour: number | null }[];
+    feuilles: { evenement_id: string; joueur: string; titulaire: boolean; buts: number }[];
+    notes: { joueur: string }[];
+    tentatives: { joueur: string; source: string }[];
+    classement: { lignes: { estNous: boolean }[] };
+  };
+  const noms = club.joueurs.map((joueur) => `${joueur.prenom} ${joueur.nom}`);
+
+  it("a 30 joueurs, onze titulaires chacun à sa case, et un numéro chacun", () => {
+    expect(new Set(noms).size).toBe(30);
+    expect(noms).toContain("Karim Amrani");
+    const cases = club.joueurs.filter((j) => j.statut === "titulaire").map((j) => j.emplacement);
+    expect(cases.sort((a, b) => Number(a) - Number(b))).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(new Set(club.joueurs.map((joueur) => joueur.fiche.numero)).size).toBe(30);
+  });
+
+  it("aligne onze titulaires par match joué, et les buts retombent sur le score", () => {
+    const joues = club.matchs.filter((match) => match.scorePour !== null);
+    expect(joues).toHaveLength(12);
+    for (const match of joues) {
+      const lignes = club.feuilles.filter((ligne) => ligne.evenement_id === match.id);
+      expect(lignes.filter((ligne) => ligne.titulaire)).toHaveLength(11);
+      expect(lignes.reduce((total, ligne) => total + ligne.buts, 0)).toBe(match.scorePour);
     }
   });
 
-  it("a 3 matchs joués avec score, 1 match et 1 entraînement à venir", () => {
-    expect(fixtures.matchsJoues).toHaveLength(3);
-    for (const match of fixtures.matchsJoues) {
-      expect(match.joursAvant).toBeGreaterThan(0);
-      expect(Number.isInteger(match.scorePour)).toBe(true);
-      expect(Number.isInteger(match.scoreContre)).toBe(true);
+  it("ne cite que ses propres joueurs, sans blessure ni vidéo inventée", () => {
+    for (const ligne of [...club.feuilles, ...club.notes, ...club.tentatives]) {
+      expect(noms).toContain(ligne.joueur);
     }
-    expect(fixtures.matchAVenir.joursApres).toBeGreaterThan(0);
-    expect(fixtures.entrainementAVenir.joursApres).toBeGreaterThan(0);
+    expect(club.joueurs.every((joueur) => joueur.fiche.disponibilite === "disponible")).toBe(true);
+    expect(club.tentatives.every((mesure) => mesure.source === "saisie")).toBe(true);
+    expect(club.classement.lignes.filter((ligne) => ligne.estNous)).toHaveLength(1);
+  });
+
+  it("a mesuré Karim Amrani aux deux journées : c'est lui que le compte Joueur montre", () => {
+    expect(club.tentatives.filter((mesure) => mesure.joueur === "Karim Amrani")).toHaveLength(18);
+  });
+
+  it("ne porte rien du club pilote", () => {
+    expect(lire("outils", "demo", "donnees.json")).not.toMatch(
+      /528941|FCM\b|Bagatelle|Crest|Rillieux|Grenoble|Gerland/u
+    );
   });
 });
 
@@ -154,7 +182,7 @@ describe("le clic et l'affichage", () => {
     const code = lire("src", "app", "connexion", "page.tsx");
     expect(code).toContain("const demo = accesRapideActif();");
     expect(code).toMatch(/\{demo \? \(\s*<AccesRapideDemo/u);
-    expect(code).toMatch(/\{demo \? \(\s*<Link href="\/demo"/u);
+    expect(code).toMatch(/\{demo \? \(\s*<form action=\{ouvrirSessionDemo\} data-test="decouvrir"/u);
   });
 
   it("chaque retour de l'action (`?demo=echec`, `?demo=absent`) a son message", () => {

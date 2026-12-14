@@ -1,6 +1,5 @@
 import { ArrowUpRight, ShieldCheck } from "@/components/Pictos";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { LogoClubXI } from "@/components/Icones";
 import { redirect } from "next/navigation";
 
@@ -8,6 +7,7 @@ import { AccesRapideDemo } from "@/components/AccesRapideDemo";
 import { AideIphone } from "@/components/AideIphone";
 import { FormulaireAuthentification } from "@/components/FormulaireAuthentification";
 import { destinationSure, estDestinationSupporter } from "@/lib/club/destination";
+import { ouvrirSessionDemo } from "@/lib/comptes/actions-demo";
 import { accesRapideActif, motDePasseDemoPresent } from "@/lib/comptes/demo";
 import { supabaseConfigure } from "@/lib/supabase/config";
 import { personneConnectee } from "@/lib/supabase/serveur";
@@ -60,7 +60,7 @@ export default async function PageConnexion({
   const personne = await personneConnectee();
   if (personne !== null) redirect(destination);
 
-  // L'accès rapide et `/demo` : seulement avec l'interrupteur (D105).
+  // L'accès rapide et « Découvrir » : seulement avec l'interrupteur (D105).
   const demo = accesRapideActif();
 
   return (
@@ -120,10 +120,14 @@ export default async function PageConnexion({
         ) : null}
         <AideIphone />
         {demo ? (
-          <Link href="/demo" className="connexion-apercu">
-            {textes.interface.decouvrir}
-            <ArrowUpRight className="size-4" aria-hidden="true" />
-          </Link>
+          <form action={ouvrirSessionDemo} data-test="decouvrir">
+            {/* La vraie application, sur le club fictif (D118) : aucun écran à part. */}
+            <input type="hidden" name="profil" value="admin" />
+            <button type="submit" className="connexion-apercu">
+              {textes.interface.decouvrir}
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </button>
+          </form>
         ) : null}
       </div>
     </main>

@@ -33,6 +33,7 @@ import { textes } from "@/textes/fr";
 import { CarteJoueur } from "./CarteJoueur";
 import type { EvenementComportement } from "@/lib/comportement/types";
 import { FenetreSportive } from "./FenetreSportive";
+import { JoueurAuToucher } from "./JoueurAuToucher";
 import { MessageRetour, type Retour } from "./Indicateurs";
 
 type Etat = Pick<Composition, "formation" | "capitaine" | "lignes">;
@@ -42,7 +43,7 @@ type Etat = Pick<Composition, "formation" | "capitaine" | "lignes">;
  * les onze titulaires, les bandeaux Remplaçants et Réservistes.
  *
  * Un seul geste pour tout déplacer, le même sur téléphone et sur ordinateur :
- * « Remplacer » (ou toucher une case vide), puis toucher la destination — un
+ * l'icône de remplacement du joueur (ou toucher une case vide), puis toucher la destination — un
  * joueur (échange), une case vide, ou un bandeau. Sur ordinateur, on peut en
  * plus glisser un joueur sur un autre. La composition reste locale jusqu'à
  * « Enregistrer », qui l'envoie d'un bloc à la base (D68).
@@ -146,7 +147,23 @@ export function GestionComposition({
       return;
     }
     setEnMain(null);
+    ouvrirJoueur(joueurId);
+  }
+
+  function ouvrirJoueur(joueurId: string) {
     setOuvert({ id: joueurId, apercu: precharger(joueurId) });
+  }
+
+  /** La petite icône à côté du joueur : le prend en main, ou le repose. */
+  function remplacerJoueur(joueurId: string) {
+    if (enMain === joueurId) {
+      setEnMain(null);
+    } else if (enMain !== null || caseEnAttente !== null) {
+      toucherJoueur(joueurId);
+    } else {
+      setEnMain(joueurId);
+      setMessage(null);
+    }
   }
 
   function toucherCaseVide(emplacement: number) {
@@ -337,17 +354,21 @@ export function GestionComposition({
           }
 
           return (
-            <button
+            <JoueurAuToucher
               key={emplacement}
-              type="button"
-              className={`case-terrain absolute -translate-x-1/2 -translate-y-1/2 ${glisse === joueur.id ? "opacity-40" : ""}`}
+              joueurId={joueur.id}
+              nom={joueur.nom}
+              format="terrain"
               style={style}
-              onClick={() => toucherJoueur(joueur.id)}
-              onPointerDown={() => void precharger(joueur.id)}
-              data-test="carte-joueur"
-              data-joueur={joueur.id}
-              {...glissable(joueur.id)}
-              {...deposable({ type: "joueur", joueur: joueur.id })}
+              attenue={glisse === joueur.id}
+              enMain={enMain === joueur.id}
+              remplacable={modifiable}
+              onToucher={() => toucherJoueur(joueur.id)}
+              onRester={() => ouvrirJoueur(joueur.id)}
+              onPrecharger={() => void precharger(joueur.id)}
+              onRemplacer={() => remplacerJoueur(joueur.id)}
+              glissable={glissable(joueur.id)}
+              deposable={deposable({ type: "joueur", joueur: joueur.id })}
             >
               <CarteJoueur
                 joueur={joueur}
@@ -358,7 +379,7 @@ export function GestionComposition({
                 selectionne={enMain === joueur.id}
                 cible={enMain !== null && enMain !== joueur.id}
               />
-            </button>
+            </JoueurAuToucher>
           );
         })}
         </div>
@@ -408,7 +429,10 @@ export function GestionComposition({
           parId={parId}
           enMain={enMain}
           glisse={glisse}
+          modifiable={modifiable}
           onToucher={toucherJoueur}
+          onRester={ouvrirJoueur}
+          onRemplacer={remplacerJoueur}
           onPrecharger={precharger}
           glissable={glissable}
           deposable={deposable}
@@ -510,7 +534,10 @@ function Bandeau({
   parId,
   enMain,
   glisse,
+  modifiable,
   onToucher,
+  onRester,
+  onRemplacer,
   onPrecharger,
   glissable,
   deposable,
@@ -520,7 +547,10 @@ function Bandeau({
   parId: ReadonlyMap<string, JoueurEffectif>;
   enMain: string | null;
   glisse: string | null;
+  modifiable: boolean;
   onToucher: (joueurId: string) => void;
+  onRester: (joueurId: string) => void;
+  onRemplacer: (joueurId: string) => void;
   onPrecharger: (joueurId: string) => unknown;
   glissable: (joueurId: string) => object;
   deposable: (cible: Cible) => object;
@@ -550,15 +580,19 @@ function Bandeau({
         <ul className="grid grid-cols-2 gap-2 large:grid-cols-4">
           {joueurs.map((joueur) => (
             <li key={joueur.id}>
-              <button
-                type="button"
-                className={`carte-joueur block h-full w-full text-left ${glisse === joueur.id ? "opacity-40" : ""}`}
-                onClick={() => onToucher(joueur.id)}
-                onPointerDown={() => void onPrecharger(joueur.id)}
-                data-test="carte-joueur"
-                data-joueur={joueur.id}
-                {...glissable(joueur.id)}
-                {...deposable({ type: "joueur", joueur: joueur.id })}
+              <JoueurAuToucher
+                joueurId={joueur.id}
+                nom={joueur.nom}
+                format="bandeau"
+                attenue={glisse === joueur.id}
+                enMain={enMain === joueur.id}
+                remplacable={modifiable}
+                onToucher={() => onToucher(joueur.id)}
+                onRester={() => onRester(joueur.id)}
+                onPrecharger={() => void onPrecharger(joueur.id)}
+                onRemplacer={() => onRemplacer(joueur.id)}
+                glissable={glissable(joueur.id)}
+                deposable={deposable({ type: "joueur", joueur: joueur.id })}
               >
                 <CarteJoueur
                   joueur={joueur}
@@ -569,7 +603,7 @@ function Bandeau({
                   selectionne={enMain === joueur.id}
                   cible={enMain !== null && enMain !== joueur.id}
                 />
-              </button>
+              </JoueurAuToucher>
             </li>
           ))}
         </ul>

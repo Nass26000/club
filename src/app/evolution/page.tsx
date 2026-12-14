@@ -142,7 +142,6 @@ export default async function PageEvolution({
       <EspaceJoueurVue
         espace={lecture.espace}
         onglet={onglet}
-        rubrique="statistiques"
         testChoisi={parametres.test}
         base="/evolution"
         programmeHref="/entrainement"

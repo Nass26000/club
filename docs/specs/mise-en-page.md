@@ -56,7 +56,8 @@ titulaires, puis le reste de l'effectif disponible (D74 : plus de convocations).
 
 → **E06 effectif, onglet « Gestion d'équipe »** (29 nov., D66) : le terrain des
 titulaires, puis les bandeaux Remplaçants et Réservistes, lus sur la feuille du prochain
-match. Un appui sur un joueur ouvre sa **fenêtre** (capture 2) : photo, nom, drapeau,
+match. Les deux flèches à côté d'un joueur lancent son remplacement ; un appui sur lui,
+bref ou prolongé (D115), ouvre sa **fenêtre** (capture 2) : photo, nom, drapeau,
 postes, pied, âge, taille, profil mesuré et temps de jeu (la présence en est retirée
 par D74).
 

@@ -94,7 +94,7 @@ export function HeroClub({
 type Raccourci = { module: IdModule; titre: string; detail: string; href: string };
 
 /** Les raccourcis de chaque accueil, dans l'ordre affiché. */
-const RACCOURCIS: Record<"staff" | "joueur" | "demo", readonly Raccourci[]> = {
+const RACCOURCIS: Record<"staff" | "joueur", readonly Raccourci[]> = {
   staff: [
     {
       module: "effectif",
@@ -147,61 +147,24 @@ const RACCOURCIS: Record<"staff" | "joueur" | "demo", readonly Raccourci[]> = {
       href: "/quete",
     },
   ],
-  // L'aperçu : rien ne s'y ferme (pas de club, pas de colonne).
-  demo: [
-    {
-      module: "effectif",
-      titre: textes.interface.effectif,
-      detail: textes.interface.chaqueJoueur,
-      href: "/demo/effectif",
-    },
-    {
-      module: "evolution",
-      titre: textes.interface.evolution,
-      detail: textes.interface.progressionDetail,
-      href: "/demo/evolution",
-    },
-    {
-      module: "quete",
-      titre: textes.interface.quetes,
-      detail: textes.interface.objectifJour,
-      href: "/demo/quete",
-    },
-    {
-      module: "evaluations",
-      titre: textes.interface.evaluations,
-      detail: textes.interface.mesuresAvancer,
-      href: "/demo/evolution?onglet=evaluations",
-    },
-  ],
 };
 
 /**
- * Les raccourcis de l'accueil (staff, joueur, ou l'aperçu `/demo`), moins les
- * modules fermés dans Autorisations pour `qui` (D103). Sans `qui` (l'aperçu,
- * ou un appel d'avant le registre), rien n'est retiré.
- *
- * Les liens vers `/demo` ne paraissent que si l'interrupteur de démonstration
- * est allumé (D105) : `demoActif` vient de `accesRapideActif()`, lu par la page
- * serveur ; ce composant ne lit jamais les variables du serveur.
+ * Les raccourcis de l'accueil (staff ou joueur), moins les
+ * modules fermés dans Autorisations pour `qui` (D103). Sans `qui` (un
+ * appel d'avant le registre), rien n'est retiré.
  */
 export function RaccourcisAccueil({
   joueur = false,
-  demo = false,
-  demoActif = false,
   qui = null,
   fermes,
 }: {
   joueur?: boolean;
-  demo?: boolean;
-  /** L'interrupteur `DEMO_LOGIN_ENABLED` (D105), calculé côté serveur. */
-  demoActif?: boolean;
   /** La colonne de la personne (`"admin"` pour le responsable). */
   qui?: Colonne | Admin | null;
   fermes?: Fermes | undefined;
 }) {
-  if (demo && !demoActif) return null;
-  const raccourcis = RACCOURCIS[demo ? "demo" : joueur ? "joueur" : "staff"].flatMap(
+  const raccourcis = RACCOURCIS[joueur ? "joueur" : "staff"].flatMap(
     (raccourci) => {
       const definition = moduleParId(raccourci.module);
       if (definition === null) return [];

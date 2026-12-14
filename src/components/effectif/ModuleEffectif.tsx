@@ -182,7 +182,14 @@ export function ModuleEffectif({
     <>
       {/* L'équipe, puis les onglets. */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        {donnees.equipes.length > 0 ? (
+        {donnees.equipes.length === 1 ? (
+          // Une seule équipe (D114) : rien à choisir, on dit laquelle.
+          <p className="rangee-reglage w-full" data-test="equipe-unique">
+            {textes.module.choixEquipe}
+            <span className="font-semibold text-texte">{donnees.equipes[0]?.nom}</span>
+          </p>
+        ) : null}
+        {donnees.equipes.length > 1 ? (
           <label className="rangee-reglage w-full">
             {textes.module.choixEquipe}
             <select

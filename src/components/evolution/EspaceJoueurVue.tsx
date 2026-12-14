@@ -3,7 +3,6 @@ import {
   ChartColumn,
   ChartNoAxesColumnIncreasing,
   Dumbbell,
-  Ellipsis,
   TrendingUp,
   UserRound,
   Users,
@@ -20,18 +19,17 @@ import { textes } from "@/textes/fr";
 
 import { OngletEntrainement } from "./OngletEntrainement";
 import { OngletEvaluations } from "./OngletEvaluations";
-import { OngletPlus, type Rubrique } from "./OngletPlus";
 import { OngletProfil } from "./OngletProfil";
 import { OngletProgression } from "./OngletProgression";
 import { OngletStatistiques } from "./OngletStatistiques";
 
+/** Les onglets, les mêmes dans la vraie page et dans l'exemple (D118). */
 export const ONGLETS_EVOLUTION = [
   "profil",
   "evaluations",
   "progression",
   "entrainement",
   "statistiques",
-  "plus",
 ] as const;
 export type OngletEvolution = (typeof ONGLETS_EVOLUTION)[number];
 
@@ -41,22 +39,7 @@ const ICONES: Record<OngletEvolution, Icone> = {
   progression: TrendingUp,
   entrainement: Dumbbell,
   statistiques: ChartNoAxesColumnIncreasing,
-  plus: Ellipsis,
 };
-
-/**
- * Les onglets de la page : la vraie a « Statistiques » en cinquième ; la
- * maquette a « Plus », qui regroupe les statistiques et ce qui est hors V1.
- */
-export function ongletsDe(espace: EspaceJoueur): OngletEvolution[] {
-  return [
-    "profil",
-    "evaluations",
-    "progression",
-    "entrainement",
-    espace.maquette === null ? "statistiques" : "plus",
-  ];
-}
 
 /**
  * L'espace « XI Évolution » (D78), le même pour la vraie page et la maquette.
@@ -65,22 +48,19 @@ export function ongletsDe(espace: EspaceJoueur): OngletEvolution[] {
 export function EspaceJoueurVue({
   espace,
   onglet,
-  rubrique,
   testChoisi,
   base,
   programmeHref,
 }: {
   espace: EspaceJoueur;
   onglet: OngletEvolution;
-  rubrique: Rubrique;
   testChoisi: string | undefined;
   /** `/evolution` ou `/demo/evolution` : les onglets restent sur la même page. */
   base: string;
   /** Le programme complet des entraînements, ou `null` dans la maquette. */
   programmeHref: string | null;
 }) {
-  const onglets = ongletsDe(espace);
-  const actif = onglets.includes(onglet) ? onglet : "profil";
+  const actif = onglet;
 
   return (
     <div data-test="espace-joueur">
@@ -91,7 +71,7 @@ export function EspaceJoueurVue({
         aria-label={textes.evolution.navigation}
         data-test="onglets-evolution"
       >
-        {onglets.map((cle) => {
+        {ONGLETS_EVOLUTION.map((cle) => {
           const Icone = ICONES[cle];
           const contenu = (
             <>
@@ -134,9 +114,6 @@ export function EspaceJoueurVue({
           <OngletEntrainement espace={espace} programmeHref={programmeHref} />
         ) : null}
         {actif === "statistiques" ? <OngletStatistiques stats={espace.stats} /> : null}
-        {actif === "plus" && espace.maquette !== null ? (
-          <OngletPlus espace={espace} maquette={espace.maquette} rubrique={rubrique} base={base} />
-        ) : null}
       </div>
     </div>
   );

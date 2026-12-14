@@ -13,7 +13,8 @@ Cette spec est la référence des agents qui construisent et du `verificateur`.
   « Mot de passe oublié », fermer `/labo/video` aux visiteurs, regrouper Calendrier et
   Classement du joueur.
 - Club de démo : effectif (Karim Amrani + une dizaine de coéquipiers) **et** 3 matchs
-  joués avec score, 1 match et 1 entraînement à venir.
+  joués avec score, 1 match et 1 entraînement à venir. **Remplacé par D118** : rempli
+  comme le club pilote (30 joueurs, saison entière, tests).
 - Par défaut (non contesté) : Autorisations = un onglet de Réglages (`/club/autorisations`
   reliée depuis Réglages, pas de tuile de plus dans le cercle XI) ; colonne Staff = les
   entraîneurs ; Admin = le responsable, toujours 100 % des modules ; Joueur de démo
@@ -54,7 +55,8 @@ Cette spec est la référence des agents qui construisent et du `verificateur`.
   `demo-supporter@clubxi-demo.fr` ; club « XI Démo FC », ville fictive, numéro
   d'affiliation `999000001` (jamais 528941) ; Karim Amrani (né le 2003-04-12, milieu,
   pied droit, n° 10) et ~10 coéquipiers tirés des listes de `src/lib/donnees/demo.ts` ;
-  3 matchs joués avec score, 1 match et 1 entraînement à venir.
+  3 matchs joués avec score, 1 match et 1 entraînement à venir (remplacés par D118 :
+  `outils/demo/donnees.json`).
   Jamais `@clubxi-test.fr` ni un nom en `ESSAI` (le ménage des tests les effacerait).
 - Variables serveur (jamais `NEXT_PUBLIC_`) : `DEMO_LOGIN_ENABLED` (seule la valeur
   exacte `"true"` active) et `DEMO_MOT_DE_PASSE` (commun aux 4 comptes, ≥ 16 signes,
@@ -265,7 +267,7 @@ une colonne de la grille, donné pour être complet).
 | `/demo`, `/demo/*` | aucun (fermé sans `DEMO_LOGIN_ENABLED`) | U | U | L⁴ | U | U |
 
 Les visiteurs (non connectés) ouvrent `/connexion`, `/invitation/[jeton]`,
-`/labo/video` (sans aucun contrôle) et `/demo/*` (lien de `/connexion`) ; toute
+`/labo/video` (sans aucun contrôle) et `/demo/*` (D118 : `/demo` renvoie à `/connexion`) ; toute
 autre adresse les renvoie vers la connexion.
 
 ### Constats et choix du registre

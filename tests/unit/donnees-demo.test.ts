@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { ageEnAnnees } from "@/lib/affichage";
 import { FIN_DE_PERIODE, fabriquerDonneesDemo } from "@/lib/donnees/demo";
-import { listerJoueurs, lireJoueur, modifierJoueur } from "@/lib/donnees/depot";
 
 /**
  * Le jeu de démonstration doit respecter la commande : 22 + 18 joueurs, des
@@ -142,73 +141,4 @@ describe("activité de démonstration", () => {
   });
 
 
-});
-
-describe("dépôt", () => {
-  it("rend tout l'effectif", async () => {
-    await expect(listerJoueurs()).resolves.toHaveLength(40);
-  });
-
-  it("filtre par équipe et par poste", async () => {
-    const gardiensSeniors = await listerJoueurs({
-      equipeId: "eq-seniors",
-      poste: "gardien",
-    });
-    expect(gardiensSeniors.length).toBeGreaterThan(0);
-    for (const resume of gardiensSeniors) {
-      expect(resume.joueur.equipeId).toBe("eq-seniors");
-      expect(resume.joueur.postes).toContain("gardien");
-    }
-  });
-
-  it("calcule la fiche d'un joueur sans jamais inventer de note", async () => {
-    const effectif = await listerJoueurs();
-    const premier = effectif[0];
-    expect(premier).toBeDefined();
-    if (premier === undefined) return;
-
-    const fiche = await lireJoueur(premier.joueur.id);
-    expect(fiche).not.toBeNull();
-    if (fiche === null) return;
-
-    expect(fiche.resultats).toHaveLength(4);
-    expect(fiche.jeu.minutes).toBeGreaterThanOrEqual(0);
-
-    for (const resultat of fiche.resultats) {
-      if (resultat.derniere === null) {
-        expect(resultat.rang).toBeNull();
-      } else {
-        expect(resultat.rang).not.toBeNull();
-        expect(resultat.total).toBeGreaterThan(0);
-      }
-    }
-  });
-
-  it("renvoie null pour un joueur qui n'existe pas", async () => {
-    expect(await lireJoueur("j-inconnu")).toBeNull();
-  });
-
-  it("refuse une équipe inconnue au lieu de rendre le joueur orphelin", async () => {
-    const avant = await lireJoueur("j-eq-seniors-1");
-    expect(avant).not.toBeNull();
-    if (avant === null) return;
-
-    await modifierJoueur("j-eq-seniors-1", {
-      prenom: "  ",
-      nom: avant.joueur.nom,
-      dateNaissance: "pas-une-date",
-      numero: 999,
-      piedFort: avant.joueur.piedFort,
-      postes: avant.joueur.postes,
-      equipeId: "eq-qui-nexiste-pas",
-    });
-
-    const apres = await lireJoueur("j-eq-seniors-1");
-    expect(apres).not.toBeNull();
-    // Chaque valeur refusée laisse l'ancienne en place : la fiche reste utilisable.
-    expect(apres?.joueur.equipeId).toBe(avant.joueur.equipeId);
-    expect(apres?.joueur.prenom).toBe(avant.joueur.prenom);
-    expect(apres?.joueur.dateNaissance).toBe(avant.joueur.dateNaissance);
-    expect(apres?.joueur.numero).toBe(avant.joueur.numero);
-  });
 });

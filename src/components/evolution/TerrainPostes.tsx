@@ -1,3 +1,4 @@
+import { Portrait } from "@/components/PortraitJoueur";
 import { TraceTerrain } from "@/components/Terrain";
 import { libellePoste } from "@/lib/affichage";
 import { POSTES, type Poste } from "@/lib/joueurs/types";
@@ -13,8 +14,15 @@ const HAUTEUR: Record<Poste, number> = {
 /**
  * Les postes du joueur sur un petit terrain (D78), à la place du radar de la
  * maquette (interdit : CLAUDE.md). Une ligne allumée = un poste qu'il tient.
+ * Sa photo, s'il en a une, est posée sur son premier poste (D116).
  */
-export function TerrainPostes({ postes }: { postes: readonly Poste[] }) {
+export function TerrainPostes({
+  joueur,
+}: {
+  joueur: { prenom: string; nom: string; photo: string | null; postes: readonly Poste[] };
+}) {
+  const { postes } = joueur;
+  const principal = joueur.photo === null ? undefined : postes[0];
   return (
     <div className="pelouse mx-auto aspect-[3/4] w-full max-w-64" aria-hidden="true" data-test="terrain-postes">
     <TraceTerrain className="opacity-60" />
@@ -35,7 +43,7 @@ export function TerrainPostes({ postes }: { postes: readonly Poste[] }) {
             />
             <text
               x="60"
-              y={y - 8}
+              y={poste === principal ? y - 18 : y - 8}
               textAnchor="middle"
               className={`text-[10px] ${tenu ? "fill-texte font-bold" : "fill-texte/75 font-medium"}`}
             >
@@ -45,6 +53,15 @@ export function TerrainPostes({ postes }: { postes: readonly Poste[] }) {
         );
       })}
     </svg>
+    {principal === undefined ? null : (
+      <span
+        className="photo-poste"
+        style={{ top: `${(HAUTEUR[principal] / 160) * 100}%` }}
+        data-test="photo-terrain"
+      >
+        <Portrait joueur={{ ...joueur, numero: null, nationalite: null }} taille="petit" />
+      </span>
+    )}
     </div>
   );
 }

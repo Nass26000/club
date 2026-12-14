@@ -66,6 +66,9 @@ export function CarteJoueur({
           <span className="absolute -left-3.5 top-0 flex flex-col items-center gap-0.5 rounded-md bg-fond/70 p-0.5">
             <IconeMoral niveau={joueur.moral} taille={12} />
             <IconeForme niveau={joueur.forme} taille={12} />
+            {joueur.disponibilite !== null && joueur.disponibilite !== "disponible" ? (
+              <IconeDisponibilite disponibilite={joueur.disponibilite} taille={12} />
+            ) : null}
           </span>
           <span className="absolute -right-4 top-0 flex min-w-5 justify-center rounded-md bg-fond/70 px-1 py-0.5">{noteAffichee}</span>
           {capitaine ? (
@@ -75,11 +78,6 @@ export function CarteJoueur({
               data-test="brassard"
             >
               {textes.module.lettreCapitaine}
-            </span>
-          ) : null}
-          {joueur.disponibilite !== null && joueur.disponibilite !== "disponible" ? (
-            <span className="absolute -bottom-0.5 -right-1">
-              <IconeDisponibilite disponibilite={joueur.disponibilite} taille={14} />
             </span>
           ) : null}
         </span>
@@ -106,7 +104,8 @@ export function CarteJoueur({
       </span>
       {portrait}
       <span className="flex min-w-0 flex-1 flex-col items-end">
-        {noteAffichee}
+        {/* La place, à droite, de l'icône de remplacement. */}
+        <span className="pr-8">{noteAffichee}</span>
         <span className="mt-1 h-0.5 w-full rounded bg-accent/70" aria-hidden />
         <span className="mt-1 flex w-full items-center justify-end gap-1">
           {joueur.disponibilite !== null && joueur.disponibilite !== "disponible" ? (

@@ -70,16 +70,139 @@
   animation: apparition 180ms ease-out;
 }
 
-/* La pop-up sportive : plus haute, actions en pied. */
-.fenetre-sportive {
+/* La pop-up sportive (D115) : une carte qui flotte au milieu de l'écran, son
+   bord allumé tout autour, actions en pied. */
+.fenetre-joueur:has(> .fenetre-sportive) {
+  align-items: center;
+  padding: calc(var(--zone-haut) + 0.6rem) 0.6rem calc(var(--zone-bas) + 0.6rem);
+}
+
+.fenetre-joueur-panneau.fenetre-sportive {
   max-width: 32rem;
-  max-height: 94%;
+  max-height: 100%;
+  padding-bottom: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: var(--rayon-feuille);
+  box-shadow: var(--ombre-flottante), 0 0 1.75rem color-mix(in srgb, var(--accent) 22%, transparent);
+  opacity: 0;
+  transform: scale(0.94);
+  transition-property: transform, opacity;
+}
+
+.fenetre-joueur[data-etat="ouvert"] .fenetre-sportive {
+  opacity: 1;
+  transform: none;
+}
+
+.fenetre-sportive {
   /* Le panneau « Événements » glisse depuis la droite sans dépasser (D100). */
   overflow: hidden;
 }
 
+/* L'en-tête : la photo à gauche, posée sur le trait, devant des faisceaux verts. */
 .entete-sportive {
+  position: relative;
+  display: flex;
+  min-height: 9.5rem;
+  align-items: flex-end;
+  gap: 0.9rem;
+  padding: 0.5rem 1rem 0;
+  overflow: hidden;
   border-bottom: 1px solid var(--trait-discret);
+}
+
+.entete-sportive::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(118deg, transparent 12%, color-mix(in srgb, var(--accent) 34%, transparent) 13% 17%, transparent 18% 23%, color-mix(in srgb, var(--accent) 20%, transparent) 24% 31%, transparent 32%),
+    radial-gradient(60% 110% at 12% 100%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 100%);
+  mask-image: linear-gradient(90deg, var(--fond) 22%, transparent 56%);
+}
+
+.entete-sportive > * {
+  position: relative;
+}
+
+/* Le bouton de fermeture garde sa place dans le coin. */
+.entete-sportive > .bouton-fermer {
+  position: absolute;
+}
+
+.entete-sportive[data-photo="non"] {
+  align-items: center;
+}
+
+.entete-sportive[data-photo="oui"] > span:first-child,
+.entete-sportive[data-photo="oui"] img.portrait-rond {
+  width: 8.25rem;
+  height: 9.25rem;
+}
+
+.entete-sportive[data-photo="oui"] > span:first-child {
+  margin-left: -1rem;
+}
+
+.entete-sportive[data-photo="oui"] img.portrait-rond {
+  border: 0;
+  border-radius: 0;
+  object-position: center top;
+  mask-image: linear-gradient(90deg, var(--fond) 72%, transparent);
+}
+
+.entete-sportive[data-photo="oui"] [data-test="numero-joueur"] {
+  top: 0.25rem;
+  left: 0.75rem;
+}
+
+/* Le nom, souligné d'un trait de lumière. */
+.nom-sportif {
+  position: relative;
+  padding-bottom: 0.4rem;
+  color: var(--texte);
+  font-size: clamp(1.25rem, 6vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.nom-sportif::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  content: "";
+  background: linear-gradient(90deg, transparent, var(--accent) 45%, transparent);
+}
+
+/* Les deux colonnes de la carte, séparées d'un trait. */
+.colonnes-sportives {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+}
+
+.colonnes-sportives > dl:first-child {
+  padding-right: 0.65rem;
+}
+
+.colonnes-sportives > dl:last-child {
+  padding-left: 0.65rem;
+  border-left: 1px solid var(--trait-discret);
+}
+
+.ligne-sportive {
+  display: flex;
+  min-height: 2.35rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-block: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.2;
 }
 
 /* Le rond de verre qui ferme une fenêtre. */
@@ -447,5 +570,28 @@
   }
   .kpi-info-bouton {
     transition: none;
+  }
+}
+
+/* Petit téléphone : les notes passent sous l'état, les icônes au-dessus des mots. */
+@media (max-width: 359px) {
+  .colonnes-sportives {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .colonnes-sportives > dl:first-child {
+    padding-right: 0;
+  }
+
+  .colonnes-sportives > dl:last-child {
+    padding-left: 0;
+    border-top: 1px solid var(--trait-discret);
+    border-left: 0;
+  }
+
+  .fenetre-sportive > footer > :nth-child(-n + 3) {
+    flex-direction: column;
+    gap: 0.15rem;
+    text-align: center;
   }
 }

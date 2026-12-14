@@ -6,14 +6,12 @@
  * travail). Les lectures de progression et les points forts ne sont PAS écrits
  * ici : ils sont calculés par les mêmes fonctions que la vraie page.
  *
- * Défis, quêtes, conseils et recommandations sont hors V1 (`docs/PRD.md` §5) :
- * ils n'existent qu'ici. Ils ne s'appuient ni sur la présence (D74), ni sur la
- * santé (M08), ni sur des capteurs (D3).
+ * Les mêmes onglets que la vraie page, rien de plus (D118) : défis et conseils,
+ * hors V1, n'y sont plus.
  */
 
 import { lireProgression } from "@/lib/metier";
-import type { ConseilMaquette, EspaceJoueur, TestSuivi } from "@/lib/evolution/types";
-import { CATALOGUE_EXERCICES } from "@/textes/exercices";
+import type { EspaceJoueur, TestSuivi } from "@/lib/evolution/types";
 
 import { FIN_DE_PERIODE } from "./demo";
 
@@ -118,19 +116,6 @@ function enTest(gabarit: Gabarit): TestSuivi {
   };
 }
 
-/** Un exercice du VRAI catalogue, présenté comme une recommandation. */
-function depuisCatalogue(id: string, testVise: string): ConseilMaquette {
-  const exercice = CATALOGUE_EXERCICES.find((candidat) => candidat.id === id);
-  if (exercice === undefined) throw new Error(`exercice inconnu : ${id}`);
-  return {
-    titre: exercice.titre,
-    detail: exercice.objectif,
-    testVise,
-    categorie: exercice.categorie,
-    dureeMin: exercice.dureeMin,
-  };
-}
-
 function jourApres(jours: number): string {
   const date = new Date(`${FIN_DE_PERIODE}T12:00:00Z`);
   date.setUTCDate(date.getUTCDate() + jours);
@@ -206,95 +191,5 @@ export function fabriquerEspaceDemo(): EspaceJoueur {
       cartonsRouges: 0,
     },
     ficheHref: null,
-    maquette: {
-      points: 2450,
-      defiDuMoment: {
-        titre: "Défi vitesse",
-        detail: "Gagner 10 centièmes au sprint 30 m d'ici le prochain retest.",
-        fait: 7,
-        objectif: 10,
-        points: 500,
-        joursRestants: 6,
-      },
-      quetesSemaine: [
-        {
-          titre: "Lire le programme",
-          detail: "Ouvrir le programme des entraînements de la semaine.",
-          fait: 1,
-          objectif: 1,
-          points: 50,
-        },
-        {
-          titre: "Préparer le retest",
-          detail: "Lire les consignes des cinq tests de la prochaine journée.",
-          fait: 3,
-          objectif: 5,
-          points: 100,
-        },
-        {
-          titre: "Revoir ta courbe",
-          detail: "Ouvrir ta progression au sprint 30 m.",
-          fait: 0,
-          objectif: 1,
-          points: 20,
-        },
-      ],
-      defisSpeciaux: [
-        {
-          titre: "Défi performance",
-          detail: "Rester dans le premier tiers au T-test sur deux retests.",
-          points: 1000,
-          couleur: "incertain",
-        },
-        {
-          titre: "Défi progression",
-          detail: "Être en progrès sur trois tests à la même journée.",
-          points: 750,
-          couleur: "cyan",
-        },
-        {
-          titre: "Défi collectif",
-          detail: "Que la médiane de l'équipe progresse au sprint 30 m.",
-          points: 500,
-          couleur: "accent",
-        },
-      ],
-      recompenses: [
-        { titre: "Bonus technique", points: 5, obtenue: true },
-        { titre: "Bonus physique", points: 5, obtenue: true },
-        { titre: "Bonus régularité", points: 5, obtenue: false },
-        { titre: "Badge progression", points: 3000, obtenue: false },
-      ],
-      conseils: [
-        {
-          titre: "Retrouve ta conduite de balle",
-          detail: "Ton slalom a reculé : deux ateliers de conduite par semaine, 10 minutes.",
-          testVise: "Slalom balle au pied",
-          categorie: "technique",
-          dureeMin: 10,
-        },
-        {
-          titre: "Garde ton avance sur les appuis",
-          detail: "Changements de direction courts : 3 séries de 6 minutes.",
-          testVise: "Agilité T-test",
-          categorie: "physique",
-          dureeMin: 18,
-        },
-        {
-          titre: "Stabilise tes 10 premiers mètres",
-          detail: "Départs arrêtés, 6 fois 10 m, récupération complète.",
-          testVise: "Sprint 10 m",
-          categorie: "physique",
-          dureeMin: 12,
-        },
-      ],
-      focusTactique:
-        "Entre les lignes : reçois orienté, côté demi-espace, pour enchaîner vers l'avant.",
-      recommandations: [
-        depuisCatalogue("tech-conduite-duel", "Slalom balle au pied"),
-        depuisCatalogue("phy-vivacite-appuis", "Agilité T-test"),
-        depuisCatalogue("phy-sprints-repetes", "Sprint 10 m"),
-      ],
-    },
   };
 }

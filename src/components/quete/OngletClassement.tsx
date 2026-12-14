@@ -26,7 +26,7 @@ export function OngletClassement({
   estJoueur,
 }: {
   donnees: DonneesClassement;
-  /** `/joueurs` ou `/demo/joueurs` ; `null` : aucun lien. */
+  /** `/joueurs` ; `null` (l'exemple) : aucun lien. */
   lienFiches: string | null;
   /** Un joueur n'ouvre que sa propre fiche ; le staff, toutes celles du classement. */
   estJoueur: boolean;

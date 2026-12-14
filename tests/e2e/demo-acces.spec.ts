@@ -35,6 +35,18 @@ test.describe("accès rapide de démonstration (D105)", () => {
     });
   }
 
+  test("« Découvrir l'application » ouvre la vraie application, remplie (D118)", async ({ page }) => {
+    await page.goto("/connexion");
+    await page.getByTestId("decouvrir").getByRole("button").click();
+    await expect(page).toHaveURL(/\/accueil$/u, { timeout: 30_000 });
+    await expect(page.getByTestId("nom-club-actif")).toHaveText("XI Démo FC");
+    await page.goto("/effectif");
+    // Le onze, les remplaçants et les réservistes : 30 joueurs notés.
+    await expect(page.getByTestId("carte-joueur")).toHaveCount(30, { timeout: 30_000 });
+    await page.goto("/statistiques");
+    await expect(page.locator("main")).toContainText("28 buts", { timeout: 30_000 });
+  });
+
   test("le bouton n'accepte que les 4 profils (jamais un e-mail du navigateur)", async ({ page }) => {
     await page.goto("/connexion");
     const formulaires = page.getByTestId("acces-rapide").locator("form");

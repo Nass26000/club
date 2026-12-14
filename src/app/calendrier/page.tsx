@@ -117,29 +117,32 @@ export default async function PageCalendrier({
     <Cadre sections={sections} mois={mois}>
       <ErreurDeLAdresse code={parametres.erreur} />
 
-      <form className="mb-5 flex items-stretch gap-2 max-[379px]:flex-col" method="get" data-test="filtre-equipe">
-        <input type="hidden" name="mois" value={mois} />
-        <label className="rangee-reglage min-w-0 flex-1" htmlFor="equipe">
-          {textes.evenements.champEquipe}
-        <select
-          id="equipe"
-          name="equipe"
-          className="champ"
-          defaultValue={parametres.equipe ?? ""}
-        >
-          <option value="">{textes.effectif.toutes}</option>
-          {equipes.map((equipe) => (
-            <option key={equipe.id} value={equipe.id}>
-              {equipe.nom}
-            </option>
-          ))}
-        </select>
-        </label>
-        <button type="submit" className="bouton-secondaire">
-          <Filtres className="size-5" aria-hidden="true" />
-          {textes.effectif.filtrer}
-        </button>
-      </form>
+      {/* Une seule équipe (D114) : rien à filtrer. */}
+      {equipes.length > 1 ? (
+        <form className="mb-5 flex items-stretch gap-2 max-[379px]:flex-col" method="get" data-test="filtre-equipe">
+          <input type="hidden" name="mois" value={mois} />
+          <label className="rangee-reglage min-w-0 flex-1" htmlFor="equipe">
+            {textes.evenements.champEquipe}
+          <select
+            id="equipe"
+            name="equipe"
+            className="champ"
+            defaultValue={parametres.equipe ?? ""}
+          >
+            <option value="">{textes.effectif.toutes}</option>
+            {equipes.map((equipe) => (
+              <option key={equipe.id} value={equipe.id}>
+                {equipe.nom}
+              </option>
+            ))}
+          </select>
+          </label>
+          <button type="submit" className="bouton-secondaire">
+            <Filtres className="size-5" aria-hidden="true" />
+            {textes.effectif.filtrer}
+          </button>
+        </form>
+      ) : null}
 
       <div className="mb-3 flex items-center justify-between gap-2">
         <Link
