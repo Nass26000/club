@@ -333,15 +333,12 @@ describe("les opérations de l'onglet Santé", () => {
   });
 });
 
-describe("qui voit l'onglet Santé", () => {
-  it("le joueur, à côté du classement ; jamais le staff", () => {
-    expect(ONGLETS_QUETE.indexOf("sante")).toBe(ONGLETS_QUETE.indexOf("classement") + 1);
-    expect(ongletsDisponibles(true, false)).toContain("sante");
-    expect(ongletsDisponibles(false, false)).not.toContain("sante");
-    expect(ongletsDisponibles(false, true)).not.toContain("sante");
-    // Module Santé fermé par le responsable (D104) : l'onglet disparaît, les autres restent.
-    expect(ongletsDisponibles(true, false, false)).not.toContain("sante");
-    expect(ongletsDisponibles(true, false, false)).toHaveLength(ONGLETS_QUETE.length - 1);
+describe("la Santé n'est plus un onglet de XI Quête (D124)", () => {
+  it("aucun onglet Santé, ni pour le joueur ni pour le staff", () => {
+    expect(ONGLETS_QUETE as readonly string[]).not.toContain("sante");
+    for (const [joueur, attente] of [[true, false], [false, false], [false, true]] as const) {
+      expect(ongletsDisponibles(joueur, attente) as readonly string[]).not.toContain("sante");
+    }
   });
 });
 

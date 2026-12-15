@@ -73,7 +73,12 @@ describe("registre : la forme du tableau", () => {
     const sante = leModule("sante");
     expect(sante.plafond).not.toContain("entraineur");
     expect(sante.verrous?.entraineur).toBe("jamais");
-    expect(sante.ongletDe).toEqual({ module: "quete", onglet: "sante" });
+    // Un module à part entière (D124) : sa page dans l'espace joueur seul,
+    // son entrée de menu juste après la Quête, aucune adresse côté staff.
+    expect(sante.routes).toEqual({ joueur: ["/sante"] });
+    expect(sante.entrees?.joueur?.href).toBe("/sante");
+    expect(sante.entrees?.staff).toBeUndefined();
+    expect(MODULES.findIndex((m) => m.id === "sante")).toBe(MODULES.findIndex((m) => m.id === "quete") + 1);
     expect(moduleOuvert(sante, "entraineur")).toBe(false);
     expect(moduleOuvert(sante, "admin")).toBe(false);
     expect(moduleOuvert(sante, "joueur")).toBe(true);
@@ -173,6 +178,9 @@ describe("registre : les adresses", () => {
       ["/ateliers/1", "staff", "evaluations"],
       ["/evolution", "joueur", "evolution"],
       ["/quete?onglet=sante", "joueur", "quete"],
+      ["/sante", "joueur", "sante"],
+      ["/sante", "staff", null],
+      ["/sante", "supporter", null],
       ["/labo/video", "staff", "labo"],
       ["/shorts", "supporter", "shorts"],
       ["/club/shorts", "staff", "shorts-club"],

@@ -190,7 +190,7 @@ Arabe et RTL · rôle parent · caméras et capteurs · import de vidéos de mat
 M06 analyse vidéo IA · M03 tactique · M04 performance physique · M09 missions/XP ·
 suivi de présence (convocations, pointage, taux, séries, sélection : supprimé par D74) ·
 messages WhatsApp · P01 Shorts hors du club (l'espace supporter est entré, D86, avec un compte supporter, les vidéos et notifications du club : D87 ; ses actus se font toutes seules : D88 ; l'Actu football montre 3 actus de L'Équipe, les classements et les journées des grands championnats : D93, et « Mon équipe », le dernier match et le prochain de l'équipe choisie : D94 ; ses Shorts, envoyés par le responsable, avec J'aime et Partager : D89 ; les Shorts des clubs publiés vus des autres clubs, sur leur page à onglets Club et Shorts : D92) · M07 administration/finances ·
-M08 santé/nutrition (sauf l'onglet Santé de XI Quête, au joueur seul : D83, D84, D122) · propositions de protocoles par IA · application installée (stores) · autres rôles (préparateur, santé,
+M08 santé/nutrition (sauf le module Santé du joueur, `/sante`, au joueur seul : D83, D84, D122, D124) · propositions de protocoles par IA · application installée (stores) · autres rôles (préparateur, santé,
 communication ; le visiteur sans compte : D87 lui préfère un compte supporter, qui n'est pas membre du club).
 
 Règle : aucun ajout de fonction pendant les paliers sans retirer une fonction de même taille.

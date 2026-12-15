@@ -1,13 +1,13 @@
 import { Eye } from "@/components/Pictos";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { ongletAffiche, ongletsDisponibles, type ParametresQuete, QueteVue } from "@/components/quete/QueteVue";
 import { lireClubActif } from "@/lib/club/session";
-import { exigerModule, moduleOuvertParId } from "@/lib/modules/acces";
+import { exigerModule } from "@/lib/modules/acces";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import {
   annulerUneJournee,
@@ -19,11 +19,6 @@ import {
   validerLaQuete,
 } from "@/lib/quete/actions";
 import { type LectureClassement, lireClassement, lireQuete, type LectureQuete } from "@/lib/quete/depot";
-import { estimerMesKcalTelephone, noterMonAccordPhoto } from "@/lib/sante/actions";
-import { accesSante } from "@/lib/sante/calculs";
-import { maFiche } from "@/lib/sante/depot";
-import { estimationBranchee } from "@/lib/sante/estimation";
-import type { AccesSante } from "@/lib/sante/types";
 import { accesRapideActif } from "@/lib/comptes/demo";
 import { textes } from "@/textes/fr";
 
@@ -33,8 +28,8 @@ export const dynamic = "force-dynamic";
 /**
  * XI Quête (D79) sur la vraie base.
  * - Le JOUEUR y suit sa quête : ses lignes sont à lui seul (RLS, migration 0013).
- * - Son onglet Santé (D83, D122) : repas, eau, sommeil, poids, à lui seul,
- *   gardés dans SON téléphone : la page ne lit que son âge et sa taille (fiche).
+ * - La Santé n'est plus un onglet d'ici : c'est le module `/sante` (D124) ;
+ *   un ancien lien `?onglet=sante` y renvoie.
  * - Le STAFF y voit le classement (des totaux, jamais une journée, D80), les
  *   exercices et le guide : la page ne lit pas les tables de quête pour lui, et
  *   la base ne lui rendrait rien.
@@ -45,9 +40,12 @@ export default async function PageQuete({
   searchParams: Promise<ParametresQuete>;
 }) {
   // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104).
-  const acces = await exigerModule("quete", { suite: "/quete" });
-
   const parametres = await searchParams;
+  // L'ancien onglet Santé (D83) est devenu un module (D124) : un lien gardé y
+  // mène, et c'est `/sante` qui vérifie les droits.
+  if (parametres.onglet === "sante") redirect("/sante");
+  await exigerModule("quete", { suite: "/quete" });
+
   const { clubId, contexte } = await lireClubActif();
   if (contexte.basePasAJour) {
     return (
@@ -59,10 +57,6 @@ export default async function PageQuete({
   if (clubId === null) redirect("/accueil");
 
   const estJoueur = contexte.active?.role === "joueur";
-  // L'onglet Santé est un module à part (D83, D104) : fermé par le
-  // responsable, son adresse aussi est fermée.
-  const santeOuverte = moduleOuvertParId(acces, "sante");
-  if (estJoueur && parametres.onglet === "sante" && !santeOuverte) notFound();
   // Le classement n'est lu que si son onglet est affiché (D80).
   const lireLeClassement = async (): Promise<LectureClassement | null> =>
     ongletAffiche(parametres.onglet, ongletsDisponibles(estJoueur, false)) === "classement"
@@ -86,24 +80,9 @@ export default async function PageQuete({
   // On lit TOUT avant de composer : un `try` autour du JSX n'attrape rien.
   let lecture: LectureQuete;
   let classement: LectureClassement | null = null;
-  let sante: {
-    tailleFiche: number | null;
-    acces: AccesSante;
-  } | null = null;
   try {
     lecture = await lireQuete(clubId);
     if (lecture.etat === "pret") classement = await lireLeClassement();
-    // Le suivi santé n'est lu que si son onglet est affiché (D83).
-    if (
-      lecture.etat === "pret" &&
-      ongletAffiche(parametres.onglet, ongletsDisponibles(true, false, santeOuverte)) === "sante"
-    ) {
-      const fiche = await maFiche(clubId);
-      sante = {
-        tailleFiche: fiche?.tailleCm ?? null,
-        acces: accesSante(fiche, aujourdhuiAParis()),
-      };
-    }
   } catch (souci) {
     return (
       <Cadre>
@@ -134,19 +113,6 @@ export default async function PageQuete({
       base="/quete"
       parametres={parametres}
       classement={classement}
-      santeOuverte={santeOuverte}
-      sante={
-        sante === null
-          ? null
-          : {
-              ...sante,
-              compte: acces.personne.id,
-              club: clubId,
-              estimer: estimationBranchee() ? estimerMesKcalTelephone : null,
-              // Toujours : un retrait doit être noté même si l'estimation est débranchée (D123).
-              noterAccord: noterMonAccordPhoto,
-            }
-      }
       avant={lecture.donnees.profil === null ? <LienExemple /> : null}
       joueur={{
         donnees: lecture.donnees,

@@ -49,7 +49,7 @@ describe("le menu selon le rôle actif", () => {
     }
   });
 
-  it("montre au joueur l'accueil, le calendrier, le classement, ses entraînements, son espace et sa quête", () => {
+  it("montre au joueur l'accueil, le calendrier, le classement, ses entraînements, son espace, sa quête et sa santé", () => {
     expect(cles("joueur")).toEqual([
       "accueil",
       "calendrier",
@@ -57,6 +57,7 @@ describe("le menu selon le rôle actif", () => {
       "entrainement",
       "evolution",
       "quete",
+      "sante",
     ]);
   });
 
@@ -409,7 +410,7 @@ describe("la disposition du cercle XI", () => {
   const NOMBRES = {
     inconnu: 2,
     sansClub: 4,
-    joueur: 7,
+    joueur: 8,
     supporter: 7,
     entraineur: 9,
     responsable: 11,

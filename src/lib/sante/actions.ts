@@ -36,7 +36,6 @@ import {
   supprimerRepas,
 } from "./operations";
 
-const PAGE = "/quete";
 /** Module fermé : l'effacement se fait depuis le profil d'Évolution (RGPD, D84). */
 const PROFIL = "/evolution?onglet=profil";
 
@@ -73,12 +72,12 @@ async function executer(
   // Le garde du module (D104) : chaque action exportée passe par ici, sauf
   // l'effacement et le retrait d'un accord (RGPD), permis onglet fermé.
   if (options.retrait !== true && (await exigerModuleAction("sante")) === null) {
-    redirect(`${PAGE}?onglet=sante&erreur=MODULE_FERME`);
+    redirect("/sante");
   }
   const { clubId, contexte } = await lireClubActif();
   if (clubId === null) redirect("/accueil");
   if (contexte.active?.role !== "joueur") {
-    redirect(options.versProfil === true ? `${PROFIL}&effacement=echec` : `${PAGE}?erreur=reserve-joueur`);
+    redirect(options.versProfil === true ? `${PROFIL}&effacement=echec` : "/sante");
   }
 
   let issue: IssueSante | null = null;
@@ -94,9 +93,10 @@ async function executer(
     revalidatePath("/evolution");
     redirect(`${PROFIL}&effacement=${issue === "sante-efface" ? "sante" : "echec"}`);
   }
-  if (erreur !== null) redirect(`${PAGE}?onglet=sante&erreur=${erreur}`);
-  revalidatePath(PAGE);
-  redirect(`${PAGE}?onglet=sante&issue=${issue ?? "sante-annule"}`);
+  // Le module Santé a sa page (D124) ; ces actions de la 0015 attendent la base.
+  if (erreur !== null) redirect("/sante");
+  revalidatePath("/sante");
+  redirect("/sante");
 }
 
 export async function activerMaSante(formulaire: FormData): Promise<void> {

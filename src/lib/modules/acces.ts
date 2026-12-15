@@ -197,12 +197,14 @@ export function pageOuverteParId(acces: Acces, id: IdModule): boolean {
 /**
  * Les modules de données PERSONNELLES fermés à ce joueur (RGPD, D84) : il
  * garde le droit d'y effacer ses données, depuis le profil d'Évolution.
- * La Santé vit dans la page de la Quête : Quête fermée, Santé injoignable.
+ * La Santé est un module à part (D124) : elle ne dépend plus de la Quête.
  */
 export function effacementsOuverts(acces: Acces): { quete: boolean; sante: boolean } {
   if (acces.qui !== "joueur") return { quete: false, sante: false };
-  const quete = !moduleOuvertParId(acces, "quete");
-  return { quete, sante: quete || !moduleOuvertParId(acces, "sante") };
+  return {
+    quete: !moduleOuvertParId(acces, "quete"),
+    sante: !moduleOuvertParId(acces, "sante"),
+  };
 }
 
 function definitionDe(id: IdModule): DefinitionModule {

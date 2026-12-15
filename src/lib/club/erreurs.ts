@@ -98,6 +98,8 @@ export const CODES_ERREUR_BASE = [
   "FICHE_CLUB_INVALIDE",
   /** Classement refusé : ligne incomplète, bilan plus grand que les matchs joués, deux lignes « nous ». */
   "CLASSEMENT_INVALIDE",
+  /** L'adresse du classement n'est pas une page de classement de epreuves.fff.fr (D125). */
+  "ADRESSE_FFF_INVALIDE",
   /** Le nom d'un joueur de moins de 15 ans ne paraît jamais dans l'espace supporter (D86). */
   "NOM_PUBLIC_TROP_JEUNE",
   /** Un club ne publie son espace supporter qu'avec son numéro d'affiliation (D86). */
@@ -246,6 +248,7 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
     return "COMPORTEMENT_INVALIDE";
   }
   if (texte.includes("nom_public_trop_jeune")) return "NOM_PUBLIC_TROP_JEUNE";
+  if (texte.includes("classement_source_fff")) return "ADRESSE_FFF_INVALIDE";
   if (
     /classement_ligne_bilan|classement_une_ligne_nous|classement_lignes_invalides|classement_ligne_ordre_unique|classement_lignes_\w+_check|classements_\w+_check/u.test(
       texte

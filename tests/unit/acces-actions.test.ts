@@ -33,7 +33,7 @@ vi.mock("@/lib/supabase/serveur", () => ({
   clientServeur: async () => ({ rpc: async () => etat.rpc }),
 }));
 
-const { exigerModuleAction, exigerModule, actionPermise } = await import("@/lib/modules/acces");
+const { exigerModuleAction, exigerModule, actionPermise, effacementsOuverts } = await import("@/lib/modules/acces");
 
 function entraineur() {
   return { basePasAJour: false, active: { role: "entraineur", clubId: "club-1" } };
@@ -74,5 +74,34 @@ describe("exigerModuleAction échoue fermé", () => {
 
   it("refuse une personne non connectée", () => {
     expect(actionPermise(null, { id: "entrainement" } as never)).toBe(false);
+  });
+});
+
+describe("la page Santé, module à part entière (D83, D124)", () => {
+  const role = (r: string) => ({ basePasAJour: false, active: { role: r, clubId: "club-1" } });
+
+  it("s'ouvre au joueur, jamais au staff, pas même au responsable", async () => {
+    etat.contexte = role("joueur");
+    await expect(exigerModule("sante")).resolves.toMatchObject({ qui: "joueur" });
+    for (const r of ["entraineur", "responsable"]) {
+      etat.contexte = role(r);
+      await expect(exigerModule("sante"), r).rejects.toThrow("404");
+    }
+  });
+
+  it("se ferme quand le responsable ferme la Santé aux joueurs, pas quand il ferme la Quête", async () => {
+    etat.contexte = role("joueur");
+    etat.rpc = { data: [{ module: "sante", role: "joueur" }], error: null };
+    await expect(exigerModule("sante")).rejects.toThrow("404");
+    etat.rpc = { data: [{ module: "quete", role: "joueur" }], error: null };
+    await expect(exigerModule("sante")).resolves.toMatchObject({ qui: "joueur" });
+  });
+
+  it("l'effacement du profil suit la Santé seule, plus la Quête", async () => {
+    etat.contexte = role("joueur");
+    etat.rpc = { data: [{ module: "quete", role: "joueur" }], error: null };
+    expect(effacementsOuverts(await exigerModule("evolution"))).toEqual({ quete: true, sante: false });
+    etat.rpc = { data: [{ module: "sante", role: "joueur" }], error: null };
+    expect(effacementsOuverts(await exigerModule("evolution"))).toEqual({ quete: false, sante: true });
   });
 });

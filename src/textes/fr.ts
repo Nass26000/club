@@ -56,6 +56,8 @@ export const textes = {
     pretEtape: "Prêt pour la prochaine étape.",
     mesQuetes: "Mes quêtes",
     progresserJour: "Progresser jour après jour.",
+    maSante: "Ma santé",
+    santeDetail: "Repas, eau, sommeil, poids.",
     joueursCompositions: "Joueurs et compositions.",
     calendrier: "Le calendrier",
     memeRythme: "Tout le club au même rythme.",
@@ -127,6 +129,7 @@ export const textes = {
     statistiques: "Statistiques",
     evolution: "Évolution",
     quete: "Quête",
+    sante: "Santé",
     classement: "Classement",
     actus: "Actus club",
     labo: "Labo vidéo",
@@ -212,6 +215,8 @@ export const textes = {
       "Cette fiche ne peut pas être enregistrée : vérifiez le numéro d'affiliation (chiffres seulement), l'adresse e-mail, le nombre d'équipes (0 à 99) et la longueur des textes.",
     classementInvalide:
       "Ce classement ne peut pas être enregistré : chaque ligne a un nom d'équipe, des nombres dans les bornes, des victoires, nuls et défaites qui ne dépassent pas les matchs joués, et une seule ligne est celle du club.",
+    adresseFffInvalide:
+      "Cette adresse n'est pas celle d'un classement de la FFF. Ouvrez le classement de la poule sur epreuves.fff.fr et copiez l'adresse de la page (elle se termine par « /classement »).",
     supporterSansAffiliation:
       "Pour publier l'espace supporter, saisissez d'abord le numéro d'affiliation du club (Fiche du club, plus haut).",
     supporterClubNonValide:
@@ -1755,7 +1760,6 @@ export const textes = {
     onglets: {
       aujourdhui: "Aujourd'hui",
       classement: "Classement",
-      sante: "Santé",
       progression: "Progression",
       exercices: "Exercices",
       guide: "Guide",
@@ -2281,8 +2285,10 @@ export const textes = {
     voirExempleAide: "Un joueur fictif au rang C, avec sa série et sa progression.",
   },
 
-  // XI Quête, onglet Santé (D83) : des données de santé, privées au joueur.
+  // Le module Santé (D83, D124) : des données de santé, privées au joueur.
   sante: {
+    module: "Santé",
+    sousTitre: "Repas, eau, sommeil et poids, pour toi seul",
     bientot: "Le suivi Santé n'est pas encore ouvert. Le club te préviendra.",
     enCours: "Enregistrement…",
     prive:
@@ -2291,7 +2297,7 @@ export const textes = {
       "Tes données restent dans ce téléphone : elles ne sont envoyées ni au club ni à l'application (seule la photo d'un repas part, si tu acceptes l'estimation des kcal, et elle n'est pas gardée ; l'application note seulement la date de cet accord). Elles y restent après ta déconnexion, et qui utilise ce téléphone pourrait les lire : efface-les avant de le prêter ou de le vendre. Si tu changes de téléphone ou vides ton navigateur, elles sont perdues.",
     chargement: "Lecture de ton suivi…",
     explication: {
-      titre: "À quoi sert cet onglet",
+      titre: "À quoi sert cette page",
       pourquoi:
         "Bien manger, bien boire et bien dormir, c'est ce qui te fait récupérer entre deux entraînements. Ici, tu suis les trois, avec ton poids, pour voir ce qui change d'une semaine à l'autre.",
       quoiFaire: [
@@ -2313,7 +2319,7 @@ export const textes = {
     activer: {
       titre: "Activer mon suivi santé",
       texte:
-        "Tes repas (kcal), ton poids, l'eau que tu bois et ton sommeil sont des données de santé. Rien n'est noté tant que tu n'as pas activé ce suivi. Tout reste dans ce téléphone, sous ton compte. Ce qui a plus de 12 mois est effacé, et si tu quittes le club, tout ton suivi est effacé à ta prochaine ouverture de l'application sur ce téléphone. Tu peux aussi tout effacer quand tu veux, en bas de cet onglet.",
+        "Tes repas (kcal), ton poids, l'eau que tu bois et ton sommeil sont des données de santé. Rien n'est noté tant que tu n'as pas activé ce suivi. Tout reste dans ce téléphone, sous ton compte. Ce qui a plus de 12 mois est effacé, et si tu quittes le club, tout ton suivi est effacé à ta prochaine ouverture de l'application sur ce téléphone. Tu peux aussi tout effacer quand tu veux, en bas de cette page.",
       accord:
         "J'accepte que mes repas, mon poids, mon eau et mon sommeil soient notés dans ce téléphone, sous mon compte, sans être envoyés au club.",
       taille: "Ma taille (cm), pour l'IMC",
@@ -2486,8 +2492,42 @@ export const textes = {
     releveLe: (date: string) => `relevé le ${date}`,
     source:
       "Source : site de la FFF, recopié à la main. En cas d'écart, le classement officiel de la FFF fait foi.",
+    sourceAuto:
+      "Source : site de la FFF, relevé automatiquement par l'IA d'Anthropic à la demande du responsable. En cas d'écart, le classement officiel de la FFF fait foi.",
     enregistre: "Classement enregistré.",
     mettreAJour: "Mettre à jour le classement",
+    // D125 — le bouton « Actualiser depuis la FFF » (responsable seul)
+    actualiser: "Actualiser depuis la FFF",
+    actualisationEnCours: "Lecture du classement de la FFF…",
+    actualiserAide: "Lit le classement publié sur le site de la FFF (10 à 40 secondes).",
+    actualiserSansSource:
+      "Pour actualiser d'un clic, donnez l'adresse du classement sur le site de la FFF dans « Mettre à jour le classement ».",
+    actualiserSansCle: "Le bouton « Actualiser » n'est pas encore branché sur ce serveur (clé Anthropic absente).",
+    actualise: (journee: number) =>
+      `Classement actualisé depuis la FFF : ${journee === 0 ? "avant la première journée" : `après la ${journee}${journee === 1 ? "re" : "e"} journée`}.`,
+    actualisation: {
+      refuse:
+        "La FFF n'a pas laissé lire son classement. Rien n'a changé : mettez-le à jour à la main.",
+      echec: "La lecture n'a pas abouti (réseau ou délai dépassé). Rien n'a changé : réessayez dans 10 minutes, ou mettez-le à jour à la main.",
+      illisible:
+        "La page de la FFF ne montre pas de classement lisible. Rien n'a changé : vérifiez l'adresse, ou mettez-le à jour à la main.",
+      incoherent:
+        "Les chiffres lus ne tiennent pas entre eux. Rien n'a changé : mettez le classement à jour à la main.",
+      equipes:
+        "La FFF ne montre pas le même nombre d'équipes. Rien n'a changé : vérifiez l'adresse, ou mettez-le à jour à la main.",
+      recule:
+        "Le classement de la FFF est plus ancien que celui de l'application. Rien n'a changé.",
+      club: "Notre club n'a pas été retrouvé dans le tableau de la FFF. Rien n'a changé : mettez-le à jour à la main.",
+      tropTot: "Un essai a déjà été fait il y a moins de 10 minutes. Réessayez un peu plus tard.",
+      plafond: "Trop d'actualisations aujourd'hui pour toute l'application. Réessayez demain, ou mettez le classement à jour à la main.",
+      nonValide:
+        "Le bouton « Actualiser » est réservé aux clubs validés (la même validation que pour publier l'espace supporter). En attendant, mettez le classement à jour à la main.",
+      sansSource:
+        "Aucune adresse FFF n'est donnée pour cette équipe : ajoutez-la dans « Mettre à jour le classement ».",
+      sansCle: "Le bouton « Actualiser » n'est pas encore branché sur ce serveur (clé Anthropic absente).",
+      refuseDroit: "L'actualisation du classement est réservée au responsable du club.",
+      pasAJour: "Le bouton « Actualiser » arrive avec la migration 0030, pas encore jouée.",
+    },
     nous: "Notre club",
     colonnes: {
       place: { court: "Pl.", long: "Place" },
@@ -2511,6 +2551,10 @@ export const textes = {
     champCompetition: "Compétition et poule",
     champJournee: "Après la journée n°",
     champArreteLe: "Relevé le",
+    champSourceFff: "Adresse du classement sur le site de la FFF (facultatif)",
+    exempleSourceFff: "https://epreuves.fff.fr/competition/engagement/…/classement",
+    aideSourceFff:
+      "Pour le bouton « Actualiser depuis la FFF » : ouvrez le classement de la poule sur epreuves.fff.fr et collez ici l'adresse de la page.",
     rangee: (numero: number) => `Équipe ${numero}`,
     champNous: "C'est notre club",
     enregistrer: "Enregistrer le classement",
@@ -2764,7 +2808,7 @@ export const textes = {
     voirClassement: "Tout le classement",
     pasDeClassement: "Le classement de cette équipe n'a pas encore été saisi par le club.",
     sourceClassement:
-      "Recopié à la main par le club depuis le site de la FFF. En cas d'écart, le classement officiel de la FFF fait foi.",
+      "Relevé par le club sur le site de la FFF. En cas d'écart, le classement officiel de la FFF fait foi.",
     ficheTitre: "Le club",
     ligue: "Ligue",
     district: "District",
@@ -2887,6 +2931,7 @@ export const textes = {
     titreStatistiques: "Statistiques du club · CLUB XI",
     titreEvolution: "XI Évolution · CLUB XI",
     titreQuete: "XI Quête · CLUB XI",
+    titreSante: "Santé · CLUB XI",
   },
 
   // --- Sections dans leur propre fichier (D102 à D106)

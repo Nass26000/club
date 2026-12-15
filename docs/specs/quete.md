@@ -15,7 +15,7 @@ coûte la série, jamais le palier.
 
 | Qui | Ce qu'il voit |
 |---|---|
-| Le joueur (`/quete`) | sa carte de rang, sa quête du jour, le classement, **son suivi santé (D83)**, sa progression, les 100 exercices, le guide |
+| Le joueur (`/quete`) | sa carte de rang, sa quête du jour, le classement, sa progression, les 100 exercices, le guide (son suivi santé est le module `/sante`, D124) |
 | L'entraîneur, le responsable (`/quete`) | le classement (des totaux, les équipes qu'il encadre et le club), les 100 exercices et le guide ; **jamais** les journées, les tests ni le suivi santé d'un joueur |
 | Tout le monde (`/demo/quete`) | la maquette : un joueur fictif au rang C, bandeau « données fictives » |
 
@@ -28,7 +28,6 @@ par le classement (D80), nommés s'il l'accepte.
 | Onglet | Contenu |
 |---|---|
 | **Aujourd'hui** | premier passage : le test d'entrée (6 valeurs) ou « commencer au palier 1 ». Ensuite : zone de pénalité éventuelle (avec le choix du palier de reprise après 7 jours), la checklist de trente secondes, la quête en six blocs (Activation, Explosif, Force, Centre, Verrou, Retour au calme) avec volume, séries et repos de chaque exercice, à cocher ; les quêtes bonus ; l'XP à gagner ; « Valider la quête » (seulement quand tout est coché) ; poser un jour de repos (aujourd'hui → J+7, un par semaine) ; annuler la journée |
-| **Santé** (D83, D122) | voir plus bas : nutrition (photo, kcal, total du jour, historique), eau, sommeil, poids et IMC ; gardé dans le téléphone du joueur |
 | **Progression** | les six rangs et leurs paliers, quêtes validées, série et meilleure série, XP totale, titres gagnés et à gagner, XP des 30 derniers jours, les six axes en **barres** avec le point de rupture, les tests d'entrée (bruts, datés) et « Refaire le test » |
 | **Exercices** | les 100 fiches, filtres par section (11) et par rang ; chaque fiche : numéro, nom, rang, XP, exécution, pourquoi au football, débutant / intermédiaire / expert, échelle P1 à P10 (le palier du joueur en vert), à éviter, axes |
 | **Guide** | la règle unique, les quatre lois, l'objectif du rang S, les rangs et leurs paliers, le tableau des quêtes à valider (cumul, durée), le moteur avec ses coefficients P1 à P10 et « ce que ça donne concrètement », les six axes et le point de rupture, l'exemple de quête rang C palier 5 (171 XP), le test d'entrée et sa table de placement, nos lectures du document, séries et repos par rang, le squelette de la quête, exercices et sorties par rang, XP et bonus de série, zone de pénalité, quêtes bonus, semaine type et variante, règles de placement, sorties de course et allures (annexe A), les trois verrous, les signaux, la checklist, ce que le protocole ne remplace pas (annexe B) |
@@ -110,65 +109,15 @@ l'affichage, le palier le plus haut d'abord, puis les nommés par ordre alphabé
 les masqués. Pas de podium vert pour une valeur nulle. Le staff ne se voit proposer que les
 équipes qu'il encadre (toutes pour le responsable), la sienne par défaut.
 
-## L'onglet Santé (D83, D84, D122)
+## La Santé : un module à part (D124)
 
-Demande de Nassim du 3 décembre : la nutrition avec la photo du repas et ses kcal, le
-total quand les repas sont du même jour, l'historique en dessous, le poids saisi à la main
-et sa courbe avec l'IMC, un petit bouton « Nombre de pas » à côté, avec le nombre du jour.
-**D122 (15 décembre)** : les joueurs seuls (aucun module Santé pour les supporters) ; **l'eau
-et le sommeil** s'ajoutent, **les pas sont retirés** ; tout est **gardé dans le téléphone du
-joueur**, en attendant l'avis sur l'hébergement, puis passera dans la base avec son accord.
-
-| Élément | Règle |
-|---|---|
-| Accès | le joueur seul, **15 ans ou plus** d'après sa fiche reliée (D84 ; sinon un message dit pourquoi) ; le staff n'a pas l'onglet et la base ne lui rend rien ; rien n'entre dans le classement |
-| Premier passage | « À quoi sert cet onglet » (pourquoi, quoi faire) et une semaine d'**exemple** marquée « Exemple », jamais écrite dans le téléphone ; elle disparaît à la première saisie |
-| Activation | rien ne s'enregistre avant que le joueur coche l'accord (données de santé) ; la taille est reprise de la fiche, modifiable |
-| Stockage | **dans le téléphone** (`localStorage`, clé `clubxi.sante.v1.<compte>.<club>`) : rien dans la base ; un autre compte du même téléphone ne voit rien ; tout est relu et borné ; perdu si le joueur change de téléphone ou vide son navigateur (l'écran le dit) |
-| Repas | photo (aperçu ; **jamais gardée**, envoyée seulement pour l'estimation, avec l'accord photo), libellé (120 caractères), kcal (0 à 5 000), aujourd'hui ou hier ; supprimable |
-| Kcal depuis la photo | **D84** : après un second accord (« envoyée à Anthropic, États-Unis »), retirable ; **sa date (donné, retiré) et l'empreinte du texte lu sont notées dans la base d'abord (D123)**, sans donnée de santé, jamais lues par le club ; le serveur refuse l'estimation sans accord noté ; l'accord dure 12 mois (puis la case revient) et vaut pour l'adhésion en cours ; la photo, réduite à 1 024 px et ré-encodée en JPEG dans le téléphone (sans position), part une fois vers l'IA ; libellé et kcal préremplis, corrigeables ; marge ± 30 % affichée ; 8 par jour et par personne, 400 pour toute la base ; jamais dans la maquette en production ; sans clé, saisie à la main et l'écran le dit |
-| Total du jour | la somme des kcal des repas du jour (Paris) |
-| Historique | un jour par carte, le plus récent en haut (14 jours), total et repas |
-| Poids | un par jour (30 à 200 kg), saisi pour aujourd'hui ; une nouvelle saisie le même jour remplace la première ; dernière pesée |
-| IMC | poids ÷ taille² à un chiffre, en kg/m², sans catégorie ni couleur de jugement ; absent sans taille |
-| Courbe | les 10 dernières pesées, l'IMC écrit au-dessus de chaque point |
-| Eau | « + 0,25 L » et « + 0,5 L », « Retirer la dernière » ; le total du jour face à l'objectif choisi par le joueur (2 L proposé, de 0,5 à 6 L) ; au plus 10 L par jour ; les 7 derniers jours |
-| Sommeil | heure du coucher et du lever, saisies à la main (ni l'app Santé ni la montre ne se lisent depuis une page web), pour la nuit qui finit aujourd'hui ou l'une des 6 d'avant (les 7 nuits montrées) ; durée calculée (minuit franchi), 16 h au plus ; une nuit déjà notée est remplacée ; les 7 dernières nuits |
-| ~~Pas~~ | retirés par D122 |
-| Effacer | « Effacer toutes mes données santé » : profil, accords, repas, pesées, eau, nuits, retirés du téléphone, et l'accord photo retiré dans la base (D123) ; aussi depuis le profil d'Évolution quand le module est fermé |
-| Conservation | effacé après 12 mois : à chaque ouverture de l'application, **pour tous les comptes du téléphone**, connectés ou non ; **au départ du club** : à la prochaine ouverture de l'application par ce compte sur ce téléphone, son suivi pour tout club où il n'est plus joueur (jamais sur une panne de lecture) ; la notice le dit, et dit aussi que les données restent après la déconnexion et qu'il faut les effacer avant de prêter ou vendre le téléphone |
-| Mise en service | ouvert dès maintenant (aucune donnée hébergée) ; **l'estimation par photo attend la 0029** (compteur et date de l'accord) et la clé `ANTHROPIC_API_KEY` ; la 0015 reste en attente de l'avis sur l'hébergement, et devra être reprise (eau, sommeil, sans pas) |
-
-**Base pour l'estimation par photo (`0029_sante_estimations_telephone.sql`, D122, D123)** : le
-compteur `sante_estimations` (un nombre par personne et par jour, aucune donnée de santé, aucun
-droit direct) ; `sante_accords_photo` (qui, quel club, date de l'accord, date du retrait,
-empreinte SHA-256 du texte lu ; aucun droit direct, **ni dans `audit_log`** que le responsable lit) ;
-`sante_age_autorise` ; `sante_noter_accord_photo` (donner : joueur actif du club, 15 ans ou plus,
-module Santé ouvert aux joueurs ; un nouveau texte ou un retour au club ouvre une nouvelle ligne ;
-retirer : toujours, et sans club pour tous ses accords ; rend la date de la base) ;
-`sante_reserver_estimation_telephone` (rend `ok`, `ferme`, `sans-accord` ou `plafond` : joueur actif
-du club, 15 ans ou plus, module ouvert, accord noté pendant l'adhésion en cours, 8 par jour, 400 pour
-toute l'application) ; `sante_menage_accords_photo` et `sante_debut_adhesion_joueur` (internes, sans
-droit). Ménage au passage : compteurs de plus de 2 jours ; un accord est fermé 12 mois après avoir été
-donné, et une ligne fermée s'efface 12 mois après sa fermeture. Le retour en arrière garde la table des accords
-si elle n'est pas vide (des preuves). Le téléphone n'envoie la photo qu'après la case cochée **et**
-notée ; si la base ne connaît plus l'accord, le téléphone l'oublie et la case revient.
-
-**Plus tard, la base du suivi** (`0015_sante.sql`, non jouée, à reprendre) — les fenêtres de la base — poids 30 jours, pas 7 jours — laissent
-la place à une correction a posteriori que l'écran ne propose pas encore) : `sante_profils` (accord daté, taille), `sante_repas`,
-`sante_poids`, `sante_pas`, chacune liée au profil (effacer le profil efface tout), et
-`sante_estimations` (le compteur du jour par personne, sans droit direct, **pas** lié au
-profil pour qu'effacer puis réactiver ne le remette pas à zéro). Lecture et suppression : soi-même ;
-création et correction : joueur actif du club, de 15 ans ou plus (`sante_age_autorise`),
-dans les fenêtres ci-dessus. `sante_reserver_estimation` compte une estimation avant
-l'appel à l'IA ; `sante_menage` (nuit) et le déclencheur sur `adhesions` effacent (D84). Code : `src/lib/sante/`, `src/components/sante/` ; tests :
-`tests/unit/sante.test.ts`, `tests/unit/sante-telephone.test.ts`, `tests/rls/sante.test.ts`, `tests/rls/sante-0029.test.ts`,
-`tests/e2e/sante.spec.ts`.
+Depuis le 15 décembre (D124), la Santé n'est plus un onglet de XI Quête : c'est le module
+`/sante`, avec sa spec `docs/specs/sante.md`. Un ancien lien `/quete?onglet=sante` y renvoie.
 
 ## Ce qui n'est pas fait, exprès
 
 - Pas de douleur ni d'écart droite/gauche enregistrés (dossier médical, question 24) ;
-  l'onglet Santé (D83, D122) se limite aux repas, au poids, à l'eau et au sommeil.
+  le module Santé (D83, D122, D124) se limite aux repas, au poids, à l'eau et au sommeil.
 - Pas de radar, pas de note sur 100, rien dans l'Effectif ni dans XI Évolution (le
   classement vit dans XI Quête seulement).
 - Pas de notification de rappel (question 25).

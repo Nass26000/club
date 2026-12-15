@@ -15,7 +15,12 @@ migration 0016. Ensuite, tout se tient dans l'application :
 | Fiche du club, stades, bureau | le responsable | Paramètres |
 | Matchs (date, heure, compétition, adversaire) | le staff | Calendrier, « Nouvel événement » |
 | Scores | le staff | page du match |
-| Classement de la poule | le responsable, après chaque journée | Classement, « Mettre à jour le classement » |
+| Classement de la poule | le responsable, après chaque journée | Classement, « Actualiser depuis la FFF » (D125) ou « Mettre à jour le classement » |
+
+**Depuis D125**, le responsable peut aussi appuyer sur « Actualiser depuis la FFF » : le serveur
+demande à Claude (API d'Anthropic) de lire la page de classement de la FFF, avec l'outil de
+lecture web d'Anthropic limité à `epreuves.fff.fr`. Le serveur de l'application ne lit toujours
+pas la FFF, et si elle refuse ce lecteur, rien ne change (voir plus bas).
 
 ## Qui voit quoi
 
@@ -43,10 +48,20 @@ contient ni téléphone ni autre adresse que l'officielle.
   téléphone, le tableau défile de côté.
 - La source : « recopié à la main, le classement officiel de la FFF fait foi ».
 - Les 3 prochains matchs de l'équipe, lus dans le calendrier.
+- **Responsable, « Actualiser depuis la FFF » (D125, migration 0030)** : visible quand
+  l'adresse FFF de l'équipe est donnée et la clé Anthropic présente (sinon une phrase dit quoi
+  faire). Attente de 10 à 40 secondes (« Lecture du classement de la FFF… »). Réussi :
+  « Classement actualisé depuis la FFF : après la 11e journée », et la source devient « relevé
+  automatiquement par l'IA d'Anthropic ». Refusé, avec un message qui dit pourquoi et
+  « rien n'a changé » : FFF qui refuse, page illisible, chiffres incohérents, autre nombre
+  d'équipes, journée plus ancienne, club introuvable, moins de 10 minutes depuis l'essai
+  précédent du club, plafond du jour atteint, club pas encore validé (D112). Code : `src/lib/classement/fff.ts` (appel et consigne), `releve.ts` (contrôles),
+  `actualiser.ts` (étapes).
 - Responsable : « Mettre à jour le classement » → une carte par équipe (place, nom, points,
   J, G, N, P, Bp, Bc), deux cartes vides pour ajouter une équipe ; vider le nom retire
   l'équipe. Refusé si G + N + P dépasse J, si deux équipes ont la même place, si deux
-  lignes sont « notre club », ou hors bornes.
+  lignes sont « notre club », ou hors bornes. Un champ facultatif y reçoit l'adresse du
+  classement sur le site de la FFF (D125), seulement une page de classement de epreuves.fff.fr.
 
 La **place** est celle publiée par la FFF (départage aux confrontations directes), pas un
 rang calculé. Le différentiel de buts est calculé à l'affichage.
@@ -62,3 +77,7 @@ rang calculé. Le différentiel de buts est calculé à l'affichage.
 5. Dans Paramètres, la fiche montre l'affiliation 528941, l'e-mail officiel, 5 stades et le
    bureau, sans aucun téléphone.
 6. Un membre d'un autre club ne voit rien de tout cela.
+7. (D125) Le responsable, adresse FFF donnée, appuie sur « Actualiser depuis la FFF » : le
+   classement se met à jour, ou un message dit pourquoi rien n'a changé. Un second appui dans
+   les 10 minutes est refusé, même après avoir effacé et ressaisi le classement. Joueur et entraîneur n'ont pas le bouton ; la base refuse leur
+   essai et leur changement d'adresse (`tests/rls/classement-fff.test.ts`).

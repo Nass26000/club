@@ -71,7 +71,7 @@ function nouvelId(): string {
 }
 
 /**
- * L'onglet « Santé » de XI Quête (D83, D122) : repas (photo, kcal), eau,
+ * Le module Santé (D83, D122, D124), page `/sante` : repas (photo, kcal), eau,
  * sommeil, poids et IMC. Des données de santé, au joueur seul, après son
  * accord, GARDÉES DANS SON TÉLÉPHONE : rien ne part au serveur, sauf la photo
  * pour l'estimation, avec un second accord, jamais gardée (D84).

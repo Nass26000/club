@@ -105,3 +105,77 @@ export async function enregistrerClassement(equipeId: string, saisie: SaisieClas
   leverSiErreur(error);
   if (data === null) throw new ErreurBase("ACCES_REFUSE");
 }
+
+/** Le réglage du bouton « Actualiser depuis la FFF » (D125, migration 0030). */
+export type ReglagesFff = {
+  /** L'adresse de la page de classement sur epreuves.fff.fr, ou `null`. */
+  source: string | null;
+  /** Vrai si le dernier enregistrement vient du bouton. */
+  releveAuto: boolean;
+};
+
+/**
+ * Le réglage FFF du classement d'une équipe. `null` sans classement ;
+ * `"pas-a-jour"` tant que la migration 0030 n'est pas jouée (le bouton ne
+ * s'affiche pas, la saisie à la main reste).
+ */
+export async function lireReglagesFff(
+  clubId: string,
+  equipeId: string
+): Promise<ReglagesFff | null | "pas-a-jour"> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("classements")
+    .select("source_fff, releve_auto")
+    .eq("club_id", clubId)
+    .eq("equipe_id", equipeId)
+    .maybeSingle<{ source_fff: string | null; releve_auto: boolean }>();
+  if (tableAbsente(error)) return "pas-a-jour";
+  leverSiErreur(error);
+  return data === null ? null : { source: data.source_fff, releveAuto: data.releve_auto };
+}
+
+/**
+ * Note l'origine du dernier enregistrement (bouton ou saisie à la main) et,
+ * pour la saisie à la main, l'adresse FFF donnée par le responsable. RLS :
+ * le responsable seul. Sans la 0030, rien n'est noté, sauf si une adresse a
+ * été donnée : on dit alors que la base n'est pas à jour.
+ */
+export async function noterOrigineClassement(
+  equipeId: string,
+  origine: { releveAuto: true } | { releveAuto: false; source: string | null }
+): Promise<void> {
+  const supabase = await clientServeur();
+  const valeurs = origine.releveAuto
+    ? { releve_auto: true }
+    : { releve_auto: false, source_fff: origine.source };
+  const { data, error } = await supabase
+    .from("classements")
+    .update(valeurs)
+    .eq("equipe_id", equipeId)
+    .select("id");
+  if (tableAbsente(error)) {
+    if (!origine.releveAuto && origine.source !== null) throw new ErreurBase("BASE_PAS_A_JOUR");
+    return;
+  }
+  leverSiErreur(error);
+  if ((data ?? []).length === 0) throw new ErreurBase("ACCES_REFUSE");
+}
+
+/** La réponse de la base à « puis-je lancer un relevé ? » (fonction de la 0030). */
+export type ReservationFff = "ok" | "trop-tot" | "plafond" | "non-valide" | "sans-source" | "refuse" | "pas-a-jour";
+
+/**
+ * Réserve un essai du bouton : responsable d'un club validé, adresse FFF
+ * donnée, un essai par club toutes les 10 minutes, 200 par jour pour toute
+ * l'application (chaque essai coûte un appel à Anthropic).
+ */
+export async function reserverActualisation(equipeId: string): Promise<ReservationFff> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase.rpc("reserver_actualisation_classement", { p_equipe: equipeId });
+  if (tableAbsente(error)) return "pas-a-jour";
+  leverSiErreur(error);
+  return data === "ok" || data === "trop-tot" || data === "plafond" || data === "non-valide" || data === "sans-source"
+    ? data
+    : "refuse";
+}

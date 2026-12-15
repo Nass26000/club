@@ -173,7 +173,7 @@ image et marque départ et arrivée ; l'app calcule et garde la vidéo liée à 
 - Hébergement UE. Consentements enregistrés avec date.
 - Données minimales, aucune donnée de santé (les motifs d'absence des anciennes
   convocations, conservées en base sans usage depuis D74, n'avaient aucun détail).
-  **Exception D83** : l'onglet Santé de XI Quête (repas, poids, eau, sommeil : D122), au
+  **Exception D83** : le module Santé du joueur, `/sante` (D124 ; repas, poids, eau, sommeil : D122), au
   joueur seul, après son accord daté, effaçable ; fermé aux moins de 15 ans, effacé après
   12 mois et au départ du club (D84). **D122 : gardé dans le téléphone du joueur**
   (`localStorage`), rien dans la base ni chez l'hébergeur ; la base du suivi (0015) attend
@@ -184,6 +184,9 @@ image et marque départ et arrivée ; l'app calcule et garde la vidéo liée à 
 - **Exception D84 à « hébergement UE »** : avec un second accord du joueur, la photo d'un
   repas (réduite, sans position) part chez Anthropic, aux États-Unis, pour estimer les
   kcal ; elle n'est jamais gardée par l'application. Clé `ANTHROPIC_API_KEY` dans `.env.local`.
+- **Classement, bouton « Actualiser depuis la FFF » (D125)** : seule l'adresse publique de la
+  page de classement de la FFF et la consigne partent chez Anthropic ; Claude lit la page avec
+  l'outil de lecture web d'Anthropic, limité à `epreuves.fff.fr`. Aucune donnée personnelle.
 - Export des données personnelles par le joueur. Suppression sur demande.
 - **Comptes supporter (D87)** : l'e-mail et le nom de personnes qui ne sont pas membres
   d'un club, la date de la case « J'ai 15 ans ou plus » et le club suivi (table

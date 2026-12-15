@@ -248,7 +248,7 @@ une colonne de la grille, donné pour être complet).
 | `/ateliers/[id]` | `evaluations` | L | L | U | ✗ | ✗ |
 | `/evolution` | `evolution` | U (« sans fiche ») | U | M, L (accueil) | ✗ | ✗ |
 | `/quete` | `quete` | M (exercices et guide, D79) | M (idem) | M, L (accueil) | ✗ | ✗ |
-| `/quete?onglet=sante` | `sante` (onglet de Quête) | ✗ (onglet absent, D83) | ✗ | M (15 ans et plus) | ✗ | ✗ |
+| `/sante` (D124 ; `/quete?onglet=sante` y renvoie) | `sante` (module du joueur) | ✗ (404, D83) | ✗ (404) | M, L (accueil ; 15 ans et plus) | ✗ | ✗ |
 | `/labo/video` | `labo` (espace staff seul) | M, L (atelier) | M, L | U | U | M |
 | `/shorts` | `shorts` | M, L (Shorts du club) | M | M (onglet « Shorts » fermé avant 15 ans) | M | U (→ devenir supporter) |
 | `/club/shorts` | `shorts-club` | M, L (Réglages) | ✗ → `/accueil` | ✗ | ✗ | ✗ |

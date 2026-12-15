@@ -1,14 +1,11 @@
-import { BookOpen, Dumbbell, HeartPulse, Lock, Swords, TrendingUp, Trophy } from "@/components/Pictos";
+import { BookOpen, Dumbbell, Lock, Swords, TrendingUp, Trophy } from "@/components/Pictos";
 
 import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule";
 import { BasePasAJour } from "@/components/MessagesEtat";
-import { OngletSante } from "@/components/sante/OngletSante";
 import { dansLaListe } from "@/lib/forme";
 import { etatQuete } from "@/lib/quete/calculs";
 import type { LectureClassement } from "@/lib/quete/depot";
 import type { IssueQuete } from "@/lib/quete/operations";
-import type { ResultatAccordPhoto, ResultatEstimation } from "@/lib/sante/operations";
-import type { AccesSante } from "@/lib/sante/types";
 import { type DonneesQuete, RANGS_QUETE, type RangQuete, SECTIONS_CLES, type SectionCle } from "@/lib/quete/types";
 import { textes } from "@/textes/fr";
 
@@ -24,7 +21,6 @@ const T = textes.quete;
 export const ONGLETS_QUETE = [
   "aujourdhui",
   "classement",
-  "sante",
   "progression",
   "exercices",
   "guide",
@@ -37,7 +33,6 @@ export const estRangQuete = dansLaListe(RANGS_QUETE);
 const ICONES = {
   aujourdhui: Swords,
   classement: Trophy,
-  sante: HeartPulse,
   progression: TrendingUp,
   exercices: Dumbbell,
   guide: BookOpen,
@@ -45,16 +40,10 @@ const ICONES = {
 
 /**
  * Les onglets proposés : tous au joueur ; classement, exercices et guide au
- * staff (D80) — jamais l'onglet Santé, qui est au joueur seul (D83). Le module
- * Santé fermé par le responsable (D104), son onglet disparaît aussi :
- * `santeOuverte` est calculé côté serveur (registre des modules).
+ * staff (D80). La Santé n'est plus un onglet : c'est un module, `/sante` (D124).
  */
-export function ongletsDisponibles(
-  estJoueur: boolean,
-  attente: boolean,
-  santeOuverte = true
-): readonly OngletQuete[] {
-  if (estJoueur) return santeOuverte ? ONGLETS_QUETE : ONGLETS_QUETE.filter((cle) => cle !== "sante");
+export function ongletsDisponibles(estJoueur: boolean, attente: boolean): readonly OngletQuete[] {
+  if (estJoueur) return ONGLETS_QUETE;
   return attente ? ["exercices", "guide"] : ["classement", "exercices", "guide"];
 }
 
@@ -85,8 +74,6 @@ export type ParametresQuete = {
   reprise?: string;
   equipe?: string;
   categorie?: string;
-  /** Onglet Santé : « pas » ouvre la saisie des pas du jour (D83). */
-  saisir?: string;
   issue?: string;
   erreur?: string;
 };
@@ -118,8 +105,6 @@ export function QueteVue({
   avant,
   attente = false,
   classement = null,
-  sante = null,
-  santeOuverte = true,
 }: {
   joueur: {
     donnees: DonneesQuete;
@@ -134,25 +119,8 @@ export function QueteVue({
   attente?: boolean;
   /** Le classement, lu seulement quand son onglet est affiché (D80). */
   classement?: LectureClassement | null;
-  /**
-   * Le suivi santé du joueur (D83, D122) : il vit dans SON téléphone ; le
-   * serveur ne donne que la clé (compte, club), l'âge (D84) et la taille de la fiche.
-   */
-  sante?: {
-    compte: string;
-    club: string;
-    tailleFiche: number | null;
-    /** Ouvert à 15 ans et plus, avec une fiche reliée (D84). */
-    acces: AccesSante;
-    /** L'estimation des kcal par photo (D84), ou `null` quand elle n'est pas branchée. */
-    estimer: ((image: string) => Promise<ResultatEstimation>) | null;
-    /** Noter dans la base la date de l'accord photo (D123), ou `null` sans estimation. */
-    noterAccord: ((accord: boolean) => Promise<ResultatAccordPhoto>) | null;
-  } | null;
-  /** Le module Santé est ouvert à ce joueur (D104) ; fermé, son onglet disparaît. */
-  santeOuverte?: boolean;
 }) {
-  const disponibles = ongletsDisponibles(joueur !== null, attente, santeOuverte);
+  const disponibles = ongletsDisponibles(joueur !== null, attente);
   const actif = ongletAffiche(parametres.onglet, disponibles);
   const onglets: Onglet[] = disponibles.map((cle) => ({
     libelle: T.onglets[cle],
@@ -195,7 +163,7 @@ export function QueteVue({
         </p>
       )}
 
-      {actif === "classement" || actif === "sante" ? null : joueur === null && attente ? null : joueur === null ? (
+      {actif === "classement" ? null : joueur === null && attente ? null : joueur === null ? (
         <p className="verre mb-4 flex items-start gap-2 p-3 text-xs text-texte/85" data-test="quete-staff">
           <Lock className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
           {T.priveStaff}
@@ -230,17 +198,6 @@ export function QueteVue({
               estJoueur={joueur !== null}
             />
           )
-        ) : null}
-        {actif === "sante" && joueur !== null && sante !== null ? (
-          <OngletSante
-            compte={sante.compte}
-            club={sante.club}
-            aujourdhui={joueur.aujourdhui}
-            tailleFiche={sante.tailleFiche}
-            acces={sante.acces}
-            estimer={sante.estimer}
-            noterAccord={sante.noterAccord}
-          />
         ) : null}
         {actif === "progression" && joueur !== null && etat !== null ? (
           <OngletProgression

@@ -96,7 +96,7 @@ export const indicateurs = {
     "classement.tableau": {
       nom: "Classement de la poule",
       texte:
-        "Le classement officiel de la poule, recopié à la main du site de la FFF par le responsable du club, à la date du relevé. CLUB XI ne le calcule pas : en cas d'écart, la FFF fait foi. La ligne du club est en vert.",
+        "Le classement officiel de la poule, relevé sur le site de la FFF à la date indiquée : recopié à la main par le responsable du club, ou lu par l'IA d'Anthropic quand il appuie sur « Actualiser depuis la FFF ». CLUB XI ne le calcule pas : en cas d'écart, la FFF fait foi. La ligne du club est en vert.",
     },
 
     // --- Effectif (D67, D100)

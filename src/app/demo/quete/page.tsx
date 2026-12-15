@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { BandeauDemo } from "@/components/BandeauDemo";
 import { ongletAffiche, ongletsDisponibles, type ParametresQuete, QueteVue } from "@/components/quete/QueteVue";
@@ -34,23 +34,18 @@ export default async function PageQueteDemo({
   // La démonstration est fermée sans l'interrupteur DEMO_LOGIN_ENABLED (D105).
   if (!accesRapideActif()) notFound();
   const parametres = await searchParams;
+  // La Santé est devenue un module (D124) : l'ancien onglet mène à sa maquette.
+  if (parametres.onglet === "sante") redirect("/demo/sante");
   const donnees = await lireQueteDemo();
   const classement =
     ongletAffiche(parametres.onglet, ongletsDisponibles(true, false)) === "classement"
       ? { etat: "pret" as const, donnees: await lireClassementDemo(parametres.equipe) }
-      : null;
-  // Le suivi santé vit dans le téléphone (D122) : la maquette a sa propre clé,
-  // à part de tout vrai compte, et pas d'estimation par photo.
-  const sante =
-    ongletAffiche(parametres.onglet, ongletsDisponibles(true, false)) === "sante"
-      ? { compte: "maquette", club: "maquette", tailleFiche: null, acces: "ouvert" as const, estimer: null, noterAccord: null }
       : null;
   return (
     <QueteVue
       base="/demo/quete"
       parametres={parametres}
       classement={classement}
-      sante={sante}
       avant={
         <>
           <BandeauDemo />

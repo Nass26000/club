@@ -83,7 +83,7 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   le détail (journées, tests) est visible du joueur seul, ses totaux entrent dans le
   classement de son équipe et de son club, avec son nom et sa photo seulement s'il
   l'accepte ; les six axes en barres, jamais en radar.
-  **Onglet Santé de XI Quête (D83, D84, D122, D123), demandé par Nassim** : repas (kcal), poids, IMC,
+  **Module Santé du joueur (D83, D84, D122, D123, D124), demandé par Nassim** : sa page `/sante`, entrée du menu après la Quête (D124) ; repas (kcal), poids, IMC,
   eau et sommeil (plus de pas) sont des données de santé, au joueur seul (jamais aux supporters),
   après son accord coché, effaçables ; jamais au staff ni au classement ; fermé aux moins de
   15 ans ; effacé après 12 mois et dès le départ du club ; **gardés dans le téléphone du joueur**
@@ -94,7 +94,9 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
 - Progrès déclaré seulement si l'écart dépasse 2 × l'erreur type du protocole, sinon
   « incertain » (orange). Jamais de comparaison entre deux versions d'un protocole.
 - Rangs : calculés à la volée (vues SQL ou fonctions), jamais stockés. (La place d'une
-  équipe dans sa poule, module Classement D85, est recopiée de la FFF : une donnée saisie.)
+  équipe dans sa poule, module Classement D85, est recopiée de la FFF : une donnée saisie ; ou
+  relevée par Claude à la demande du responsable, bouton « Actualiser », D125, jamais en
+  contournant le blocage du site de la FFF.)
 - **Design system (D113, validé par Nassim : la référence ; remplace la palette de D4 et le style de D77)** : fond #030B10,
   accent #5AF502, bouton vert = texte noir, titres blancs ; violet pour les matchs et les vidéos,
   turquoise et magenta pour la lumière. Les couleurs sont dans `src/lib/charte.ts`, tout le style

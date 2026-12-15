@@ -55,6 +55,8 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.ficheClubInvalide;
     case "CLASSEMENT_INVALIDE":
       return textes.erreurs.classementInvalide;
+    case "ADRESSE_FFF_INVALIDE":
+      return textes.erreurs.adresseFffInvalide;
     case "NOM_PUBLIC_TROP_JEUNE":
       return textes.erreurs.nomPublicTropJeune;
     case "SUPPORTER_SANS_AFFILIATION":

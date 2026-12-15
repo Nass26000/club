@@ -1,16 +1,16 @@
 import { expect, test } from "@playwright/test";
 
-import { CONFIGURE, compteJetable, creerClub, sInscrire } from "./aide";
+import { CONFIGURE, compteJetable, creerClub, ouvrirMenu, sInscrire } from "./aide";
 
 /**
- * L'onglet Santé de XI Quête (D83, D122) : repas (photo, kcal), eau, sommeil,
- * poids et IMC, GARDÉS DANS LE TÉLÉPHONE du joueur. D'abord la maquette, puis
- * un vrai joueur d'un vrai club (la 0015 n'est plus nécessaire).
+ * Le module Santé (D83, D122, D124), sa propre page `/sante` : repas (photo,
+ * kcal), eau, sommeil, poids et IMC, GARDÉS DANS LE TÉLÉPHONE du joueur.
+ * D'abord la maquette, puis un vrai joueur d'un vrai club.
  */
 /** `/demo` n'est ouvert qu'avec l'accès de démonstration allumé (D105). */
 const DEMO_ALLUMEE = process.env.DEMO_LOGIN_ENABLED === "true";
 
-test.describe("XI Quête, onglet Santé (maquette, D122)", () => {
+test.describe("Module Santé (maquette, D122, D124)", () => {
   // La maquette vit sous `/demo`, fermé sans l'interrupteur (D105).
   test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
   test("exemple, accord, puis repas, eau, sommeil et poids gardés dans le téléphone", async ({ page }) => {
@@ -18,7 +18,10 @@ test.describe("XI Quête, onglet Santé (maquette, D122)", () => {
     const kcalDuJour = async () =>
       Number((await page.getByTestId("kcal-du-jour").innerText()).replace(/\D/gu, ""));
 
+    // L'ancien onglet de XI Quête mène à la page du module (D124).
     await page.goto("/demo/quete?onglet=sante");
+    await expect(page).toHaveURL(/\/demo\/sante$/u);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Santé");
     await expect(page.getByTestId("sante-privee")).toBeVisible();
     await expect(page.getByTestId("sante-telephone")).toContainText("ce téléphone");
     await expect(page.getByTestId("carte-rang")).toHaveCount(0);
@@ -94,10 +97,10 @@ test.describe("XI Quête, onglet Santé (maquette, D122)", () => {
   });
 });
 
-test.describe("XI Quête, onglet Santé (vrai club, D83, D84, D122)", () => {
+test.describe("Module Santé (vrai club, D83, D84, D122, D124)", () => {
   test.skip(!CONFIGURE, "projet Supabase « dev » pas encore configuré (.env.local)");
 
-  test("le joueur active son suivi dans son téléphone ; le staff n'a pas l'onglet", async ({ page, browser }) => {
+  test("le joueur active son suivi dans son téléphone ; le staff n'a pas le module", async ({ page, browser }) => {
     test.setTimeout(120_000);
 
     await sInscrire(page, "s-resp");
@@ -119,8 +122,14 @@ test.describe("XI Quête, onglet Santé (vrai club, D83, D84, D122)", () => {
     await joueur.getByTestId("bouton-rejoindre").click();
     await joueur.getByRole("link", { name: "Continuer" }).click();
 
-    // Sans fiche reliée à son compte, l'onglet reste fermé : l'âge s'y lit (D84).
-    await joueur.goto("/quete?onglet=sante");
+    // Le module a son entrée de menu et son raccourci, sans passer par la Quête (D124).
+    await joueur.goto("/accueil");
+    await expect(joueur.getByTestId("raccourci-sante")).toBeVisible({ timeout: 30_000 });
+    await ouvrirMenu(joueur);
+    await joueur.getByTestId("lien-sante").click();
+    await expect(joueur).toHaveURL(/\/sante$/u);
+
+    // Sans fiche reliée à son compte, la page reste fermée : l'âge s'y lit (D84).
     await expect(joueur.getByTestId("sante-fermee")).toContainText("15 ans", { timeout: 30_000 });
     await expect(joueur.getByTestId("activer-sante")).toHaveCount(0);
 
@@ -135,8 +144,9 @@ test.describe("XI Quête, onglet Santé (vrai club, D83, D84, D122)", () => {
     await page.getByTestId("lier-compte").click();
     await expect(page.getByTestId("compte-lie")).toContainText(compte.nom);
 
-    // Rien avant l'accord.
+    // Rien avant l'accord. L'ancien lien de l'onglet mène à la page du module.
     await joueur.goto("/quete?onglet=sante");
+    await expect(joueur).toHaveURL(/\/sante$/u);
     await expect(joueur.getByTestId("activer-sante")).toBeVisible({ timeout: 30_000 });
     await expect(joueur.getByTestId("nutrition")).toHaveCount(0);
     await joueur.getByTestId("taille-activation").fill("181");
@@ -162,9 +172,14 @@ test.describe("XI Quête, onglet Santé (vrai club, D83, D84, D122)", () => {
     expect(cles).toHaveLength(1);
     expect(cles[0]).toMatch(/^clubxi\.sante\.v1\.[0-9a-f-]{36}\.[0-9a-f-]{36}$/u);
 
-    // Le responsable n'a pas d'onglet Santé ; forcé, il retombe sur le classement.
+    // Le responsable n'a ni l'entrée, ni le raccourci, ni la page (D83).
+    await page.goto("/accueil");
+    await expect(page.getByTestId("raccourci-sante")).toHaveCount(0);
+    await ouvrirMenu(page);
+    await expect(page.getByTestId("lien-sante")).toHaveCount(0);
+    expect((await page.goto("/sante"))?.status()).toBe(404);
+    await expect(page.getByTestId("kcal-du-jour")).toHaveCount(0);
     await page.goto("/quete?onglet=sante");
-    await expect(page.getByTestId("onglet-sante")).toHaveCount(0);
     await expect(page.getByTestId("kcal-du-jour")).toHaveCount(0);
 
     // Le joueur efface tout : retour à l'activation, rien dans le navigateur.

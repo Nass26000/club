@@ -138,8 +138,6 @@ export type DefinitionModule = {
   readonly routes: Partial<Record<Espace, readonly string[]>>;
   /** L'onglet de l'espace supporter qui porte ce module. */
   readonly ongletSupporter?: OngletSupporter;
-  /** Un module qui n'est qu'un onglet d'un autre (`/quete?onglet=sante`). */
-  readonly ongletDe?: { readonly module: IdModule; readonly onglet: string };
   /** L'entrée du menu du cercle XI, par interface. Absente : pas dans ce menu. */
   readonly entrees?: Partial<Record<EspaceMenu, EntreeModule>>;
   /** Rangé dans la rangée « Statistiques du club » du staff (D98). */
@@ -178,7 +176,8 @@ const CLUB = ["entraineur", "joueur"] as const satisfies readonly Colonne[];
  * grille. Il reproduit les menus d'avant le registre, entrée pour entrée :
  *  - staff : Accueil, Effectif, Statistiques, Actus, Entraînement,
  *    Évaluations, Quête, Labo, (responsable :) Shorts du club, Réglages ;
- *  - joueur : Accueil, Calendrier, Classement, Entraînement, Évolution, Quête ;
+ *  - joueur : Accueil, Calendrier, Classement, Entraînement, Évolution, Quête,
+ *    Santé (D124) ;
  *  - supporter : Mon club, Actus, Matchs, Classement, Le club, Mon compte ;
  *  - sans club : Accueil, Créer un club, Labo.
  */
@@ -359,13 +358,13 @@ export const MODULES: readonly DefinitionModule[] = [
     parDefaut: CLUB,
   },
   {
-    // Un onglet de la Quête, au joueur seul (D83, D84) : jamais au staff,
-    // pas même au responsable.
+    // Un module à part entière (D124), au joueur seul (D83, D84) : jamais au
+    // staff, pas même au responsable. Il ne dépend pas de la Quête.
     id: "sante",
     libelle: A.libelles.sante,
     icone: "coeur",
-    routes: {},
-    ongletDe: { module: "quete", onglet: "sante" },
+    routes: { joueur: ["/sante"] },
+    entrees: { joueur: { cle: "sante", href: "/sante", libelle: M.sante } },
     plafond: ["joueur"],
     parDefaut: ["joueur"],
     verrous: { entraineur: "jamais" },
@@ -490,8 +489,8 @@ export function plusLongPrefixe(chemin: string, prefixes: readonly string[]): st
 /**
  * Le definition qui possède cette adresse dans cet espace (le préfixe le plus
  * long l'emporte), ou `null` si aucun ne la possède. La chaîne de requête est
- * ignorée : les onglets (`?onglet=sante`, onglets du supporter) se lisent à
- * part (`ongletDe`, `moduleDeLOngletSupporter`).
+ * ignorée : les onglets du supporter se lisent à part
+ * (`moduleDeLOngletSupporter`).
  *
  * Une même adresse peut appartenir à deux modules dans deux espaces :
  * `/joueurs/<id>` est l'Effectif pour le staff, l'Évolution pour le joueur.

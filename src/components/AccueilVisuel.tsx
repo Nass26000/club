@@ -146,6 +146,12 @@ const RACCOURCIS: Record<"staff" | "joueur", readonly Raccourci[]> = {
       detail: textes.interface.progresserJour,
       href: "/quete",
     },
+    {
+      module: "sante",
+      titre: textes.interface.maSante,
+      detail: textes.interface.santeDetail,
+      href: "/sante",
+    },
   ],
 };
 

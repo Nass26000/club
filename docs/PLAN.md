@@ -4,7 +4,21 @@ Budget : ~11 h/semaine, ~150 h au total, du 30 novembre 2026 au 28 février 2027
 Chaque palier se termine par une recette validée par Nassim (`/recette-palier`).
 Claude met ce fichier à jour à la fin de chaque session.
 
-## Où on en est — 13 décembre 2026
+## Où on en est — 15 décembre 2026
+
+> **Bouton « Actualiser depuis la FFF » du classement (D125, 15 décembre)**, demandé par Nassim :
+> le responsable appuie, Claude (API d'Anthropic) lit la page de classement de la FFF (outil de
+> lecture limité à `epreuves.fff.fr`), le serveur contrôle les chiffres puis enregistre. Le
+> blocage de la FFF n'est pas contourné : si elle refuse, rien ne change. **À faire par Nassim** :
+> jouer la migration **0030**, mettre la clé `ANTHROPIC_API_KEY` dans `.env.local`, puis un
+> premier essai ensemble (on ne saura qu'alors si la FFF laisse lire). Adresse du classement du
+> FCM à coller dans « Mettre à jour le classement » :
+> `https://epreuves.fff.fr/competition/engagement/457862-seniors-regional-3/phase/1/7/classement`.
+
+> **La Santé devient un module à part entière (D124, 15 décembre)**, demandé par Nassim : page
+> `/sante` (maquette `/demo/sante`), entrée « Santé » du menu du joueur après la Quête, raccourci
+> « Ma santé » sur son accueil ; plus d'onglet Santé dans XI Quête (l'ancien lien y renvoie).
+> Rien ne change des règles (D83, D84, D122, D123), aucune migration. Spec : `docs/specs/sante.md`.
 
 > **Refonte graphique de toute l'application** d'après les maquettes de Nassim, décision
 > **D113** (`docs/DESIGN.md`, section Style ; modèles `docs/maquettes/D113-modele-*`).
@@ -19,7 +33,7 @@ Claude met ce fichier à jour à la fin de chaque session.
 >   Captures : `docs/maquettes/D113-resultat-*.jpg`.
 > - **Écran d'iPhone sur ordinateur (D107)** : gardé ; les pages s'adaptent déjà aux tablettes et
 >   aux grands écrans si Nassim veut le lever un jour.
-> - **Pas encore vérifié** : un vrai iPhone, Safari, l'onglet Santé ouvert.
+> - **Pas encore vérifié** : un vrai iPhone, Safari, le module Santé ouvert.
 > - **Piège** : les règles écrites hors de `@layer` passent devant les classes de Tailwind, et
 >   `sm:`, `md:`, `lg:` sont interdites (utiliser `large:`).
 
@@ -150,7 +164,8 @@ automatiques à des degrés divers. Cela ne veut pas dire essayé au club.
 | Statistiques du club | — | buteurs, passeurs, temps de jeu, cartons, bilan ; pour le staff, range aussi le **Calendrier** et le **Classement** (rangée en tête, D98, 5 déc.) | — (voir les éléments écartés, plus bas) |
 | Accueils | E03, E04 | accueil du staff et du joueur, alertes | — |
 | Espace joueur « XI Évolution » | `/evolution`, `/demo/evolution` (D78) | profil, évaluations, progression (courbes, rangs, points forts), entraînement, statistiques ; l'exemple a les mêmes onglets (D118) | liste nominative du classement (D63) ; essai par un vrai joueur |
-| XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; journées et tests privés au joueur ; **classement** (D80) par équipe ou club, nommé seulement pour qui l'accepte, les autres anonymes mais classés ; le staff voit le classement, les exercices et le guide ; 0013 et 0014 jouées, droits testés ; **onglet Santé** (D83, D84) : repas et total du jour, kcal estimées par photo (second accord, 8 par jour), historique, poids et courbe avec l'IMC, nombre de pas, au joueur seul après son accord, fermé aux moins de 15 ans, effacé après 12 mois et au départ | l'avis sur l'hébergement (question 27, A.2), **puis** jouer la 0015 ; la clé Anthropic dans `.env.local` ; essai par de vrais joueurs sur leur téléphone |
+| XI Quête (D79) | `/quete`, `/demo/quete` | protocole de montée en niveau du document de Nassim : 100 exercices, quête du jour à cocher et valider, paliers, rangs E à S, série, XP, titres, zone de pénalité, repos, test d'entrée, guide complet ; journées et tests privés au joueur ; **classement** (D80) par équipe ou club, nommé seulement pour qui l'accepte, les autres anonymes mais classés ; le staff voit le classement, les exercices et le guide ; 0013 et 0014 jouées, droits testés ; la Santé est devenue un module à part (ligne suivante) | l'avis sur l'hébergement (question 27, A.2), **puis** jouer la 0015 ; la clé Anthropic dans `.env.local` ; essai par de vrais joueurs sur leur téléphone |
+| Santé du joueur (D83, D84, D122, D123, D124) | `/sante`, `/demo/sante` | module à part : entrée du menu du joueur après la Quête, raccourci « Ma santé » ; repas et kcal (photo avec second accord, 8 par jour), eau, sommeil, poids et IMC, au joueur seul, gardés dans son téléphone, fermé aux moins de 15 ans, effacé après 12 mois et au départ ; date de l'accord photo gardée comme preuve (0029) | jouer la 0029 pour l'estimation par photo (clé Anthropic dans `.env.local`) ; l'avis sur l'hébergement, puis la base ; essai par de vrais joueurs |
 | Fiche du club et Classement (D85) | Paramètres, `/classement` | fiche du FCM (affiliation, ligue, district, siège, couleurs, e-mail officiel), stades, bureau (noms et rôles seulement) ; compétition d'un match ; classement de la poule de chaque équipe, visible de tout le club, mis à jour à la main par le responsable ; données réelles du FCM relevées le 3 déc. (50 matchs, deux classements) dans `supabase/donnees/fcm-2026-2027.sql` | **jouer la 0016, taper 528941 dans la fiche, puis le fichier de données** ; ensuite seulement, les tests de droits `tests/rls/classement.test.ts` et le 2e parcours de `tests/e2e/classement.spec.ts` tournent (sautés avant) ; captures du classement rempli ; l'effectif du FCM à saisir ; essai au club |
 | Espace supporter (D86 à D89, D92 à D94) | `/supporter/connexion`, `/supporter/choisir`, `/supporter/[club]`, `/supporter/compte` | **compte supporter** (e-mail, mot de passe, 15 ans et plus), jamais membre du club ; son propre menu dans le cercle XI (D90) ; il choisit un club publié par son responsable (Paramètres) et en change : Actus (Actu club calculée depuis les matchs et le classement ; Actu football, D93 : 3 actus de L'Équipe, classements des grands championnats et de la Ligue des champions, dernière et prochaine journée, « Mon équipe » sur un tableau d'affichage (D94), liens officiels), dernier et prochain match, résultats, calendrier, classement, fiche publique, effectif public ; nom d'un joueur seulement avec son accord (XI Évolution → Profil), jamais avant 15 ans ; supprimer son compte ; actus écrites par le staff (`/club/actus`, D96) en tête de l'Actu club | 0018, 0019 et 0020 jouées (après la 0020 : droits 22/22 avec `shorts.test.ts`, et parcours 2/2 verts sur la base) ; 0021 jouée (Shorts pour tous, D92 : droits 13/13, parcours 2/2 sur la base) ; 0022 jouée (actus écrites, D96) ; 0023 jouée (un Short dans « Club » OU « Shorts », D99) ; Actu football (D93, D94 « Mon équipe ») : photos de L'Équipe au registre RGPD ; étape 3 (notifications : cloche, puis push après accord sur les clés VAPID) ; renommer le club (« CLUB DÉMO »), publier dans Paramètres ; essai par des supporters |
 | Shorts (D89, D92, D99) | `/shorts` (icône en haut à droite de tous les écrans), `/club/shorts` | page plein écran façon TikTok, onglet **Club** (mon club : ses membres et ses supporters) et onglet **Shorts** (tous les clubs publiés : supporters, staff, joueurs de 15 ans et plus) ; **chaque Short dans un seul des deux, choisi par le responsable en publiant et changeable ensuite (D99, 0023 jouée)** ; J'aime et Partager seulement ; « + » du responsable en bas au centre : « Importer depuis l'appareil », case d'accord, Publier ; `/club/shorts` : liste, J'aime, Retirer | 0021 jouée le 4 déc. (droits 13/13 et parcours 2/2 sur la base, planche `docs/maquettes/D92-page-shorts.png`) ; essai sur un vrai iPhone (photothèque) |

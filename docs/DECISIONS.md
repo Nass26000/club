@@ -2392,3 +2392,53 @@ D84 et D122** : l'accord photo n'est plus gardé seulement dans le téléphone.
 **Ce que ça coûte** : une table et une fonction de plus dans la 0029 (toujours à jouer) ; cocher ou
 retirer l'accord demande le réseau ; le retour en arrière garde la table si elle n'est pas vide
 (ce sont des preuves).
+
+**D124 · 15 déc. 2026 · La Santé devient un module à part entière.**
+Nassim, qui ne trouvait pas la Santé dans l'espace joueur : « oui ajoute le comme module a part
+entiere ». **Change l'emplacement de D83 et D122** (un onglet de XI Quête) ; leurs règles, celles
+de D84 et de D123 restent toutes.
+- **Sa page** : `/sante` (maquette `/demo/sante`), en-tête « Santé ». L'ancien lien
+  `/quete?onglet=sante` y renvoie ; XI Quête n'a plus d'onglet Santé.
+- **Comment on y arrive** : l'entrée « Santé » du menu du cercle XI du joueur, juste après
+  « Quête », et le raccourci « Ma santé » de son accueil.
+- **Qui** : le joueur seul. Le staff, responsable compris, n'a ni l'entrée, ni le raccourci, ni la
+  page (404) ; la page le revérifie elle-même (rôle joueur dans ce club).
+- **Elle ne dépend plus de la Quête** : ouverte même si la Quête est fermée aux joueurs ou pas
+  commencée. Seule la fermeture de la Santé (`/club/autorisations`, D104) la retire ; le joueur
+  garde alors le bouton d'effacement de son profil.
+**Ce que ça coûte** : une entrée de menu et un raccourci de plus pour le joueur ; aucune
+migration (même identifiant `sante`, les fermetures déjà posées restent valables).
+
+**D125 · 15 déc. 2026 · Un bouton « Actualiser depuis la FFF » pour le classement.**
+Nassim, après la victoire du week-end : « il faut un bouton actualiser a coté du classement que
+l'orceque l'ont cliquera dessus grace a l'api et le prompt que tu redigera en back permettra
+l'actualisation du classement ». **Complète D85** (saisie à la main), qui reste possible.
+- **Le blocage du site de la FFF n'est toujours pas contourné.** Le serveur de l'application ne
+  lit pas la FFF. Il demande à Claude (API d'Anthropic, `claude-opus-5-5`) d'ouvrir UNE adresse,
+  la page de classement de la poule, avec l'outil de lecture web d'Anthropic limité au seul
+  domaine `epreuves.fff.fr` (une lecture par tour, deux tours au plus). Si la FFF refuse, on
+  s'arrête aussitôt, le bouton le dit et rien ne change : aucun autre chemin, aucun déguisement,
+  aucun nouvel essai automatique (ni du SDK, ni sur un autre modèle).
+- **Qui** : le responsable d'un club **validé** (D112) seul ; la base le revérifie. Il donne une fois, par équipe, l'adresse
+  du classement dans « Mettre à jour le classement » ; seule une page
+  `https://epreuves.fff.fr/competition/engagement/…/classement` est acceptée (base et écran).
+- **Rien n'est cru sur parole** : sortie JSON imposée, puis contrôles avant d'enregistrer :
+  bornes de la saisie à la main, places 1 à n, G + N + P ≤ J, points ≤ 3 × G + N, autant de
+  victoires que de défaites et de buts marqués qu'encaissés dans la poule, nombre de nuls pair,
+  même nombre d'équipes, journée qui ne recule pas, **exactement une** ligne au nom du club.
+  Au moindre doute, rien n'est enregistré ; le message dit pourquoi.
+- **Enregistrement** : par la même fonction que la saisie à la main (`enregistrer_classement`,
+  journalisée), avec la date du jour ; les noms déjà écrits par le club sont gardés. L'écran
+  indique alors « relevé automatiquement par l'IA d'Anthropic ».
+- **Coût borné** (la clé est celle de l'application) : un essai par club toutes les 10 minutes et
+  200 par jour pour toute l'application, notés par la base AVANT l'appel, dans une table que
+  personne ne peut lire ni modifier (migration 0030) ; effacer puis ressaisir le classement ne
+  remet pas le délai à zéro (relecture sécurité du 16 décembre).
+- **Modèle** : `claude-opus-5-5`, effort faible, sans repli sur un autre modèle (il relirait la
+  page).
+- **Ce qui part chez Anthropic** (hors Union européenne) : l'adresse publique de la page et la
+  consigne. Aucune donnée de joueur ni de personne.
+**Ce que ça coûte** : la clé `ANTHROPIC_API_KEY` dans `.env.local` (la même que pour la photo des
+repas) ; quelques centimes par clic ; la migration 0030 à jouer ; **ça peut ne pas marcher** si la
+FFF refuse aussi le lecteur d'Anthropic : on ne le saura qu'au premier essai, et la saisie à la
+main reste alors le seul chemin.

@@ -7,7 +7,8 @@ import { Champ } from "@/components/Champ";
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { BasePasAJour, ErreurDeLAdresse, MessageErreur } from "@/components/MessagesEtat";
 import { mettreAJourClassement } from "@/lib/classement/actions";
-import { lireClassement } from "@/lib/classement/depot";
+import { lireClassement, lireReglagesFff, type ReglagesFff } from "@/lib/classement/depot";
+import { ADRESSE_FFF_MAX } from "@/lib/classement/releve";
 import { BORNES_CLASSEMENT, type Classement, type LigneClassement } from "@/lib/classement/types";
 import { listerEquipes } from "@/lib/club/depot";
 import { lireClubActif } from "@/lib/club/session";
@@ -73,10 +74,17 @@ export default async function PageModifierClassement({
 
   let equipe: Equipe | undefined;
   let classement: Classement | null | "pas-a-jour" = null;
+  // L'adresse FFF du bouton « Actualiser » (D125) ; "pas-a-jour" sans la 0030.
+  let reglages: ReglagesFff | null | "pas-a-jour" = null;
   try {
     const equipes = await listerEquipes(clubId);
     equipe = equipes.find((candidate) => candidate.id === parametres.equipe);
-    if (equipe !== undefined) classement = await lireClassement(clubId, equipe.id);
+    if (equipe !== undefined) {
+      [classement, reglages] = await Promise.all([
+        lireClassement(clubId, equipe.id),
+        lireReglagesFff(clubId, equipe.id),
+      ]);
+    }
   } catch (souci) {
     return (
       <Cadre>
@@ -118,6 +126,25 @@ export default async function PageModifierClassement({
               data-test="champ-competition"
             />
           </Champ>
+          {reglages === "pas-a-jour" ? null : (
+            <Champ id="sourceFff" libelle={T.champSourceFff}>
+              <input
+                id="sourceFff"
+                name="sourceFff"
+                type="url"
+                inputMode="url"
+                className="champ"
+                maxLength={ADRESSE_FFF_MAX}
+                placeholder={T.exempleSourceFff}
+                defaultValue={reglages?.source ?? ""}
+                aria-describedby="aide-sourceFff"
+                data-test="champ-source-fff"
+              />
+              <p id="aide-sourceFff" className="mt-1 text-[0.7rem] text-secondaire">
+                {T.aideSourceFff}
+              </p>
+            </Champ>
+          )}
           <div className="flex gap-3">
             <Champ id="journee" libelle={T.champJournee} className="min-w-0 flex-1">
               <input
