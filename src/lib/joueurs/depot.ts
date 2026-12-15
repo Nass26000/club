@@ -244,6 +244,39 @@ export async function lireJoueur(
 }
 
 /**
+ * La fiche reliée à ce compte dans ce club, ou `null` : l'espace du joueur
+ * (D78). Sans les équipes ni le droit de modifier, que cet écran lit à part ou
+ * n'affiche pas (D120 : `lireJoueur` relirait aussi tout l'effectif).
+ */
+export async function lireFicheDuCompte(clubId: string, compteId: string): Promise<Joueur | null> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("joueurs")
+    .select(COLONNES_JOUEUR)
+    .eq("club_id", clubId)
+    .eq("user_id", compteId)
+    .limit(1)
+    .returns<LigneJoueur[]>();
+  if (tableAbsente(error)) throw new ErreurBase("BASE_PAS_A_JOUR");
+  leverSiErreur(error);
+  const ligne = data?.[0];
+  return ligne === undefined ? null : enJoueur(ligne);
+}
+
+/** Ses équipes du moment : un rattachement commencé, sans date de fin. */
+export async function lireEquipesActives(
+  joueur: Pick<Joueur, "id" | "clubId">
+): Promise<{ id: string; nom: string }[]> {
+  const [rattachements, noms] = await Promise.all([
+    lireRattachements([joueur.id]),
+    lireNomsEquipes(joueur.clubId),
+  ]);
+  return (rattachements.get(joueur.id) ?? [])
+    .filter((lien) => lien.jusqu === null)
+    .map((lien) => ({ id: lien.equipe_id, nom: noms.get(lien.equipe_id) ?? "" }));
+}
+
+/**
  * Journalise la consultation d'une fiche (PRD §3, transverse). La base décide
  * elle-même s'il y a lieu d'écrire : elle ne journalise pas quelqu'un qui lit
  * sa propre fiche, ni deux fois la même en dix minutes.

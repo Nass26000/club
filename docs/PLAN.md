@@ -23,6 +23,13 @@ Claude met ce fichier à jour à la fin de chaque session.
 > - **Piège** : les règles écrites hors de `@layer` passent devant les classes de Tailwind, et
 >   `sm:`, `md:`, `lg:` sont interdites (utiliser `large:`).
 
+> **Vitesse de la base (D119)** : migration **0028 jouée par Nassim le 14 décembre 2026**.
+> Mesuré sur la vraie base, avant puis après : Effectif 2,6 → 0,7 s (entraîneur) et 1,7 → 0,5 s
+> (responsable) ; toute lecture prend 60 à 115 ms, même sans filtre (7 à 8 s avant).
+> **Évolution (D120)** : 13 étapes d'attente → 5, 1 s → 0,5 s, mesuré sur la version de production ;
+> les autres écrans gagnent une étape. Tests d'un joueur rangés par nom.
+> Reste de l'audit, non demandé : petites corrections de sécurité.
+
 > **Composition (D115)** : deux flèches à côté de chaque joueur pour le remplacer ; rester appuyé
 > sur lui (ou le toucher) ouvre sa carte, refaite d'après la maquette de Nassim.
 > **Démo = la vraie application (D118, 14 décembre)** : « Découvrir l'application » et les 4 boutons
@@ -64,8 +71,8 @@ Claude met ce fichier à jour à la fin de chaque session.
 >   Supabase (chaque écran fait plusieurs allers-retours) ; confirmation des e-mails (D15).
 > - **Piège** : « remplir avec des joueurs fictifs » n'existe pas en production ; les
 >   parcours Playwright qui s'en servent ne tournent donc que sur `npm run dev`.
-> - **Limite connue** : sur toute une table sans filtre de club, la base coupe à 8 s.
->   Toujours filtrer par `club_id`.
+> - **Limite levée par la 0028 (D119)** : une lecture sans filtre de club ne dure plus 8 s.
+>   On garde l'habitude de filtrer par `club_id`.
 
 ### Avant cela — 10 décembre 2026
 

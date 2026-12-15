@@ -7,14 +7,21 @@
  * on ne peut donc pas demander l'espace d'un autre.
  */
 
-import { tableAbsente } from "@/lib/club/erreurs";
+import { estErreurBase } from "@/lib/club/erreurs";
+import { listerJournees, listerProtocoles } from "@/lib/evaluation/depot";
 import { lireResultatsDuJoueur, type ResultatJoueur } from "@/lib/evaluation/fiche";
 import { listerEvenements } from "@/lib/evenements/depot";
 import { lireTempsDeJeu } from "@/lib/evenements/feuille";
 import type { Evenement } from "@/lib/evenements/types";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
-import { adressesPhotos, journaliserAccesFiche, lireJoueur } from "@/lib/joueurs/depot";
-import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
+import {
+  adressesPhotos,
+  journaliserAccesFiche,
+  lireEquipesActives,
+  lireFicheDuCompte,
+} from "@/lib/joueurs/depot";
+import type { Joueur } from "@/lib/joueurs/types";
+import { personneConnectee } from "@/lib/supabase/serveur";
 
 import { regrouperParTest } from "./calculs";
 import type { EspaceJoueur, RendezVousJoueur } from "./types";
@@ -45,42 +52,42 @@ export async function lireEspaceJoueur(clubId: string): Promise<LectureEspace> {
   const moi = (await personneConnectee())?.id;
   if (moi === undefined) return { etat: "sans-fiche" };
 
-  const supabase = await clientServeur();
-  const { data: fiches, error } = await supabase
-    .from("joueurs")
-    .select("id")
-    .eq("club_id", clubId)
-    .eq("user_id", moi)
-    .returns<{ id: string }[]>();
-  if (tableAbsente(error)) return { etat: "base-pas-a-jour" };
+  // Tout ce qui ne dépend pas de la fiche part en même temps qu'elle (D120).
+  // Les deux premières sont gardées pour la requête (`cache`) et relues plus bas
+  // par `lireResultatsDuJoueur` : c'est là que leur échec compte, pas ici.
+  listerJournees(clubId).catch(() => null);
+  listerProtocoles(clubId).catch(() => null);
+  const prochains = listerEvenements(clubId, { depuis: aujourdhuiAParis() })
+    .then((lu) => lu.evenements)
+    .catch((): Evenement[] => []);
 
-  const ficheId = (fiches ?? [])[0]?.id;
-  if (ficheId === undefined) return { etat: "sans-fiche" };
+  let joueur: Joueur | null;
+  try {
+    joueur = await lireFicheDuCompte(clubId, moi);
+  } catch (souci) {
+    if (estErreurBase(souci) && souci.code === "BASE_PAS_A_JOUR") {
+      return { etat: "base-pas-a-jour" };
+    }
+    throw souci;
+  }
+  if (joueur === null) return { etat: "sans-fiche" };
 
-  const fiche = await lireJoueur(ficheId, clubId);
-  if (fiche === null) return { etat: "sans-fiche" };
-  // Comme la fiche : la base ne journalise pas la lecture de SA propre fiche,
-  // mais c'est à elle d'en décider, pas à l'écran.
-  await journaliserAccesFiche(ficheId);
-
-  const { joueur, rattachements } = fiche;
-  const equipesActives = rattachements.filter((lien) => lien.jusqu === null);
-  const idsEquipes = new Set(equipesActives.map((lien) => lien.equipeId));
-
-  const [resultats, evenements, stats, photos] = await Promise.all([
+  const [equipesActives, resultats, evenements, stats, photos] = await Promise.all([
+    lireEquipesActives(joueur),
     // Le centre d'évaluation absent ou muet : « non évalué » reste juste.
-    lireResultatsDuJoueur(clubId, ficheId).catch((): ResultatJoueur[] => []),
-    listerEvenements(clubId, { depuis: aujourdhuiAParis() }).catch(() => ({
-      evenements: [] as Evenement[],
-      basePasAJour: false,
-    })),
-    lireTempsDeJeu(ficheId).catch(() => null),
+    lireResultatsDuJoueur(clubId, joueur.id).catch((): ResultatJoueur[] => []),
+    prochains,
+    lireTempsDeJeu(joueur.id).catch(() => null),
     adressesPhotos([joueur]),
+    // Comme la fiche : la base ne journalise pas la lecture de SA propre fiche,
+    // mais c'est à elle d'en décider, pas à l'écran.
+    journaliserAccesFiche(joueur.id),
   ]);
 
   // Les rendez-vous de SES équipes : un responsable qui a aussi une fiche
   // verrait sinon ceux de tout le club.
-  const aVenir = evenements.evenements
+  const idsEquipes = new Set(equipesActives.map((equipe) => equipe.id));
+  const aVenir = evenements
     .filter((evenement) => evenement.annuleLe === null && idsEquipes.has(evenement.equipeId))
     .slice(0, RENDEZ_VOUS_AFFICHES)
     .map(enRendezVous);
@@ -96,12 +103,12 @@ export async function lireEspaceJoueur(clubId: string): Promise<LectureEspace> {
         piedFort: joueur.piedFort,
         nationalite: joueur.nationalite,
         photo: photos.get(joueur.id) ?? null,
-        equipes: equipesActives.map((lien) => lien.equipeNom),
+        equipes: equipesActives.map((equipe) => equipe.nom),
       },
       tests: regrouperParTest(resultats),
       aVenir,
       stats,
-      ficheHref: `/joueurs/${ficheId}`,
+      ficheHref: `/joueurs/${joueur.id}`,
     },
   };
 }

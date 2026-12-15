@@ -108,14 +108,21 @@ export async function listerMesAdhesions(): Promise<{
   // « jusqu'au 30 juin » garde son accès jusque-là (D111) ; une adhésion qui ne
   // commence que plus tard n'est pas encore la sienne. Jour UTC, comme la base.
   const aujourdhui = new Date().toISOString().slice(0, 10);
-  const { data: lignes, error } = await supabase
-    .from("adhesions")
-    .select("id, club_id, user_id, role, perimetre, equipe_id, debut, fin, cree_le")
-    .eq("user_id", moi)
-    .or(`fin.is.null,fin.gte.${aujourdhui}`)
-    .lte("debut", aujourdhui)
-    .order("cree_le", { ascending: true })
-    .returns<LigneAdhesion[]>();
+  // En même temps, mes clubs et leurs équipes, pour les noms : la base (RLS) ne
+  // rend que ceux dont je suis membre, inutile d'attendre les adhésions pour
+  // savoir lesquels demander (D120 : chaque écran passe par ici).
+  const [{ data: lignes, error }, clubs, equipes] = await Promise.all([
+    supabase
+      .from("adhesions")
+      .select("id, club_id, user_id, role, perimetre, equipe_id, debut, fin, cree_le")
+      .eq("user_id", moi)
+      .or(`fin.is.null,fin.gte.${aujourdhui}`)
+      .lte("debut", aujourdhui)
+      .order("cree_le", { ascending: true })
+      .returns<LigneAdhesion[]>(),
+    supabase.from("clubs").select("id, nom, ville").returns<Pick<Club, "id" | "nom" | "ville">[]>(),
+    supabase.from("equipes").select("id, nom").returns<{ id: string; nom: string }[]>(),
+  ]);
 
   if (tableAbsente(error)) return { adhesions: [], basePasAJour: true };
   leverSiErreur(error);
@@ -123,23 +130,24 @@ export async function listerMesAdhesions(): Promise<{
   const brutes = lignes ?? [];
   if (brutes.length === 0) return { adhesions: [], basePasAJour: false };
 
-  const [clubs, equipes] = await Promise.all([
-    lireClubsParIdentifiant([...new Set(brutes.map((l) => l.club_id))]),
-    lireNomsDEquipes(brutes.map((ligne) => ligne.equipe_id)),
-  ]);
+  leverSiErreur(clubs.error);
+  // Un membre de tout le club n'a pas d'équipe à nommer : cette lecture-là peut manquer.
+  if (brutes.some((ligne) => ligne.equipe_id !== null)) leverSiErreur(equipes.error);
+  const clubDe = new Map((clubs.data ?? []).map((club) => [club.id, club]));
+  const nomsEquipes = new Map((equipes.data ?? []).map((equipe) => [equipe.id, equipe.nom]));
 
   return {
     adhesions: brutes
       .map((ligne) => ({
         id: ligne.id,
         clubId: ligne.club_id,
-        clubNom: clubs.get(ligne.club_id)?.nom ?? "",
-        clubVille: clubs.get(ligne.club_id)?.ville ?? null,
+        clubNom: clubDe.get(ligne.club_id)?.nom ?? "",
+        clubVille: clubDe.get(ligne.club_id)?.ville ?? null,
         userId: ligne.user_id,
         role: ligne.role,
         perimetre: ligne.perimetre,
         equipeId: ligne.equipe_id,
-        equipeNom: nomDe(equipes, ligne.equipe_id),
+        equipeNom: nomDe(nomsEquipes, ligne.equipe_id),
         debut: ligne.debut,
         fin: ligne.fin,
         creeLe: ligne.cree_le,
@@ -149,18 +157,6 @@ export async function listerMesAdhesions(): Promise<{
       .filter((adhesion) => adhesionEnCours(adhesion, aujourdhui)),
     basePasAJour: false,
   };
-}
-
-async function lireClubsParIdentifiant(identifiants: string[]): Promise<Map<string, Club>> {
-  if (identifiants.length === 0) return new Map();
-  const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("clubs")
-    .select("id, nom, ville, pays")
-    .in("id", identifiants)
-    .returns<Club[]>();
-  leverSiErreur(error);
-  return new Map((data ?? []).map((ligne) => [ligne.id, ligne]));
 }
 
 /** Le nom de chaque équipe citée ; les `null` (pas d'équipe) sont ignorés. */

@@ -51,8 +51,10 @@ export type ResultatJoueur = {
  * seulement une fois la journée publiée. Une liste vide veut dire « non
  * évalué » — c'est un état juste, pas un trou dans les données (T07).
  *
- * Trois lectures à la suite, quel que soit le nombre de journées : avant, il en
- * partait une par journée puis cinq par atelier, l'une après l'autre.
+ * Deux étapes seulement, quel que soit le nombre de journées (D120) : ses
+ * tentatives, puis tout le reste en même temps. Elles disent déjà quels ateliers
+ * ont une mesure valide, donc un rang : inutile d'attendre les ateliers pour
+ * demander les rangs.
  */
 export async function lireResultatsDuJoueur(
   clubId: string,
@@ -62,18 +64,23 @@ export async function lireResultatsDuJoueur(
     listerJournees(clubId),
     listerTentativesDuJoueur(clubId, joueurId),
   ]);
-  const ateliers = await listerAteliersParIdentifiant(
-    tentatives.map((tentative) => tentative.atelierId)
-  );
-  const resultats = assemblerResultats(joueurId, journees, ateliers, tentatives);
-
-  return Promise.all(
-    resultats.map(async (resultat) =>
-      Number.isFinite(resultat.valeur)
-        ? { ...resultat, rang: await lireRang(resultat.atelier.id, joueurId) }
-        : resultat
-    )
-  );
+  const mesures = [
+    ...new Set(tentatives.filter((essai) => essai.valide).map((essai) => essai.atelierId)),
+  ];
+  const [ateliers, rangs] = await Promise.all([
+    listerAteliersParIdentifiant(
+      clubId,
+      tentatives.map((tentative) => tentative.atelierId)
+    ),
+    Promise.all(
+      mesures.map(async (atelierId) => [atelierId, await lireRang(atelierId, joueurId)] as const)
+    ),
+  ]);
+  const rangDe = new Map(rangs);
+  return assemblerResultats(joueurId, journees, ateliers, tentatives).map((resultat) => ({
+    ...resultat,
+    rang: rangDe.get(resultat.atelier.id) ?? null,
+  }));
 }
 
 /**

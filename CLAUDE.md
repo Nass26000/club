@@ -62,6 +62,9 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   publiant (rien coché d'avance), changeable ensuite ; journalisé (migration 0023).
   **Exception décidée par Nassim (D92)** : ces Shorts-là passent d'un club à l'autre, par
   fonctions aux colonnes listées seulement (vidéo, date, nombre de J'aime, nom du club).
+- Règle de lecture rapide (D119) : une politique SELECT s'écrit `colonne in (select public.mes_…())`
+  (0028), jamais avec une fonction appelée ligne par ligne, et sans jamais dépendre de la ligne en cours
+  de création (`insert … returning`).
 - Règle L1 : tout en français. Aucun travail sur l'arabe ni le RTL. Tous les textes de
   l'interface sont dans `src/textes/fr.ts`, jamais écrits en dur dans un composant.
 - Aucune note globale, aucun score sur 100. On affiche la mesure brute + unité + marge

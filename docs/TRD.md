@@ -106,6 +106,10 @@ lues par l'application : la présence est supprimée par D74, sans migration.
 - RLS activée sur **toutes** les tables. Aucune table sans politique.
 - Fonctions d'aide `SECURITY DEFINER` : `est_membre(club_id)`, `a_role(club_id, role)`,
   `entraine_equipe(equipe_id)`, `est_le_joueur(joueur_id)`.
+  Elles servent aux **écritures** et aux autres fonctions.
+- **Lectures (D119, migration 0028)** : une politique SELECT compare une colonne de la ligne à une
+  liste calculée une seule fois, `club_id in (select public.mes_clubs())`, `mes_equipes_…`,
+  `mes_joueurs_…`, `mes_fiches`. Elle ne dépend jamais de la ligne en cours de création (`insert … returning`).
 - Les politiques traduisent exactement la matrice de `PRD.md` §2.
 - Résultats visibles par le joueur seulement si `journees_eval.statut = 'publiee'`.
 - Storage : politique sur le chemin `club/<club_id>/` ; vidéo lisible par le staff du

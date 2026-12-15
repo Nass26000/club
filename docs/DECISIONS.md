@@ -2271,3 +2271,35 @@ Remplace D19 à D21 pour les écrans de l'effectif, et complète D105.
 - **« Karim Amrani » garde son nom, décidé par Nassim le 14 décembre** : il l'avait choisi pour D105.
   C'est un joueur inventé, comme ses notes et ses mesures ; toute ressemblance est un hasard.
 **Ce que ça coûte** : dans la démo, une modification est vraiment enregistrée dans le club fictif.
+
+**D119 · 14 déc. 2026 · La base répond vite, avec exactement les mêmes droits.**
+Nassim : « réalise un audit […] de performance, de temps de réponse de la base », puis « Oui, prépare ».
+- L'audit a mesuré deux causes : la vue des notes lisait les notes de **tous** les clubs avant de ne
+  garder que le bon, et les règles de lecture se recalculaient à **chaque ligne**.
+- Migration **0028** : la vue est découpée aussi par club ; les 30 règles de lecture demandent une
+  seule fois « mes clubs », « mes équipes », « mes joueurs » (11 fonctions `mes_…`).
+- **Personne ne voit une ligne de plus ni de moins** : prouvé en local, avant et après, pour 62
+  personnes aux rôles tirés au hasard (adhésions finies, futures, doubles rôles). Les règles
+  d'écriture ne changent pas, aucune donnée n'est touchée, retour en arrière prêt.
+- **Règle pour la suite** : une nouvelle règle de **lecture** s'écrit
+  `colonne in (select public.mes_…())`, jamais avec une fonction appelée ligne par ligne ; et elle ne
+  dépend jamais de la ligne en cours de création (piège de la 0004 : `insert … returning`).
+- Restent ligne par ligne, sans gravité (peu de lignes) : les règles « module fermé » des actus, des
+  tactiques et des exercices, et les fichiers (logos, photos, Shorts).
+**Ce que ça coûte** : deux façons d'écrire le même droit (une pour lire, une pour écrire), à changer
+ensemble si un droit change un jour.
+
+**D120 · 14 déc. 2026 · Un écran demande tout en même temps.**
+Nassim : « Oui, accélère » (l'écran Évolution du joueur, le plus lent après la 0028).
+- L'écran attendait 13 réponses de la base l'une après l'autre ; il en attend 5. Mesuré : 1 s → 0,5 s.
+  Aucune migration, aucun droit changé, mêmes chiffres affichés.
+- Retiré d'Évolution, parce que l'écran ne s'en servait pas : relire tout l'effectif, le droit de
+  modifier la fiche, le nom des évaluateurs.
+- Les données se lisent pendant que le garde du module vérifie l'accès (D104) ; si le module est
+  fermé, rien de ce qui a été lu n'est affiché.
+- Les adhésions, les clubs et les équipes de la personne se lisent ensemble : **tous les écrans** gagnent
+  une étape.
+- **Ordre des tests d'un joueur : par nom.** Avant, la base rendait les tests d'une même journée dans un
+  ordre qui pouvait changer d'une lecture à l'autre.
+- `tests/unit/lectures-groupees.test.ts` compte les étapes : il devient rouge si l'on en rajoute.
+**Ce que ça coûte** : si le module Évolution est fermé à un joueur, sa lecture est faite pour rien.

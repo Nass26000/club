@@ -7,6 +7,8 @@
  * calcule une note : il n'y en a pas.
  */
 
+import { cache } from "react";
+
 import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { lireToutesLesLignes } from "@/lib/supabase/pages";
@@ -262,7 +264,8 @@ export async function protocolesUtilises(clubId: string): Promise<Set<string>> {
   return utilises;
 }
 
-export async function listerProtocoles(
+/** `cache` : lus une fois par requête, même demandés par plusieurs lectures (D120). */
+export const listerProtocoles = cache(async function listerProtocoles(
   clubId: string
 ): Promise<{ protocoles: Protocole[]; basePasAJour: boolean }> {
   const supabase = await clientServeur();
@@ -277,7 +280,7 @@ export async function listerProtocoles(
   if (tableAbsente(error)) return { protocoles: [], basePasAJour: true };
   leverSiErreur(error);
   return { protocoles: (data ?? []).map(enProtocole), basePasAJour: false };
-}
+});
 
 export async function lireProtocole(id: string, clubId: string): Promise<Protocole | null> {
   const supabase = await clientServeur();
@@ -391,7 +394,8 @@ export type SaisieJournee = {
   conditions: string | null;
 };
 
-export async function listerJournees(
+/** `cache` : lues une fois par requête, même demandées par plusieurs lectures (D120). */
+export const listerJournees = cache(async function listerJournees(
   clubId: string
 ): Promise<{ journees: Journee[]; basePasAJour: boolean }> {
   const supabase = await clientServeur();
@@ -405,7 +409,7 @@ export async function listerJournees(
   if (tableAbsente(error)) return { journees: [], basePasAJour: true };
   leverSiErreur(error);
   return { journees: (data ?? []).map(enJournee), basePasAJour: false };
-}
+});
 
 export async function lireJournee(id: string, clubId: string): Promise<Journee | null> {
   const supabase = await clientServeur();
@@ -505,20 +509,40 @@ export async function listerAteliers(journeeId: string): Promise<Atelier[]> {
   return completerAteliers(data ?? []);
 }
 
-/** Les ateliers demandés, quelle que soit leur journée (les résultats d'un joueur). */
+/**
+ * Les ateliers demandés, quelle que soit leur journée (les résultats d'un joueur).
+ *
+ * Les tests du club sont lus EN MÊME TEMPS que les ateliers, pas après (D120).
+ * Le nom de l'évaluateur n'est pas lu : aucun résultat d'un joueur ne l'affiche,
+ * et un joueur ne peut pas le lire.
+ */
 export async function listerAteliersParIdentifiant(
+  clubId: string,
   identifiants: readonly string[]
 ): Promise<Atelier[]> {
   if (identifiants.length === 0) return [];
   const supabase = await clientServeur();
-  const { data, error } = await supabase
-    .from("ateliers")
-    .select(COLONNES_ATELIER)
-    .in("id", [...new Set(identifiants)])
-    .order("groupe", { ascending: true })
-    .returns<LigneAtelier[]>();
+  const [{ data, error }, { protocoles, basePasAJour }, personne] = await Promise.all([
+    supabase
+      .from("ateliers")
+      .select(COLONNES_ATELIER)
+      .eq("club_id", clubId)
+      .in("id", [...new Set(identifiants)])
+      .order("groupe", { ascending: true })
+      .returns<LigneAtelier[]>(),
+    listerProtocoles(clubId),
+    personneConnectee(),
+  ]);
   leverSiErreur(error);
-  return completerAteliers(data ?? []);
+  // Sans les tests, chaque atelier disparaîtrait de l'écran sans un mot.
+  if (basePasAJour) throw new ErreurBase("BASE_PAS_A_JOUR");
+  // Par nom de test : sans cela, la base rend les tests d'une même journée dans
+  // l'ordre qu'elle veut, et il changeait d'une lecture à l'autre.
+  return assemblerAteliers(data ?? [], protocoles, new Map(), personne?.id ?? null).sort(
+    (a, b) =>
+      a.protocoleNom.localeCompare(b.protocoleNom, "fr-FR") ||
+      b.protocoleVersion - a.protocoleVersion
+  );
 }
 
 /** Ajoute à chaque atelier son test et le nom de son évaluateur. */
@@ -541,9 +565,17 @@ async function completerAteliers(lignes: readonly LigneAtelier[]): Promise<Ateli
   ]);
   // Sans les tests, chaque atelier disparaîtrait de l'écran sans un mot.
   leverSiErreur(error);
-  const parProtocole = new Map((protocoles ?? []).map((ligne) => [ligne.id, enProtocole(ligne)]));
-  const moi = personne?.id ?? null;
+  return assemblerAteliers(lignes, (protocoles ?? []).map(enProtocole), noms, personne?.id ?? null);
+}
 
+/** Un atelier, son test et son évaluateur réunis. Sans son test, l'atelier n'est pas rendu. */
+function assemblerAteliers(
+  lignes: readonly LigneAtelier[],
+  protocoles: readonly Protocole[],
+  noms: ReadonlyMap<string, string>,
+  moi: string | null
+): Atelier[] {
+  const parProtocole = new Map(protocoles.map((protocole) => [protocole.id, protocole]));
   return lignes.flatMap((ligne) => {
     const protocole = parProtocole.get(ligne.protocole_id);
     if (protocole === undefined) return [];

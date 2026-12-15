@@ -53,6 +53,9 @@ export default async function PageEvolution({
   // Non connecté : la connexion ; module hors de son espace ou fermé : 404 (D104),
   // sauf pour effacer ses données d'un module fermé ou retirer un accord
   // (RGPD, D84, D104) : le profil reste alors joignable, réduit à ces panneaux.
+  // L'espace se lit pendant que le garde vérifie (D120) : si le module est fermé,
+  // ce qui a été lu est jeté, rien ne part vers l'écran.
+  const avance = lireEnAvance();
   const acces = await exigerConnexion("/evolution");
   const { personne } = acces;
   const fermes = effacementsOuverts(acces);
@@ -92,16 +95,24 @@ export default async function PageEvolution({
   }
 
   // On lit TOUT avant de composer : un `try` autour du JSX n'attrape rien.
-  let lecture: LectureEspace;
-  try {
-    lecture = await lireEspaceJoueur(clubId);
-  } catch (souci) {
+  // L'accord pour l'espace supporter (D86), sous le profil. Sans la 0017, ou
+  // si la lecture échoue, on n'affiche rien : le reste de la page vit sa vie.
+  const onglet: OngletEvolution = estOnglet(parametres.onglet) ? parametres.onglet : "profil";
+  const [lu, accordLu] = await Promise.all([
+    avance,
+    onglet === "profil"
+      ? lireMonAccord(clubId, personne.id, aujourdhuiAParis()).catch(() => null)
+      : null,
+  ]);
+  if ("souci" in lu) {
     return (
       <Cadre>
-        <MessageErreur souci={souci} />
+        <MessageErreur souci={lu.souci} />
       </Cadre>
     );
   }
+  const { lecture } = lu;
+  const accord: AccordNomPublic | null = accordLu === "pas-a-jour" ? null : accordLu;
 
   if (lecture.etat === "base-pas-a-jour") {
     return (
@@ -122,20 +133,7 @@ export default async function PageEvolution({
     );
   }
 
-  const onglet: OngletEvolution = estOnglet(parametres.onglet) ? parametres.onglet : "profil";
   const vide = lecture.espace.tests.length === 0;
-
-  // L'accord pour l'espace supporter (D86), sous le profil. Sans la 0017, ou
-  // si la lecture échoue, on n'affiche rien : le reste de la page vit sa vie.
-  let accord: AccordNomPublic | null = null;
-  if (onglet === "profil") {
-    try {
-      const lu = await lireMonAccord(clubId, personne.id, aujourdhuiAParis());
-      if (lu !== "pas-a-jour") accord = lu;
-    } catch {
-      accord = null;
-    }
-  }
 
   return (
     <Cadre>
@@ -159,6 +157,20 @@ export default async function PageEvolution({
       {vide ? <LienExemple /> : null}
     </Cadre>
   );
+}
+
+type EspaceLu = { lecture: LectureEspace } | { souci: unknown };
+
+/** L'espace du joueur, sans jamais échouer : l'erreur est rendue, la page l'affiche. */
+async function lireEnAvance(): Promise<EspaceLu> {
+  try {
+    const { clubId } = await lireClubActif();
+    // Sans club, la page renvoie à l'accueil avant d'ouvrir cette réponse.
+    if (clubId === null) return { lecture: { etat: "sans-fiche" } };
+    return { lecture: await lireEspaceJoueur(clubId) };
+  } catch (souci) {
+    return { souci };
+  }
 }
 
 /**
