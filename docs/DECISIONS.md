@@ -2303,3 +2303,92 @@ Nassim : « Oui, accélère » (l'écran Évolution du joueur, le plus lent apr�
   ordre qui pouvait changer d'une lecture à l'autre.
 - `tests/unit/lectures-groupees.test.ts` compte les étapes : il devient rouge si l'on en rajoute.
 **Ce que ça coûte** : si le module Évolution est fermé à un joueur, sa lecture est faite pour rien.
+
+~~**D121 · 15 déc. 2026 · L'espace supporter aura un module Santé, gardé dans le téléphone.**~~
+**Remplacée le même jour par D122 : le module Santé est aux joueurs seuls, pas aux supporters.**
+Nassim : « c'est le module santé qui sera présent dans l'espace supporter », « des données fictives
+en attendant d'être juridiquement en règle », puis ses réponses aux questions du 15 décembre.
+**Élargit le périmètre** (PRD : « M08 santé/nutrition » hors V1, déjà ouvert aux joueurs par D83).
+**Rien n'est codé** : le plan attend l'accord de Nassim.
+- **Contenu** : repas et kcal (total du jour, historique) ; poids et IMC (chiffre brut, sans
+  catégorie) ; **eau bue en litres**, avec un objectif choisi par le supporter ; **sommeil de la
+  nuit** (ajouté le 15 déc. : « ajoute le sommeil de la nuit aussi ») : heure du coucher et heure
+  du lever saisies à la main, la durée calculée à l'affichage, l'historique des nuits en
+  dessous (une page web ne lit ni Santé d'Apple ni la montre). **Pas de nombre de pas.**
+- **Stockage : dans le téléphone seulement**, jamais dans la base ni chez Vercel. Aucune table,
+  donc ni `club_id` ni RLS : rien n'appartient au club, qui ne voit rien. Ce n'est pas du
+  « fictif » : ce que le supporter saisit est une vraie donnée de santé (la CNIL : le poids
+  croisé avec les apports caloriques en est une). Il faut donc quand même son **accord coché**,
+  ses **15 ans** (déjà l'âge du compte supporter, D86), un bouton **tout effacer** et une
+  notice. En revanche, rien n'est hébergé par l'application : la question de l'hébergement
+  certifié santé (HDS), qui bloque encore la migration 0015 des joueurs, ne se pose pas ici
+  (à confirmer par l'avis demandé en D84).
+- **Exemple au premier passage** : une semaine fictive marquée « Exemple », avec une
+  explication de **quoi faire et pourquoi**. Elle disparaît à la première saisie et ne se
+  mélange jamais aux vraies données.
+- **Kcal par photo : oui, avec un second accord**, comme D84 : photo réduite à 1 024 px et
+  ré-encodée dans le téléphone (sans position GPS), envoyée à Anthropic (États-Unis), jamais
+  gardée, kcal corrigées avant d'être enregistrées, marge affichée. Elle passe par le serveur
+  de l'application, qui ne la garde pas, et compte dans les 8 estimations par jour et les 400
+  par jour pour toute l'application (`sante_estimations`, migration 0015 non jouée : **sans
+  elle, pas d'estimation par photo**, la saisie à la main reste).
+- **Place : un onglet de plus** dans l'espace supporter, « Santé », après Club (réponse de
+  Nassim le 15 déc. : « Un onglet de plus »).
+- **À la déconnexion : gardées, effaçables** (réponse de Nassim le 15 déc.). Rangées sous son
+  compte dans ce téléphone : un autre compte sur le même téléphone ne les voit pas. Un bouton
+  « Tout effacer », et ce qui a plus de 12 mois s'efface seul à l'ouverture de l'onglet.
+**Ce que ça coûte** : les données sont perdues si le supporter change de téléphone ou vide son
+navigateur, et Safari sur iPhone efface ce stockage après 7 jours d'utilisation sans visite du site si
+l'application n'est pas ajoutée à l'écran d'accueil ; l'estimation par photo attend la 0015.
+
+**D122 · 15 déc. 2026 · Le module Santé est aux joueurs seuls ; leurs données d'abord dans le
+téléphone.** Nassim : « oui le même mais tu sais quoi seul le joueur bénéficiera du module santé
+pas le supporter », puis ses réponses du 15 décembre. **Remplace D121** (aucun module Santé dans
+l'espace supporter, aucun onglet de plus) et **change l'onglet Santé de XI Quête (D83, D84)** sur
+quatre points. **Codé le 15 décembre** (plan validé par Nassim) : voir `docs/specs/quete.md`, section Santé ; la 0029 (le compteur des estimations par photo, et la date de l'accord photo : D123) attend d'être jouée.
+- **Pour qui** : le joueur seul, comme D83 ; jamais le staff, jamais le classement, jamais un
+  supporter. **Fermé aux moins de 15 ans** (D84, inchangé).
+- **Contenu, le même que celui prévu pour le supporter** : repas et kcal (total du jour,
+  historique), poids et IMC (chiffre brut, sans catégorie), **eau bue en litres** avec un objectif
+  choisi par le joueur, **sommeil de la nuit** (coucher et lever saisis à la main, durée calculée à
+  l'affichage, historique). **Le nombre de pas est retiré** (*change D83*).
+- **Premier passage** : une semaine d'exemple marquée « Exemple », avec une explication de quoi
+  faire et pourquoi ; elle disparaît à la première saisie et ne se mélange jamais aux vraies données.
+- **Stockage : d'abord dans le téléphone du joueur, puis dans la base** (*change D83, D84*).
+  Rangé sous son compte dans ce téléphone : un autre compte ne le voit pas. Rien ne va dans la base
+  tant que l'avis sur l'hébergement certifié santé (HDS) n'est pas arrivé ; ensuite, passage à la
+  base **avec son accord**. L'onglet sert donc dès maintenant, sans jouer la 0015, et rien n'est
+  hébergé par l'application d'ici là. Il garde l'accord coché d'abord et le bouton « Tout effacer ».
+- **Effacement** : ce qui a plus de 12 mois s'efface seul ; **tout s'efface dès qu'il n'est plus
+  joueur du club** (D84, inchangé), à sa prochaine ouverture de l'application ; à la
+  déconnexion, ses données restent sur ce téléphone, effaçables.
+- **Kcal par photo** : inchangé (D84 : second accord, photo jamais gardée, 8 par jour, 400 pour
+  toute l'application). Le compteur est dans la base (0015, non jouée) : **sans lui, pas
+  d'estimation par photo**, la saisie à la main reste.
+**Ce que ça coûte** : un joueur qui change de téléphone ou vide son navigateur avant le passage à la
+base perd son suivi (et Safari sur iPhone efface ce stockage après 7 jours d'utilisation sans
+visite, si l'application n'est pas sur l'écran d'accueil) ; la migration 0015 devra être reprise
+(pas retirés, eau et sommeil ajoutés) avant d'être jouée.
+
+**D123 · 15 déc. 2026 · La date de l'accord photo est gardée dans la base, comme preuve.**
+Nassim : « Oui, garde la date », en réponse à la relecture sécurité de D122 (le RGPD, art. 7.1,
+demande de pouvoir prouver un accord ; la photo part chez Anthropic, aux États-Unis). **Complète
+D84 et D122** : l'accord photo n'est plus gardé seulement dans le téléphone.
+- **Ce qui est gardé** (migration 0029, table `sante_accords_photo`) : qui, pour quel club, la
+  **date où il a donné son accord**, celle où il l'a **retiré**, et l'**empreinte du texte** qu'il a
+  lu (le texte lui-même est dans git). Les dates sont celles de la base, jamais du téléphone.
+  **Aucune donnée de santé.**
+- **Pas dans le journal du club** (`audit_log`) : le responsable le lit, et y voir un accord lui
+  dirait quel joueur se sert de la Santé (D83 : jamais au staff). Personne ne lit cette table depuis
+  l'application, pas même le joueur ni le responsable ; seul l'éditeur SQL la consulte.
+- **Le serveur vérifie** : une estimation par photo n'est faite que si l'accord est noté, pas
+  retiré, et donné pendant l'adhésion en cours (un joueur parti puis revenu recoche la case).
+  Donner l'accord : joueur du club, 15 ans et plus, module Santé ouvert aux joueurs. **Le retirer :
+  toujours** (RGPD art. 7.3), même module fermé, même sans club (tous ses accords) ; « Tout
+  effacer » le retire aussi. Un texte d'accord changé ouvre une nouvelle ligne.
+- **Durée** : un accord dure 12 mois, puis il est fermé (le joueur coche à nouveau la case, le
+  texte le lui dit) ; une ligne fermée s'efface 12 mois après sa fermeture. La preuve reste ainsi
+  12 mois après la dernière photo possible (relecture sécurité du 15 décembre).
+**Ce que ça coûte** : une table et une fonction de plus dans la 0029 (toujours à jouer) ; cocher ou
+retirer l'accord demande le réseau ; le retour en arrière garde la table si elle n'est pas vide
+(ce sont des preuves).

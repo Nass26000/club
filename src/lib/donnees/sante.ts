@@ -3,8 +3,9 @@
  * repas, six semaines de pesées, une semaine de pas. Aucune donnée réelle.
  */
 
-import { ajouterJours } from "@/lib/quete/calculs";
-import type { DonneesSante, PasSante, PoidsSante, RepasSante } from "@/lib/sante/types";
+import { ajouterJours } from "@/lib/quete/jours";
+import type { SuiviSante } from "@/lib/sante/telephone";
+import type { DonneesSante, EauSante, NuitSante, PasSante, PoidsSante, RepasSante } from "@/lib/sante/types";
 
 const REPAS_TYPES: readonly { libelle: string; kcal: number; source: RepasSante["source"] }[] = [
   { libelle: "Flocons d'avoine, banane, yaourt", kcal: 520, source: "photo" },
@@ -45,4 +46,59 @@ export function fabriquerSanteDemo(aujourdhui: string): DonneesSante {
     pas: nombre,
   }));
   return { profil: { tailleCm: 181, activeLe: ajouterJours(aujourdhui, -42), photoIaLe: null }, repas, poids, pas };
+}
+
+const NUITS: readonly { coucher: string; lever: string }[] = [
+  { coucher: "23:10", lever: "07:05" },
+  { coucher: "22:45", lever: "06:50" },
+  { coucher: "00:20", lever: "07:30" },
+  { coucher: "23:00", lever: "07:15" },
+  { coucher: "22:30", lever: "06:40" },
+  { coucher: "23:40", lever: "08:10" },
+  { coucher: "23:05", lever: "07:00" },
+];
+
+/** Les litres de chaque jour de la semaine d'exemple, faits de verres de 0,25 et 0,5 L. */
+const EAU: readonly (readonly number[])[] = [
+  [0.5, 0.5, 0.25, 0.5],
+  [0.5, 0.5, 0.5, 0.5, 0.25],
+  [0.25, 0.5, 0.5],
+  [0.5, 0.5, 0.5, 0.5, 0.5],
+  [0.5, 0.25, 0.5, 0.25],
+  [0.5, 0.5, 0.5, 0.25, 0.25],
+  [0.5, 0.25],
+];
+
+/**
+ * La semaine d'EXEMPLE de l'onglet Santé (D122) : montrée au joueur tant qu'il
+ * n'a rien noté, marquée « Exemple », jamais écrite dans son téléphone ni
+ * mélangée à ses données. Les mêmes repas et pesées que la maquette, plus
+ * l'eau et le sommeil, sans les pas.
+ */
+export function fabriquerExempleSante(aujourdhui: string): SuiviSante {
+  const base = fabriquerSanteDemo(aujourdhui);
+  const eau: EauSante[] = [];
+  EAU.forEach((verres, recul) => {
+    const jour = ajouterJours(aujourdhui, -recul);
+    verres.forEach((litres, index) => {
+      eau.push({
+        id: `f0000000-0000-4000-8000-${String(recul * 10 + index).padStart(12, "0")}`,
+        jour,
+        litres,
+        creeLe: `${jour}T${String(8 + index * 2).padStart(2, "0")}:00:00.000Z`,
+      });
+    });
+  });
+  const nuits: NuitSante[] = NUITS.map((nuit, recul) => ({
+    id: `a1000000-0000-4000-8000-${String(recul).padStart(12, "0")}`,
+    jour: ajouterJours(aujourdhui, -recul),
+    ...nuit,
+  }));
+  return {
+    profil: { tailleCm: 181, activeLe: ajouterJours(aujourdhui, -42), photoIaLe: null, objectifEauL: 2.5 },
+    repas: base.repas,
+    poids: base.poids,
+    eau,
+    nuits,
+  };
 }

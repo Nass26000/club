@@ -231,3 +231,82 @@ export async function estimerKcal(
   }
   return estimation === null ? { etat: "illisible" } : { etat: "estime", ...estimation };
 }
+
+/**
+ * La réponse de la base avant une estimation (migration 0029) : `"ok"`, ou la
+ * raison du refus ; `"absent"` : la 0029 n'est pas jouée.
+ */
+export type ReservationTelephone = "ok" | "plafond" | "sans-accord" | "ferme" | "absent";
+
+/** Ce que l'estimation demande au serveur quand le suivi vit dans le téléphone (D122). */
+export type ControleEstimation = {
+  /** L'onglet est-il ouvert à cette personne (15 ans ou plus, fiche reliée) ? D84. */
+  acces(): Promise<AccesSante>;
+  /** Compter une estimation : la base vérifie rôle, âge, accord photo noté (D123) et plafond. */
+  reserverEstimation(): Promise<ReservationTelephone>;
+};
+
+/**
+ * Estimer les kcal d'une photo quand le suivi vit dans le téléphone (D122).
+ * Le serveur ne voit pas le suivi, gardé dans le téléphone. Il vérifie, dans
+ * l'ordre : estimation branchée, JPEG raisonnable, onglet ouvert (15 ans),
+ * puis la base : accord photo noté et pas retiré (D123), compteur du jour.
+ * L'IA vient en dernier.
+ */
+export async function estimerKcalTelephone(
+  controle: ControleEstimation,
+  brut: unknown,
+  estimateur: Estimateur | null
+): Promise<ResultatEstimation> {
+  if (estimateur === null) return { etat: "non-branchee" };
+  const image = lireImageJpeg(brut);
+  if (image === null) return { etat: "image-invalide" };
+  if ((await controle.acces()) !== "ouvert") return { etat: "ferme" };
+  let estimation: EstimationBrute | null;
+  try {
+    const reserve = await controle.reserverEstimation();
+    if (reserve === "absent") return { etat: "non-branchee" };
+    if (reserve !== "ok") return { etat: reserve };
+    estimation = await estimateur(image);
+  } catch {
+    return { etat: "indisponible" };
+  }
+  return estimation === null ? { etat: "illisible" } : { etat: "estime", ...estimation };
+}
+
+/** Ce que rend l'action qui note l'accord photo (D123). */
+export type ResultatAccordPhoto =
+  | { etat: "note"; le: string }
+  | { etat: "non-branchee" | "ferme" | "indisponible" };
+
+/** Ce que noter l'accord photo demande au serveur (D123). */
+export type ControleAccordPhoto = {
+  /** L'onglet est-il ouvert à cette personne (15 ans ou plus, fiche reliée) ? D84. */
+  acces(): Promise<AccesSante>;
+  /** Noter dans la base : la date de la base, `null` si refusé, `"absent"` sans la 0029. */
+  noter(accord: boolean): Promise<string | null | "absent">;
+};
+
+/**
+ * Donner ou retirer l'accord photo (D84, D123) : la base en garde la date,
+ * jamais celle du téléphone, et rien d'autre. Donner demande l'estimation
+ * branchée et l'onglet ouvert ; retirer est toujours permis (RGPD art. 7.3).
+ */
+export async function noterAccordPhoto(
+  controle: ControleAccordPhoto,
+  accord: unknown,
+  branchee: boolean
+): Promise<ResultatAccordPhoto> {
+  if (typeof accord !== "boolean") return { etat: "ferme" };
+  try {
+    if (accord) {
+      if (!branchee) return { etat: "non-branchee" };
+      if ((await controle.acces()) !== "ouvert") return { etat: "ferme" };
+    }
+    const le = await controle.noter(accord);
+    if (le === "absent") return { etat: "non-branchee" };
+    return le === null ? { etat: "ferme" } : { etat: "note", le };
+  } catch {
+    return { etat: "indisponible" };
+  }
+}

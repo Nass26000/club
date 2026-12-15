@@ -3,25 +3,15 @@ import { notFound } from "next/navigation";
 
 import { BandeauDemo } from "@/components/BandeauDemo";
 import { ongletAffiche, ongletsDisponibles, type ParametresQuete, QueteVue } from "@/components/quete/QueteVue";
-import { lireClassementDemo, lireQueteDemo, lireSanteDemo } from "@/lib/donnees/depot";
+import { lireClassementDemo, lireQueteDemo } from "@/lib/donnees/depot";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
-import { estimationDansLaMaquette } from "@/lib/sante/estimation";
 import { accesRapideActif } from "@/lib/comptes/demo";
 import { textes } from "@/textes/fr";
 
 import {
   annulerUneJourneeDemo,
-  activerMaSanteDemo,
-  ajouterUnRepasDemo,
-  changerMaTailleDemo,
   changerMaVisibiliteDemo,
-  changerMonAccordPhotoDemo,
-  estimerMesKcalDemo,
   commencerLaQueteDemo,
-  effacerMaSanteDemo,
-  enregistrerMesPasDemo,
-  enregistrerMonPoidsDemo,
-  supprimerUnRepasDemo,
   effacerLaQueteDemo,
   poserUnReposDemo,
   refaireLeTestDemo,
@@ -49,38 +39,18 @@ export default async function PageQueteDemo({
     ongletAffiche(parametres.onglet, ongletsDisponibles(true, false)) === "classement"
       ? { etat: "pret" as const, donnees: await lireClassementDemo(parametres.equipe) }
       : null;
+  // Le suivi santé vit dans le téléphone (D122) : la maquette a sa propre clé,
+  // à part de tout vrai compte, et pas d'estimation par photo.
   const sante =
     ongletAffiche(parametres.onglet, ongletsDisponibles(true, false)) === "sante"
-      ? {
-          lecture: { etat: "pret" as const, donnees: await lireSanteDemo() },
-          tailleFiche: null,
-          acces: "ouvert" as const,
-          estimationBranchee: estimationDansLaMaquette(),
-        }
+      ? { compte: "maquette", club: "maquette", tailleFiche: null, acces: "ouvert" as const, estimer: null, noterAccord: null }
       : null;
   return (
     <QueteVue
       base="/demo/quete"
       parametres={parametres}
       classement={classement}
-      sante={
-        sante === null
-          ? null
-          : {
-              ...sante,
-              actions: {
-                activer: activerMaSanteDemo,
-                taille: changerMaTailleDemo,
-                repas: ajouterUnRepasDemo,
-                supprimerRepas: supprimerUnRepasDemo,
-                poids: enregistrerMonPoidsDemo,
-                pas: enregistrerMesPasDemo,
-                effacer: effacerMaSanteDemo,
-                accordPhoto: changerMonAccordPhotoDemo,
-                estimer: estimerMesKcalDemo,
-              },
-            }
-      }
+      sante={sante}
       avant={
         <>
           <BandeauDemo />

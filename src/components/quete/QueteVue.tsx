@@ -2,12 +2,12 @@ import { BookOpen, Dumbbell, HeartPulse, Lock, Swords, TrendingUp, Trophy } from
 
 import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule";
 import { BasePasAJour } from "@/components/MessagesEtat";
-import { type ActionsSante, OngletSante } from "@/components/sante/OngletSante";
+import { OngletSante } from "@/components/sante/OngletSante";
 import { dansLaListe } from "@/lib/forme";
 import { etatQuete } from "@/lib/quete/calculs";
 import type { LectureClassement } from "@/lib/quete/depot";
 import type { IssueQuete } from "@/lib/quete/operations";
-import type { LectureSante } from "@/lib/sante/depot";
+import type { ResultatAccordPhoto, ResultatEstimation } from "@/lib/sante/operations";
 import type { AccesSante } from "@/lib/sante/types";
 import { type DonneesQuete, RANGS_QUETE, type RangQuete, SECTIONS_CLES, type SectionCle } from "@/lib/quete/types";
 import { textes } from "@/textes/fr";
@@ -134,15 +134,20 @@ export function QueteVue({
   attente?: boolean;
   /** Le classement, lu seulement quand son onglet est affiché (D80). */
   classement?: LectureClassement | null;
-  /** Le suivi santé du joueur, lu seulement quand son onglet est affiché (D83). */
+  /**
+   * Le suivi santé du joueur (D83, D122) : il vit dans SON téléphone ; le
+   * serveur ne donne que la clé (compte, club), l'âge (D84) et la taille de la fiche.
+   */
   sante?: {
-    lecture: LectureSante;
-    actions: ActionsSante;
+    compte: string;
+    club: string;
     tailleFiche: number | null;
     /** Ouvert à 15 ans et plus, avec une fiche reliée (D84). */
     acces: AccesSante;
-    /** La clé de l'IA est posée sur ce serveur : la photo peut être estimée (D84). */
-    estimationBranchee: boolean;
+    /** L'estimation des kcal par photo (D84), ou `null` quand elle n'est pas branchée. */
+    estimer: ((image: string) => Promise<ResultatEstimation>) | null;
+    /** Noter dans la base la date de l'accord photo (D123), ou `null` sans estimation. */
+    noterAccord: ((accord: boolean) => Promise<ResultatAccordPhoto>) | null;
   } | null;
   /** Le module Santé est ouvert à ce joueur (D104) ; fermé, son onglet disparaît. */
   santeOuverte?: boolean;
@@ -227,24 +232,15 @@ export function QueteVue({
           )
         ) : null}
         {actif === "sante" && joueur !== null && sante !== null ? (
-          sante.lecture.etat === "base-pas-a-jour" ? (
-            // Un joueur lit ceci : pas un mot de migration ni de base.
-            <p className="panneau etat-vide mt-4" data-test="base-pas-a-jour">
-              {textes.sante.bientot}
-            </p>
-          ) : (
-            <OngletSante
-              donnees={sante.lecture.donnees}
-              aujourdhui={joueur.aujourdhui}
-              actions={sante.actions}
-              base={base}
-              tailleFiche={sante.tailleFiche}
-              acces={sante.acces}
-              estimationBranchee={sante.estimationBranchee}
-              saisirPas={parametres.saisir === "pas"}
-              issue={parametres.issue}
-            />
-          )
+          <OngletSante
+            compte={sante.compte}
+            club={sante.club}
+            aujourdhui={joueur.aujourdhui}
+            tailleFiche={sante.tailleFiche}
+            acces={sante.acces}
+            estimer={sante.estimer}
+            noterAccord={sante.noterAccord}
+          />
         ) : null}
         {actif === "progression" && joueur !== null && etat !== null ? (
           <OngletProgression

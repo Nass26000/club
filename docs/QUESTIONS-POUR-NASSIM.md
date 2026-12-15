@@ -541,3 +541,15 @@ Quatre points demandaient une migration ou un choix.
    *Je recommande 12 mois*, comme la Santé et les événements de comportement.
 4. **L'adresse e-mail n'est pas vérifiée à l'inscription (D15).** À rallumer avant l'ouverture
    au club : sinon, quelqu'un peut prendre l'adresse d'un autre.
+
+## 35. Le module Santé du supporter (D121) — répondue, puis remplacée par D122 (joueurs seuls)
+
+Tes réponses du 15 décembre sont dans D121. Deux questions sont restées sans réponse :
+
+1. ~~**Où le placer ?**~~ **Répondu le 15 décembre : « Un onglet de plus »** (D121), après Club.
+2. ~~**À la déconnexion, que deviennent ses données ?**~~ **Répondu le 15 décembre :
+   « Gardées, effaçables »** (D121). *Je recommande* de les garder,
+   rattachées à son compte dans ce téléphone (un autre compte sur le même téléphone ne les
+   voit pas), avec un bouton pour tout effacer et un effacement seul après 12 mois.
+   L'autre choix : tout effacer à chaque déconnexion (plus sûr sur un téléphone prêté, mais
+   il perd son historique).

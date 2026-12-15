@@ -1,9 +1,11 @@
 /**
- * Les types de l'onglet Santé de XI Quête (D83) : repas, poids, pas.
+ * Les types de l'onglet Santé de XI Quête (D83, D122) : repas, poids, eau,
+ * sommeil.
  *
- * Ce sont des données de santé : privées au joueur, jamais montrées au staff
- * (RLS de la migration 0015). Rien ne s'enregistre avant que le joueur ait
- * activé son suivi.
+ * Ce sont des données de santé : au joueur seul, jamais montrées au staff.
+ * Depuis D122, elles sont gardées DANS SON TÉLÉPHONE (`telephone.ts`) ; la
+ * base (migration 0015, non jouée, avec les pas) servira plus tard, avec son
+ * accord. Rien ne s'enregistre avant que le joueur ait activé son suivi.
  */
 
 export const SOURCES_REPAS = ["photo", "saisie"] as const;
@@ -22,7 +24,23 @@ export type RepasSante = {
 
 export type PoidsSante = { id: string; jour: string; poidsKg: number };
 
+/** Les pas (D83) : seulement pour la base de la 0015, retirés de l'écran par D122. */
 export type PasSante = { id: string; jour: string; pas: number };
+
+/** Une gorgée notée (D122) : un ajout de 0,25 L ou 0,5 L, un jour donné. */
+export type EauSante = {
+  id: string;
+  jour: string;
+  litres: number;
+  /** Horodatage ISO : « retirer la dernière » retire la plus récente du jour. */
+  creeLe: string;
+};
+
+/**
+ * Une nuit (D122) : `jour` est le jour du LEVER ; coucher et lever en « HH:MM ».
+ * La durée se calcule à l'affichage (une nuit qui passe minuit compte juste).
+ */
+export type NuitSante = { id: string; jour: string; coucher: string; lever: string };
 
 export type ProfilSante = {
   /** La taille servant à l'IMC ; `null` tant qu'elle n'est pas donnée. */
@@ -50,13 +68,25 @@ export type DonneesSante = {
   pas: readonly PasSante[];
 };
 
-/** Les bornes, les mêmes que dans la base (migration 0015). */
+/** Les bornes, les mêmes que dans la base (migration 0015) ; eau et nuit : D122. */
 export const BORNES_SANTE = {
   kcal: [0, 5000],
   poids: [30, 200],
   pas: [0, 100_000],
   taille: [120, 230],
+  /** Litres bus dans une journée, au plus. */
+  eauJour: [0, 10],
+  /** L'objectif d'eau du jour, choisi par le joueur. */
+  objectifEau: [0.5, 6],
+  /** La durée d'une nuit, en minutes : au moins 1, au plus 16 heures. */
+  nuitMinutes: [1, 16 * 60],
 } as const;
+
+/** Les deux boutons d'eau (D122), en litres. */
+export const AJOUTS_EAU = [0.25, 0.5] as const;
+
+/** L'objectif d'eau proposé au départ, que le joueur change (D122). */
+export const OBJECTIF_EAU_DEFAUT = 2;
 
 export const LIBELLE_MAX = 120;
 
@@ -78,5 +108,11 @@ export const QUOTA_GLOBAL_ESTIMATIONS = 400;
  */
 export const MARGE_ESTIMATION = 0.3;
 
-/** Combien de jours en arrière on peut encore inscrire (la base refuse au-delà). */
-export const FENETRE_SANTE = { repas: 1, poids: 30, pas: 7 } as const;
+/**
+ * Combien de jours en arrière on peut encore inscrire (la base refuse au-delà).
+ * Les nuits : aujourd'hui et les 6 jours d'avant, les 7 que l'historique montre.
+ */
+export const FENETRE_SANTE = { repas: 1, poids: 30, pas: 7, eau: 1, nuit: 6 } as const;
+
+/** Combien de jours l'historique de l'eau et du sommeil montre (D122). */
+export const JOURS_HISTORIQUE = 7;

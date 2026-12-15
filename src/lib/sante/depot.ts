@@ -10,6 +10,7 @@
 import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 
+import type { ReservationTelephone } from "./operations";
 import type { DonneesSante, PasSante, PoidsSante, RepasSante, SourceRepas } from "./types";
 
 export type LectureSante = { etat: "base-pas-a-jour" } | { etat: "pret"; donnees: DonneesSante };
@@ -226,4 +227,41 @@ export async function reserverEstimation(clubId: string): Promise<boolean> {
   // Une panne lève : le joueur lit « ne répond pas », pas « plafond atteint ».
   leverSiErreur(error);
   return data === true;
+}
+
+/**
+ * Compter une estimation par photo quand le suivi vit dans le téléphone
+ * (D122, migration 0029) : la base ne connaît pas le suivi ; elle vérifie le
+ * rôle, l'âge, l'accord photo noté (D123) et le compteur (8 par jour et par
+ * personne, 400 pour toute la base). `"absent"` : la 0029 n'est pas jouée.
+ */
+export async function reserverEstimationTelephone(clubId: string): Promise<ReservationTelephone> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase.rpc("sante_reserver_estimation_telephone", { p_club: clubId });
+  if (tableAbsente(error)) return "absent";
+  // Une panne lève : le joueur lit « ne répond pas », pas « plafond atteint ».
+  leverSiErreur(error);
+  return data === "ok" || data === "plafond" || data === "sans-accord" ? data : "ferme";
+}
+
+/**
+ * Noter que le joueur donne ou retire son accord photo (D123, migration 0029).
+ * Sans club (`null`), un retrait vaut pour tous les accords de la personne.
+ * La base rend SA date (ISO), `null` quand donner n'est pas permis, et
+ * `"absent"` quand la 0029 n'est pas jouée.
+ */
+export async function noterAccordPhoto(
+  clubId: string | null,
+  accord: boolean,
+  texte: string
+): Promise<string | null | "absent"> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase.rpc("sante_noter_accord_photo", {
+    p_club: clubId,
+    p_accord: accord,
+    p_texte: texte,
+  });
+  if (tableAbsente(error)) return "absent";
+  leverSiErreur(error);
+  return typeof data === "string" && !Number.isNaN(Date.parse(data)) ? new Date(data).toISOString() : null;
 }

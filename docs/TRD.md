@@ -173,10 +173,14 @@ image et marque départ et arrivée ; l'app calcule et garde la vidéo liée à 
 - Hébergement UE. Consentements enregistrés avec date.
 - Données minimales, aucune donnée de santé (les motifs d'absence des anciennes
   convocations, conservées en base sans usage depuis D74, n'avaient aucun détail).
-  **Exception D83** : l'onglet Santé de XI Quête (repas, poids, pas), au joueur seul,
-  après son accord daté, effaçable ; fermé aux moins de 15 ans, effacé après 12 mois et
-  au départ du club (D84) ; sa migration (0015) attend l'avis sur l'hébergement certifié
-  santé (D70, question 27).
+  **Exception D83** : l'onglet Santé de XI Quête (repas, poids, eau, sommeil : D122), au
+  joueur seul, après son accord daté, effaçable ; fermé aux moins de 15 ans, effacé après
+  12 mois et au départ du club (D84). **D122 : gardé dans le téléphone du joueur**
+  (`localStorage`), rien dans la base ni chez l'hébergeur ; la base du suivi (0015) attend
+  l'avis sur l'hébergement certifié santé (D70, question 27), puis un passage avec son accord.
+  **D123** : seules les dates de l'accord photo (donné, retiré) et l'empreinte du texte lu vont
+  dans la base (`sante_accords_photo`, 0029), comme preuve ; aucune donnée de santé, aucun droit
+  direct, pas dans `audit_log` (le responsable le lit) ; effacées 12 mois après.
 - **Exception D84 à « hébergement UE »** : avec un second accord du joueur, la photo d'un
   repas (réduite, sans position) part chez Anthropic, aux États-Unis, pour estimer les
   kcal ; elle n'est jamais gardée par l'application. Clé `ANTHROPIC_API_KEY` dans `.env.local`.

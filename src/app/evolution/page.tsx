@@ -19,7 +19,6 @@ import { lireEspaceJoueur, type LectureEspace } from "@/lib/evolution/depot";
 import { dansLaListe } from "@/lib/forme";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { lireQuete } from "@/lib/quete/depot";
-import { lireSante } from "@/lib/sante/depot";
 import { lireMesAccords, lireMonAccord, type AccordNomPublic } from "@/lib/supporter/depot";
 import { accesRapideActif } from "@/lib/comptes/demo";
 import { textes } from "@/textes/fr";
@@ -82,7 +81,11 @@ export default async function PageEvolution({
     if (rienAEffacer && parametres.effacement === undefined && !aRetirer && !vientDeRetirer) notFound();
     return (
       <Cadre>
-        <EffacerModulesFermes effacements={effacements} effacement={parametres.effacement} />
+        <EffacerModulesFermes
+          effacements={effacements}
+          effacement={parametres.effacement}
+          santeTelephone={{ compte: personne.id, club: clubId, aujourdhui: aujourdhuiAParis() }}
+        />
         {accords === null || (!aRetirer && !vientDeRetirer) ? null : (
           <RetirerAccords
             accords={accords}
@@ -145,7 +148,11 @@ export default async function PageEvolution({
         programmeHref="/entrainement"
       />
       {onglet === "profil" ? (
-        <EffacerModulesFermes effacements={effacements} effacement={parametres.effacement} />
+        <EffacerModulesFermes
+          effacements={effacements}
+          effacement={parametres.effacement}
+          santeTelephone={{ compte: personne.id, club: clubId, aujourdhui: aujourdhuiAParis() }}
+        />
       ) : null}
       {accord === null ? null : (
         <AccordSupporter
@@ -195,17 +202,10 @@ async function lireEffacements(
       effacements.quete = true;
     }
   }
-  if (fermes.sante) {
-    try {
-      const lu = await lireSante(clubId);
-      if (lu.etat === "pret") {
-        const { profil, repas, poids, pas } = lu.donnees;
-        effacements.sante = profil !== null || repas.length > 0 || poids.length > 0 || pas.length > 0;
-      }
-    } catch {
-      effacements.sante = true;
-    }
-  }
+  // Le suivi Santé vit dans le téléphone (D122) : le serveur ne le voit pas.
+  // Module fermé : le panneau propose l'effacement, et le téléphone ne montre
+  // le bouton que s'il garde un suivi pour ce compte et ce club.
+  effacements.sante = fermes.sante;
   return effacements;
 }
 

@@ -270,10 +270,15 @@ export const indicateurs = {
       texte:
         "Ton poids (kg) divisé par ta taille (m) au carré : une valeur brute, sans catégorie. Chez un sportif, il ne sépare pas le muscle de la graisse.",
     },
-    "sante.pas": {
-      nom: "Pas",
+    "sante.eau": {
+      nom: "Eau du jour",
       texte:
-        "Le nombre de pas que tu as recopié pour aujourd'hui, depuis l'app Santé (iPhone) ou Google Fit (Android). Une page web ne peut pas lire le podomètre du téléphone.",
+        "La somme des verres que tu as notés aujourd'hui, en litres, face à l'objectif que tu as choisi. Ce que tu as bu sans le noter n'y est pas.",
+    },
+    "sante.sommeil": {
+      nom: "Durée de la nuit",
+      texte:
+        "Le temps entre ton heure de coucher et ton heure de lever, telles que tu les as notées. Ce n'est pas le temps endormi : l'endormissement et les réveils n'y sont pas retirés.",
     },
 
     // --- Labo vidéo

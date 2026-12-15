@@ -1,108 +1,104 @@
 import { expect, test } from "@playwright/test";
 
-import { tableExiste } from "../rls/aide";
 import { CONFIGURE, compteJetable, creerClub, sInscrire } from "./aide";
 
 /**
- * L'onglet Santé de XI Quête (D83) : nutrition (photo, kcal, total du jour,
- * historique), poids avec courbe et IMC, nombre de pas du jour. D'abord la
- * maquette (joueur fictif, en mémoire), puis la vraie base une fois la 0015 jouée.
+ * L'onglet Santé de XI Quête (D83, D122) : repas (photo, kcal), eau, sommeil,
+ * poids et IMC, GARDÉS DANS LE TÉLÉPHONE du joueur. D'abord la maquette, puis
+ * un vrai joueur d'un vrai club (la 0015 n'est plus nécessaire).
  */
 /** `/demo` n'est ouvert qu'avec l'accès de démonstration allumé (D105). */
 const DEMO_ALLUMEE = process.env.DEMO_LOGIN_ENABLED === "true";
 
-test.describe("XI Quête, onglet Santé (maquette D83)", () => {
+test.describe("XI Quête, onglet Santé (maquette, D122)", () => {
   // La maquette vit sous `/demo`, fermé sans l'interrupteur (D105).
   test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
-  test("le total du jour additionne les repas ; poids, IMC et pas s'enregistrent", async ({ page }) => {
+  test("exemple, accord, puis repas, eau, sommeil et poids gardés dans le téléphone", async ({ page }) => {
+    test.setTimeout(90_000);
     const kcalDuJour = async () =>
       Number((await page.getByTestId("kcal-du-jour").innerText()).replace(/\D/gu, ""));
 
     await page.goto("/demo/quete?onglet=sante");
-    await expect(page.getByTestId("bandeau-demo")).toContainText("données fictives");
     await expect(page.getByTestId("sante-privee")).toBeVisible();
+    await expect(page.getByTestId("sante-telephone")).toContainText("ce téléphone");
     await expect(page.getByTestId("carte-rang")).toHaveCount(0);
-    await expect(page.getByTestId("jour-historique")).not.toHaveCount(0);
-    await expect(page.getByTestId("courbe-poids")).toBeVisible();
-    await expect(page.getByTestId("imc-point")).not.toHaveCount(0);
-    await expect(page.locator("polygon")).toHaveCount(0);
 
-    // L'estimation par photo (D84) : jamais sans l'accord du joueur. On repart sans accord
-    // (la maquette garde tout en mémoire), pour qu'aucune photo de test ne parte chez l'IA.
-    if ((await page.getByTestId("retirer-accord-photo").count()) > 0) {
-      await page.getByTestId("retirer-accord-photo").click();
-      await expect(page.getByTestId("issue-sante")).toHaveText("Tes photos ne seront plus envoyées.");
-    }
-    if ((await page.getByTestId("estimation-a-venir").count()) === 0) {
-      // Clé posée sur ce serveur : l'accord est demandé, à part de celui du suivi.
-      await expect(page.getByTestId("accord-photo")).toContainText("États-Unis");
-      await expect(page.getByTestId("estimation-sans-accord")).toBeVisible();
-    }
+    // Premier passage : l'explication, une semaine d'exemple marquée comme telle, l'accord.
+    await expect(page.getByTestId("sante-explication")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("badge-exemple")).toHaveText("Exemple");
+    await expect(page.getByTestId("activer-sante")).toBeVisible();
+    await expect(page.getByTestId("nutrition")).toHaveCount(0);
+    await page.getByTestId("taille-activation").fill("181");
+    await page.getByTestId("accord-sante").check();
+    await page.getByTestId("activer").click();
+    await expect(page.getByTestId("issue-sante")).toHaveText("Ton suivi santé est activé.");
+    // Toujours rien de noté : l'exemple reste, jusqu'à la première saisie.
+    await expect(page.getByTestId("sante-exemple")).toBeVisible();
 
-    // La photo reste dans le téléphone : son champ n'a pas de nom, le formulaire ne l'envoie pas.
-    await expect(page.getByTestId("champ-photo")).not.toHaveAttribute("name");
-    await page.getByTestId("champ-photo").setInputFiles({
-      name: "repas.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
-        "base64"
-      ),
+    // L'eau : rien ne part au serveur, tout reste dans le téléphone.
+    const envois: string[] = [];
+    page.on("request", (requete) => {
+      if (requete.method() !== "GET") envois.push(requete.url());
     });
-    await expect(page.getByTestId("apercu-photo")).toBeVisible();
+    await page.getByTestId("ajouter-eau-50").click();
+    await expect(page.getByTestId("issue-sante")).toHaveText("Eau ajoutée.");
+    await expect(page.getByTestId("sante-exemple")).toHaveCount(0);
+    await page.getByTestId("ajouter-eau-25").click();
+    await expect(page.getByTestId("litres-du-jour")).toHaveText("0,75 L sur 2 L");
+    await page.getByTestId("retirer-eau").click();
+    await expect(page.getByTestId("litres-du-jour")).toHaveText("0,5 L sur 2 L");
 
-    // Un repas du jour : il s'ajoute au total.
-    const avant = await kcalDuJour();
+    // Un repas : il s'ajoute au total. La photo reste dans le téléphone (champ sans nom).
+    await expect(page.getByTestId("champ-photo")).not.toHaveAttribute("name");
+    await expect(page.getByTestId("estimation-a-venir")).toBeVisible();
     await page.getByTestId("libelle-repas").fill("Omelette, pain complet");
     await page.getByTestId("kcal-repas").fill("430");
     await page.getByTestId("ajouter-repas").click();
     await expect(page.getByTestId("issue-sante")).toHaveText("Repas ajouté.");
-    expect(await kcalDuJour()).toBe(avant + 430);
-    // Le formulaire repart à zéro : plus d'aperçu, le repas suivant n'est pas « photo ».
-    await expect(page.getByTestId("apercu-photo")).toHaveCount(0);
-    await expect(page.locator('input[name="source"]')).toHaveValue("saisie");
+    expect(await kcalDuJour()).toBe(430);
     await expect(page.getByTestId("kcal-repas")).toHaveValue("");
-    const premierJour = page.getByTestId("jour-historique").first();
-    await expect(premierJour).toContainText("Omelette, pain complet");
-    const totalHistorique = await premierJour.getByTestId("total-historique").innerText();
-    expect(Number(totalHistorique.replace(/\D/gu, ""))).toBe(avant + 430);
+    await expect(page.getByTestId("jour-historique").first()).toContainText("Omelette, pain complet");
 
-    // Le petit bouton « Nombre de pas » : le nombre du jour dessus, la saisie au toucher.
-    await page.getByTestId("bouton-pas").click();
-    await page.getByTestId("pas-saisis").fill("9450");
-    await page.getByTestId("enregistrer-pas").click();
-    await expect(page.getByTestId("issue-sante")).toHaveText("Pas enregistrés.");
-    await expect(page.getByTestId("pas-du-jour")).toHaveText("9450");
-    await expect(page.getByTestId("saisie-pas")).toHaveCount(0);
+    // Une nuit qui passe minuit.
+    await page.getByTestId("heure-coucher").fill("23:30");
+    await page.getByTestId("heure-lever").fill("07:15");
+    await page.getByTestId("enregistrer-nuit").click();
+    await expect(page.getByTestId("issue-sante")).toHaveText("Nuit enregistrée.");
+    await expect(page.getByTestId("duree-nuit")).toHaveText("7 h 45");
 
-    // Le poids du jour (la maquette en a déjà un) : il le remplace ; IMC à 181 cm.
-    const points = await page.getByTestId("point-poids").count();
+    // Le poids du jour ; IMC à 181 cm.
     await page.getByTestId("poids-du-jour").fill("74,8");
     await page.getByTestId("enregistrer-poids").click();
     await expect(page.getByTestId("issue-sante")).toHaveText("Poids enregistré.");
     await expect(page.getByTestId("dernier-poids")).toContainText("74,8 kg");
     await expect(page.getByTestId("imc-actuel")).toHaveText("22,8 kg/m²");
-    await expect(page.getByTestId("point-poids")).toHaveCount(points);
+    expect(envois).toEqual([]);
 
-    // Un repas sans kcal est refusé par le navigateur, puis par le serveur.
-    await page.getByTestId("kcal-repas").fill("");
-    await page.getByTestId("ajouter-repas").click();
-    await expect(page.getByTestId("issue-sante")).toHaveText("Poids enregistré.");
+    // La page rechargée retrouve tout : c'est le téléphone qui garde.
+    await page.reload();
+    await expect(page.getByTestId("litres-du-jour")).toHaveText("0,5 L sur 2 L", { timeout: 30_000 });
+    await expect(page.getByTestId("duree-nuit")).toHaveText("7 h 45");
+    expect(await kcalDuJour()).toBe(430);
+    const cles = await page.evaluate(() => Object.keys(window.localStorage).filter((cle) => cle.startsWith("clubxi.sante.")));
+    expect(cles).toEqual(["clubxi.sante.v1.maquette.maquette"]);
 
     const texte = await page.locator("main").innerText();
-    expect(texte).not.toMatch(/\/\s*100|séance|surpoids|obésité/iu);
+    expect(texte).not.toMatch(/\/\s*100|séance|surpoids|obésité|nombre de pas/iu);
+
+    // Tout effacer : plus rien dans le téléphone, retour à l'accord.
+    await page.getByTestId("effacer-sante").locator("summary").click();
+    await page.getByTestId("confirmer-effacer-sante").click();
+    await expect(page.getByTestId("activer-sante")).toBeVisible();
+    const restent = await page.evaluate(() => Object.keys(window.localStorage).filter((cle) => cle.startsWith("clubxi.sante.")));
+    expect(restent).toEqual([]);
   });
 });
 
-test.describe("XI Quête, onglet Santé (vraie base, D83, D84)", () => {
+test.describe("XI Quête, onglet Santé (vrai club, D83, D84, D122)", () => {
   test.skip(!CONFIGURE, "projet Supabase « dev » pas encore configuré (.env.local)");
 
-  test("le joueur active son suivi et enregistre ; le staff n'a pas l'onglet", async ({ page, browser }) => {
+  test("le joueur active son suivi dans son téléphone ; le staff n'a pas l'onglet", async ({ page, browser }) => {
     test.setTimeout(120_000);
-    test.skip(
-      !(await tableExiste("sante_repas")),
-      "migration 0015_sante.sql pas encore jouée (docs/APPLIQUER-UNE-MIGRATION.md)"
-    );
 
     await sInscrire(page, "s-resp");
     await creerClub(page, "ESSAI CLUB SANTE");
@@ -146,9 +142,7 @@ test.describe("XI Quête, onglet Santé (vraie base, D83, D84)", () => {
     await joueur.getByTestId("taille-activation").fill("181");
     await joueur.getByTestId("accord-sante").check();
     await joueur.getByTestId("activer").click();
-    await expect(joueur.getByTestId("issue-sante")).toHaveText("Ton suivi santé est activé.", {
-      timeout: 30_000,
-    });
+    await expect(joueur.getByTestId("issue-sante")).toHaveText("Ton suivi santé est activé.");
 
     // Deux repas du jour : le total les additionne.
     for (const kcal of ["520", "740"]) {
@@ -157,25 +151,28 @@ test.describe("XI Quête, onglet Santé (vraie base, D83, D84)", () => {
       await expect(joueur.getByTestId("issue-sante")).toHaveText("Repas ajouté.");
     }
     await expect(joueur.getByTestId("kcal-du-jour")).toHaveText(/1\s?260/u);
-
+    await joueur.getByTestId("ajouter-eau-50").click();
+    await expect(joueur.getByTestId("litres-du-jour")).toHaveText("0,5 L sur 2 L");
     await joueur.getByTestId("poids-du-jour").fill("75,2");
     await joueur.getByTestId("enregistrer-poids").click();
     await expect(joueur.getByTestId("imc-actuel")).toHaveText("23,0 kg/m²");
 
-    await joueur.getByTestId("bouton-pas").click();
-    await joueur.getByTestId("pas-saisis").fill("8432");
-    await joueur.getByTestId("enregistrer-pas").click();
-    await expect(joueur.getByTestId("pas-du-jour")).toHaveText(/8\s?432/u);
+    // Gardé sous SON compte et SON club, dans son navigateur.
+    const cles = await joueur.evaluate(() => Object.keys(window.localStorage).filter((cle) => cle.startsWith("clubxi.sante.")));
+    expect(cles).toHaveLength(1);
+    expect(cles[0]).toMatch(/^clubxi\.sante\.v1\.[0-9a-f-]{36}\.[0-9a-f-]{36}$/u);
 
     // Le responsable n'a pas d'onglet Santé ; forcé, il retombe sur le classement.
     await page.goto("/quete?onglet=sante");
     await expect(page.getByTestId("onglet-sante")).toHaveCount(0);
     await expect(page.getByTestId("kcal-du-jour")).toHaveCount(0);
 
-    // Le joueur efface tout : retour à l'activation.
+    // Le joueur efface tout : retour à l'activation, rien dans le navigateur.
     await joueur.getByTestId("effacer-sante").locator("summary").click();
     await joueur.getByTestId("confirmer-effacer-sante").click();
-    await expect(joueur.getByTestId("activer-sante")).toBeVisible({ timeout: 30_000 });
+    await expect(joueur.getByTestId("activer-sante")).toBeVisible();
+    const restent = await joueur.evaluate(() => Object.keys(window.localStorage).filter((cle) => cle.startsWith("clubxi.sante.")));
+    expect(restent).toEqual([]);
     await contexte.close();
   });
 });

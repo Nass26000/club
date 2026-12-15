@@ -30,6 +30,15 @@ Claude met ce fichier à jour à la fin de chaque session.
 > les autres écrans gagnent une étape. Tests d'un joueur rangés par nom.
 > Reste de l'audit, non demandé : petites corrections de sécurité.
 
+> **Module Santé du joueur (D121 → D122, 15 décembre)** : aux joueurs seuls (pas aux supporters) ;
+> repas et kcal, poids et IMC, **eau** (litres, objectif choisi) et **sommeil** (coucher, lever) ;
+> **les pas sont retirés** ; une semaine d'exemple expliquée au premier passage. Tout est **gardé
+> dans le téléphone du joueur** (rien dans la base), effacé après 12 mois et au départ du club.
+> Vérifié : tests unitaires, parcours maquette et vrai club. **À jouer par Nassim, quand il veut
+> l'estimation par photo : la 0029** (le compteur, et la date de l'accord photo comme preuve :
+> D123, jamais lue par le club). Plus tard : reprendre la 0015 (eau,
+> sommeil, sans pas) après l'avis sur l'hébergement, et proposer le passage du téléphone à la base.
+
 > **Composition (D115)** : deux flèches à côté de chaque joueur pour le remplacer ; rester appuyé
 > sur lui (ou le toucher) ouvre sa carte, refaite d'après la maquette de Nassim.
 > **Démo = la vraie application (D118, 14 décembre)** : « Découvrir l'application » et les 4 boutons

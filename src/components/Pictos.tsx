@@ -33,6 +33,7 @@ import {
   CaretRightIcon,
   ChartBarIcon,
   ChartLineIcon,
+  DropIcon,
   CheckCircleIcon,
   CheckIcon,
   ClipboardTextIcon,
@@ -62,6 +63,7 @@ import {
   MapPinIcon,
   MedalIcon,
   MegaphoneIcon,
+  MoonIcon,
   NewspaperIcon,
   NotePencilIcon,
   PencilSimpleLineIcon,
@@ -170,6 +172,7 @@ export const Clapperboard = /*#__PURE__*/ facon(FilmSlateIcon, "Clapperboard");
 export const ClipboardList = /*#__PURE__*/ facon(ClipboardTextIcon, "ClipboardList");
 export const Clock = /*#__PURE__*/ facon(ClockIcon, "Clock");
 export const Compass = /*#__PURE__*/ facon(CompassIcon, "Compass");
+export const Droplet = /*#__PURE__*/ facon(DropIcon, "Droplet");
 export const Dumbbell = /*#__PURE__*/ facon(BarbellIcon, "Dumbbell");
 export const Eye = /*#__PURE__*/ facon(EyeIcon, "Eye");
 export const EyeOff = /*#__PURE__*/ facon(EyeSlashIcon, "EyeOff");
@@ -190,6 +193,7 @@ export const MailPlus = /*#__PURE__*/ facon(EnvelopeSimpleIcon, "MailPlus");
 export const MapPin = /*#__PURE__*/ facon(MapPinIcon, "MapPin");
 export const Medal = /*#__PURE__*/ facon(MedalIcon, "Medal");
 export const Megaphone = /*#__PURE__*/ facon(MegaphoneIcon, "Megaphone");
+export const Moon = /*#__PURE__*/ facon(MoonIcon, "Moon");
 export const Newspaper = /*#__PURE__*/ facon(NewspaperIcon, "Newspaper");
 export const NotebookPen = /*#__PURE__*/ facon(NotePencilIcon, "NotebookPen");
 export const PencilLine = /*#__PURE__*/ facon(PencilSimpleLineIcon, "PencilLine");

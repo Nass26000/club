@@ -19,19 +19,9 @@ import {
   validerLaQuete,
 } from "@/lib/quete/actions";
 import { type LectureClassement, lireClassement, lireQuete, type LectureQuete } from "@/lib/quete/depot";
-import {
-  activerMaSante,
-  ajouterUnRepas,
-  changerMaTaille,
-  effacerMaSanteAction,
-  changerMonAccordPhoto,
-  estimerMesKcal,
-  enregistrerMesPas,
-  enregistrerMonPoids,
-  supprimerUnRepas,
-} from "@/lib/sante/actions";
+import { estimerMesKcalTelephone, noterMonAccordPhoto } from "@/lib/sante/actions";
 import { accesSante } from "@/lib/sante/calculs";
-import { type LectureSante, lireSante, maFiche } from "@/lib/sante/depot";
+import { maFiche } from "@/lib/sante/depot";
 import { estimationBranchee } from "@/lib/sante/estimation";
 import type { AccesSante } from "@/lib/sante/types";
 import { accesRapideActif } from "@/lib/comptes/demo";
@@ -43,7 +33,8 @@ export const dynamic = "force-dynamic";
 /**
  * XI Quête (D79) sur la vraie base.
  * - Le JOUEUR y suit sa quête : ses lignes sont à lui seul (RLS, migration 0013).
- * - Son onglet Santé (D83) : repas, poids, pas, à lui seul (RLS, migration 0015).
+ * - Son onglet Santé (D83, D122) : repas, eau, sommeil, poids, à lui seul,
+ *   gardés dans SON téléphone : la page ne lit que son âge et sa taille (fiche).
  * - Le STAFF y voit le classement (des totaux, jamais une journée, D80), les
  *   exercices et le guide : la page ne lit pas les tables de quête pour lui, et
  *   la base ne lui rendrait rien.
@@ -96,10 +87,8 @@ export default async function PageQuete({
   let lecture: LectureQuete;
   let classement: LectureClassement | null = null;
   let sante: {
-    lecture: LectureSante;
     tailleFiche: number | null;
     acces: AccesSante;
-    estimationBranchee: boolean;
   } | null = null;
   try {
     lecture = await lireQuete(clubId);
@@ -109,12 +98,10 @@ export default async function PageQuete({
       lecture.etat === "pret" &&
       ongletAffiche(parametres.onglet, ongletsDisponibles(true, false, santeOuverte)) === "sante"
     ) {
-      const [lectureSante, fiche] = await Promise.all([lireSante(clubId), maFiche(clubId)]);
+      const fiche = await maFiche(clubId);
       sante = {
-        lecture: lectureSante,
         tailleFiche: fiche?.tailleCm ?? null,
         acces: accesSante(fiche, aujourdhuiAParis()),
-        estimationBranchee: estimationBranchee(),
       };
     }
   } catch (souci) {
@@ -153,17 +140,11 @@ export default async function PageQuete({
           ? null
           : {
               ...sante,
-              actions: {
-                activer: activerMaSante,
-                taille: changerMaTaille,
-                repas: ajouterUnRepas,
-                supprimerRepas: supprimerUnRepas,
-                poids: enregistrerMonPoids,
-                pas: enregistrerMesPas,
-                effacer: effacerMaSanteAction,
-                accordPhoto: changerMonAccordPhoto,
-                estimer: estimerMesKcal,
-              },
+              compte: acces.personne.id,
+              club: clubId,
+              estimer: estimationBranchee() ? estimerMesKcalTelephone : null,
+              // Toujours : un retrait doit être noté même si l'estimation est débranchée (D123).
+              noterAccord: noterMonAccordPhoto,
             }
       }
       avant={lecture.donnees.profil === null ? <LienExemple /> : null}

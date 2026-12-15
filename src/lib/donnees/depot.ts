@@ -8,19 +8,10 @@ import type { EspaceJoueur } from "@/lib/evolution/types";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import type { DonneesClassement } from "@/lib/quete/depot";
 import type { DonneesQuete, JourneeQuete, ResultatsTests } from "@/lib/quete/types";
-import {
-  type AccesSante,
-  type DonneesSante,
-  type PasSante,
-  type PoidsSante,
-  QUOTA_ESTIMATIONS,
-  type RepasSante,
-} from "@/lib/sante/types";
 
 import { fabriquerDonneesDemo } from "./demo";
 import { fabriquerEspaceDemo } from "./evolution";
 import { fabriquerClassementDemo, fabriquerQueteDemo } from "./quete";
-import { fabriquerSanteDemo } from "./sante";
 import type { DonneesDemo } from "./types";
 
 let memoire: DonneesDemo | null = null;
@@ -107,85 +98,3 @@ export async function lireEspaceJoueurDemo(): Promise<EspaceJoueur> {
   return fabriquerEspaceDemo();
 }
 
-// ------------------------------------------------------------------ Santé (D83)
-
-let santeDemo: DonneesSante | null = null;
-const REPAS_DEMO_MAX = 60;
-
-function sante(): DonneesSante {
-  santeDemo ??= fabriquerSanteDemo(aujourdhuiAParis());
-  return santeDemo;
-}
-
-/** Le suivi santé du joueur fictif, en mémoire : ce qu'on y ajoute disparaît au redémarrage (D21). */
-export async function lireSanteDemo(): Promise<DonneesSante> {
-  return sante();
-}
-
-export async function activerSanteDemo(tailleCm: number | null): Promise<void> {
-  const actuelle = sante();
-  if (actuelle.profil !== null) return;
-  santeDemo = { ...actuelle, profil: { tailleCm, activeLe: aujourdhuiAParis(), photoIaLe: null } };
-}
-
-export async function changerTailleDemo(tailleCm: number | null): Promise<void> {
-  const actuelle = sante();
-  if (actuelle.profil === null) return;
-  santeDemo = { ...actuelle, profil: { ...actuelle.profil, tailleCm } };
-}
-
-export async function ajouterRepasDemo(repas: Omit<RepasSante, "creeLe">): Promise<void> {
-  const actuelle = sante();
-  if (actuelle.repas.some((existant) => existant.id === repas.id)) return;
-  // Maquette partagée entre visiteurs : la mémoire ne grossit pas sans fin.
-  const repasGardes = [...actuelle.repas, { ...repas, creeLe: new Date().toISOString() }].slice(-REPAS_DEMO_MAX);
-  santeDemo = { ...actuelle, repas: repasGardes };
-}
-
-export async function supprimerRepasDemo(id: string): Promise<void> {
-  const actuelle = sante();
-  santeDemo = { ...actuelle, repas: actuelle.repas.filter((repas) => repas.id !== id) };
-}
-
-export async function enregistrerPoidsDemo(poids: PoidsSante): Promise<void> {
-  const actuelle = sante();
-  santeDemo = { ...actuelle, poids: [...actuelle.poids.filter((p) => p.jour !== poids.jour), poids] };
-}
-
-export async function enregistrerPasDemo(pas: PasSante): Promise<void> {
-  const actuelle = sante();
-  santeDemo = { ...actuelle, pas: [...actuelle.pas.filter((p) => p.jour !== pas.jour), pas] };
-}
-
-/** Le joueur fictif a plus de 15 ans : l'onglet lui est ouvert (D84). */
-export async function accesSanteDemo(): Promise<AccesSante> {
-  return "ouvert";
-}
-
-export async function accordPhotoDemo(accepte: boolean): Promise<void> {
-  const actuelle = sante();
-  if (actuelle.profil === null) return;
-  santeDemo = {
-    ...actuelle,
-    profil: { ...actuelle.profil, photoIaLe: accepte ? new Date().toISOString() : null },
-  };
-}
-
-/**
- * Le plafond d'estimations de la maquette : 8 par jour POUR TOUTE LA MAQUETTE
- * (un seul joueur fictif, ouvert sans connexion). Il borne le coût si la
- * maquette est ouverte par n'importe qui.
- */
-let estimationsDemo = { jour: "", nombre: 0 };
-
-export async function reserverEstimationDemo(): Promise<boolean> {
-  const jour = aujourdhuiAParis();
-  if (estimationsDemo.jour !== jour) estimationsDemo = { jour, nombre: 0 };
-  if (sante().profil?.photoIaLe == null || estimationsDemo.nombre >= QUOTA_ESTIMATIONS) return false;
-  estimationsDemo = { jour, nombre: estimationsDemo.nombre + 1 };
-  return true;
-}
-
-export async function effacerSanteDemo(): Promise<void> {
-  santeDemo = { profil: null, repas: [], poids: [], pas: [] };
-}

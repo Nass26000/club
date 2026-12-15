@@ -14,6 +14,7 @@ import { lireClubActif } from "@/lib/club/session";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 
 import { exigerModuleAction } from "@/lib/modules/acces";
+import { empreinteAccordPhoto } from "./accord-photo";
 import { accesSante } from "./calculs";
 import * as depot from "./depot";
 import { estimateurAnthropic, estimationBranchee } from "./estimation";
@@ -26,7 +27,10 @@ import {
   enregistrerPas,
   enregistrerPoids,
   estimerKcal,
+  estimerKcalTelephone,
   type IssueSante,
+  noterAccordPhoto,
+  type ResultatAccordPhoto,
   type MagasinSante,
   type ResultatEstimation,
   supprimerRepas,
@@ -149,4 +153,56 @@ export async function estimerMesKcal(image: string): Promise<ResultatEstimation>
   } catch {
     return { etat: "indisponible" };
   }
+}
+
+/**
+ * Estimer les kcal d'une photo quand le suivi vit dans le téléphone (D122).
+ * Même garde que ci-dessus (module ouvert, joueur du club, 15 ans) ; la base
+ * (migration 0029) vérifie en plus l'accord photo noté (D123) et le compteur.
+ * La photo n'est ni enregistrée ni journalisée ; seule l'IA la voit.
+ */
+export async function estimerMesKcalTelephone(image: string): Promise<ResultatEstimation> {
+  if ((await exigerModuleAction("sante")) === null) return { etat: "ferme" };
+  const { clubId, contexte } = await lireClubActif();
+  if (clubId === null || contexte.active?.role !== "joueur") return { etat: "ferme" };
+  try {
+    return await estimerKcalTelephone(
+      {
+        acces: async () => accesSante(await depot.maFiche(clubId), aujourdhuiAParis()),
+        reserverEstimation: () => depot.reserverEstimationTelephone(clubId),
+      },
+      image,
+      estimationBranchee() ? estimateurAnthropic : null
+    );
+  } catch {
+    return { etat: "indisponible" };
+  }
+}
+
+/**
+ * Noter dans la base la date à laquelle le joueur donne ou retire son accord
+ * photo (D123, migration 0029), avec l'empreinte du texte qu'il a lu. Aucune
+ * donnée de santé. Donner : module ouvert, joueur du club, 15 ans. Retirer :
+ * toujours permis, même module fermé (RGPD art. 7.3, comme les effacements).
+ */
+export async function noterMonAccordPhoto(accord: boolean): Promise<ResultatAccordPhoto> {
+  if (accord === true && (await exigerModuleAction("sante")) === null) return { etat: "ferme" };
+  let lecture: Awaited<ReturnType<typeof lireClubActif>>;
+  try {
+    lecture = await lireClubActif();
+  } catch {
+    return { etat: "indisponible" };
+  }
+  const { clubId, contexte } = lecture;
+  // Sans club actif (joueur parti), un retrait vaut pour tous ses accords.
+  if (clubId === null && accord !== false) return { etat: "ferme" };
+  if (accord === true && contexte.active?.role !== "joueur") return { etat: "ferme" };
+  return noterAccordPhoto(
+    {
+      acces: async () => (clubId === null ? "sans-fiche" : accesSante(await depot.maFiche(clubId), aujourdhuiAParis())),
+      noter: (valeur) => depot.noterAccordPhoto(clubId, valeur, empreinteAccordPhoto()),
+    },
+    accord,
+    estimationBranchee()
+  );
 }

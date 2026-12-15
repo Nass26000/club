@@ -6,7 +6,18 @@
 import { ageALaDate } from "@/lib/joueurs/types";
 import { ajouterJours } from "@/lib/quete/jours";
 
-import { type AccesSante, AGE_MIN_SANTE, BORNES_SANTE, MARGE_ESTIMATION, type PasSante, type PoidsSante, type RepasSante } from "./types";
+import {
+  type AccesSante,
+  AGE_MIN_SANTE,
+  BORNES_SANTE,
+  type EauSante,
+  JOURS_HISTORIQUE,
+  MARGE_ESTIMATION,
+  type NuitSante,
+  type PasSante,
+  type PoidsSante,
+  type RepasSante,
+} from "./types";
 
 /**
  * L'onglet est-il ouvert à ce joueur (D84) ? D'après la date de naissance de
@@ -141,4 +152,80 @@ export function jourDansLaFenetre(
   if (brut === null || brut === "") return aujourdhui;
   if (typeof brut !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(brut)) return null;
   return brut <= aujourdhui && brut >= ajouterJours(aujourdhui, -joursEnArriere) ? brut : null;
+}
+
+// --- Eau et sommeil (D122) -------------------------------------------------
+
+/** Arrondi au centilitre : 0,25 + 0,5 doit faire 0,75, jamais 0,7500000001. */
+function arrondiLitres(valeur: number): number {
+  return Math.round(valeur * 100) / 100;
+}
+
+/** Les litres bus un jour donné. */
+export function totalEauDuJour(eau: readonly EauSante[], jour: string): number {
+  return arrondiLitres(eau.filter((e) => e.jour === jour).reduce((somme, e) => somme + e.litres, 0));
+}
+
+export type JourneeEau = { jour: string; litres: number };
+
+/** Les `nombre` derniers jours, aujourd'hui compris, du plus récent au plus ancien (0 L les jours sans rien). */
+export function historiqueEau(
+  eau: readonly EauSante[],
+  aujourdhui: string,
+  nombre = JOURS_HISTORIQUE
+): JourneeEau[] {
+  return Array.from({ length: nombre }, (_, recul) => {
+    const jour = ajouterJours(aujourdhui, -recul);
+    return { jour, litres: totalEauDuJour(eau, jour) };
+  });
+}
+
+/** La gorgée la plus récente du jour, celle que « retirer la dernière » enlève ; `null` s'il n'y en a pas. */
+export function derniereEauDuJour(eau: readonly EauSante[], jour: string): EauSante | null {
+  return (
+    [...eau].filter((e) => e.jour === jour).sort((a, b) => a.creeLe.localeCompare(b.creeLe)).at(-1) ?? null
+  );
+}
+
+/** « 23:30 » → 1 410 minutes ; `null` si ce n'est pas une heure. */
+export function minutesDe(heure: string): number | null {
+  const trouve = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(heure);
+  if (trouve === null) return null;
+  return Number(trouve[1]) * 60 + Number(trouve[2]);
+}
+
+/**
+ * La durée d'une nuit, en minutes : du coucher au lever, en passant minuit si
+ * le lever est « avant » le coucher (23 h 30 → 7 h 15 = 7 h 45). `null` si une
+ * heure est fausse ou si la durée sort des bornes (au plus 16 heures).
+ */
+export function dureeNuit(coucher: string, lever: string): number | null {
+  const debut = minutesDe(coucher);
+  const fin = minutesDe(lever);
+  if (debut === null || fin === null) return null;
+  const duree = fin > debut ? fin - debut : fin + 24 * 60 - debut;
+  const [min, max] = BORNES_SANTE.nuitMinutes;
+  return duree >= min && duree <= max ? duree : null;
+}
+
+/** 465 minutes → « 7 h 45 ». */
+export function formaterDuree(minutes: number): string {
+  const heures = Math.floor(minutes / 60);
+  const reste = minutes % 60;
+  return `${heures} h ${String(reste).padStart(2, "0")}`;
+}
+
+export type LigneNuit = { jour: string; nuit: NuitSante | null; minutes: number | null };
+
+/** Les `nombre` dernières nuits (jour du lever), aujourd'hui compris, de la plus récente à la plus ancienne. */
+export function historiqueSommeil(
+  nuits: readonly NuitSante[],
+  aujourdhui: string,
+  nombre = JOURS_HISTORIQUE
+): LigneNuit[] {
+  return Array.from({ length: nombre }, (_, recul) => {
+    const jour = ajouterJours(aujourdhui, -recul);
+    const nuit = nuits.find((n) => n.jour === jour) ?? null;
+    return { jour, nuit, minutes: nuit === null ? null : dureeNuit(nuit.coucher, nuit.lever) };
+  });
 }

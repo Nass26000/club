@@ -2,7 +2,7 @@ import { Lock, Trash2 } from "@/components/Pictos";
 
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { changerMaVisibilite, effacerMaQueteAction } from "@/lib/quete/actions";
-import { effacerMaSanteAction } from "@/lib/sante/actions";
+import { EffacerSanteTelephone } from "@/components/sante/EffacerSanteTelephone";
 import { textes } from "@/textes/fr";
 
 const T = textes.acces.effacerFerme;
@@ -13,7 +13,10 @@ export type Effacements = {
   quete: boolean;
   /** Il apparaît nommé au classement : il peut s'en retirer. */
   classement: boolean;
-  /** Des données Santé à effacer. */
+  /**
+   * Le module Santé est fermé : son suivi vit dans le téléphone (D122), le
+   * serveur ne sait pas s'il y en a un ; le téléphone le dit lui-même.
+   */
   sante: boolean;
 };
 
@@ -33,9 +36,12 @@ const MESSAGES: Readonly<Record<string, string>> = {
 export function EffacerModulesFermes({
   effacements,
   effacement,
+  santeTelephone = null,
 }: {
   effacements: Effacements;
   effacement?: string | undefined;
+  /** La clé du suivi Santé dans ce téléphone (D122) et le jour de Paris. */
+  santeTelephone?: { compte: string; club: string; aujourdhui: string } | null;
 }) {
   const message = effacement === undefined ? undefined : MESSAGES[effacement];
   const rien = !effacements.quete && !effacements.classement && !effacements.sante;
@@ -75,14 +81,8 @@ export function EffacerModulesFermes({
         />
       ) : null}
 
-      {effacements.sante ? (
-        <Confirmer
-          libelle={T.sante}
-          aide={textes.sante.effacer.aide}
-          confirmer={textes.sante.effacer.confirmer}
-          action={effacerMaSanteAction}
-          dataTest="effacer-sante-ferme"
-        />
+      {effacements.sante && santeTelephone !== null ? (
+        <EffacerSanteTelephone {...santeTelephone} libelle={T.sante} />
       ) : null}
     </section>
   );

@@ -83,12 +83,14 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   le détail (journées, tests) est visible du joueur seul, ses totaux entrent dans le
   classement de son équipe et de son club, avec son nom et sa photo seulement s'il
   l'accepte ; les six axes en barres, jamais en radar.
-  **Onglet Santé de XI Quête (D83, D84), demandé par Nassim** : repas (kcal), poids, IMC et pas
-  sont des données de santé, au joueur seul, après son accord coché, effaçables ; jamais
-  au staff ni au classement ; fermé aux moins de 15 ans ; effacé après 12 mois et dès le
-  départ du club ; la photo du repas n'est jamais gardée par l'application, et ne part chez
-  Anthropic (kcal estimées, corrigées par le joueur, 8 par jour) qu'avec un second accord ; IMC brut,
-  sans catégorie.
+  **Onglet Santé de XI Quête (D83, D84, D122, D123), demandé par Nassim** : repas (kcal), poids, IMC,
+  eau et sommeil (plus de pas) sont des données de santé, au joueur seul (jamais aux supporters),
+  après son accord coché, effaçables ; jamais au staff ni au classement ; fermé aux moins de
+  15 ans ; effacé après 12 mois et dès le départ du club ; **gardés dans le téléphone du joueur**
+  (D122), la base viendra après l'avis sur l'hébergement, avec son accord ; la photo du repas
+  n'est jamais gardée par l'application, et ne part chez Anthropic (kcal estimées, corrigées par
+  le joueur, 8 par jour, compteur de la 0029) qu'avec un second accord, dont la date est gardée
+  dans la base comme preuve (D123 : jamais lue par le club, ni dans `audit_log`) ; IMC brut, sans catégorie.
 - Progrès déclaré seulement si l'écart dépasse 2 × l'erreur type du protocole, sinon
   « incertain » (orange). Jamais de comparaison entre deux versions d'un protocole.
 - Rangs : calculés à la volée (vues SQL ou fonctions), jamais stockés. (La place d'une

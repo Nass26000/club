@@ -2287,11 +2287,35 @@ export const textes = {
     enCours: "Enregistrement…",
     prive:
       "Ton suivi santé est à toi seul : ni tes coéquipiers, ni ton entraîneur, ni le club n'y ont accès. Rien n'entre dans le classement.",
+    telephone:
+      "Tes données restent dans ce téléphone : elles ne sont envoyées ni au club ni à l'application (seule la photo d'un repas part, si tu acceptes l'estimation des kcal, et elle n'est pas gardée ; l'application note seulement la date de cet accord). Elles y restent après ta déconnexion, et qui utilise ce téléphone pourrait les lire : efface-les avant de le prêter ou de le vendre. Si tu changes de téléphone ou vides ton navigateur, elles sont perdues.",
+    chargement: "Lecture de ton suivi…",
+    explication: {
+      titre: "À quoi sert cet onglet",
+      pourquoi:
+        "Bien manger, bien boire et bien dormir, c'est ce qui te fait récupérer entre deux entraînements. Ici, tu suis les trois, avec ton poids, pour voir ce qui change d'une semaine à l'autre.",
+      quoiFaire: [
+        "Après chaque repas, prends-le en photo ou note ses calories.",
+        "Touche « + 0,25 L » ou « + 0,5 L » à chaque verre ou bouteille d'eau.",
+        "Le matin, note ton heure de coucher et de lever.",
+        "Pèse-toi de temps en temps, le matin de préférence.",
+      ],
+      exemple: "Voici à quoi ressemble une semaine remplie. Cet exemple disparaît dès ta première saisie.",
+    },
+    exemple: {
+      badge: "Exemple",
+      titre: "Une semaine d'exemple",
+      kcal: "Calories aujourd'hui",
+      eau: "Eau aujourd'hui",
+      nuit: "Dernière nuit",
+      poids: "Dernière pesée",
+    },
     activer: {
       titre: "Activer mon suivi santé",
       texte:
-        "Tes repas (kcal), ton poids et tes pas sont des données de santé. Rien n'est enregistré tant que tu n'as pas activé ce suivi. Ce qui a plus de 12 mois est effacé chaque nuit, et tout ton suivi est effacé si tu quittes le club. Tu peux aussi tout effacer quand tu veux, en bas de cet onglet.",
-      accord: "J'accepte que mes repas, mon poids et mes pas soient enregistrés, visibles de moi seul.",
+        "Tes repas (kcal), ton poids, l'eau que tu bois et ton sommeil sont des données de santé. Rien n'est noté tant que tu n'as pas activé ce suivi. Tout reste dans ce téléphone, sous ton compte. Ce qui a plus de 12 mois est effacé, et si tu quittes le club, tout ton suivi est effacé à ta prochaine ouverture de l'application sur ce téléphone. Tu peux aussi tout effacer quand tu veux, en bas de cet onglet.",
+      accord:
+        "J'accepte que mes repas, mon poids, mon eau et mon sommeil soient notés dans ce téléphone, sous mon compte, sans être envoyés au club.",
       taille: "Ma taille (cm), pour l'IMC",
       tailleAide: "Facultatif. Reprise de ta fiche joueur quand elle y est notée.",
       bouton: "Activer mon suivi",
@@ -2314,6 +2338,8 @@ export const textes = {
       reprendrePhoto: "Reprendre la photo",
       retirerPhoto: "Retirer la photo",
       photoAide: "La photo reste sur ton téléphone : elle n'est envoyée nulle part, ni gardée.",
+      stockagePlein:
+        "Ce téléphone n'a pas pu garder ta saisie (navigation privée ou stockage plein) : elle disparaîtra en quittant la page.",
       photoAideIa:
         "La photo, réduite et sans sa position, part chez Anthropic (États-Unis) pour l'estimation. Elle n'est gardée ni par le club ni par l'application.",
       estimationNonBranchee:
@@ -2340,6 +2366,8 @@ export const textes = {
           "Une intelligence artificielle (Claude, d'Anthropic) regarde l'assiette et propose un total de kcal, que tu corriges si besoin. C'est une estimation, pas une mesure : elle peut se tromper de 20 à 30 %.",
         envoi:
           "Pour ça, la photo, réduite et sans sa position, est envoyée chez Anthropic, aux États-Unis, hors de l'Union européenne. Elle n'est gardée ni par le club ni par l'application. 8 estimations par jour au plus.",
+        preuve:
+          "L'application garde la date de ton accord, et celle de son retrait, comme preuve : aucune donnée de santé, et le club ne la voit pas. Ton accord dure 12 mois, puis on te le redemande.",
         case: "J'accepte que mes photos de repas soient envoyées à Anthropic (États-Unis) pour estimer les kcal.",
         bouton: "Activer l'estimation",
         retirer: "Ne plus envoyer mes photos",
@@ -2379,19 +2407,39 @@ export const textes = {
       enregistrerTaille: "Enregistrer la taille",
       cm: "cm",
     },
-    pas: {
-      titre: "Nombre de pas",
-      aujourdhui: "aujourd'hui",
-      nonSaisi: "—",
-      saisir: "Mes pas d'aujourd'hui",
+    nonSaisi: "—",
+    eau: {
+      titre: "Eau",
+      aujourdhui: "Aujourd'hui",
+      litres: (valeur: string) => `${valeur} L`,
+      surObjectif: (bu: string, objectif: string) => `${bu} L sur ${objectif} L`,
+      objectifAtteint: "Objectif atteint.",
+      ajouter: (quantite: string) => `+ ${quantite} L`,
+      ajouterAide: (quantite: string) => `Ajouter ${quantite} litre d'eau`,
+      retirer: "Retirer la dernière",
+      objectif: (objectif: string) => `Objectif : ${objectif} L par jour. Changer`,
+      objectifChamp: "Mon objectif (litres par jour)",
+      objectifAide: "Entre 0,5 et 6 litres. 2 litres, c'est un repère courant ; il en faut plus les jours d'entraînement.",
+      enregistrerObjectif: "Enregistrer l'objectif",
+      semaine: "Les 7 derniers jours",
+    },
+    sommeil: {
+      titre: "Sommeil",
+      derniereNuit: "Dernière nuit",
+      aucuneNuit: "Note ta première nuit ci-dessous.",
+      saisir: "Noter une nuit",
+      nuitDu: "Nuit qui finit",
+      coucher: "Couché à",
+      lever: "Levé à",
+      enregistrer: "Enregistrer la nuit",
       aide:
-        "Une page web ne peut pas lire le podomètre du téléphone : recopie le nombre de l'app Santé (iPhone) ou de Google Fit (Android).",
-      enregistrer: "Enregistrer mes pas",
-      fermer: "Fermer",
+        "Une page web ne peut lire ni l'app Santé ni ta montre : note tes heures toi-même. Une nuit déjà notée est remplacée.",
+      semaine: "Les 7 dernières nuits",
+      horaires: (coucher: string, lever: string) => `${coucher} → ${lever}`,
     },
     effacer: {
       titre: "Effacer toutes mes données santé",
-      aide: "Tes repas, tes pesées, tes pas et tes accords sont effacés pour de bon. Tu pourras réactiver le suivi plus tard.",
+      aide: "Tes repas, tes pesées, ton eau, tes nuits et tes accords sont effacés de ce téléphone pour de bon. Tu pourras réactiver le suivi plus tard.",
       confirmer: "Oui, tout effacer",
     },
     issues: {
@@ -2399,8 +2447,13 @@ export const textes = {
       "sante-repas": "Repas ajouté.",
       "sante-repas-supprime": "Repas supprimé.",
       "sante-poids": "Poids enregistré.",
-      "sante-pas": "Pas enregistrés.",
       "sante-taille": "Taille enregistrée.",
+      "sante-eau": "Eau ajoutée.",
+      "sante-eau-retiree": "Dernier verre retiré.",
+      "sante-eau-max": "Plus de 10 litres dans la journée : vérifie ta saisie.",
+      "sante-objectif": "Objectif d'eau enregistré.",
+      "sante-nuit": "Nuit enregistrée.",
+      "sante-annule": "Rien n'a changé.",
       "sante-efface": "Ton suivi santé est effacé.",
       "sante-accord-manquant": "Coche la case d'accord pour activer ton suivi.",
       "sante-pas-active": "Active d'abord ton suivi santé.",
@@ -2410,6 +2463,11 @@ export const textes = {
       "sante-sans-fiche": "Ta fiche joueur doit d'abord être reliée à ton compte.",
       "sante-photo-acceptee": "Estimation par photo activée.",
       "sante-photo-retiree": "Tes photos ne seront plus envoyées.",
+      "sante-photo-a-redonner":
+        "Ton accord pour la photo n'est plus enregistré (il dure 12 mois) : coche à nouveau la case pour réactiver l'estimation.",
+      "sante-photo-non-branchee": "L'estimation des kcal par photo n'est pas encore active. Saisis le total toi-même.",
+      "sante-photo-fermee": "L'estimation n'est pas disponible pour ton compte.",
+      "sante-photo-indisponible": "Le serveur ne répond pas : rien n'a changé. Réessaie dans un moment.",
     },
   },
 

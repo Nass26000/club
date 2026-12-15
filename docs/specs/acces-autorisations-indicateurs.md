@@ -198,7 +198,7 @@ Cette spec est la référence des agents qui construisent et du `verificateur`.
   `evolution.testsPasses`, `evolution.progres`, `evolution.incertains`,
   `evolution.journees`, `evolution.rangEquipe`, `evolution.courbe` ; `quete.rang`,
   `quete.palier`, `quete.serie`, `quete.xp`, `quete.classement` ; `sante.kcalJour`,
-  `sante.estimation`, `sante.poids`, `sante.imc`, `sante.pas` ; `labo.hauteur` ;
+  `sante.estimation`, `sante.poids`, `sante.imc`, `sante.eau`, `sante.sommeil` (D122) ; `labo.hauteur` ;
   `entrainement.intensite`, `entrainement.dureeTotale`.
 
 ## Tests attendus
