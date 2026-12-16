@@ -243,6 +243,43 @@ export const indicateurs = {
       texte:
         "Tes points de quête : les XP des exercices faits × (1 + palier × 0,1) × le bonus de série (×1,1 dès 3 jours, jusqu'à ×2,5 dès 100), plus les quêtes bonus. Recalculés à chaque affichage, ils comptent le travail fait, pas ton niveau.",
     },
+    "quete.avancement": {
+      nom: "Exercices faits",
+      texte:
+        "Le nombre d'exercices cochés aujourd'hui sur le total de la quête du jour. Il se compte dans ton téléphone et ne part nulle part avant la validation. Ce n'est pas une note : tout cocher, c'est la quête.",
+    },
+    "quete.bonus": {
+      nom: "Quêtes bonus",
+      texte:
+        "Le nombre de quêtes bonus cochées aujourd'hui. Facultatives : leur XP s'ajoute à celle de la quête du jour quand elle est validée, elles ne la remplacent jamais.",
+    },
+    "quete.statsXp": {
+      nom: "XP gagnée",
+      texte:
+        "L'XP des quêtes validées sur la période choisie (jour, semaine du lundi au dimanche, ou mois), bonus compris. Elle compte le travail fait, pas ton niveau.",
+    },
+    "quete.statsValidees": {
+      nom: "Quêtes validées",
+      texte: "Le nombre de jours de la période où tu as validé ta quête en entier. Un jour de repos n'en est pas un.",
+    },
+    "quete.statsExercices": {
+      nom: "Exercices faits",
+      texte: "Le nombre d'exercices cochés dans les quêtes validées de la période.",
+    },
+    "quete.statsBonus": {
+      nom: "Quêtes bonus",
+      texte: "Le nombre de quêtes bonus faites avec une quête validée sur la période.",
+    },
+    "quete.statsAxes": {
+      nom: "Axes travaillés",
+      texte:
+        "La somme des points d'axe (force, explosivité, endurance, vitesse, agilité, mobilité) des exercices faits sur la période. Des barres de volume de travail, pas une note.",
+    },
+    "quete.decompte": {
+      nom: "Temps restant",
+      texte:
+        "Le temps qui reste avant minuit, heure de Paris : une quête validée compte pour le jour de Paris. Après minuit, une journée sans quête ni repos posé remet la série à zéro.",
+    },
     "quete.classement": {
       nom: "Classement de la quête",
       texte:

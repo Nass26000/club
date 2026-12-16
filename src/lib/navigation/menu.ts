@@ -37,7 +37,29 @@ export type EntreeMenu = {
   icone?: CleIconeModule;
   /** Le module du registre derrière l'entrée. */
   module?: IdModule;
+  /**
+   * Où mène vraiment l'entrée, quand ce n'est pas `href` : un onglet du
+   * supporter mène tout droit à l'espace de son club, sans le relais de
+   * `/supporter` (une page de moins à chaque appui). `href` reste la clé
+   * qui allume la ligne.
+   */
+  cible?: string;
 };
+
+/**
+ * Les onglets du supporter (`/supporter?onglet=…`) pointés tout droit sur
+ * l'espace du club suivi (`/supporter/<club>?onglet=…`). Sans club suivi,
+ * rien ne change : `/supporter` envoie vers le choix du club.
+ */
+export function versLeClubSuivi(entrees: readonly EntreeMenu[], clubSuivi: string | null): EntreeMenu[] {
+  if (clubSuivi === null || !/^[0-9a-f-]{36}$/u.test(clubSuivi)) return [...entrees];
+  return entrees.map((entree) => {
+    const onglet = /^\/supporter\?onglet=([a-z]+)$/u.exec(entree.href)?.[1];
+    if (onglet === undefined) return entree;
+    const base = `/supporter/${clubSuivi}`;
+    return { ...entree, cible: onglet === "accueil" ? base : `${base}?onglet=${onglet}` };
+  });
+}
 
 /**
  * Qui navigue : un rôle dans un club, `"supporter"` (D87), `null` (connecté,

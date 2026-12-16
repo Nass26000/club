@@ -1,0 +1,651 @@
+/*
+ * DESIGN SYSTEM CLUB XI — la quête du jour, façon « fenêtre du système » (D126).
+ *
+ * Le modèle : les captures de Solo Leveling envoyées par Nassim (docs/maquettes/
+ * D126-*). Les couleurs restent celles de la charte (jetons.css) : fond nuit,
+ * lumière turquoise et magenta, vert pour ce qui est fait, rouge d'erreur pour
+ * l'alerte. Aucune couleur n'est écrite ailleurs que dans les jetons.
+ */
+
+/* ---- Les cartes de quête, qui défilent ------------------------------------ */
+
+.quete-cartes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.quete-cartes::-webkit-scrollbar {
+  display: none;
+}
+
+.quete-carte {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 108px;
+  padding: 18px 18px 18px 14px;
+  scroll-snap-align: start;
+  border: 1px solid color-mix(in srgb, var(--turquoise) 38%, transparent);
+  border-radius: var(--rayon-xl);
+  background:
+    radial-gradient(80% 120% at 0% 0%, color-mix(in srgb, var(--turquoise) 26%, transparent), transparent 70%),
+    radial-gradient(70% 110% at 100% 100%, color-mix(in srgb, var(--violet) 30%, transparent), transparent 75%),
+    linear-gradient(135deg, color-mix(in srgb, var(--cyan) 14%, var(--carte)), color-mix(in srgb, var(--magenta) 10%, var(--carte)));
+  box-shadow: var(--reflet), 0 0 28px -14px color-mix(in srgb, var(--turquoise) 80%, transparent);
+}
+
+.quete-carte-titre {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--texte);
+}
+
+.quete-carte-sous {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 0.875rem;
+  color: color-mix(in srgb, var(--texte) 82%, transparent);
+}
+
+.quete-points {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-self: stretch;
+  justify-content: center;
+}
+
+.quete-points > span {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--rayon-plein);
+  background: color-mix(in srgb, var(--texte) 35%, transparent);
+}
+
+.quete-points > span[data-actif] {
+  background: var(--texte);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--texte) 70%, transparent);
+}
+
+/* L'anneau : se remplit au fil des cases, dit « faits / total ». */
+.quete-anneau {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+}
+
+.quete-anneau svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.quete-anneau-fond,
+.quete-anneau-plein {
+  fill: none;
+  stroke-width: 5;
+}
+
+.quete-anneau-fond {
+  stroke: color-mix(in srgb, var(--texte) 16%, transparent);
+}
+
+.quete-anneau-plein {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 70%, transparent));
+  transition: stroke-dashoffset var(--duree-feuille) var(--courbe-sortie);
+}
+
+.quete-anneau-texte {
+  position: relative;
+  font-size: 0.95rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--texte);
+}
+
+/* ---- La fenêtre du système ---------------------------------------------- */
+
+.fenetre-systeme {
+  padding: 22px 18px 20px;
+  border: 1px solid color-mix(in srgb, var(--turquoise) 55%, transparent);
+  border-radius: var(--rayon-xl);
+  background:
+    radial-gradient(90% 60% at 50% 0%, color-mix(in srgb, var(--turquoise) 14%, transparent), transparent 80%),
+    radial-gradient(80% 50% at 100% 100%, color-mix(in srgb, var(--magenta) 10%, transparent), transparent 80%),
+    linear-gradient(180deg, var(--surface-panneau), var(--surface-panneau-bas));
+  box-shadow:
+    var(--reflet),
+    inset 0 0 26px -12px color-mix(in srgb, var(--turquoise) 70%, transparent),
+    0 0 32px -16px color-mix(in srgb, var(--turquoise) 80%, transparent);
+}
+
+.fenetre-entete {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.fenetre-info,
+.fenetre-titre {
+  border: 1.5px solid color-mix(in srgb, var(--turquoise) 62%, transparent);
+  background: color-mix(in srgb, var(--turquoise) 7%, transparent);
+  box-shadow: inset 0 0 14px -6px color-mix(in srgb, var(--turquoise) 80%, transparent);
+}
+
+.fenetre-info {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  min-height: 52px;
+  color: var(--texte);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--turquoise) 80%, transparent));
+}
+
+.fenetre-info:active {
+  background: color-mix(in srgb, var(--turquoise) 18%, transparent);
+}
+
+.fenetre-titre {
+  display: grid;
+  place-items: center;
+  padding: 8px 18px;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--texte);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--turquoise) 90%, transparent);
+}
+
+.fenetre-sous-titre {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: color-mix(in srgb, var(--texte) 62%, transparent);
+}
+
+.fenetre-objectifs {
+  margin: 16px 0 10px;
+  text-align: center;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--texte);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--turquoise) 75%, transparent);
+}
+
+.objectif-bloc {
+  padding: 0 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--turquoise) 80%, var(--texte));
+}
+
+/* Une ligne d'objectif : nom, volume entre crochets, case carrée. */
+.objectif {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 6px;
+  border-radius: var(--rayon-m);
+  cursor: pointer;
+  transition: background var(--duree-courte) ease-out;
+}
+
+.objectif:active {
+  background: var(--verre-appuye);
+}
+
+.objectif-nom {
+  display: block;
+  font-size: 1rem;
+  color: var(--texte);
+}
+
+.objectif-detail {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.72rem;
+  color: var(--secondaire);
+}
+
+.objectif-volume {
+  flex-shrink: 0;
+  max-width: 42%;
+  text-align: right;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--cyan);
+}
+
+.objectif[data-fait] .objectif-volume {
+  color: var(--accent);
+}
+
+.objectif[data-fait] .objectif-nom {
+  color: color-mix(in srgb, var(--texte) 70%, transparent);
+}
+
+/* La case carrée du système : la case commune (socle.css, coche comprise),
+   plus grande, presque carrée, et lumineuse une fois cochée. */
+.case-systeme {
+  width: 26px;
+  height: 26px;
+  border-color: color-mix(in srgb, var(--texte) 45%, transparent);
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.case-systeme:checked {
+  box-shadow: var(--lueur-accent);
+}
+
+.case-systeme:focus-visible {
+  outline-color: var(--turquoise);
+  outline-offset: 3px;
+}
+
+/* ---- L'alerte de minuit et l'info des quêtes bonus ------------------------ */
+
+.quete-alerte {
+  margin-top: 18px;
+  padding: 18px 16px 16px;
+  border-radius: var(--rayon-xl);
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--texte) 88%, transparent);
+  background:
+    radial-gradient(90% 80% at 50% 100%, color-mix(in srgb, var(--violet) 22%, transparent), transparent 80%),
+    color-mix(in srgb, var(--cyan) 7%, var(--surface-creuse));
+  border: 1px solid color-mix(in srgb, var(--violet) 28%, transparent);
+}
+
+.quete-alerte-mot {
+  font-weight: 750;
+  color: var(--erreur);
+}
+
+.quete-info {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--texte) 85%, transparent);
+}
+
+.quete-info-mot {
+  font-weight: 750;
+  color: var(--cyan);
+}
+
+.quete-decompte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 14px;
+  font-size: 2rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--texte);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--cyan) 85%, transparent);
+}
+
+.quete-decompte-icone {
+  width: 34px;
+  height: 34px;
+  color: var(--texte);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--cyan) 90%, transparent));
+}
+
+/* ---- La visite guidée ---------------------------------------------------- */
+
+.visite-voile {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  cursor: pointer;
+  animation: fondu var(--duree-courte) ease-out both;
+}
+
+/* Le projecteur : un cadre clair, tout le reste de l'écran assombri par son ombre. */
+.visite-projecteur {
+  position: fixed;
+  border-radius: var(--rayon-xl);
+  box-shadow:
+    0 0 0 200vmax color-mix(in srgb, var(--fond) 74%, transparent),
+    0 0 24px 2px color-mix(in srgb, var(--turquoise) 55%, transparent);
+  pointer-events: none;
+  transition:
+    top var(--duree-feuille) var(--courbe-sortie),
+    left var(--duree-feuille) var(--courbe-sortie),
+    width var(--duree-feuille) var(--courbe-sortie),
+    height var(--duree-feuille) var(--courbe-sortie);
+}
+
+.visite-passer {
+  position: fixed;
+  top: calc(var(--zone-haut) + 12px);
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid color-mix(in srgb, var(--turquoise) 50%, transparent);
+  border-radius: var(--rayon-l);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--texte);
+  background: color-mix(in srgb, var(--carte) 92%, transparent);
+  box-shadow: var(--reflet), var(--ombre-flottante);
+}
+
+.visite-bulle {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  gap: 14px;
+  padding: 16px 16px 14px;
+  border: 1px solid color-mix(in srgb, var(--turquoise) 60%, transparent);
+  border-radius: var(--rayon-xl);
+  background:
+    radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--turquoise) 20%, transparent), transparent 75%),
+    color-mix(in srgb, var(--carte) 96%, transparent);
+  box-shadow: var(--reflet), var(--ombre-flottante), 0 0 26px -10px color-mix(in srgb, var(--turquoise) 80%, transparent);
+  cursor: default;
+  animation: fondu var(--duree-courte) ease-out both;
+}
+
+/* La petite flèche vers l'élément expliqué. */
+.visite-bulle::before {
+  content: "";
+  position: absolute;
+  left: clamp(24px, calc(var(--fleche) - 14px - 9px), calc(100% - 42px));
+  width: 18px;
+  height: 18px;
+  border: inherit;
+  background: color-mix(in srgb, var(--carte) 96%, transparent);
+  transform: rotate(45deg);
+}
+
+.visite-bulle[data-cote="dedans"]::before {
+  display: none;
+}
+
+.visite-bulle[data-cote="dessous"]::before {
+  top: -10px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.visite-bulle[data-cote="dessus"]::before {
+  bottom: -10px;
+  border-top: 0;
+  border-left: 0;
+}
+
+.visite-bulle-icone {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+  color: var(--texte);
+}
+
+.visite-bulle-titre {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--texte);
+}
+
+.visite-bulle-texte {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--texte) 78%, transparent);
+}
+
+.visite-suivant {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: var(--rayon-plein);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--fond);
+  background: var(--accent);
+  box-shadow: var(--lueur-accent);
+}
+
+.visite-suivant:active {
+  transform: scale(0.97);
+}
+
+/* ---- Statistiques de la quête (D127) -------------------------------------- */
+
+/* Le choix de la période : Jour, Semaine, Mois. Choisi = vert, texte noir. */
+.quete-periodes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--trait-discret);
+  border-radius: var(--rayon-l);
+  background: var(--surface-creuse);
+}
+
+.quete-periodes a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: var(--rayon-m);
+  font-size: 1rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--texte) 72%, transparent);
+  transition: background var(--duree-courte) ease-out;
+}
+
+.quete-periodes a:active {
+  background: var(--verre-appuye);
+}
+
+.quete-periodes a[aria-current="page"] {
+  color: var(--fond);
+  background: var(--accent);
+  box-shadow: var(--lueur-accent);
+}
+
+.stat-carte {
+  padding: 18px 16px;
+  border: 1px solid var(--trait-discret);
+  border-radius: var(--rayon-xl);
+  background:
+    radial-gradient(90% 70% at 0% 0%, color-mix(in srgb, var(--turquoise) 10%, transparent), transparent 80%),
+    var(--verre);
+}
+
+.stat-carte-icone {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, var(--cyan) 40%, transparent);
+  border-radius: var(--rayon-m);
+  color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 10%, transparent);
+}
+
+.stat-carte-valeur {
+  display: block;
+  font-size: 1.9rem;
+  font-weight: 750;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.stat-carte-valeur small {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--secondaire);
+}
+
+.stat-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 26px 0 8px;
+  text-align: center;
+}
+
+.stat-graphique {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 120px;
+}
+
+.stat-colonne {
+  flex: 1;
+  min-width: 0;
+  border-radius: 4px 4px 2px 2px;
+  background: color-mix(in srgb, var(--texte) 10%, transparent);
+}
+
+.stat-colonne[data-etat="plein"] {
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 45%, var(--turquoise)));
+  box-shadow: 0 0 10px -3px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.stat-colonne[data-etat="repos"] {
+  background: color-mix(in srgb, var(--violet) 40%, transparent);
+}
+
+.stat-colonne[data-etat="a-venir"] {
+  background: transparent;
+  border: 1px dashed var(--trait-discret);
+}
+
+.stat-axe {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  margin-top: 6px;
+  font-size: 0.7rem;
+  color: var(--secondaire);
+}
+
+.stat-axe > span {
+  flex: 1;
+  text-align: center;
+}
+
+.stat-axe > span:last-child:not(:first-child) {
+  text-align: right;
+}
+
+/* Les tuiles : titre en capitales, anneau avec l'icône, valeur et unité. */
+.stat-tuile {
+  --teinte: var(--violet);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 14px;
+  border: 1.5px solid color-mix(in srgb, var(--teinte) 70%, transparent);
+  border-radius: var(--rayon-xl);
+  background:
+    radial-gradient(100% 80% at 50% 0%, color-mix(in srgb, var(--teinte) 30%, transparent), transparent 90%),
+    color-mix(in srgb, var(--teinte) 14%, var(--carte));
+  box-shadow: var(--reflet), 0 0 24px -14px var(--teinte);
+}
+
+.stat-tuile[data-teinte="vert"] {
+  --teinte: var(--accent);
+}
+
+.stat-tuile[data-teinte="cyan"] {
+  --teinte: var(--cyan);
+}
+
+.stat-tuile[data-teinte="magenta"] {
+  --teinte: var(--magenta);
+}
+
+.stat-tuile-titre {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: var(--texte);
+}
+
+.stat-tuile-anneau {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 92px;
+  height: 92px;
+  border: 9px solid color-mix(in srgb, var(--teinte) 34%, transparent);
+  border-radius: var(--rayon-plein);
+  color: var(--texte);
+  background: color-mix(in srgb, var(--teinte) 12%, transparent);
+}
+
+.stat-tuile-valeur {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 2.1rem;
+  font-weight: 750;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--texte);
+}
+
+.stat-tuile-valeur small {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--texte) 75%, transparent);
+}
+
+.stat-barre-fond {
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--rayon-plein);
+  background: color-mix(in srgb, var(--texte) 10%, transparent);
+}
+
+.stat-barre {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--turquoise), var(--accent));
+}

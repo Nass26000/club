@@ -230,7 +230,7 @@ function MenuCercle({
                     <li key={entree.cle} className="menu-cercle-place" style={tuile(index)}>
                       <Link
                         ref={index === 0 ? premiereTuile : undefined}
-                        href={entree.href}
+                        href={entree.cible ?? entree.href}
                         className="tuile-menu"
                         aria-current={active ? "page" : undefined}
                         onClick={() => fermer()}

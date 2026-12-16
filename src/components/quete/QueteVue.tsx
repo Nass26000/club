@@ -1,4 +1,4 @@
-import { BookOpen, Dumbbell, Lock, Swords, TrendingUp, Trophy } from "@/components/Pictos";
+import { BookOpen, ChartColumn, Dumbbell, Lock, Swords, Trophy, UserRound } from "@/components/Pictos";
 
 import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule";
 import { BasePasAJour } from "@/components/MessagesEtat";
@@ -6,6 +6,7 @@ import { dansLaListe } from "@/lib/forme";
 import { etatQuete } from "@/lib/quete/calculs";
 import type { LectureClassement } from "@/lib/quete/depot";
 import type { IssueQuete } from "@/lib/quete/operations";
+import { PERIODES_QUETE, type PeriodeQuete, statistiquesQuete } from "@/lib/quete/statistiques";
 import { type DonneesQuete, RANGS_QUETE, type RangQuete, SECTIONS_CLES, type SectionCle } from "@/lib/quete/types";
 import { textes } from "@/textes/fr";
 
@@ -15,13 +16,16 @@ import { OngletClassement } from "./OngletClassement";
 import { OngletExercices } from "./OngletExercices";
 import { OngletGuide } from "./OngletGuide";
 import { OngletProgression } from "./OngletProgression";
+import { OngletStatistiques } from "./OngletStatistiques";
 
 const T = textes.quete;
 
+/** L'ordre demandé par Nassim (D127) : Quête, Statistiques, Profil, Classement. */
 export const ONGLETS_QUETE = [
   "aujourdhui",
-  "classement",
+  "statistiques",
   "progression",
+  "classement",
   "exercices",
   "guide",
 ] as const;
@@ -29,11 +33,13 @@ export type OngletQuete = (typeof ONGLETS_QUETE)[number];
 export const estOngletQuete = dansLaListe(ONGLETS_QUETE);
 export const estSectionQuete = dansLaListe(SECTIONS_CLES);
 export const estRangQuete = dansLaListe(RANGS_QUETE);
+export const estPeriodeQuete = dansLaListe(PERIODES_QUETE);
 
 const ICONES = {
   aujourdhui: Swords,
+  statistiques: ChartColumn,
   classement: Trophy,
-  progression: TrendingUp,
+  progression: UserRound,
   exercices: Dumbbell,
   guide: BookOpen,
 };
@@ -69,6 +75,8 @@ export type ActionsQuete = {
 
 export type ParametresQuete = {
   onglet?: string;
+  /** Onglet Statistiques (D127) : jour, semaine ou mois. */
+  periode?: string;
   section?: string;
   rang?: string;
   reprise?: string;
@@ -131,6 +139,9 @@ export function QueteVue({
   const section: SectionCle | null = estSectionQuete(parametres.section) ? parametres.section : null;
   const rang: RangQuete | null = estRangQuete(parametres.rang) ? parametres.rang : null;
   const etat = joueur === null ? null : etatQuete(joueur.donnees, joueur.aujourdhui);
+  const periode: PeriodeQuete = estPeriodeQuete(parametres.periode) ? parametres.periode : "jour";
+  const titreOnglet =
+    actif === "statistiques" || actif === "progression" || actif === "classement" ? T.titresOnglets[actif] : null;
   const issue = MESSAGES_ISSUE[parametres.issue as IssueQuete];
   const erreur =
     parametres.erreur === undefined
@@ -163,6 +174,14 @@ export function QueteVue({
         </p>
       )}
 
+      {titreOnglet === null ? null : (
+        <div className="fenetre-entete mb-4">
+          <h2 className="fenetre-titre" data-test="titre-onglet-quete">
+            {titreOnglet}
+          </h2>
+        </div>
+      )}
+
       {actif === "classement" ? null : joueur === null && attente ? null : joueur === null ? (
         <p className="verre mb-4 flex items-start gap-2 p-3 text-xs text-texte/85" data-test="quete-staff">
           <Lock className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
@@ -170,7 +189,9 @@ export function QueteVue({
         </p>
       ) : (
         <>
-          {joueur.donnees.profil === null || etat === null ? null : <CarteRang etat={etat} />}
+          {actif !== "progression" || joueur.donnees.profil === null || etat === null ? null : (
+            <CarteRang etat={etat} />
+          )}
           <p className="mt-2 mb-4 flex items-center gap-1.5 text-[0.7rem] text-secondaire" data-test="quete-privee">
             <Lock className="size-3.5 shrink-0" aria-hidden="true" />
             {T.prive}
@@ -179,6 +200,12 @@ export function QueteVue({
       )}
 
       <div data-test={`contenu-quete-${actif}`}>
+        {actif === "statistiques" && joueur !== null && etat !== null ? (
+          <OngletStatistiques
+            stats={statistiquesQuete(joueur.donnees, etat.xpParJour, joueur.aujourdhui, periode)}
+            base={base}
+          />
+        ) : null}
         {actif === "aujourdhui" && joueur !== null ? (
           <OngletAujourdhui
             donnees={joueur.donnees}

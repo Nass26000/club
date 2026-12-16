@@ -56,3 +56,11 @@ export async function ouvrirMenu(page: Page): Promise<void> {
       Promise.all(cercle.getAnimations({ subtree: true }).map((animation) => animation.finished))
     );
 }
+
+/**
+ * La visite guidée de la quête du jour (D126) s'ouvre à la première visite et
+ * couvre l'écran : les parcours qui ne la testent pas la marquent comme vue.
+ */
+export async function sansVisiteQuete(page: Page): Promise<void> {
+  await page.addInitScript(() => window.localStorage.setItem("clubxi.quete.visite-vue.v1", "1"));
+}

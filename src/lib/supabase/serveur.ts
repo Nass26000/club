@@ -31,6 +31,9 @@ export async function clientServeur() {
   });
 }
 
+/** Ce que l'application lit de la personne connectée : son identifiant et son e-mail. */
+export type PersonneConnectee = { id: string; email: string | null };
+
 /**
  * Personne connectée, ou `null`. Rend aussi `null` si la base n'est pas encore
  * configurée, pour que les écrans protégés renvoient vers E01 sans écran blanc.
@@ -38,15 +41,23 @@ export async function clientServeur() {
  * `cache` : lu UNE fois par requête. La barre de menu et la page le demandent
  * chacune ; sans lui, chaque écran faisait deux allers-retours à Supabase Auth
  * pour la même réponse (D75, vitesse).
+ *
+ * `getClaims` (audit du 16 déc. 2026, vitesse) : la signature du jeton est
+ * vérifiée sur place avec la clé publique du projet, au lieu d'un aller-retour
+ * à Supabase Auth (`getUser`, environ 80 ms) à chaque écran. C'est déjà ce que
+ * fait `src/proxy.ts`. Sans clé asymétrique, `getClaims` retombe d'elle-même
+ * sur l'appel réseau. La base vérifie toujours le même jeton (RLS).
  */
-export const personneConnectee = cache(async function personneConnectee() {
+export const personneConnectee = cache(async function personneConnectee(): Promise<PersonneConnectee | null> {
   if (!supabaseConfigure()) return null;
 
   try {
     const supabase = await clientServeur();
-    const { data, error } = await supabase.auth.getUser();
-    if (error !== null) return null;
-    return data.user;
+    const { data, error } = await supabase.auth.getClaims();
+    if (error !== null || data === null) return null;
+    const { sub, email } = data.claims;
+    if (typeof sub !== "string" || sub === "") return null;
+    return { id: sub, email: typeof email === "string" && email !== "" ? email : null };
   } catch {
     return null;
   }

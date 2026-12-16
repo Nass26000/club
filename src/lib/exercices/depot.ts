@@ -7,7 +7,7 @@
  */
 
 import { ErreurBase, leverSiErreur, tableAbsente } from "@/lib/club/erreurs";
-import { clientServeur } from "@/lib/supabase/serveur";
+import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 
 import { enLignes, type ExerciceSaisi } from "./saisie";
 import { estCategorie, estIntensite, type Exercice } from "./types";
@@ -55,8 +55,7 @@ export async function listerMesExercices(
   clubId: string
 ): Promise<{ exercices: Exercice[]; tablePrete: boolean }> {
   const supabase = await clientServeur();
-  const { data: utilisateur } = await supabase.auth.getUser();
-  const moi = utilisateur.user?.id;
+  const moi = (await personneConnectee())?.id;
   if (moi === undefined) return { exercices: [], tablePrete: true };
 
   const { data, error } = await supabase

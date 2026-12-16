@@ -13,6 +13,7 @@ import {
   HAUTEUR_TUILE,
   LARGEUR_TUILE,
   modeNavigation,
+  versLeClubSuivi,
 } from "@/lib/navigation/menu";
 import { ICONES_MODULES } from "@/components/IconeModule";
 import { cleFermeture, COLONNES, MODULES, type Colonne } from "@/lib/modules/registre";
@@ -552,5 +553,26 @@ describe("le cercle XI seul, en bas au centre (10 déc. 2026 : barres retirées)
     expect(navigation).toContain("transform: translateX(-50%);");
     // Plus de règle qui le range à droite, du disque.
     expect(navigation).not.toMatch(/\.cercle-raccourcis \{[^}]*right:/u);
+  });
+});
+
+describe("les onglets du supporter mènent tout droit à son club (audit du 16 déc., vitesse)", () => {
+  const CLUB = "ed89aaef-2ee2-4cc0-9aa6-ef9ad4d56cf9";
+  const entrees = entreesDuMenu("supporter", new Set());
+
+  it("pointe chaque onglet sur l'espace du club, sans toucher à la clé qui allume la ligne", () => {
+    const menees = versLeClubSuivi(entrees, CLUB);
+    const accueil = menees.find((entree) => entree.href === "/supporter?onglet=accueil");
+    const matchs = menees.find((entree) => entree.href === "/supporter?onglet=matchs");
+    expect(accueil?.cible).toBe(`/supporter/${CLUB}`);
+    expect(matchs?.cible).toBe(`/supporter/${CLUB}?onglet=matchs`);
+    expect(matchs !== undefined && estActive(matchs, `/supporter/${CLUB}`, "matchs")).toBe(true);
+    // Mon compte n'est pas un onglet du club : il garde son adresse.
+    expect(menees.find((entree) => entree.href === "/supporter/compte")?.cible).toBeUndefined();
+  });
+
+  it("sans club suivi, ou avec un identifiant douteux, rien ne change", () => {
+    expect(versLeClubSuivi(entrees, null).every((entree) => entree.cible === undefined)).toBe(true);
+    expect(versLeClubSuivi(entrees, "../club").every((entree) => entree.cible === undefined)).toBe(true);
   });
 });

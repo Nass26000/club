@@ -138,7 +138,8 @@ export function OngletEvenements({
             data-test="evenement-joueur"
           >
             <option value="">{T.choisirJoueur}</option>
-            {joueurs.map((joueur) => (
+            {/* Jamais sur sa propre fiche (D128) : la base le refuse aussi. */}
+            {joueurs.filter((joueur) => joueur.estMoi !== true).map((joueur) => (
               <option key={joueur.id} value={joueur.id}>
                 {joueur.prenom} {joueur.nom}
               </option>

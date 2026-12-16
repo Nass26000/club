@@ -15,7 +15,7 @@ import type { Joueur, PiedFort, Poste } from "@/lib/joueurs/types";
 import type { TempsDeJeu } from "@/lib/evenements/feuille";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { lireToutesLesLignes } from "@/lib/supabase/pages";
-import { clientServeur } from "@/lib/supabase/serveur";
+import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 
 import type { SaisieFiche } from "./fiche";
 import {
@@ -56,6 +56,11 @@ export type JoueurEffectif = Omit<Joueur, "consentementPartageLe"> & {
   tempsDeJeu: TempsDeJeu | null;
   /** Affichage seulement : la base décide (politique de modification). */
   peutModifier: boolean;
+  /**
+   * La fiche de la personne connectée (staff qui joue aussi) : ni comportement
+   * ni notes sur soi (D128, 0031). Affichage seulement : la base refuse déjà.
+   */
+  estMoi?: boolean;
 };
 
 export type DonneesEffectif = {
@@ -113,6 +118,7 @@ export async function lireEffectif(
 ): Promise<DonneesEffectif> {
   const supabase = await clientServeur();
   const aujourdhui = aujourdhuiAParis();
+  const moi = (await personneConnectee())?.id ?? null;
 
   const [joueursLus, equipesLues, liens, notesLues, temps] = await Promise.all([
     supabase
@@ -289,6 +295,7 @@ export async function lireEffectif(
       notes: notesParJoueur.get(ligne.id) ?? {},
       tempsDeJeu: tempsParJoueur.get(ligne.id) ?? null,
       peutModifier: estResponsable || siennes.some((equipe) => equipesEncadrees.includes(equipe.id)),
+      estMoi: moi !== null && ligne.user_id === moi,
     };
   });
 

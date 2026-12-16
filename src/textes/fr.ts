@@ -751,6 +751,8 @@ export const textes = {
     aucunMatch: "Aucun match joué.",
     evaluationsAide:
       "Saisissez une note pour chaque qualité observée. Elle s'ajoute à l'historique : les anciennes restent.",
+    pasSaPropreNote:
+      "C'est ta propre fiche : tes notes sont saisies par un autre membre du staff (D128).",
     dateEvaluation: "Date de l'évaluation",
     noteActuelle: "Actuelle",
     nouvelleNote: "Nouvelle",
@@ -1758,11 +1760,42 @@ export const textes = {
     priveStaff:
       "Chaque joueur suit sa quête dans son propre espace : ses journées et ses tests restent privés. Ici, le classement (les totaux de chacun, nommés s'il l'accepte), les exercices et le guide du protocole.",
     onglets: {
-      aujourdhui: "Aujourd'hui",
+      aujourdhui: "Quête",
+      statistiques: "Statistiques",
+      progression: "Profil",
       classement: "Classement",
-      progression: "Progression",
       exercices: "Exercices",
       guide: "Guide",
+    },
+    // --- Les titres encadrés des onglets (D127)
+    titresOnglets: {
+      statistiques: "STATISTIQUES",
+      progression: "PROFIL DU JOUEUR",
+      classement: "CLASSEMENT",
+    },
+    // --- Statistiques (D127) : des comptes bruts, jamais une note ni un pourcentage
+    statistiques: {
+      periodes: { jour: "Jour", semaine: "Semaine", mois: "Mois" },
+      choixPeriode: "Période",
+      progressionXp: "Progression de l'XP",
+      total: "Total",
+      jourVide: "Aucune quête validée pour le moment",
+      jourVideAide: "Valide une quête pour commencer à suivre ton activité ici.",
+      jourRepos: "Jour de repos déclaré : ta série est gardée.",
+      jourValide: "Quête validée aujourd'hui.",
+      graphique: (xp: number, debut: string, fin: string) => `${xp} XP gagnés du ${debut} au ${fin}`,
+      tuiles: {
+        xp: "XP GAGNÉE",
+        validees: "QUÊTES VALIDÉES",
+        exercices: "EXERCICES FAITS",
+        bonus: "QUÊTES BONUS",
+      },
+      unites: { xp: "XP", validees: "quêtes", exercices: "exercices", bonus: "bonus" },
+      axesTitre: "Axes travaillés",
+      axesSous: "La somme des axes des exercices faits sur la période.",
+      axesVide: "Aucun exercice fait pour le moment.",
+      joursCourts: ["L", "M", "M", "J", "V", "S", "D"],
+      semaine: (debut: string, fin: string) => `du ${debut} au ${fin}`,
     },
     // --- Rangs et paliers
     rang: "Rang",
@@ -1803,6 +1836,67 @@ export const textes = {
     },
     // --- Aujourd'hui
     queteDuJour: "Quête du jour",
+    // --- La fenêtre du système (D126, sur le modèle des captures de Nassim)
+    systeme: {
+      cartes: "Tes quêtes du jour",
+      carteJour: "Quête du jour",
+      carteBonus: "Quêtes bonus",
+      restants: (n: number) =>
+        n === 0 ? "Tous les exercices sont faits" : n === 1 ? "1 exercice restant" : `${n} exercices restants`,
+      bonusFaits: (n: number) =>
+        n === 0 ? "Facultatives, en plus de la quête" : n === 1 ? "1 quête bonus faite" : `${n} quêtes bonus faites`,
+      avancement: (faits: number, total: number) =>
+        `${faits} ${faits > 1 ? "exercices faits" : "exercice fait"} sur ${total}`,
+      avancementBonus: (faits: number, total: number) =>
+        `${faits} ${faits > 1 ? "quêtes bonus faites" : "quête bonus faite"} sur ${total}`,
+      numero: (n: number) => `n° ${n}`,
+      decompteAttente: "--:--:--",
+      titreJour: "QUÊTE DU JOUR",
+      titreBonus: "QUÊTES BONUS",
+      sousTitreJour: "[Entraînement pour devenir un joueur complet.]",
+      sousTitreBonus: "[Pour ceux qui en veulent plus.]",
+      objectifs: "OBJECTIFS",
+      attention: "ATTENTION !",
+      attentionRegle:
+        "Sans quête validée ni jour de repos posé avant minuit, ta série repart à zéro et la quête de demain baisse de 20 % : c'est la zone de pénalité.",
+      info: "INFO !",
+      infoBonus: "Facultatives : elles ajoutent leur XP à la quête validée, elles ne la remplacent jamais.",
+      decompte: "Temps restant avant minuit",
+      expliquer: "Revoir l'explication de l'écran",
+    },
+    visite: {
+      titre: "Explication de l'écran",
+      passer: "PASSER L'EXPLICATION",
+      suivant: "Suivant",
+      terminer: "C'est parti",
+      etape: (n: number, total: number) => `${n} sur ${total}`,
+      etapes: [
+        {
+          titre: "Carte de quête",
+          texte: "Chaque carte affiche une quête, le nombre d'exercices qu'il te reste à faire et sa progression.",
+        },
+        {
+          titre: "Tes quêtes",
+          texte: "Ici, tes quêtes du jour : la quête à valider, puis les quêtes bonus. Fais glisser pour passer de l'une à l'autre.",
+        },
+        {
+          titre: "Exercices requis",
+          texte: "Chaque ligne est un exercice à faire. La quête n'est validée que lorsque tous les exercices sont cochés.",
+        },
+        {
+          titre: "Progression d'exercice",
+          texte: "Entre crochets, le volume à faire pour cet exercice. Coche la case quand il est fait proprement.",
+        },
+        {
+          titre: "Progression de quête",
+          texte: "L'anneau se remplit à chaque exercice coché : il compte les exercices faits sur le total.",
+        },
+        {
+          titre: "Temps restant",
+          texte: "La quête du jour se termine à minuit, heure de Paris. La manquer fait entrer dans la zone de pénalité.",
+        },
+      ],
+    },
     dureeMinutes: "min",
     dureeEntre: "à",
     aSeries: "séries",

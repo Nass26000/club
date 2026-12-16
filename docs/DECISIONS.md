@@ -2442,3 +2442,87 @@ l'actualisation du classement ». **Complète D85** (saisie à la main), qui res
 repas) ; quelques centimes par clic ; la migration 0030 à jouer ; **ça peut ne pas marcher** si la
 FFF refuse aussi le lecteur d'Anthropic : on ne le saura qu'au premier essai, et la saisie à la
 main reste alors le seul chemin.
+
+**D126 · 16 déc. 2026 · XI Quête : l'onglet « Aujourd'hui » façon Solo Leveling.**
+Nassim a envoyé sept captures de l'application Solo Leveling (écran « Daily Quest », sa visite
+guidée, une « Urgent Quest ») : « remplace le par les capture d'ecran que je t'ai envoyé garde
+la meme charte graphique ». Modèles : `docs/maquettes/D126-modele-*`, résultat :
+`docs/maquettes/D126-resultat-*`. Ses choix (16 décembre) :
+- **Seulement l'onglet « Aujourd'hui »** ; les autres onglets de la Quête ne changent pas.
+- **En haut, des cartes de quête qui défilent** : « Quête du jour » (exercices restants, anneau)
+  et « Quêtes bonus ». Dessous, une **fenêtre du système** par quête : bouton (i), titre en
+  capitales encadré, sous-titre entre crochets, « OBJECTIFS », une ligne par exercice (nom,
+  volume entre crochets, case carrée) ; les six blocs restent en petits intertitres.
+- **L'anneau dit « faits / total » (« 2/13 »), jamais un pourcentage** : la règle « aucun score
+  sur 100 » reste entière. Le compte se fait dans le téléphone.
+- **« ATTENTION ! » et le compte à rebours jusqu'à minuit, heure de Paris** (heures d'été et
+  d'hiver comprises, `src/lib/quete/minuit.ts`), avec notre vraie règle : sans quête validée ni
+  repos posé avant minuit, la série repart à zéro et la quête de demain est allégée.
+- **Visite guidée** à la première ouverture : 6 bulles (carte de quête, tes quêtes, exercices
+  requis, progression d'exercice, progression de quête, temps restant), « PASSER
+  L'EXPLICATION » ; vue ou pas, **gardé dans le téléphone** (rien dans la base) ; le bouton (i)
+  la relance.
+- **Charte de CLUB XI** (D113) : fond nuit, lumière turquoise, violet et magenta, vert pour ce
+  qui est fait, rouge d'erreur pour l'alerte ; style dans `src/app/design/quete.css`. Tout en
+  français (« Quête du jour », jamais « Daily Quest ») ; aucun logo ni nom de Solo Leveling dans
+  l'application.
+- **Pas de compteur partiel** (« [10/30] ») : notre quête se coche exercice par exercice ; le
+  volume à faire est écrit entre crochets.
+- **La « quête urgente »** (une quête qui surgit à tout moment, avec une notification) serait une
+  règle nouvelle : **proposée, pas codée** (question 36).
+Les règles de la Quête (D79, D80) ne changent pas, aucune migration.
+
+**D127 · 16 déc. 2026 · XI Quête : quatre onglets, Quête, Statistiques, Profil, Classement.**
+Demande de Nassim, avec deux captures d'un écran « Statistiques » (modèles :
+`docs/maquettes/D127-modele-*`, résultat : `docs/maquettes/D127-resultat-*`) : « met l'onglet
+quete [...], puis un onglet statistique [...] puis un onglet profils du joueur [...] puis un
+module classement comme pour le reste respecte la charte graphique d'XI ».
+- **Ordre des onglets du joueur** : Quête (l'écran de D126, sans changement), Statistiques,
+  Profil, Classement ; Exercices et Guide restent après. L'adresse garde ses anciens noms
+  (`?onglet=aujourdhui`, `?onglet=progression`) : les liens existants marchent toujours. Le
+  staff garde Classement, Exercices, Guide.
+- **Statistiques** (nouveau, `src/lib/quete/statistiques.ts`, testé) : Jour / Semaine (du lundi
+  au dimanche) / Mois ; « Progression de l'XP » avec le total et une barre par jour (les jours à
+  venir en pointillé, le repos en violet) ; quatre tuiles colorées comme le modèle : XP gagnée,
+  quêtes validées, exercices faits, quêtes bonus ; les six axes travaillés sur la période, **en
+  barres**. Des comptes bruts, recalculés à la volée depuis les journées du joueur, visibles de
+  lui seul (comme le reste de sa quête, D80).
+- **Ce qui n'a pas été repris du modèle** : « Temps passé », « Distance », « Calories », la carte
+  « BPM / Fréquence cardiaque » et « Mesurer maintenant ». Rien ne les mesure dans la Quête, et
+  calories et fréquence cardiaque sont des données de santé, qui vivent dans le module Santé
+  (D122 à D124), jamais ailleurs. Remplacés par les comptes de la quête ci-dessus. « Succès » et
+  « Analyses avancées » : les titres et les axes sont déjà dans Profil et Statistiques.
+- **Profil du joueur** : l'ancien onglet « Progression », renommé ; la carte du rang (lettre,
+  palier, série, XP) y passe, et n'est plus au-dessus de l'écran de la quête ; ses quatre
+  compteurs prennent les tuiles colorées des Statistiques.
+- **Titres encadrés** façon fenêtre du système : « STATISTIQUES », « PROFIL DU JOUEUR »,
+  « CLASSEMENT ». Le classement lui-même ne change pas (D80).
+Aucune règle, aucune donnée ni migration changée ; aucune note, aucun pourcentage.
+
+**D128 · 16 déc. 2026 · Le staff ne touche pas à SA propre fiche (migration 0031).**
+Trouvé par l'audit de sécurité du 16 décembre (`docs/AUDIT-2026-12-16.md`), corrigé sans attendre
+parce que D100 et D67 le disent déjà. Un même compte peut être joueur ET entraîneur ou
+responsable (PRD §2). Les règles ne regardaient que « j'encadre ce joueur » : l'entraîneur-joueur
+lisait ses propres cartons et « comportements inadaptés », pouvait les effacer, et se mettre 99
+dans chaque qualité. Avec la 0031 :
+- comportement : ni lu, ni ajouté, ni effacé sur sa propre fiche, même au journal (`audit_log`) ;
+- notes : ni saisies sur soi, ni effacées par le responsable sur sa propre fiche ;
+- ses droits sur les autres joueurs ne changent pas ;
+- à l'écran, sur sa propre fiche, le bouton du comportement et la saisie des notes ne
+  s'affichent plus (un « 0 » serait faux : les faits sont cachés, pas absents), et sa fiche
+  n'est pas proposée dans le formulaire d'ajout d'un fait.
+Non destructive, réversible (`supabase/retours/0031_…`, à jouer AVANT un retour de la 0028).
+Relue par `revue-securite` : « bonne à jouer ». Test : `tests/rls/staff-sa-fiche.test.ts`
+(en attente tant que la 0031 n'est pas jouée). Restent à trancher (question 37) : modifier sa
+propre fiche (identité, poste), et l'effacer par `effacer_joueur`.
+
+**D129 · 16 déc. 2026 · Audit de vitesse : la connexion vérifiée sur place.**
+Mesuré sur une version de production, compte Joueur, 5 essais par écran : chaque écran
+enchaînait des allers-retours de ~80 ms vers Supabase, le premier pour redemander « qui est
+connecté » (`getUser`). Il est remplacé par `getClaims` (`src/lib/supabase/serveur.ts`) : la
+signature du jeton est vérifiée sur place avec la clé publique du projet, comme le faisait déjà
+`src/proxy.ts`. La base continue de vérifier le même jeton (RLS) : la sécurité ne change pas ;
+seule différence, un compte déconnecté ailleurs reste reconnu jusqu'à la fin de son jeton
+(une heure au plus), ce qui était déjà le cas pour la base. Gain : 25 à 140 ms par écran, 75 ms et plus sur la plupart
+(Quête 406 → 265 ms, Accueil 535 → 412 ms). Les onglets du menu Supporter mènent tout droit à
+l'espace du club suivi, sans passer par `/supporter` (une page de moins à chaque appui).

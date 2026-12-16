@@ -348,9 +348,12 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
     expect(await jaimes()).toBe(2);
     expect((await deplacer(respA, duClub, "partout")).error?.message).toContain("shorts_destination");
 
+    // Par club d'abord (index du journal) : sans ce filtre, la base de dev, dont le
+    // journal grossit à chaque série d'essais, dépasse son délai de réponse.
     const { data: journal } = await respA.client
       .from("audit_log")
       .select("action, details")
+      .eq("club_id", clubA)
       .eq("table_cible", "shorts")
       .eq("ligne_id", duClub);
     const destinations = ((journal ?? []) as { details: { destination?: string } | null }[])

@@ -1,17 +1,23 @@
 "use client";
 
-import { Check, CircleCheckBig, ListChecks, Swords, Trophy } from "@/components/Pictos";
-import { useMemo, useState } from "react";
+import { Check, CircleCheckBig, InfoIcon, ListChecks } from "@/components/Pictos";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
 import { BoutonEnvoi } from "@/components/BoutonEnvoi";
+import { KpiInfo } from "@/components/KpiInfo";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import type { QueteAffichee } from "@/lib/quete/affichage";
 import { XP_DEFIS } from "@/lib/quete/regles";
 import { DEFIS_BONUS, type DefiBonus } from "@/lib/quete/types";
+import { abonnerVisite, noterVisiteVue, visiteVue, visiteVueServeur } from "@/lib/quete/visite";
 import { calculerXp } from "@/lib/quete/xp";
 import { textes } from "@/textes/fr";
 
+import { CompteARebours } from "./CompteARebours";
+import { VisiteQuete } from "./VisiteQuete";
+
 const T = textes.quete;
+const S = textes.quete.systeme;
 
 type Reponses = { sommeil: boolean; jambes: boolean; douleur: boolean; temps: boolean };
 const QUESTIONS = ["sommeil", "jambes", "douleur", "temps"] as const;
@@ -50,6 +56,14 @@ export function QueteInteractive({
   });
   const [faits, setFaits] = useState<ReadonlySet<number>>(new Set());
   const [defis, setDefis] = useState<ReadonlySet<DefiBonus>>(new Set());
+  // La visite guidée (D126) : à la première ouverture, puis par le bouton (i).
+  const visiteFaite = useSyncExternalStore(abonnerVisite, visiteVue, visiteVueServeur);
+  const [relancee, setRelancee] = useState(false);
+  const visiteOuverte = !visiteFaite || relancee;
+  const fermerVisite = useCallback(() => {
+    noterVisiteVue();
+    setRelancee(false);
+  }, []);
 
   const cle = `${reponses.sommeil ? "0" : "1"}${reponses.jambes ? "0" : "1"}${reponses.temps ? "0" : "1"}`;
   const quete = variantes[cle] ?? variantes["000"];
@@ -82,9 +96,47 @@ export function QueteInteractive({
     });
   }
 
+  const premiere = lignes[0]?.numero;
+  const reste = lignes.filter((ligne) => !faits.has(ligne.numero)).length;
+  const faitsDuJour = lignes.length - reste;
+
   return (
     <>
-      <section className="panneau" data-test="checklist">
+      <div className="quete-cartes" data-visite="cartes" role="group" aria-label={S.cartes} data-test="cartes-quete">
+        <div className="quete-carte" data-visite="carte" data-test="carte-jour">
+          <Points actif={0} />
+          <span className="min-w-0 flex-1">
+            <span className="quete-carte-titre">{S.carteJour}</span>
+            <span className="quete-carte-sous" data-test="restants">
+              {S.restants(reste)} <KpiInfo id="quete.avancement" />
+            </span>
+          </span>
+          <Anneau
+            faits={faitsDuJour}
+            total={lignes.length}
+            libelle={S.avancement(faitsDuJour, lignes.length)}
+            repere="anneau"
+            dataTest="anneau-jour"
+          />
+        </div>
+        <div className="quete-carte" data-test="carte-bonus">
+          <Points actif={1} />
+          <span className="min-w-0 flex-1">
+            <span className="quete-carte-titre">{S.carteBonus}</span>
+            <span className="quete-carte-sous">
+              {S.bonusFaits(defis.size)} <KpiInfo id="quete.bonus" />
+            </span>
+          </span>
+          <Anneau
+            faits={defis.size}
+            total={DEFIS_BONUS.length}
+            libelle={S.avancementBonus(defis.size, DEFIS_BONUS.length)}
+            dataTest="anneau-bonus"
+          />
+        </div>
+      </div>
+
+      <section className="panneau mt-4" data-test="checklist">
         <TitrePanneau icone={ListChecks}>{T.checklistTitre}</TitrePanneau>
         <p className="mt-1 text-xs text-secondaire">{T.checklistAide}</p>
         <ul className="mt-3 space-y-2">
@@ -123,59 +175,71 @@ export function QueteInteractive({
 
       <form action={action} className="mt-4 space-y-4" data-test="formulaire-quete">
         <input type="hidden" name="id" value={identifiant} />
-        <section className="panneau" data-test="quete-du-jour">
-          <TitrePanneau icone={Swords}>{T.queteDuJour}</TitrePanneau>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-texte/85">
+        <section className="fenetre-systeme" id="fenetre-jour" data-test="quete-du-jour">
+          <div className="fenetre-entete">
+            <button
+              type="button"
+              className="fenetre-info"
+              aria-label={S.expliquer}
+              data-test="relancer-visite"
+              onClick={() => setRelancee(true)}
+            >
+              <InfoIcon className="size-6" aria-hidden="true" />
+            </button>
+            <h2 className="fenetre-titre">{S.titreJour}</h2>
+          </div>
+          <p className="fenetre-sous-titre">{S.sousTitreJour}</p>
+          <p className="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm text-texte/85">
             <span data-test="dominante">{quete.dominante}</span>
             <span className="pastille-verte text-xs" data-test="duree-quete">
               {quete.duree}
             </span>
           </p>
           {quete.semaineAllegee ? (
-            <p className="mt-2 text-xs text-cyan" data-test="semaine-allegee">
+            <p className="mt-2 text-center text-xs text-cyan" data-test="semaine-allegee">
               {T.semaineAllegee}
             </p>
           ) : null}
           {quete.reprise ? (
-            <p className="mt-2 text-xs text-incertain" data-test="reprise-active">
+            <p className="mt-2 text-center text-xs text-incertain" data-test="reprise-active">
               {T.repriseActive}
             </p>
           ) : null}
-          <p className="mt-1 text-xs text-secondaire">{T.toutCocher}</p>
 
-          <ol className="mt-3 space-y-3">
+          <h3 className="fenetre-objectifs">{S.objectifs}</h3>
+          <ol className="space-y-3" data-visite="objectifs">
             {quete.blocs.map((bloc, index) => (
               <li key={bloc.cle} data-test={`bloc-${bloc.cle}`}>
-                <p className="text-xs font-bold tracking-wide text-accent uppercase">
+                <p className="objectif-bloc">
                   {index + 1} · {bloc.titre}
                 </p>
-                <ul className="mt-1.5 space-y-1.5">
+                <ul className="mt-1">
                   {bloc.lignes.map((ligne) => {
                     const fait = faits.has(ligne.numero);
                     return (
                       <li key={ligne.numero}>
                         <label
-                          className={`verre flex cursor-pointer items-center gap-3 p-2.5 ${fait ? "border-accent/70" : ""}`}
+                          className="objectif"
+                          data-fait={fait ? "oui" : undefined}
+                          data-visite={ligne.numero === premiere ? "objectif" : undefined}
                           data-test="ligne-quete"
                         >
+                          <span className="min-w-0 flex-1">
+                            <span className="objectif-nom">{ligne.nom}</span>
+                            <span className="objectif-detail">
+                              {S.numero(ligne.numero)} · {ligne.series}
+                            </span>
+                          </span>
+                          <span className="objectif-volume">[{ligne.volume}]</span>
                           <input
                             type="checkbox"
                             name="exercice"
                             value={ligne.numero}
                             checked={fait}
                             onChange={() => basculer(ligne.numero)}
-                            className="size-5 shrink-0 accent-accent"
+                            className="case-systeme"
                             aria-label={`${T.coche} : ${ligne.nom}`}
                           />
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold text-texte">
-                              <span className="text-secondaire">{ligne.numero}</span> {ligne.nom}
-                            </span>
-                            <span className="block text-xs text-texte/75">{ligne.series}</span>
-                          </span>
-                          <span className="shrink-0 text-right text-sm font-bold text-accent tabular-nums">
-                            {ligne.volume}
-                          </span>
                         </label>
                       </li>
                     );
@@ -184,35 +248,53 @@ export function QueteInteractive({
               </li>
             ))}
           </ol>
+          <p className="mt-3 text-center text-xs text-secondaire">{T.toutCocher}</p>
+
+          <div className="quete-alerte" data-visite="decompte" data-test="alerte-minuit">
+            <p>
+              <span className="quete-alerte-mot">{S.attention}</span> {S.attentionRegle}
+            </p>
+            <CompteARebours libelle={S.decompte} />
+            <p className="flex items-center justify-center gap-1 text-xs text-secondaire">
+              {S.decompte} <KpiInfo id="quete.decompte" />
+            </p>
+          </div>
         </section>
 
-        <section className="panneau" data-test="defis-bonus">
-          <TitrePanneau icone={Trophy}>{T.defisTitre}</TitrePanneau>
-          <p className="mt-1 text-xs text-secondaire">{T.defisAide}</p>
-          <ul className="mt-3 space-y-2">
+        <section className="fenetre-systeme" id="fenetre-bonus" data-test="defis-bonus">
+          <div className="fenetre-entete">
+            <h2 className="fenetre-titre">{S.titreBonus}</h2>
+          </div>
+          <p className="fenetre-sous-titre">{S.sousTitreBonus}</p>
+          <h3 className="fenetre-objectifs">{S.objectifs}</h3>
+          <ul>
             {DEFIS_BONUS.map((defi) => (
               <li key={defi}>
-                <label className="verre flex cursor-pointer items-start gap-3 p-2.5">
+                <label className="objectif" data-fait={defis.has(defi) ? "oui" : undefined}>
+                  <span className="min-w-0 flex-1">
+                    <span className="objectif-nom">{T.defis[defi].titre}</span>
+                    <span className="objectif-detail">{T.defis[defi].detail}</span>
+                  </span>
+                  <span className="objectif-volume">
+                    [+{XP_DEFIS[defi]} {T.xp}]
+                  </span>
                   <input
                     type="checkbox"
                     name="defi"
                     value={defi}
                     checked={defis.has(defi)}
                     onChange={() => basculerDefi(defi)}
-                    className="mt-0.5 size-5 shrink-0 accent-accent"
+                    className="case-systeme"
+                    aria-label={T.defis[defi].titre}
                     data-test={`defi-${defi}`}
                   />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-texte">{T.defis[defi].titre}</span>
-                    <span className="block text-xs text-texte/75">{T.defis[defi].detail}</span>
-                  </span>
-                  <span className="shrink-0 text-xs font-bold text-accent">
-                    +{XP_DEFIS[defi]} {T.xp}
-                  </span>
                 </label>
               </li>
             ))}
           </ul>
+          <p className="quete-info">
+            <span className="quete-info-mot">{S.info}</span> {S.infoBonus}
+          </p>
         </section>
 
         <div className="panneau">
@@ -240,6 +322,62 @@ export function QueteInteractive({
           ) : null}
         </div>
       </form>
+      {visiteOuverte ? <VisiteQuete fermer={fermerVisite} /> : null}
     </>
+  );
+}
+
+/** Les points de la carte : un par carte de quête, celui de la carte allumé. */
+function Points({ actif }: { actif: number }) {
+  return (
+    <span className="quete-points" aria-hidden="true">
+      {[0, 1].map((rang) => (
+        <span key={rang} data-actif={rang === actif ? "oui" : undefined} />
+      ))}
+    </span>
+  );
+}
+
+/** L'anneau : il se remplit au fil des cases cochées et dit « faits / total », jamais un pourcentage. */
+function Anneau({
+  faits,
+  total,
+  libelle,
+  repere,
+  dataTest,
+}: {
+  faits: number;
+  total: number;
+  /** Ce que dit le lecteur d'écran. */
+  libelle: string;
+  repere?: string;
+  dataTest: string;
+}) {
+  const rayon = 26;
+  const tour = 2 * Math.PI * rayon;
+  const part = total === 0 ? 0 : faits / total;
+  return (
+    <span
+      className="quete-anneau"
+      role="img"
+      aria-label={libelle}
+      data-visite={repere}
+      data-test={dataTest}
+    >
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r={rayon} className="quete-anneau-fond" />
+        <circle
+          cx="32"
+          cy="32"
+          r={rayon}
+          className="quete-anneau-plein"
+          strokeDasharray={tour}
+          strokeDashoffset={tour * (1 - part)}
+        />
+      </svg>
+      <span className="quete-anneau-texte">
+        {faits}/{total}
+      </span>
+    </span>
   );
 }

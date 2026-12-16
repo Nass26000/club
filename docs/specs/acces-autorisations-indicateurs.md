@@ -197,7 +197,9 @@ Cette spec est la référence des agents qui construisent et du `verificateur`.
   `joueur.titularisations` ;
   `evolution.testsPasses`, `evolution.progres`, `evolution.incertains`,
   `evolution.journees`, `evolution.rangEquipe`, `evolution.courbe` ; `quete.rang`,
-  `quete.palier`, `quete.serie`, `quete.xp`, `quete.classement` ; `sante.kcalJour`,
+  `quete.palier`, `quete.serie`, `quete.xp`, `quete.classement`, `quete.avancement`,
+  `quete.bonus`, `quete.decompte` (D126), `quete.statsXp`, `quete.statsValidees`,
+  `quete.statsExercices`, `quete.statsBonus`, `quete.statsAxes` (D127) ; `sante.kcalJour`,
   `sante.estimation`, `sante.poids`, `sante.imc`, `sante.eau`, `sante.sommeil` (D122) ; `labo.hauteur` ;
   `entrainement.intensite`, `entrainement.dureeTotale`.
 

@@ -29,7 +29,7 @@ import {
 } from "@/lib/effectif/types";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { empilerEchap } from "@/lib/interface/echap";
-import { lireApercuJoueur } from "@/lib/joueurs/apercu";
+import { lireApercuJoueur, noterOuverture } from "@/lib/joueurs/apercu";
 import { paysParNom } from "@/lib/joueurs/pays";
 import { PIEDS, POSTES } from "@/lib/joueurs/types";
 import { formaterNombre } from "@/lib/metier";
@@ -166,6 +166,14 @@ export function FenetreFiche({
   const modifiee =
     JSON.stringify(saisie) !== JSON.stringify(initiale) ||
     Object.values(notes).some((valeur) => valeur !== undefined && valeur !== "");
+
+  // Ouvrir la fiche d'un joueur pour la modifier, c'est y accéder : on l'écrit
+  // au journal, comme la fenêtre sportive (audit du 16 déc. 2026). La base
+  // n'écrit pas deux fois la même consultation en dix minutes.
+  const ficheOuverte = joueur?.id ?? null;
+  useEffect(() => {
+    if (ficheOuverte !== null) void noterOuverture(ficheOuverte).catch(() => undefined);
+  }, [ficheOuverte]);
 
   // <dialog> natif : focus piégé, Échap, fond inerte, sans bibliothèque.
   useEffect(() => {
@@ -733,6 +741,12 @@ function Evaluations({
         {textes.module.evaluationsAide}
         <KpiInfo id="effectif.noteQualite" />
       </p>
+      {joueur?.estMoi === true ? (
+        <p className="message-attention mb-3 text-sm" data-test="pas-sa-propre-note">
+          {textes.module.pasSaPropreNote}
+        </p>
+      ) : (
+      <>
       <div className="mb-3 max-w-xs">
         <label className="etiquette" htmlFor="dateNotes">{textes.module.dateEvaluation}</label>
         <input id="dateNotes" type="date" className="champ" max={aujourdhui} value={dateNotes} onChange={(e) => setDateNotes(e.target.value)} />
@@ -766,6 +780,8 @@ function Evaluations({
           );
         })}
       </ul>
+      </>
+      )}
 
       {joueur === null ? null : (
         <div className="mt-4">

@@ -553,3 +553,41 @@ Tes réponses du 15 décembre sont dans D121. Deux questions sont restées sans 
    voit pas), avec un bouton pour tout effacer et un effacement seul après 12 mois.
    L'autre choix : tout effacer à chaque déconnexion (plus sûr sur un téléphone prêté, mais
    il perd son historique).
+
+## 36. Une « quête urgente », comme dans Solo Leveling ? (proposition, hors PRD)
+
+Ta dernière capture montre une « Urgent Quest » : une petite quête (20 burpees) qui surgit à
+n'importe quel moment, avec une notification et quelques minutes pour la faire. Ce serait une
+**règle nouvelle** de la Quête (XP en plus, et peut-être une pénalité si on la rate), et elle
+a besoin des notifications, qui ne sont pas encore faites (question 25). **Rien n'est codé.**
+**La question** : veux-tu qu'on l'ajoute ? Si oui : combien de fois par semaine au plus,
+jamais la veille ni le jour du match, à quelles heures, et que se passe-t-il si elle est
+ratée (rien, ou seulement l'XP perdue — je déconseille une pénalité sur une quête imposée
+par surprise).
+
+## 37. Un membre du staff qui est aussi joueur : peut-il modifier ou effacer SA fiche ? (audit du 16 déc.)
+
+Depuis la 0031 (D128), un entraîneur ou un responsable qui joue aussi ne voit plus ses propres
+faits de comportement et ne se note plus lui-même. Deux choses restent permises, à toi de dire :
+1. **Modifier sa propre fiche** (nom, poste, numéro, équipe). *Je recommande* : oui pour le
+   responsable (c'est souvent lui qui tient les fiches), non pour un entraîneur.
+2. **Effacer sa propre fiche** (« Effacer le joueur », D112) : cela emporte aussi ses faits de
+   comportement. *Je recommande* : non par ce bouton ; il passe par la demande d'effacement
+   RGPD, traitée par un autre responsable.
+
+## 38. Quatre réglages de sécurité à décider (audit du 16 déc.)
+
+1. **La démo hors de Vercel.** L'accès rapide de démo n'est refusé que sur Vercel en production.
+   Si un jour l'application est mise en ligne ailleurs (ou sur une préversion Vercel publique),
+   avec l'interrupteur allumé, les comptes de démo s'ouvriraient. *Je recommande* : ne
+   l'autoriser que sur ton ordinateur et sur les préversions, jamais ailleurs.
+2. **Le contenu des fichiers envoyés** (Shorts, photos, logo) : leur type est celui annoncé par
+   le téléphone, pas vérifié dans le fichier. *Je recommande* : vérifier les premiers octets
+   côté serveur (petit travail, aucun changement pour toi).
+3. **Une protection contre les scripts injectés (CSP)** : aujourd'hui seule l'interdiction
+   d'afficher l'application dans un autre site est posée. *Je recommande* : l'ajouter avant la
+   mise en ligne, en la testant écran par écran.
+4. **Les fermetures de modules (D104)** ne sont tenues par la base que pour la Quête, les
+   exercices, les actus et les tactiques ; pour les autres modules, c'est l'application qui
+   ferme. Les données restent dans les droits de chacun. *Je recommande* : étendre à la base
+   module par module, après la saison pilote.

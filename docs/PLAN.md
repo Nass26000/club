@@ -4,7 +4,26 @@ Budget : ~11 h/semaine, ~150 h au total, du 30 novembre 2026 au 28 février 2027
 Chaque palier se termine par une recette validée par Nassim (`/recette-palier`).
 Claude met ce fichier à jour à la fin de chaque session.
 
-## Où on en est — 15 décembre 2026
+## Où on en est — 16 décembre 2026
+
+> **Audit qualité, sécurité et vitesse (16 décembre, nuit)** : rapport dans
+> `docs/AUDIT-2026-12-16.md`. Parcours dans le navigateur (Admin, Joueur, Supporter) : aucune
+> erreur. Sécurité : aucune fuite entre clubs ; corrigé D128 (migration **0031**, à jouer par
+> Nassim), journal de la fenêtre de modification d'une fiche, chemins uniques des vidéos de
+> mesure. Vitesse (D129) : 25 à 140 ms de moins par écran (75 ms et plus sur la plupart). Questions 37 et 38.
+
+> **XI Quête en quatre onglets : Quête, Statistiques, Profil, Classement (D127, 16 décembre)**,
+> demandé par Nassim avec deux captures. Nouvel onglet Statistiques (jour, semaine, mois : XP et
+> sa courbe, quêtes validées, exercices faits, quêtes bonus, axes en barres) ; « Progression »
+> devient « Profil du joueur », avec la carte du rang ; titres encadrés. Calories et fréquence
+> cardiaque du modèle non reprises (données de santé, module Santé). Aucune migration.
+
+> **XI Quête, l'onglet « Aujourd'hui » façon Solo Leveling (D126, 16 décembre)**, d'après les
+> 7 captures de Nassim : cartes de quête qui défilent (anneau « faits / total », jamais un %),
+> fenêtre du système (« OBJECTIFS », volumes entre crochets, cases carrées), « ATTENTION ! »
+> avec le compte à rebours jusqu'à minuit (heure de Paris), visite guidée de 6 bulles gardée
+> dans le téléphone. Aucune règle ni migration changée. La « quête urgente » est notée en
+> proposition (question 36), pas codée.
 
 > **Bouton « Actualiser depuis la FFF » du classement (D125, 15 décembre)**, demandé par Nassim :
 > le responsable appuie, Claude (API d'Anthropic) lit la page de classement de la FFF (outil de
@@ -337,6 +356,10 @@ Nassim le veut : les entraîneurs aussi. Piège : `/supporter?onglet=…` ne gar
 l'onglet (pas `fil=`) ; le lien partagé, lui, va droit à `/supporter/<club>`.
 
 ### L'état de la base
+
+**À jour au 16 décembre : toutes les migrations sont jouées sauf la 0015, la 0029, la 0030
+et la 0031** (détail et marche à suivre : `docs/APPLIQUER-UNE-MIGRATION.md`). La 0031 (D128,
+le staff ne touche pas à sa propre fiche) est à jouer en premier.
 
 **La 0022 (actus écrites par le staff, D96), la 0023 (un Short dans « Club » OU
 « Shorts », D99) et la 0024 (événements de comportement, D100) sont jouées** le

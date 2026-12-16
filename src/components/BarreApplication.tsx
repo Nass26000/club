@@ -7,7 +7,7 @@ import { lireClubActif } from "@/lib/club/session";
 import { accesRapideActif } from "@/lib/comptes/demo";
 import { lireAcces, type Acces } from "@/lib/modules/acces";
 import { moduleOuvert, moduleParId } from "@/lib/modules/registre";
-import { avecIconeShorts, entreesDuMenu, type ModeNavigation } from "@/lib/navigation/menu";
+import { avecIconeShorts, entreesDuMenu, type ModeNavigation, versLeClubSuivi } from "@/lib/navigation/menu";
 import { personneConnectee } from "@/lib/supabase/serveur";
 
 /**
@@ -57,7 +57,11 @@ async function BarreSelonAcces() {
   // Sans la migration 0025 (`basePasAJour`), rien n'est fermé : le menu entier.
   return (
     <>
-      <Barre mode={acces.mode} fermes={acces.fermes} />
+      <Barre
+        mode={acces.mode}
+        fermes={acces.fermes}
+        clubSuivi={acces.mode === "supporter" ? acces.clubId : null}
+      />
       <Nettoyage compte={acces.personne.id} lectureIncomplete={acces.lectureIncomplete} />
     </>
   );
@@ -82,7 +86,16 @@ async function Nettoyage({ compte, lectureIncomplete }: { compte: string; lectur
   return clubs === null ? null : <NettoyageSante compte={compte} clubsJoueur={clubs} />;
 }
 
-async function Barre({ mode, fermes }: { mode: ModeNavigation; fermes: ReadonlySet<string> }) {
+async function Barre({
+  mode,
+  fermes,
+  clubSuivi = null,
+}: {
+  mode: ModeNavigation;
+  fermes: ReadonlySet<string>;
+  /** Le club suivi par un supporter : ses onglets y mènent tout droit (audit du 16 déc., vitesse). */
+  clubSuivi?: string | null;
+}) {
   const personne = await personneConnectee().catch(() => null);
   const shorts = moduleParId("shorts");
   // L'icône des Shorts (D92) suit, elle aussi, les cases d'Autorisations.
@@ -99,7 +112,7 @@ async function Barre({ mode, fermes }: { mode: ModeNavigation; fermes: ReadonlyS
   return (
     <Suspense fallback={null}>
       <MenuApplication
-        entrees={entreesDuMenu(mode, fermes)}
+        entrees={versLeClubSuivi(entreesDuMenu(mode, fermes), clubSuivi)}
         avecShorts={avecShorts}
         email={personne?.email ?? null}
         deconnexionVers="/connexion"

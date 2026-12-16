@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { ChartColumn, ClipboardList, Layers, Medal, Trash2 } from "@/components/Pictos";
+import { CalendarCheck, ChartColumn, ClipboardList, Flame, Layers, Medal, Sparkles, Trash2, Trophy } from "@/components/Pictos";
 
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { accorder, formaterDate } from "@/lib/affichage";
@@ -88,18 +88,27 @@ export function OngletProgression({
       {/* Les comptes */}
       <section className="grid grid-cols-2 gap-3" data-test="tuiles-quete">
         {[
-          { cle: "validees", libelle: T.quetesValidees, valeur: formaterNombre(etat.validees) },
-          { cle: "serie", libelle: T.serie, valeur: accorder(etat.serie, T.jour, T.jours) },
+          { cle: "validees", libelle: T.quetesValidees, nombre: etat.validees, unite: "", icone: CalendarCheck, teinte: "vert" },
+          { cle: "serie", libelle: T.serie, nombre: etat.serie, unite: etat.serie < 2 ? T.jour : T.jours, icone: Flame, teinte: "magenta" },
           {
             cle: "meilleure",
             libelle: T.meilleureSerie,
-            valeur: accorder(etat.meilleureSerie, T.jour, T.jours),
+            nombre: etat.meilleureSerie,
+            unite: etat.meilleureSerie < 2 ? T.jour : T.jours,
+            icone: Trophy,
+            teinte: "violet",
           },
-          { cle: "xp", libelle: T.xpTotale, valeur: formaterNombre(etat.xpTotal) },
+          { cle: "xp", libelle: T.xpTotale, nombre: etat.xpTotal, unite: T.xp, icone: Sparkles, teinte: "cyan" },
         ].map((tuile) => (
-          <div key={tuile.cle} className="panneau p-3" data-test={`tuile-${tuile.cle}`}>
-            <p className="text-xs text-texte/75">{tuile.libelle}</p>
-            <p className="mt-1 text-xl font-bold text-texte tabular-nums">{tuile.valeur}</p>
+          <div key={tuile.cle} className="stat-tuile" data-teinte={tuile.teinte} data-test={`tuile-${tuile.cle}`}>
+            <p className="stat-tuile-titre">{tuile.libelle}</p>
+            <span className="stat-tuile-anneau" aria-hidden="true">
+              <tuile.icone className="size-8" />
+            </span>
+            <p className="stat-tuile-valeur">
+              {formaterNombre(tuile.nombre)}
+              {tuile.unite === "" ? null : <small>{tuile.unite}</small>}
+            </p>
           </div>
         ))}
       </section>

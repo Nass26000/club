@@ -50,6 +50,10 @@ export function MarquageVideo({
   const refVideo = useRef<HTMLVideoElement | null>(null);
 
   const [nomFichier, setNomFichier] = useState<string | null>(null);
+  // Un identifiant tiré au choix du fichier : deux iPhone qui produisent chacun
+  // « IMG_0001.MOV » ne se marchent plus dessus (le chemin est unique dans le
+  // club). Le même fichier gardé garde le même chemin : réessayer ne double rien.
+  const [idFichier, setIdFichier] = useState<string | null>(null);
   const [adresseVideo, setAdresseVideo] = useState<string | null>(null);
   const [cadences, setCadences] = useState<Cadences | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -113,6 +117,7 @@ export function MarquageVideo({
     setArrivee(null);
     setAdresseVideo(null);
     setNomFichier(fichier?.name ?? null);
+    setIdFichier(fichier === undefined ? null : crypto.randomUUID());
     if (fichier === undefined) return;
 
     try {
@@ -148,7 +153,9 @@ export function MarquageVideo({
   // Le chemin où la vidéo sera rangée. Borné au dossier du club : la base
   // refuse tout ce qui sort de `club/<id>/` (contrainte `video_chemin_du_club`).
   const chemin =
-    nomFichier === null ? "" : `club/${clubId}/${nomFichier.replace(/[^\w.-]/gu, "_")}`;
+    nomFichier === null || idFichier === null
+      ? ""
+      : `club/${clubId}/${idFichier}-${nomFichier.replace(/[^\w.-]/gu, "_").slice(-120)}`;
   const complet = mesurable && mesure !== null && depart !== null && arrivee !== null;
 
   // Ce test ne peut pas se mesurer sur une vidéo : on le dit avant de filmer.

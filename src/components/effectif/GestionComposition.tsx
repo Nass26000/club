@@ -496,7 +496,7 @@ export function GestionComposition({
           key={joueurOuvert.id}
           joueur={joueurOuvert}
           evenements={
-            evenements === null || !joueurOuvert.peutModifier
+            evenements === null || !joueurOuvert.peutModifier || joueurOuvert.estMoi === true
               ? null
               : evenements.filter((fait) => fait.joueurId === joueurOuvert.id)
           }

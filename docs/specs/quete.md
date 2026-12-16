@@ -27,8 +27,9 @@ par le classement (D80), nommés s'il l'accepte.
 
 | Onglet | Contenu |
 |---|---|
-| **Aujourd'hui** | premier passage : le test d'entrée (6 valeurs) ou « commencer au palier 1 ». Ensuite : zone de pénalité éventuelle (avec le choix du palier de reprise après 7 jours), la checklist de trente secondes, la quête en six blocs (Activation, Explosif, Force, Centre, Verrou, Retour au calme) avec volume, séries et repos de chaque exercice, à cocher ; les quêtes bonus ; l'XP à gagner ; « Valider la quête » (seulement quand tout est coché) ; poser un jour de repos (aujourd'hui → J+7, un par semaine) ; annuler la journée |
-| **Progression** | les six rangs et leurs paliers, quêtes validées, série et meilleure série, XP totale, titres gagnés et à gagner, XP des 30 derniers jours, les six axes en **barres** avec le point de rupture, les tests d'entrée (bruts, datés) et « Refaire le test » |
+| **Quête** (`?onglet=aujourdhui`, D127) | façon « fenêtre du système » (D126) : en haut, les cartes « Quête du jour » (exercices restants, anneau « faits / total ») et « Quêtes bonus », qui défilent ; une visite guidée de 6 bulles à la première ouverture (relancée par le bouton (i)) ; l'alerte « ATTENTION ! » avec le compte à rebours jusqu'à minuit, heure de Paris. Premier passage : le test d'entrée (6 valeurs) ou « commencer au palier 1 ». Ensuite : zone de pénalité éventuelle (avec le choix du palier de reprise après 7 jours), la checklist de trente secondes, la quête en six blocs (Activation, Explosif, Force, Centre, Verrou, Retour au calme) avec volume, séries et repos de chaque exercice, à cocher ; les quêtes bonus ; l'XP à gagner ; « Valider la quête » (seulement quand tout est coché) ; poser un jour de repos (aujourd'hui → J+7, un par semaine) ; annuler la journée |
+| **Statistiques** | (D127) Jour / Semaine (lundi → dimanche) / Mois : « Progression de l'XP » (total et une barre par jour), quatre tuiles (XP gagnée, quêtes validées, exercices faits, quêtes bonus), les six axes travaillés sur la période en **barres** ; des comptes bruts recalculés depuis les journées, au joueur seul ; ni calories ni fréquence cardiaque (module Santé) |
+| **Profil** (`?onglet=progression`, D127) | la carte du rang (lettre, palier, série, XP), puis les six rangs et leurs paliers, quêtes validées, série et meilleure série, XP totale, titres gagnés et à gagner, XP des 30 derniers jours, les six axes en **barres** avec le point de rupture, les tests d'entrée (bruts, datés) et « Refaire le test » |
 | **Exercices** | les 100 fiches, filtres par section (11) et par rang ; chaque fiche : numéro, nom, rang, XP, exécution, pourquoi au football, débutant / intermédiaire / expert, échelle P1 à P10 (le palier du joueur en vert), à éviter, axes |
 | **Guide** | la règle unique, les quatre lois, l'objectif du rang S, les rangs et leurs paliers, le tableau des quêtes à valider (cumul, durée), le moteur avec ses coefficients P1 à P10 et « ce que ça donne concrètement », les six axes et le point de rupture, l'exemple de quête rang C palier 5 (171 XP), le test d'entrée et sa table de placement, nos lectures du document, séries et repos par rang, le squelette de la quête, exercices et sorties par rang, XP et bonus de série, zone de pénalité, quêtes bonus, semaine type et variante, règles de placement, sorties de course et allures (annexe A), les trois verrous, les signaux, la checklist, ce que le protocole ne remplace pas (annexe B) |
 
@@ -147,5 +148,13 @@ Retour en arrière : `drop table` des trois tables et des deux fonctions.
   jour, l'XP gagnée est celle annoncée, et une seconde validation du même jour est refusée.
 - Étant donné un coach, un responsable ou un autre joueur, alors aucune ligne de la quête
   d'un joueur ne lui est rendue (tests de permissions).
+- Étant donné un joueur qui ouvre la quête du jour pour la première fois, alors la visite guidée
+  montre ses 6 bulles et « Passer l'explication » la ferme pour de bon sur ce téléphone ; quand
+  il coche un exercice, l'anneau passe à « 1/n » et « n − 1 exercices restants » ; le compte à
+  rebours dit le temps jusqu'à minuit, heure de Paris (D126).
+- Étant donné un joueur, alors ses onglets sont, dans l'ordre, Quête, Statistiques, Profil,
+  Classement (puis Exercices, Guide) ; dans Statistiques, Jour, Semaine (7 barres, du lundi au
+  dimanche) et Mois (une barre par jour) comptent l'XP, les quêtes validées, les exercices faits
+  et les quêtes bonus de la période, sans calories ni fréquence cardiaque (D127).
 - Étant donné la maquette, alors chaque onglet a du contenu, aucune note sur 100, aucun
   radar, jamais « séance ».

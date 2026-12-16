@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { CONFIGURE, creerClub, ouvrirMenu, sInscrire } from "./aide";
+import { CONFIGURE, creerClub, ouvrirMenu, sansVisiteQuete, sInscrire } from "./aide";
 
 /**
  * La navigation XI : le cercle XI seul, en bas au centre, et son menu circulaire.
@@ -58,6 +58,11 @@ for (const [nom, viewport] of [
 }
 
 test.describe("sur un ordinateur", () => {
+  // La visite guidée de la quête (D126) couvrirait l'écran : marquée comme vue.
+  test.beforeEach(async ({ page }) => {
+    await sansVisiteQuete(page);
+  });
+
   test.use(ORDINATEUR);
 
   test("l'application utilise toute la fenêtre de l'ordinateur", async ({ page }) => {
