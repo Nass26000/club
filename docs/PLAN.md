@@ -21,7 +21,7 @@ Claude met ce fichier à jour à la fin de chaque session.
 
 > **XI Quête à la maison, trois exercices au plus (D130, 17 décembre)** : renforcement au
 > poids du corps, ballon dans un petit espace (section XII, n° 101 à 110), footings en « X km en
-> Y minutes » ; exercices de terrain retirés. Migration **0032** à jouer par Nassim.
+> Y minutes » ; exercices de terrain retirés. Migration **0032** jouée le 17 décembre.
 
 > **Audit qualité, sécurité et vitesse (16 décembre, nuit)** : rapport dans
 > `docs/AUDIT-2026-12-16.md`. Parcours dans le navigateur (Admin, Joueur, Supporter) : aucune
@@ -374,10 +374,9 @@ l'onglet (pas `fil=`) ; le lien partagé, lui, va droit à `/supporter/<club>`.
 
 ### L'état de la base
 
-**À jour au 17 décembre : toutes les migrations sont jouées sauf la 0015, la 0029, la 0030,
-la 0031 et la 0032** (détail et marche à suivre : `docs/APPLIQUER-UNE-MIGRATION.md`). La 0031 (D128,
-le staff ne touche pas à sa propre fiche) est à jouer en premier ; la 0032 (D130) **avant** de
-mettre en ligne la nouvelle Quête : sans elle, les quêtes avec ballon ne s'enregistrent pas.
+**À jour au 17 décembre : toutes les migrations sont jouées sauf la 0015, la 0029 et la 0030**
+(détail et marche à suivre : `docs/APPLIQUER-UNE-MIGRATION.md`). La 0031 (D128, le staff ne touche
+pas à sa propre fiche) et la 0032 (D130, la quête avec ballon) sont jouées le 17 décembre.
 
 **La 0022 (actus écrites par le staff, D96), la 0023 (un Short dans « Club » OU
 « Shorts », D99) et la 0024 (événements de comportement, D100) sont jouées** le
