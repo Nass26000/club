@@ -1,4 +1,12 @@
-import { BookOpen, ChartColumn, Dumbbell, Lock, Swords, Trophy, UserRound } from "@/components/Pictos";
+import {
+  BookOpen,
+  ChartColumn,
+  Dumbbell,
+  Lock,
+  Swords,
+  Trophy,
+  UserRound,
+} from "@/components/Pictos";
 
 import { CadreEcran, EnTeteModule, type Onglet } from "@/components/EnTeteModule";
 import { BasePasAJour } from "@/components/MessagesEtat";
@@ -7,7 +15,13 @@ import { etatQuete } from "@/lib/quete/calculs";
 import type { LectureClassement } from "@/lib/quete/depot";
 import type { IssueQuete } from "@/lib/quete/operations";
 import { PERIODES_QUETE, type PeriodeQuete, statistiquesQuete } from "@/lib/quete/statistiques";
-import { type DonneesQuete, RANGS_QUETE, type RangQuete, SECTIONS_CLES, type SectionCle } from "@/lib/quete/types";
+import {
+  type DonneesQuete,
+  RANGS_QUETE,
+  type RangQuete,
+  SECTIONS_CLES,
+  type SectionCle,
+} from "@/lib/quete/types";
 import { textes } from "@/textes/fr";
 
 import { CarteRang } from "./CarteRang";
@@ -48,7 +62,10 @@ const ICONES = {
  * Les onglets proposés : tous au joueur ; classement, exercices et guide au
  * staff (D80). La Santé n'est plus un onglet : c'est un module, `/sante` (D124).
  */
-export function ongletsDisponibles(estJoueur: boolean, attente: boolean): readonly OngletQuete[] {
+export function ongletsDisponibles(
+  estJoueur: boolean,
+  attente: boolean
+): readonly OngletQuete[] {
   if (estJoueur) return ONGLETS_QUETE;
   return attente ? ["exercices", "guide"] : ["classement", "exercices", "guide"];
 }
@@ -58,7 +75,9 @@ export function ongletAffiche(
   demande: string | undefined,
   disponibles: readonly OngletQuete[]
 ): OngletQuete {
-  return estOngletQuete(demande) && disponibles.includes(demande) ? demande : (disponibles[0] ?? "exercices");
+  return estOngletQuete(demande) && disponibles.includes(demande)
+    ? demande
+    : (disponibles[0] ?? "exercices");
 }
 
 export type ActionsQuete = {
@@ -118,6 +137,8 @@ export function QueteVue({
     donnees: DonneesQuete;
     actions: ActionsQuete;
     aujourdhui: string;
+    /** La clé de ses courses dans son téléphone (D131) : un compte, un club. */
+    cleCourses: string;
   } | null;
   parametres: ParametresQuete;
   base: string;
@@ -136,19 +157,27 @@ export function QueteVue({
     actif: cle === actif,
     icone: ICONES[cle],
   }));
-  const section: SectionCle | null = estSectionQuete(parametres.section) ? parametres.section : null;
+  const section: SectionCle | null = estSectionQuete(parametres.section)
+    ? parametres.section
+    : null;
   const rang: RangQuete | null = estRangQuete(parametres.rang) ? parametres.rang : null;
   const etat = joueur === null ? null : etatQuete(joueur.donnees, joueur.aujourdhui);
-  const periode: PeriodeQuete = estPeriodeQuete(parametres.periode) ? parametres.periode : "jour";
+  const periode: PeriodeQuete = estPeriodeQuete(parametres.periode)
+    ? parametres.periode
+    : "jour";
   const titreOnglet =
-    actif === "statistiques" || actif === "progression" || actif === "classement" ? T.titresOnglets[actif] : null;
+    actif === "statistiques" || actif === "progression" || actif === "classement"
+      ? T.titresOnglets[actif]
+      : null;
   const issue = MESSAGES_ISSUE[parametres.issue as IssueQuete];
   const erreur =
     parametres.erreur === undefined
       ? null
       : parametres.erreur === "reserve-joueur"
         ? T.erreurs.reserveJoueur
-        : T.erreurs.enregistrement;
+        : parametres.erreur === "BASE_PAS_A_JOUR"
+          ? textes.erreurs.basePasAJour
+          : T.erreurs.enregistrement;
 
   return (
     <CadreEcran>
@@ -183,7 +212,10 @@ export function QueteVue({
       )}
 
       {actif === "classement" ? null : joueur === null && attente ? null : joueur === null ? (
-        <p className="verre mb-4 flex items-start gap-2 p-3 text-xs text-texte/85" data-test="quete-staff">
+        <p
+          className="verre mb-4 flex items-start gap-2 p-3 text-xs text-texte/85"
+          data-test="quete-staff"
+        >
           <Lock className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
           {T.priveStaff}
         </p>
@@ -192,7 +224,10 @@ export function QueteVue({
           {actif !== "progression" || joueur.donnees.profil === null || etat === null ? null : (
             <CarteRang etat={etat} />
           )}
-          <p className="mt-2 mb-4 flex items-center gap-1.5 text-[0.7rem] text-secondaire" data-test="quete-privee">
+          <p
+            className="mt-2 mb-4 flex items-center gap-1.5 text-[0.7rem] text-secondaire"
+            data-test="quete-privee"
+          >
             <Lock className="size-3.5 shrink-0" aria-hidden="true" />
             {T.prive}
           </p>
@@ -202,7 +237,12 @@ export function QueteVue({
       <div data-test={`contenu-quete-${actif}`}>
         {actif === "statistiques" && joueur !== null && etat !== null ? (
           <OngletStatistiques
-            stats={statistiquesQuete(joueur.donnees, etat.xpParJour, joueur.aujourdhui, periode)}
+            stats={statistiquesQuete(
+              joueur.donnees,
+              etat.xpParJour,
+              joueur.aujourdhui,
+              periode
+            )}
             base={base}
           />
         ) : null}
@@ -212,6 +252,7 @@ export function QueteVue({
             aujourdhui={joueur.aujourdhui}
             actions={joueur.actions}
             base={base}
+            cleCourses={joueur.cleCourses}
             repriseAcceptee={parametres.reprise === "oui"}
           />
         ) : null}
@@ -234,6 +275,7 @@ export function QueteVue({
             actionTest={joueur.donnees.profil === null ? null : joueur.actions.refaireTest}
             actionEffacer={joueur.actions.effacer}
             actionVisibilite={joueur.actions.visibilite}
+            cleCourses={joueur.cleCourses}
           />
         ) : null}
         {actif === "exercices" ? (
@@ -241,7 +283,9 @@ export function QueteVue({
             base={base}
             section={section}
             rang={rang}
-            palier={joueur === null || joueur.donnees.profil === null ? null : (etat?.palier ?? null)}
+            palier={
+              joueur === null || joueur.donnees.profil === null ? null : (etat?.palier ?? null)
+            }
           />
         ) : null}
         {actif === "guide" ? <OngletGuide /> : null}

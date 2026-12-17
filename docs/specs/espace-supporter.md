@@ -113,6 +113,11 @@ supporters ; un Short « Shorts » ne l'est que par qui peut voir le fil de tous
 joueur de moins de 15 ans, même du club). Les Shorts déjà en ligne passent dans « Club ».
 Base : `0023_shorts_destination.sql`.
 
+**D133 (17 déc.)** : en haut de `/shorts`, le **logo SOCIAL XI** (`public/marque/social-xi.webp`,
+transparent, proportions d'origine, `object-fit: contain`, sans fond) remplace les pastilles
+« Club » et « Shorts ». La page s'ouvre sur « Club » ; « Shorts » s'ouvre par son adresse
+(`/shorts?fil=tous`, lien partagé, ou l'écran qui suit une publication dans cet onglet).
+
 Ce qui suit (D89) reste vrai, sauf ce qui est barré.
 
 - **Le responsable seul** envoie un Short (~~page « Shorts du club », `/club/shorts`~~ le

@@ -25,8 +25,12 @@ export const PALIERS_DU_RANG: Record<RangQuete, readonly number[]> = {
   S: [10],
 };
 
-/** §03 — séries par exercice et repos entre séries (secondes), selon le rang. */
-export const SERIES_PAR_RANG: Record<RangQuete, number> = { E: 2, D: 2, C: 3, B: 3, A: 3, S: 4 };
+/**
+ * §03 — séries par exercice et repos entre séries (secondes), selon le rang.
+ * D130 : trois séries au plus (le rang S en comptait quatre) : la quête ne doit
+ * pas épuiser le joueur.
+ */
+export const SERIES_PAR_RANG: Record<RangQuete, number> = { E: 2, D: 2, C: 3, B: 3, A: 3, S: 3 };
 export const REPOS_PAR_RANG: Record<RangQuete, number> = {
   E: 60,
   D: 60,
@@ -39,29 +43,24 @@ export const REPOS_PAR_RANG: Record<RangQuete, number> = {
 export const REPOS_EXPLOSIF = 120;
 export const SECTIONS_EXPLOSIVES: readonly SectionCle[] = ["VIII", "IX"];
 
-/** §03 — durée de la quête, en minutes, selon le rang. */
+/**
+ * D130 — durée d'une quête sans footing, en minutes, selon le rang (trois
+ * exercices au plus). Un jour de footing, la durée est celle de la course.
+ */
 export const DUREE_PAR_RANG: Record<RangQuete, readonly [number, number]> = {
-  E: [12, 18],
-  D: [18, 24],
-  C: [25, 32],
-  B: [28, 35],
-  A: [32, 40],
-  S: [38, 45],
+  E: [10, 12],
+  D: [12, 15],
+  C: [15, 18],
+  B: [15, 20],
+  A: [18, 22],
+  S: [20, 25],
 };
 
-/**
- * §05 — exercices par quête selon le rang. On les compte dans les blocs de
- * travail (Explosif, Force, Centre) : l'Activation, le Verrou et le Retour au
- * calme s'y ajoutent toujours (choix de lecture, écrit dans docs/specs/quete.md).
- */
-export const EXERCICES_PAR_RANG: Record<RangQuete, number> = {
-  E: 4,
-  D: 5,
-  C: 6,
-  B: 6,
-  A: 7,
-  S: 8,
-};
+/** Le plus grand numéro d'exercice que la base accepte (migration 0032). */
+export const NUMERO_MAX_QUETE = 120;
+
+/** D130 (demande de Nassim, 17 décembre) : trois exercices au plus par quête. */
+export const EXERCICES_MAX = 3;
 
 /** §06 — le bonus de série : à partir de N jours consécutifs, × bonus. */
 export const BONUS_DE_SERIE: readonly { jours: number; bonus: number }[] = [
@@ -122,55 +121,54 @@ export const EXERCICES_PREVENTION: readonly number[] = [
   NUMERO_NORDIC,
   NUMERO_EQUILIBRE,
 ];
-/** Annexe B — le Nordic, deux fois par semaine : lundi et jeudi. */
-export const JOURS_NORDIC: readonly number[] = [1, 4];
-/** §05 — l'Activation commence par la marche talons / pointes. */
-export const NUMERO_MARCHE_TALONS = 65;
-
-/** Annexe A — les sorties de course. */
-export const NUMERO_FOOTING = 93;
-export const NUMERO_LIGNES_DROITES = 94;
-export const NUMERO_FRACTIONNE_30 = 95;
-export const NUMERO_FRACTIONNE_1 = 96;
-export const NUMERO_COTES = 97;
-export const NUMERO_SPRINTS = 98;
-export const NUMERO_FOOTING_RECUP = 100;
-
+/** Annexe B, refondu par D130 — le Nordic le lundi ; la Copenhague le samedi. */
+export const JOURS_NORDIC: readonly number[] = [1];
 /**
- * §05 et annexe A — la sortie du mardi suit le tableau des rangs, et non le rang
- * de déblocage de sa fiche : le document prévoit deux footings dès le rang E.
- * Au rang B, le mardi alterne fractionné 30/30 et côtes courtes ; aux rangs A et
- * S, il tourne sur les quatre sorties intenses. Les footings du tableau sont
- * ceux du jeudi (et du mardi aux rangs E et D) ; la récupération du dimanche
- * reste facultative. Le vendredi, veille de match, n'a pas de sortie intense.
+ * Les footings (D130) : une distance dans un temps. Les sorties de terrain
+ * (sprints, côtes, navettes, fractionnés) sont retirées : tout se fait depuis
+ * la maison. Endurance au mardi des rangs E et D ; à partir du rang C, le mardi
+ * alterne tempo et endurance (le tempo seul aux rangs A et S). Le jeudi est un
+ * footing de récupération, le dimanche aussi, facultatif.
  */
+export const NUMERO_FOOTING = 93;
+export const NUMERO_FOOTING_TEMPO = 94;
+export const NUMERO_FOOTING_RECUP = 100;
 export const COURSE_DU_MARDI: Record<RangQuete, readonly number[]> = {
   E: [NUMERO_FOOTING],
-  D: [NUMERO_LIGNES_DROITES],
-  C: [NUMERO_FRACTIONNE_30],
-  B: [NUMERO_FRACTIONNE_30, NUMERO_COTES],
-  A: [NUMERO_FRACTIONNE_30, NUMERO_COTES, NUMERO_FRACTIONNE_1, NUMERO_SPRINTS],
-  S: [NUMERO_FRACTIONNE_30, NUMERO_COTES, NUMERO_FRACTIONNE_1, NUMERO_SPRINTS],
+  D: [NUMERO_FOOTING],
+  C: [NUMERO_FOOTING_TEMPO, NUMERO_FOOTING],
+  B: [NUMERO_FOOTING_TEMPO, NUMERO_FOOTING],
+  A: [NUMERO_FOOTING_TEMPO],
+  S: [NUMERO_FOOTING_TEMPO],
 };
 
+/** D130 : la section du ballon à la maison (n° 101 à 110). */
+export const SECTION_BALLON = "XII" as const;
+
 /**
- * §07 — la semaine type d'un joueur qui a match le week-end (1 = lundi).
- * `force` : les sections où le bloc Force puise ce jour-là.
+ * §07, refondu par D130 — la semaine type d'un joueur qui a match le week-end
+ * (1 = lundi), trois exercices au plus :
+ * - `renforcement` : les groupes de sections où puise chaque exercice de
+ *   renforcement, dans l'ordre (un exercice par groupe) ;
+ * - `prevention` : un exercice de prévention (Nordic ou Copenhague) en plus ;
+ * - `course` : le footing du jour ;
+ * - `ballon` : un exercice de la section XII.
  */
 export type JourType = {
   cle: "bas" | "cardio" | "haut" | "mobilite" | "explosif" | "match" | "repos";
-  explosif: boolean;
-  force: readonly SectionCle[];
-  dureeMin: readonly [number, number];
+  renforcement: readonly (readonly SectionCle[])[];
+  prevention: boolean;
+  course: "mardi" | "recup" | null;
+  ballon: boolean;
 };
 export const SEMAINE_TYPE: Record<number, JourType> = {
-  1: { cle: "bas", explosif: false, force: ["IV", "V", "VI"], dureeMin: [25, 25] },
-  2: { cle: "cardio", explosif: false, force: [], dureeMin: [35, 35] },
-  3: { cle: "haut", explosif: false, force: ["I"], dureeMin: [25, 25] },
-  4: { cle: "mobilite", explosif: false, force: ["X"], dureeMin: [30, 30] },
-  5: { cle: "explosif", explosif: true, force: [], dureeMin: [25, 25] },
-  6: { cle: "match", explosif: false, force: [], dureeMin: [8, 8] },
-  7: { cle: "repos", explosif: false, force: [], dureeMin: [0, 20] },
+  1: { cle: "bas", renforcement: [["IV", "V", "VI"]], prevention: true, course: null, ballon: true },
+  2: { cle: "cardio", renforcement: [], prevention: false, course: "mardi", ballon: true },
+  3: { cle: "haut", renforcement: [["I"], ["II", "III"]], prevention: false, course: null, ballon: true },
+  4: { cle: "mobilite", renforcement: [["X"]], prevention: false, course: "recup", ballon: true },
+  5: { cle: "explosif", renforcement: [["VIII", "IX"]], prevention: false, course: null, ballon: true },
+  6: { cle: "match", renforcement: [], prevention: true, course: null, ballon: false },
+  7: { cle: "repos", renforcement: [], prevention: false, course: "recup", ballon: false },
 };
 
 /** §08 — les six tests d'entrée : les bornes basses des paliers 3, 5, 7 et 9. */
@@ -198,7 +196,7 @@ export const SECTIONS_DE_L_AXE: Record<AxeQuete, readonly SectionCle[]> = {
   FOR: ["I", "II", "III", "IV", "V", "VI"],
   EXP: ["VIII", "V"],
   END: ["XI", "III"],
-  VIT: ["IX", "XI"],
-  AGI: ["IX", "VII"],
+  VIT: ["IX", "XI", "XII"],
+  AGI: ["IX", "VII", "XII"],
   MOB: ["X", "VII"],
 };

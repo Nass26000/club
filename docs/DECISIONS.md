@@ -2526,3 +2526,96 @@ seule différence, un compte déconnecté ailleurs reste reconnu jusqu'à la fin
 (une heure au plus), ce qui était déjà le cas pour la base. Gain : 25 à 140 ms par écran, 75 ms et plus sur la plupart
 (Quête 406 → 265 ms, Accueil 535 → 412 ms). Les onglets du menu Supporter mènent tout droit à
 l'espace du club suivi, sans passer par `/supporter` (une page de moins à chaque appui).
+
+**D130 · 17 déc. 2026 · XI Quête : trois exercices au plus par jour, tous à la maison (migration 0032).**
+Demande de Nassim : « la quête de chaque jour doit être composée de 3 quêtes maximum, ça ne doit
+pas épuiser le joueur ; enlève les exercices sur pelouse ; seulement des exercices à la maison ;
+pas de centres ni de coups francs ; des exercices avec ballon dans un petit espace ; du
+renforcement au poids du corps ; des footings plus ou moins intenses selon en combien de temps il
+faut faire tant de km ». La quête du jour passe de 13 exercices (six blocs) à **trois au plus**
+(Renforcement, Footing, Ballon à la maison), séries plafonnées à trois :
+- semaine type : lundi jambes + Nordic + ballon ; mardi footing + ballon ; mercredi haut du
+  corps + gainage + ballon ; jeudi mobilité + footing de récupération + ballon ; vendredi
+  vivacité + ballon ; samedi Copenhague ; dimanche repos (footing de récupération facultatif) ;
+- retirés (terrain) : n° 81, 82, 95 à 99 — gardés au catalogue, marqués `retire`, pour que les
+  journées déjà validées gardent leur XP et leurs axes ;
+- footings en « X km en Y minutes » : récupération (n° 100), endurance (n° 93), tempo (n° 94,
+  ancien « footing + lignes droites », même XP et mêmes axes) ;
+- section XII « Ballon à la maison », n° 101 à 110 (jongles, semelles, tic-tac, passes contre un
+  mur, conduite en huit, semelle-retrait) ; il n'y a pas d'axe « technique » : ils nourrissent
+  l'agilité et la vitesse ;
+- le bonus « Pied faible » devient « ta quête ballon du jour, uniquement du mauvais pied » ;
+- le serveur ne compte plus, à la validation, que les exercices de la quête du jour (relevé par
+  `revue-securite`) ;
+- le rythme de montée ne change pas (il se compte en quêtes validées) ; l'XP d'une journée
+  baisse (trois exercices au lieu de treize), pour tous les joueurs pareil.
+Migration **0032** (à jouer) : la base accepte les numéros 1 à 120 et connaît l'XP des n° 101 à
+110 ; relue « bonne à jouer ». Sans elle, une quête avec un exercice de ballon ne s'enregistre pas.
+
+**D131 · 17 déc. 2026 · XI Quête : la course à pied suivie au GPS, gardée dans le téléphone.**
+Demande de Nassim, avec deux captures : un écran avant de commencer qui tourne pendant la course,
+puis, la course arrêtée, un écran de bilan avec « Enregistrer » ; le GPS actif du début à la fin
+pour des données précises ; la course qui continue téléphone verrouillé et s'affiche sur l'écran
+verrouillé. Ses choix (questions du 17 décembre) :
+- **version web d'abord** : un site ne peut, sur iPhone, ni garder le GPS téléphone verrouillé ni
+  s'afficher sur l'écran verrouillé (seule une vraie appli iPhone le peut, ce qui reviendrait sur
+  D107). L'écran reste allumé pendant la course (Wake Lock) ; une coupure est repérée (silence du
+  GPS de plus de 20 s, ou retour sur la page), comptée en ligne droite, dite « estimée », et au-delà
+  d'un quart de la distance l'objectif n'est pas validé ;
+- **ni calories ni fréquence cardiaque** (D127 tient), ni montre (une liaison Garmin demande un
+  partenariat), ni records : distance, allure, durée de déplacement, dénivelé positif, tracé ;
+- **le tracé reste dans le téléphone** (comme la Santé, D122) : une clé par compte et par club,
+  12 mois, effaçable ; rien de nouveau dans la base, aucune migration ; une course réussie coche
+  d'elle-même la case du footing du jour, le joueur valide sa quête comme avant ;
+- **vraie carte** sombre : Leaflet et les morceaux de carte de MapTiler (Suisse, données
+  OpenStreetMap), avec une clé gratuite que Nassim crée (`NEXT_PUBLIC_MAPTILER_CLE`, publique par
+  nature, à limiter au domaine de CLUB XI). L'hébergeur voit le quartier demandé, jamais le nom du
+  joueur. Sans clé, le tracé s'affiche seul.
+- la position reste fermée partout (`geolocation=()`), sauf sur les deux pages de la course et
+  l'aperçu iPhone qui les contient (D107) : `geolocation=(self)`, CLUB XI seul ; les liens vers la
+  course et depuis elle chargent une page entière, pour que la règle de la page s'applique ; le
+  navigateur demande l'accord du joueur ;
+- comme la Santé : le téléphone efface de lui-même, à chaque ouverture, les courses de plus de
+  12 mois et celles d'un club que le joueur a quitté ; « Effacer ma quête » efface aussi ses
+  courses ; XI Quête fermé par le responsable, le profil d'Évolution garde un bouton pour les
+  effacer (RGPD) ;
+- MapTiler reçoit l'adresse IP du téléphone et le quartier affiché : destinataire à citer dans le
+  registre et l'information RGPD (relecture sécurité du 17 décembre).
+Règles de précision : point moins précis que 25 m écarté, saut de plus de 12 m/s écarté, tremblement
+à l'arrêt ignoré ; l'objectif du footing est atteint si la distance l'est et si la durée de
+déplacement ne dépasse pas le temps (le footing de récupération, n° 100 : la distance seule).
+
+**D132 · 17 déc. 2026 · Shorts : des extraits de matchs pros acceptés, dans l'onglet « Club » seulement.**
+Nassim a demandé de publier dix vidéos dans les Shorts, comme s'il l'avait fait lui-même. Huit
+viennent de la télé (matchs de Ligue 1, de Serie A, de Bundesliga, avec les logos des ligues et
+des sponsors). Elles contredisent D89 (« vidéos du club ») et la règle « ni vidéos ni logos des
+grands championnats » (D93). Coût dit à Nassim : ces images appartiennent aux télés, ce qui expose
+le club à une demande de retrait, voire à des poursuites. Il a choisi de les publier quand même,
+dans l'onglet « Club » seulement (membres et supporters du FCM, jamais les autres clubs).
+- Remplace D89 et D93 sur ce seul point : les Shorts de l'onglet « Club » peuvent montrer un
+  extrait de match pro ; l'onglet « Shorts » (tous les clubs, D92) n'en reçoit jamais ; l'Actu
+  football (D93) reste sans vidéo ni logo.
+- Le responsable coche toujours la case d'accord en publiant ; Nassim l'a cochée pour ces envois.
+- Les vidéos de plus de 60 s ont été coupées à 59,5 s avant l'envoi, sans toucher aux originaux.
+- Un Short se retire à tout moment depuis `/club/shorts` (journalisé), par exemple sur demande
+  d'un ayant droit.
+
+**D133 · 17 déc. 2026 · Shorts : le logo SOCIAL XI à la place des pastilles « Club » et « Shorts ».**
+Demande de Nassim, avec le logo en pièce jointe (`public/marque/social-xi.webp`, 2000 × 667,
+transparent) : en haut de la page `/shorts`, le logo prend la place des deux pastilles, avec sa
+transparence, ses couleurs et ses proportions d'origine (`object-fit: contain`, aucun fond,
+fichier servi tel quel). Question posée : comment changer d'onglet sans les pastilles ? Choix de
+Nassim : **logo seul, pastilles retirées**.
+- Remplace D92 sur ce point : la page s'ouvre sur l'onglet « Club » ; l'onglet « Shorts » (tous
+  les clubs) ne s'ouvre plus que par son adresse (`/shorts?fil=tous`), donc par un lien partagé
+  (D89). Les deux onglets restent dans la base et dans le choix du responsable en publiant (D99).
+- Coût dit à Nassim : depuis cette page, on ne voit plus les Shorts des autres clubs.
+
+**D134 · 17 déc. 2026 · Shorts : une publicité est acceptée, avec la mention « Publicité à but commercial » dans l'image.**
+Demande de Nassim : publier une publicité (Nike, 22 s) dans les Shorts, avec, écrit en bas, que
+c'est une publicité à but commercial. La mention est incrustée dans la vidéo elle-même (bandeau
+en bas, toute la durée), donc visible partout, même par un lien partagé ; aucune colonne ni
+migration. Publiée dans l'onglet « Shorts » (choix de Nassim), case d'accord cochée en son nom.
+Complète D89 (« vidéos du club ») et D132 : une publicité n'est pas un extrait de match ; elle
+porte toujours la mention, comme le demande la loi pour une communication commerciale. Les droits
+sur la publicité restent à la charge du club ; elle se retire depuis `/club/shorts`.

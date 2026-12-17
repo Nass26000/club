@@ -1,7 +1,18 @@
 import { randomUUID } from "node:crypto";
 
-import { CalendarCheck, ChartColumn, ClipboardList, Flame, Layers, Medal, Sparkles, Trash2, Trophy } from "@/components/Pictos";
+import {
+  CalendarCheck,
+  ChartColumn,
+  ClipboardList,
+  Flame,
+  Layers,
+  Medal,
+  Sparkles,
+  Trash2,
+  Trophy,
+} from "@/components/Pictos";
 
+import { FormulaireEffacerQuete } from "@/components/quete/course/EffacerCoursesTelephone";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { accorder, formaterDate } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
@@ -27,6 +38,7 @@ export function OngletProgression({
   actionTest,
   actionEffacer,
   actionVisibilite,
+  cleCourses = null,
 }: {
   etat: EtatQuete;
   donnees: DonneesQuete;
@@ -34,6 +46,8 @@ export function OngletProgression({
   actionTest: ((formulaire: FormData) => Promise<void>) | null;
   actionEffacer: (formulaire: FormData) => Promise<void>;
   actionVisibilite: (formulaire: FormData) => Promise<void>;
+  /** Les courses à pied de ce téléphone (D131), effacées avec la quête. */
+  cleCourses?: string | null;
 }) {
   const depuis = ajouterJours(aujourdhui, -29);
   const xpRecente = etat.xpParJour.filter((ligne) => ligne.jour >= depuis);
@@ -75,7 +89,8 @@ export function OngletProgression({
                             : "text-texte/50"
                       }`}
                     >
-                      {T.palierCourt}{palier}
+                      {T.palierCourt}
+                      {palier}
                     </span>
                   ))}
                 </span>
@@ -88,8 +103,22 @@ export function OngletProgression({
       {/* Les comptes */}
       <section className="grid grid-cols-2 gap-3" data-test="tuiles-quete">
         {[
-          { cle: "validees", libelle: T.quetesValidees, nombre: etat.validees, unite: "", icone: CalendarCheck, teinte: "vert" },
-          { cle: "serie", libelle: T.serie, nombre: etat.serie, unite: etat.serie < 2 ? T.jour : T.jours, icone: Flame, teinte: "magenta" },
+          {
+            cle: "validees",
+            libelle: T.quetesValidees,
+            nombre: etat.validees,
+            unite: "",
+            icone: CalendarCheck,
+            teinte: "vert",
+          },
+          {
+            cle: "serie",
+            libelle: T.serie,
+            nombre: etat.serie,
+            unite: etat.serie < 2 ? T.jour : T.jours,
+            icone: Flame,
+            teinte: "magenta",
+          },
           {
             cle: "meilleure",
             libelle: T.meilleureSerie,
@@ -98,9 +127,21 @@ export function OngletProgression({
             icone: Trophy,
             teinte: "violet",
           },
-          { cle: "xp", libelle: T.xpTotale, nombre: etat.xpTotal, unite: T.xp, icone: Sparkles, teinte: "cyan" },
+          {
+            cle: "xp",
+            libelle: T.xpTotale,
+            nombre: etat.xpTotal,
+            unite: T.xp,
+            icone: Sparkles,
+            teinte: "cyan",
+          },
         ].map((tuile) => (
-          <div key={tuile.cle} className="stat-tuile" data-teinte={tuile.teinte} data-test={`tuile-${tuile.cle}`}>
+          <div
+            key={tuile.cle}
+            className="stat-tuile"
+            data-teinte={tuile.teinte}
+            data-test={`tuile-${tuile.cle}`}
+          >
             <p className="stat-tuile-titre">{tuile.libelle}</p>
             <span className="stat-tuile-anneau" aria-hidden="true">
               <tuile.icone className="size-8" />
@@ -171,7 +212,9 @@ export function OngletProgression({
                       {T.axes[axe]}
                       {faible ? ` · ${T.axeFaible}` : ""}
                     </span>
-                    <span className="text-xs text-texte/75 tabular-nums">{formaterNombre(etat.axes[axe])}</span>
+                    <span className="text-xs text-texte/75 tabular-nums">
+                      {formaterNombre(etat.axes[axe])}
+                    </span>
                   </p>
                   <div className="mt-1 h-2 overflow-hidden rounded-full bg-texte/10">
                     <div
@@ -211,7 +254,8 @@ export function OngletProgression({
                   ))}
                 </dl>
                 <p className="mt-2 text-xs text-texte/75">
-                  {T.palierIndique} {T.palierCourt}{palierDepuisTests(test.resultats)}
+                  {T.palierIndique} {T.palierCourt}
+                  {palierDepuisTests(test.resultats)}
                 </p>
               </li>
             ))}
@@ -234,7 +278,10 @@ export function OngletProgression({
 
       {/* D80 : apparaître (ou non) nommé dans le classement. */}
       {donnees.profil?.visibleClassement === undefined ? null : (
-        <VisibiliteClassement visible={donnees.profil.visibleClassement} action={actionVisibilite} />
+        <VisibiliteClassement
+          visible={donnees.profil.visibleClassement}
+          action={actionVisibilite}
+        />
       )}
 
       {/* RGPD : effacer toute sa quête, sur demande. */}
@@ -244,13 +291,17 @@ export function OngletProgression({
             {T.effacerTitre}
           </summary>
           <p className="mt-2 text-xs text-texte/80">{T.effacerAide}</p>
-          <form action={actionEffacer} className="mt-3">
+          <FormulaireEffacerQuete action={actionEffacer} cle={cleCourses}>
             <input type="hidden" name="confirmation" value="oui" />
-            <button type="submit" className="bouton-secondaire w-full text-erreur" data-test="confirmer-effacer">
+            <button
+              type="submit"
+              className="bouton-secondaire w-full text-erreur"
+              data-test="confirmer-effacer"
+            >
               <Trash2 className="size-4" aria-hidden="true" />
               {T.effacerConfirmer}
             </button>
-          </form>
+          </FormulaireEffacerQuete>
         </details>
       </section>
     </div>

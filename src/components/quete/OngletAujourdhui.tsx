@@ -27,12 +27,14 @@ export function OngletAujourdhui({
   aujourdhui,
   actions,
   base,
+  cleCourses,
   repriseAcceptee,
 }: {
   donnees: DonneesQuete;
   aujourdhui: string;
   actions: ActionsQuete;
   base: string;
+  cleCourses: string;
   repriseAcceptee: boolean;
 }) {
   if (donnees.profil === null) {
@@ -52,7 +54,11 @@ export function OngletAujourdhui({
         />
         <form action={actions.commencer} className="mt-3">
           <input type="hidden" name="mode" value="sans-test" />
-          <button type="submit" className="bouton-secondaire w-full" data-test="commencer-sans-test">
+          <button
+            type="submit"
+            className="bouton-secondaire w-full"
+            data-test="commencer-sans-test"
+          >
             {T.departSansTest}
           </button>
         </form>
@@ -69,7 +75,10 @@ export function OngletAujourdhui({
       <section className="panneau" data-test="quete-validee">
         <TitrePanneau icone={CircleCheckBig}>{T.queteValidee}</TitrePanneau>
         <p className="mt-2 flex items-baseline gap-2">
-          <span className="font-titre text-4xl font-bold tracking-tight text-accent" data-test="xp-gagnee">
+          <span
+            className="font-titre text-4xl font-bold tracking-tight text-accent"
+            data-test="xp-gagnee"
+          >
             +{xp} {T.xp}
           </span>
           <span className="text-sm text-texte/80">{T.xpGagnee}</span>
@@ -156,6 +165,9 @@ export function OngletAujourdhui({
         serieApresValidation={etat.serie + 1}
         action={actions.valider}
         identifiant={randomUUID()}
+        base={base}
+        cleCourses={cleCourses}
+        jour={aujourdhui}
       />
 
       <section className="panneau mt-4" data-test="poser-repos">
@@ -168,7 +180,12 @@ export function OngletAujourdhui({
             <input type="hidden" name="id" value={randomUUID()} />
             <label className="block">
               <span className="etiquette">{T.reposJour}</span>
-              <select name="jour" className="champ mt-1" defaultValue={joursRepos[0]} data-test="jour-repos">
+              <select
+                name="jour"
+                className="champ mt-1"
+                defaultValue={joursRepos[0]}
+                data-test="jour-repos"
+              >
                 {joursRepos.map((jour) => (
                   <option key={jour} value={jour}>
                     {formaterDate(jour)}
@@ -176,7 +193,11 @@ export function OngletAujourdhui({
                 ))}
               </select>
             </label>
-            <BoutonEnvoi libelle={T.poserRepos} libelleEnCours={T.poserReposEnCours} dataTest="valider-repos" />
+            <BoutonEnvoi
+              libelle={T.poserRepos}
+              libelleEnCours={T.poserReposEnCours}
+              dataTest="valider-repos"
+            />
           </form>
         )}
 
@@ -187,12 +208,18 @@ export function OngletAujourdhui({
               {etat.reposPrevus.map((jour) => {
                 const prevu = donnees.journees.find((existante) => existante.jour === jour);
                 return (
-                  <li key={jour} className="verre flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                  <li
+                    key={jour}
+                    className="verre flex items-center justify-between gap-3 px-3 py-2 text-sm"
+                  >
                     <span data-test="repos-prevu">{formaterDate(jour)}</span>
                     {prevu === undefined ? null : (
                       <form action={actions.annuler}>
                         <input type="hidden" name="id" value={prevu.id} />
-                        <button type="submit" className="text-xs text-texte/75 underline underline-offset-4">
+                        <button
+                          type="submit"
+                          className="text-xs text-texte/75 underline underline-offset-4"
+                        >
                           {T.annuler}
                         </button>
                       </form>

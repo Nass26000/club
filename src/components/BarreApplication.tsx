@@ -2,12 +2,21 @@ import { Suspense } from "react";
 
 import { MenuApplication } from "@/components/MenuApplication";
 import { NavigationDemo } from "@/components/NavigationDemo";
+import {
+  MenageCoursesTelephone,
+  NettoyageCourses,
+} from "@/components/quete/course/MenageCourses";
 import { MenageSanteTelephone, NettoyageSante } from "@/components/sante/NettoyageSante";
 import { lireClubActif } from "@/lib/club/session";
 import { accesRapideActif } from "@/lib/comptes/demo";
 import { lireAcces, type Acces } from "@/lib/modules/acces";
 import { moduleOuvert, moduleParId } from "@/lib/modules/registre";
-import { avecIconeShorts, entreesDuMenu, type ModeNavigation, versLeClubSuivi } from "@/lib/navigation/menu";
+import {
+  avecIconeShorts,
+  entreesDuMenu,
+  type ModeNavigation,
+  versLeClubSuivi,
+} from "@/lib/navigation/menu";
 import { personneConnectee } from "@/lib/supabase/serveur";
 
 /**
@@ -28,6 +37,8 @@ export async function BarreApplication() {
     <>
       {/* Les 12 mois du suivi Santé gardé dans le téléphone (D122), pour tout compte. */}
       <MenageSanteTelephone />
+      {/* Les 12 mois des courses à pied gardées dans le téléphone (D131). */}
+      <MenageCoursesTelephone />
       <BarreSelonAcces />
     </>
   );
@@ -72,18 +83,31 @@ async function BarreSelonAcces() {
  * joueur (déjà lus pour le menu, aucune lecture de plus). Seulement quand la
  * lecture est sûre : une panne de la base ne doit jamais effacer un suivi.
  */
-async function Nettoyage({ compte, lectureIncomplete }: { compte: string; lectureIncomplete: boolean }) {
+async function Nettoyage({
+  compte,
+  lectureIncomplete,
+}: {
+  compte: string;
+  lectureIncomplete: boolean;
+}) {
   if (lectureIncomplete) return null;
   let clubs: string[] | null = null;
   try {
     const { contexte } = await lireClubActif();
     if (!contexte.basePasAJour) {
-      clubs = [...new Set(contexte.adhesions.filter((a) => a.role === "joueur").map((a) => a.clubId))];
+      clubs = [
+        ...new Set(contexte.adhesions.filter((a) => a.role === "joueur").map((a) => a.clubId)),
+      ];
     }
   } catch {
     clubs = null;
   }
-  return clubs === null ? null : <NettoyageSante compte={compte} clubsJoueur={clubs} />;
+  return clubs === null ? null : (
+    <>
+      <NettoyageSante compte={compte} clubsJoueur={clubs} />
+      <NettoyageCourses compte={compte} clubsJoueur={clubs} />
+    </>
+  );
 }
 
 async function Barre({

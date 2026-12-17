@@ -18,7 +18,7 @@ import { textes } from "@/textes/fr";
 const T = textes.quete;
 
 /**
- * Onglet « Exercices » (D79) : les 100 fiches du protocole, filtrées par
+ * Onglet « Exercices » (D79, D130) : les fiches du protocole faisables à la maison, filtrées par
  * section et par rang. Les filtres sont des liens : rien à charger de plus.
  * Le palier du joueur est mis en avant dans chaque échelle (pas pour le staff).
  */
@@ -40,9 +40,12 @@ export function OngletExercices({
     if (cible.rang !== null) parametres.set("rang", cible.rang);
     return `${base}?${parametres.toString()}`;
   };
+  // D130 : les exercices de terrain (`retire`) ne sont plus montrés.
   const visibles = EXERCICES_QUETE.filter(
     (exercice) =>
-      (section === null || exercice.section === section) && (rang === null || exercice.rang === rang)
+      exercice.retire !== true &&
+      (section === null || exercice.section === section) &&
+      (rang === null || exercice.rang === rang)
   );
 
   return (
@@ -51,7 +54,10 @@ export function OngletExercices({
       <p className="mt-1 text-xs text-secondaire">{T.exercicesAide}</p>
 
       <p className="mt-3 text-xs font-semibold text-texte/80">{T.filtreSection}</p>
-      <div className="rangee-defilante mt-1 flex gap-2 overflow-x-auto pb-1" data-test="filtres-section">
+      <div
+        className="rangee-defilante mt-1 flex gap-2 overflow-x-auto pb-1"
+        data-test="filtres-section"
+      >
         <Link
           href={adresse({ section: null, rang })}
           className="puce-filtre"
@@ -73,7 +79,10 @@ export function OngletExercices({
       </div>
 
       <p className="mt-3 text-xs font-semibold text-texte/80">{T.filtreRang}</p>
-      <div className="rangee-defilante mt-1 flex gap-2 overflow-x-auto pb-1" data-test="filtres-rang">
+      <div
+        className="rangee-defilante mt-1 flex gap-2 overflow-x-auto pb-1"
+        data-test="filtres-rang"
+      >
         <Link
           href={adresse({ section, rang: null })}
           className="puce-filtre"
@@ -98,25 +107,25 @@ export function OngletExercices({
         {formaterNombre(visibles.length)} {T.exercicesTrouves}
       </p>
 
-      {SECTIONS_QUETE.filter((choix) => visibles.some((exercice) => exercice.section === choix.cle)).map(
-        (choix) => (
-          <div key={choix.cle} className="mt-4">
-            <h3 className="font-titre text-lg font-bold tracking-tight text-texte">
-              {T.section} {choix.cle} · {choix.titre}
-            </h3>
-            <p className="text-xs text-secondaire">{choix.accroche}</p>
-            <ul className="mt-2 space-y-2">
-              {visibles
-                .filter((exercice) => exercice.section === choix.cle)
-                .map((exercice) => (
-                  <li key={exercice.numero}>
-                    <FicheExercice exercice={exercice} palier={palier} />
-                  </li>
-                ))}
-            </ul>
-          </div>
-        )
-      )}
+      {SECTIONS_QUETE.filter((choix) =>
+        visibles.some((exercice) => exercice.section === choix.cle)
+      ).map((choix) => (
+        <div key={choix.cle} className="mt-4">
+          <h3 className="font-titre text-lg font-bold tracking-tight text-texte">
+            {T.section} {choix.cle} · {choix.titre}
+          </h3>
+          <p className="text-xs text-secondaire">{choix.accroche}</p>
+          <ul className="mt-2 space-y-2">
+            {visibles
+              .filter((exercice) => exercice.section === choix.cle)
+              .map((exercice) => (
+                <li key={exercice.numero}>
+                  <FicheExercice exercice={exercice} palier={palier} />
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 }

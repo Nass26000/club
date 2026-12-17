@@ -1,6 +1,13 @@
 import Link from "next/link";
 
-import { ChartLine, CircleCheckBig, Dumbbell, Gift, Sparkles, type Icone } from "@/components/Pictos";
+import {
+  ChartLine,
+  CircleCheckBig,
+  Dumbbell,
+  Gift,
+  Sparkles,
+  type Icone,
+} from "@/components/Pictos";
 import { KpiInfo } from "@/components/KpiInfo";
 import { formaterDate, formaterDateCourte, MOIS } from "@/lib/affichage";
 import { formaterNombre } from "@/lib/metier";
@@ -29,12 +36,42 @@ type Tuile = {
  * joueur. Ni calories ni fréquence cardiaque : rien ne les mesure ici, et ce
  * sont des données de santé (module Santé, D122).
  */
-export function OngletStatistiques({ stats, base }: { stats: StatistiquesQuete; base: string }) {
+export function OngletStatistiques({
+  stats,
+  base,
+}: {
+  stats: StatistiquesQuete;
+  base: string;
+}) {
   const tuiles: Tuile[] = [
-    { cle: "xp", valeur: stats.xp, icone: Sparkles, teinte: "violet", indicateur: "quete.statsXp" },
-    { cle: "validees", valeur: stats.validees, icone: CircleCheckBig, teinte: "vert", indicateur: "quete.statsValidees" },
-    { cle: "exercices", valeur: stats.exercices, icone: Dumbbell, teinte: "cyan", indicateur: "quete.statsExercices" },
-    { cle: "bonus", valeur: stats.bonus, icone: Gift, teinte: "magenta", indicateur: "quete.statsBonus" },
+    {
+      cle: "xp",
+      valeur: stats.xp,
+      icone: Sparkles,
+      teinte: "violet",
+      indicateur: "quete.statsXp",
+    },
+    {
+      cle: "validees",
+      valeur: stats.validees,
+      icone: CircleCheckBig,
+      teinte: "vert",
+      indicateur: "quete.statsValidees",
+    },
+    {
+      cle: "exercices",
+      valeur: stats.exercices,
+      icone: Dumbbell,
+      teinte: "cyan",
+      indicateur: "quete.statsExercices",
+    },
+    {
+      cle: "bonus",
+      valeur: stats.bonus,
+      icone: Gift,
+      teinte: "magenta",
+      indicateur: "quete.statsBonus",
+    },
   ];
   const totalAxes = AXES_QUETE.reduce((total, axe) => total + stats.axes[axe], 0);
   const axeMax = Math.max(1, ...AXES_QUETE.map((axe) => stats.axes[axe]));
@@ -84,7 +121,10 @@ export function OngletStatistiques({ stats, base }: { stats: StatistiquesQuete; 
             <>
               <Barres stats={stats} />
               {stats.validees === 0 ? (
-                <p className="mt-3 text-center text-sm text-secondaire" data-test="periode-vide">
+                <p
+                  className="mt-3 text-center text-sm text-secondaire"
+                  data-test="periode-vide"
+                >
                   {S.jourVide}
                 </p>
               ) : null}
@@ -95,7 +135,12 @@ export function OngletStatistiques({ stats, base }: { stats: StatistiquesQuete; 
         {/* Les quatre tuiles */}
         <div className="mt-4 grid grid-cols-2 gap-3" data-test="tuiles-statistiques">
           {tuiles.map((tuile) => (
-            <div key={tuile.cle} className="stat-tuile" data-teinte={tuile.teinte} data-test={`stat-${tuile.cle}`}>
+            <div
+              key={tuile.cle}
+              className="stat-tuile"
+              data-teinte={tuile.teinte}
+              data-test={`stat-${tuile.cle}`}
+            >
               <p className="stat-tuile-titre">
                 {S.tuiles[tuile.cle]} <KpiInfo id={tuile.indicateur} />
               </p>
@@ -144,7 +189,8 @@ export function OngletStatistiques({ stats, base }: { stats: StatistiquesQuete; 
 
 function libellePeriode(stats: StatistiquesQuete): string {
   if (stats.periode === "jour") return formaterDate(stats.debut);
-  if (stats.periode === "semaine") return S.semaine(formaterDateCourte(stats.debut), formaterDateCourte(stats.fin));
+  if (stats.periode === "semaine")
+    return S.semaine(formaterDateCourte(stats.debut), formaterDateCourte(stats.fin));
   const [annee, mois] = stats.debut.split("-");
   return `${MOIS[Number(mois) - 1] ?? mois} ${annee}`;
 }
@@ -183,23 +229,39 @@ function Barres({ stats }: { stats: StatistiquesQuete }) {
       <div
         className="stat-graphique"
         role="img"
-        aria-label={S.graphique(stats.xp, formaterDateCourte(stats.debut), formaterDateCourte(stats.fin))}
+        aria-label={S.graphique(
+          stats.xp,
+          formaterDateCourte(stats.debut),
+          formaterDateCourte(stats.fin)
+        )}
         data-test="graphique-xp"
       >
         {stats.jours.map((jour) => (
           <span
             key={jour.jour}
             className="stat-colonne"
-            data-etat={jour.aVenir ? "a-venir" : jour.xp > 0 ? "plein" : jour.statut === "repos" ? "repos" : "vide"}
+            data-etat={
+              jour.aVenir
+                ? "a-venir"
+                : jour.xp > 0
+                  ? "plein"
+                  : jour.statut === "repos"
+                    ? "repos"
+                    : "vide"
+            }
             style={{ height: `${Math.max(4, Math.round((jour.xp / max) * 100))}%` }}
           />
         ))}
       </div>
       <figcaption className="stat-axe" aria-hidden="true">
         {semaine
-          ? stats.jours.map((jour) => <span key={jour.jour}>{S.joursCourts[jourDeSemaine(jour.jour) - 1]}</span>)
+          ? stats.jours.map((jour) => (
+              <span key={jour.jour}>{S.joursCourts[jourDeSemaine(jour.jour) - 1]}</span>
+            ))
           : [stats.jours[0], stats.jours.at(-1)].map((jour) =>
-              jour === undefined ? null : <span key={jour.jour}>{formaterDateCourte(jour.jour)}</span>
+              jour === undefined ? null : (
+                <span key={jour.jour}>{formaterDateCourte(jour.jour)}</span>
+              )
             )}
       </figcaption>
     </figure>

@@ -206,6 +206,9 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("MODULE_FERME")) return "MODULE_FERME";
   if (texte.includes("COMPOSITION_INVALIDE")) return "COMPOSITION_INVALIDE";
   if (texte.includes("TACTIQUE_INVALIDE")) return "TACTIQUE_INVALIDE";
+  // La règle d'avant la 0032 (numéros 1 à 100) refuse le ballon à la maison
+  // (n° 101 à 110, D130) : la base attend la migration, ce n'est pas la saisie.
+  if (texte.includes("quete_journees_exercices_check")) return "BASE_PAS_A_JOUR";
   if (texte.includes("exercices_") && texte.includes("check")) return "EXERCICE_INVALIDE";
   if (texte.includes("exercice_joueurs_dans_l_ordre")) return "EXERCICE_INVALIDE";
   if (texte.includes("exercice_textes_sans_controle")) return "EXERCICE_INVALIDE";
@@ -228,7 +231,8 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("supporter_trop_jeune")) return "SUPPORTER_TROP_JEUNE";
   if (texte.includes("compte_membre")) return "COMPTE_MEMBRE";
   if (texte.includes("actualite_sans_coordonnees")) return "ACTU_COORDONNEES";
-  if (texte.includes("actualite_titre") || texte.includes("actualite_texte")) return "ACTU_INVALIDE";
+  if (texte.includes("actualite_titre") || texte.includes("actualite_texte"))
+    return "ACTU_INVALIDE";
   if (texte.includes("shorts_refuse")) return "ACCES_REFUSE";
   if (texte.includes("shorts_accord_image")) return "SHORT_ACCORD_IMAGE";
   if (texte.includes("shorts_trop_long")) return "SHORT_TROP_LONG";

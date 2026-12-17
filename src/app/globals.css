@@ -14,6 +14,7 @@
 @import "./design/fenetres.css";
 @import "./design/modules.css";
 @import "./design/quete.css";
+@import "./design/course.css";
 @import "./design/preferences.css";
 @config "../../tailwind.config.ts";
 

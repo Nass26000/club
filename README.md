@@ -94,3 +94,10 @@ sur un réseau public (café, gare, salon).
    4 comptes `demo-…@clubxi-demo.fr`.
 3. Dans **Table Editor** → `clubs` : supprimer la ligne « XI Démo FC » (ses équipes,
    joueurs, matchs et adhésions partent avec elle).
+
+## La carte de la course à pied (facultatif, D131)
+
+`NEXT_PUBLIC_MAPTILER_CLE` dans `.env.local` : une clé gratuite créée sur maptiler.com
+(compte à ton nom ; dans « Allowed HTTP origins », mettre seulement l'adresse de CLUB XI).
+Elle est publique par nature (le téléphone la montre en demandant la carte). Sans elle, la
+course marche quand même : le tracé s'affiche sur le fond de l'application, sans les rues.

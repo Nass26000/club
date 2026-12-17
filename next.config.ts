@@ -50,7 +50,13 @@ const config: NextConfig = {
    *  - un fichier est lu pour ce qu'il est, jamais deviné ;
    *  - un site ouvert depuis l'application ne reçoit pas l'adresse de la page
    *    (elle contient l'identifiant d'un joueur ou d'un match) ;
-   *  - caméra pour les photos et les vidéos, jamais la position.
+   *  - caméra pour les photos et les vidéos ; la position fermée partout, sauf
+   *    sur les deux pages de la course à pied de la Quête (D131) et l'écran
+   *    d'iPhone de l'ordinateur qui les contient (D107) : CLUB XI seul, jamais un
+   *    cadre d'un autre site, et le navigateur demande toujours l'accord du
+   *    joueur. Une règle plus bas remplace la valeur d'une règle plus haut.
+   *    Les liens vers ces pages et depuis elles chargent une page entière
+   *    (`<a>`, pas `<Link>`) : la règle est celle de la page chargée.
    */
   async headers() {
     return [
@@ -61,9 +67,21 @@ const config: NextConfig = {
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(self), microphone=(self), geolocation=()",
+          },
         ],
       },
+      ...["/quete/course", "/demo/quete/course", "/apercu-iphone"].map((source) => ({
+        source,
+        headers: [
+          {
+            key: "Permissions-Policy",
+            value: "camera=(self), microphone=(self), geolocation=(self)",
+          },
+        ],
+      })),
     ];
   },
 

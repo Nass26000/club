@@ -18,12 +18,18 @@ export function CarteRang({ etat }: { etat: EtatQuete }) {
   const pourcentage = requis === null ? 100 : Math.round((etat.jetons / requis) * 100);
 
   return (
-    <section className="panneau panneau-phare grid grid-cols-[auto_1fr] gap-x-4 gap-y-3" data-test="carte-rang">
+    <section
+      className="panneau panneau-phare grid grid-cols-[auto_1fr] gap-x-4 gap-y-3"
+      data-test="carte-rang"
+    >
       <div
         className="flex size-20 flex-col items-center justify-center rounded-2xl border-2 border-accent bg-fond/60"
         aria-label={`${T.rang} ${etat.rang}`}
       >
-        <span className="font-titre text-5xl leading-none font-bold tracking-tight text-accent" data-test="lettre-rang">
+        <span
+          className="font-titre text-5xl leading-none font-bold tracking-tight text-accent"
+          data-test="lettre-rang"
+        >
           {etat.rang}
         </span>
       </div>
@@ -33,7 +39,10 @@ export function CarteRang({ etat }: { etat: EtatQuete }) {
           <KpiInfo id="quete.rang" /> · {T.palier} {formaterNombre(etat.palier)}
           <KpiInfo id="quete.palier" />
         </p>
-        <p className="font-titre text-2xl font-bold tracking-tight text-texte" data-test="titre-rang">
+        <p
+          className="font-titre text-2xl font-bold tracking-tight text-texte"
+          data-test="titre-rang"
+        >
           {T.titresRangs[etat.rang]}
         </p>
         <p className="text-xs text-secondaire">{T.sensRangs[etat.rang]}</p>
@@ -45,7 +54,10 @@ export function CarteRang({ etat }: { etat: EtatQuete }) {
         ) : (
           <>
             <p className="flex items-baseline gap-2">
-              <span className="font-titre text-2xl font-bold tracking-tight text-accent" data-test="jetons">
+              <span
+                className="font-titre text-2xl font-bold tracking-tight text-accent"
+                data-test="jetons"
+              >
                 {formaterNombre(etat.jetons)}/{formaterNombre(requis)}
               </span>
               <span className="text-xs text-texte/80">{T.jetons}</span>
@@ -58,7 +70,10 @@ export function CarteRang({ etat }: { etat: EtatQuete }) {
               aria-valuemax={requis}
               aria-valuenow={etat.jetons}
             >
-              <div className="h-full rounded-full bg-accent" style={{ width: `${pourcentage}%` }} />
+              <div
+                className="h-full rounded-full bg-accent"
+                style={{ width: `${pourcentage}%` }}
+              />
             </div>
           </>
         )}

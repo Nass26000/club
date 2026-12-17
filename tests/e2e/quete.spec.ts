@@ -26,7 +26,13 @@ test.describe("XI Quête (maquette D79)", () => {
     if (await annuler.isVisible()) await annuler.click();
     await expect(page.getByTestId("visite-quete")).toBeVisible();
     await expect(page.getByTestId("visite-titre")).toHaveText("Carte de quête");
-    for (const titre of ["Tes quêtes", "Exercices requis", "Progression d'exercice", "Progression de quête", "Temps restant"]) {
+    for (const titre of [
+      "Tes quêtes",
+      "Exercices requis",
+      "Progression d'exercice",
+      "Progression de quête",
+      "Temps restant",
+    ]) {
       await page.getByTestId("visite-suivant").click();
       await expect(page.getByTestId("visite-titre")).toHaveText(titre);
     }
@@ -41,6 +47,10 @@ test.describe("XI Quête (maquette D79)", () => {
 
     // L'anneau et le décompte suivent les cases, sans pourcentage.
     const total = await page.getByTestId("ligne-quete").count();
+    // D130 : trois exercices au plus, et un conseil d'échauffement.
+    expect(total).toBeGreaterThan(0);
+    expect(total).toBeLessThanOrEqual(3);
+    await expect(page.getByTestId("echauffement")).toBeVisible();
     await expect(page.getByTestId("anneau-jour")).toHaveText(`0/${total}`);
     await page.locator('input[name="exercice"]').first().check();
     await expect(page.getByTestId("anneau-jour")).toHaveText(`1/${total}`);
@@ -54,7 +64,9 @@ test.describe("XI Quête (maquette D79)", () => {
     await expect(page.getByTestId("visite-titre")).toHaveText("Carte de quête");
   });
 
-  test("les quatre onglets ont du contenu, sans note, radar ni « séance »", async ({ page }) => {
+  test("les quatre onglets ont du contenu, sans note, radar ni « séance »", async ({
+    page,
+  }) => {
     const verifierSansNote = async () => {
       const texte = await page.locator("main").innerText();
       expect(texte).not.toMatch(/\/\s*100|séance|monarque/iu);
@@ -80,7 +92,13 @@ test.describe("XI Quête (maquette D79)", () => {
     await verifierSansNote();
 
     await page.goto("/demo/quete?onglet=exercices");
-    await expect(page.getByTestId("fiche-quete")).toHaveCount(100);
+    // D130 : 110 fiches, moins les 7 exercices de terrain retirés ; 10 de ballon.
+    await expect(page.getByTestId("fiche-quete")).toHaveCount(103);
+    await page.getByTestId("section-XII").click();
+    await expect(page.getByTestId("fiche-quete")).toHaveCount(10);
+    await expect(page.getByTestId("fiche-quete").first()).toContainText("Jongles");
+    await page.goto("/demo/quete?onglet=exercices");
+    await expect(page.getByTestId("fiche-quete")).toHaveCount(103);
     await page.getByTestId("section-VIII").click();
     await expect(page.getByTestId("fiche-quete")).toHaveCount(10);
     await page.getByTestId("rang-B").click();
@@ -90,7 +108,13 @@ test.describe("XI Quête (maquette D79)", () => {
     await verifierSansNote();
 
     await page.goto("/demo/quete?onglet=guide");
-    for (const partie of ["guide-lois", "guide-rangs", "guide-semaine", "guide-cardio", "guide-prevention"]) {
+    for (const partie of [
+      "guide-lois",
+      "guide-rangs",
+      "guide-semaine",
+      "guide-cardio",
+      "guide-prevention",
+    ]) {
       await expect(page.getByTestId(partie)).toBeVisible();
     }
     await verifierSansNote();
@@ -107,7 +131,9 @@ test.describe("XI Quête (maquette D79)", () => {
     await expect(page.getByTestId("titre-onglet-quete")).toHaveText("STATISTIQUES");
     await expect(page.getByTestId("periode-jour")).toHaveAttribute("aria-current", "page");
     for (const tuile of ["xp", "validees", "exercices", "bonus"]) {
-      await expect(page.getByTestId(`stat-${tuile}`).getByTestId("valeur")).toHaveText(/^\d[\d\s]*$/u);
+      await expect(page.getByTestId(`stat-${tuile}`).getByTestId("valeur")).toHaveText(
+        /^\d[\d\s]*$/u
+      );
     }
     await expect(page.getByTestId("etat-jour")).toBeVisible();
 
@@ -147,9 +173,13 @@ test.describe("XI Quête (maquette D79)", () => {
     const lignesCompletes = await page.getByTestId("ligne-quete").count();
     await page.getByTestId("checklist-temps-non").click();
     await expect(page.getByTestId("allegement-temps")).toBeVisible();
-    // Le samedi (match) et le dimanche (repos), la quête est déjà courte : rien à retirer.
-    const jour = new Intl.DateTimeFormat("fr-FR", { weekday: "long", timeZone: "Europe/Paris" }).format();
-    if (jour !== "samedi" && jour !== "dimanche") {
+    // Le vendredi (deux exercices), le samedi (match) et le dimanche (repos), la
+    // quête est déjà courte : rien à retirer (D130).
+    const jour = new Intl.DateTimeFormat("fr-FR", {
+      weekday: "long",
+      timeZone: "Europe/Paris",
+    }).format();
+    if (jour !== "vendredi" && jour !== "samedi" && jour !== "dimanche") {
       await expect(page.getByTestId("ligne-quete")).not.toHaveCount(lignesCompletes);
     }
     await page.getByTestId("checklist-temps-oui").click();
@@ -175,13 +205,17 @@ test.describe("XI Quête (maquette D79)", () => {
 test.describe("XI Quête : le classement (maquette D80)", () => {
   // La maquette vit sous `/demo`, fermé sans l'interrupteur (D105).
   test.skip(!DEMO_ALLUMEE, "accès de démonstration éteint : /demo est fermé (D105)");
-  test("classe l'équipe, garde les masqués à leur place et laisse le joueur choisir", async ({ page }) => {
+  test("classe l'équipe, garde les masqués à leur place et laisse le joueur choisir", async ({
+    page,
+  }) => {
     await page.goto("/demo/quete?onglet=classement");
     await expect(page.getByTestId("classement-quete")).toBeVisible();
     const lignes = page.locator('[data-test="classement-quete"] ol > li');
     expect(await lignes.count()).toBeGreaterThan(5);
     await expect(page.getByTestId("ligne-masquee").first()).toContainText("Joueur masqué");
-    await expect(page.getByTestId("ligne-masquee").first().getByTestId("silhouette")).toBeVisible();
+    await expect(
+      page.getByTestId("ligne-masquee").first().getByTestId("silhouette")
+    ).toBeVisible();
     await expect(page.getByTestId("ligne-moi")).toHaveCount(1);
     await expect(page.getByTestId("place").first()).toHaveText("1");
 
@@ -253,7 +287,14 @@ test.describe("XI Quête (vraie base, D79)", () => {
     // Premier passage : le test d'entrée (valeurs de l'annexe C → palier 4).
     await joueur.goto("/quete");
     await expect(joueur.getByTestId("premier-pas")).toBeVisible({ timeout: 30_000 });
-    const valeurs = { pompes: "24", squats: "41", gainage: "72", saut: "198", navette: "12", course: "2480" };
+    const valeurs = {
+      pompes: "24",
+      squats: "41",
+      gainage: "72",
+      saut: "198",
+      navette: "12",
+      course: "2480",
+    };
     for (const [test, valeur] of Object.entries(valeurs)) {
       await joueur.getByTestId(`test-${test}`).fill(valeur);
     }
@@ -268,9 +309,29 @@ test.describe("XI Quête (vraie base, D79)", () => {
     // La quête du jour, cochée en entier puis validée.
     await joueur.goto("/quete?onglet=aujourdhui");
     await expect(joueur.getByTestId("quete-du-jour")).toBeVisible({ timeout: 30_000 });
-    for (const boite of await joueur.locator('input[name="exercice"]').all()) await boite.check();
-    const xpAnnoncee = (await joueur.getByTestId("xp-a-gagner").innerText()).replace(/\D/gu, "");
+    for (const boite of await joueur.locator('input[name="exercice"]').all())
+      await boite.check();
+    const xpAnnoncee = (await joueur.getByTestId("xp-a-gagner").innerText()).replace(
+      /\D/gu,
+      ""
+    );
     await joueur.getByTestId("valider-quete").click();
+    // Tant que la 0032 n'est pas jouée, la base refuse le ballon à la maison
+    // (D130) : l'écran le dit, et le reste du parcours attend la migration.
+    await expect(
+      joueur.getByTestId("quete-validee").or(joueur.getByTestId("erreur-quete"))
+    ).toBeVisible({
+      timeout: 30_000,
+    });
+    if (await joueur.getByTestId("erreur-quete").isVisible()) {
+      await expect(joueur.getByTestId("erreur-quete")).toContainText("attend une migration");
+      await joueur.goto("/quete?onglet=progression");
+      await joueur.getByTestId("effacer-quete").locator("summary").click();
+      await joueur.getByTestId("confirmer-effacer").click();
+      await expect(joueur.getByTestId("premier-pas")).toBeVisible({ timeout: 30_000 });
+      await contexte.close();
+      test.skip(true, "migration 0032 pas encore jouée : la quête avec ballon attend la base");
+    }
     await expect(joueur.getByTestId("quete-validee")).toBeVisible({ timeout: 30_000 });
     await expect(joueur.getByTestId("xp-gagnee")).toContainText(xpAnnoncee);
     await joueur.goto("/quete?onglet=progression");
@@ -278,7 +339,9 @@ test.describe("XI Quête (vraie base, D79)", () => {
 
     // Le responsable du club : le classement, les exercices et le guide, jamais la quête du joueur.
     await page.goto("/quete?onglet=aujourdhui");
-    await expect(page.getByTestId("classement-quete").or(page.getByTestId("base-pas-a-jour"))).toBeVisible();
+    await expect(
+      page.getByTestId("classement-quete").or(page.getByTestId("base-pas-a-jour"))
+    ).toBeVisible();
     await page.goto("/quete?onglet=exercices");
     await expect(page.getByTestId("quete-staff")).toBeVisible();
     await expect(page.getByTestId("carte-rang")).toHaveCount(0);

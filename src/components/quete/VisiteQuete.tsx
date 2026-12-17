@@ -48,7 +48,11 @@ export function VisiteQuete({ fermer }: { fermer: () => void }) {
     // haut que la moitié de l'écran (la liste des exercices) montre son début.
     const depart = cible.getBoundingClientRect();
     const grand = depart.height > window.innerHeight * 0.5;
-    if (grand) window.scrollTo({ top: window.scrollY + depart.top - HAUT_LIBRE - 20, behavior: "instant" });
+    if (grand)
+      window.scrollTo({
+        top: window.scrollY + depart.top - HAUT_LIBRE - 20,
+        behavior: "instant",
+      });
     else cible.scrollIntoView({ block: "center", behavior: "instant" });
     let image = 0;
     const mesurer = () => {
@@ -99,7 +103,12 @@ export function VisiteQuete({ fermer }: { fermer: () => void }) {
   // La bulle va sous l'élément s'il est dans le haut de l'écran, au-dessus sinon.
   const hauteurEcran = typeof window === "undefined" ? 852 : window.innerHeight;
   // Un grand élément garde sa bulle en bas de l'écran, posée sur lui, sans flèche.
-  const cote = cadre?.grand === true ? "dedans" : cadre === null || cadre.haut + cadre.hauteur / 2 < hauteurEcran / 2 ? "dessous" : "dessus";
+  const cote =
+    cadre?.grand === true
+      ? "dedans"
+      : cadre === null || cadre.haut + cadre.hauteur / 2 < hauteurEcran / 2
+        ? "dessous"
+        : "dessus";
   const centre = cadre === null ? 50 : cadre.gauche + cadre.largeur / 2;
 
   return (
@@ -115,7 +124,12 @@ export function VisiteQuete({ fermer }: { fermer: () => void }) {
         <div
           className="visite-projecteur"
           aria-hidden="true"
-          style={{ top: cadre.haut, left: cadre.gauche, width: cadre.largeur, height: cadre.hauteur }}
+          style={{
+            top: cadre.haut,
+            left: cadre.gauche,
+            width: cadre.largeur,
+            height: cadre.hauteur,
+          }}
         />
       )}
 
@@ -154,7 +168,9 @@ export function VisiteQuete({ fermer }: { fermer: () => void }) {
             </p>
             <p className="visite-bulle-texte">{etape.texte}</p>
             <div className="mt-3 flex items-center justify-between gap-3">
-              <span className="text-xs text-secondaire">{T.etape(index + 1, REPERES.length)}</span>
+              <span className="text-xs text-secondaire">
+                {T.etape(index + 1, REPERES.length)}
+              </span>
               <button
                 ref={suivantRef}
                 type="button"

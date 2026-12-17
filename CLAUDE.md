@@ -58,6 +58,10 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   de tous les écrans ; J'aime (le nombre, jamais qui) et Partager seulement. Onglet
   « Club » : les membres du club et ses supporters ; onglet « Shorts » : les Shorts en
   ligne des clubs publiés, pour les supporters, le staff et les joueurs de 15 ans et plus.
+  **Logo SOCIAL XI (D133)** : en haut de `/shorts`, à la place des pastilles ; l'onglet « Shorts »
+  ne s'ouvre plus que par son adresse (lien partagé).
+  **Extraits de matchs pros (D132, décidé par Nassim)** : acceptés dans l'onglet « Club »
+  seulement, jamais dans « Shorts » ; droits télé à la charge du club.
   **Un Short va dans un seul des deux onglets (D99)**, choisi par le responsable en le
   publiant (rien coché d'avance), changeable ensuite ; journalisé (migration 0023).
   **Exception décidée par Nassim (D92)** : ces Shorts-là passent d'un club à l'autre, par
@@ -82,7 +86,9 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   comptent les jours de travail faits (jamais une note du joueur), recalculés à la volée ;
   le détail (journées, tests) est visible du joueur seul, ses totaux entrent dans le
   classement de son équipe et de son club, avec son nom et sa photo seulement s'il
-  l'accepte ; les six axes en barres, jamais en radar.
+  l'accepte ; les six axes en barres, jamais en radar. **Course à pied au GPS (D131)** :
+  tracé et bilan gardés dans le téléphone du joueur seul (jamais la base ni le staff), sans
+  calories ni cardio ; position ouverte seulement aux pages de la course (`geolocation=(self)`).
   **Module Santé du joueur (D83, D84, D122, D123, D124), demandé par Nassim** : sa page `/sante`, entrée du menu après la Quête (D124) ; repas (kcal), poids, IMC,
   eau et sommeil (plus de pas) sont des données de santé, au joueur seul (jamais aux supporters),
   après son accord coché, effaçables ; jamais au staff ni au classement ; fermé aux moins de

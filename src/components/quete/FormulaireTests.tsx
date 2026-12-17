@@ -44,7 +44,11 @@ export function FormulaireTests({
           </label>
         );
       })}
-      <BoutonEnvoi libelle={libelle} libelleEnCours={T.departCalculEnCours} dataTest={dataTest} />
+      <BoutonEnvoi
+        libelle={libelle}
+        libelleEnCours={T.departCalculEnCours}
+        dataTest={dataTest}
+      />
     </form>
   );
 }

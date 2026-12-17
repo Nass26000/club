@@ -70,6 +70,12 @@ import {
   ArchiveIcon,
   ListBulletsIcon,
   PlayIcon,
+  PauseIcon,
+  StopIcon,
+  PersonSimpleRunIcon,
+  PathIcon,
+  MountainsIcon,
+  NavigationArrowIcon,
   StrategyIcon,
   MagicWandIcon,
   FadersHorizontalIcon,
@@ -198,6 +204,13 @@ export const Newspaper = /*#__PURE__*/ facon(NewspaperIcon, "Newspaper");
 export const NotebookPen = /*#__PURE__*/ facon(NotePencilIcon, "NotebookPen");
 export const PencilLine = /*#__PURE__*/ facon(PencilSimpleLineIcon, "PencilLine");
 export const Play = /*#__PURE__*/ facon(PlayIcon, "Play");
+// --- La course à pied de la Quête (D131) : les dessins de l'app Forme de l'iPhone.
+export const PauseCourse = /*#__PURE__*/ facon(PauseIcon, "PauseCourse");
+export const Arreter = /*#__PURE__*/ facon(StopIcon, "Arreter");
+export const Coureur = /*#__PURE__*/ facon(PersonSimpleRunIcon, "Coureur");
+export const Trace = /*#__PURE__*/ facon(PathIcon, "Trace");
+export const Denivele = /*#__PURE__*/ facon(MountainsIcon, "Denivele");
+export const Recentrer = /*#__PURE__*/ facon(NavigationArrowIcon, "Recentrer");
 export const RefreshCw = /*#__PURE__*/ facon(ArrowsClockwiseIcon, "RefreshCw");
 export const Scale = /*#__PURE__*/ facon(ScalesIcon, "Scale");
 export const ScrollText = /*#__PURE__*/ facon(ScrollIcon, "ScrollText");

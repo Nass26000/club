@@ -146,11 +146,15 @@ describe("le classement de XI Quête (D80)", () => {
     expect(choix).toEqual([true, false]);
   });
 
-  it("garde en base les 100 XP du catalogue, dans l'ordre (migration 0014)", () => {
-    const migration = readFileSync("supabase/migrations/0014_quete_classement.sql", "utf8");
+  it("garde en base les XP du catalogue, dans l'ordre (migration 0032, après 0014)", () => {
+    const migration = readFileSync("supabase/migrations/0032_quete_maison.sql", "utf8");
     const tableau = /array\[([\d,\s]+)\]\)\[p_numero\]/u.exec(migration)?.[1] ?? "";
     const valeurs = tableau.split(",").map((valeur) => Number(valeur.trim()));
     expect(valeurs).toEqual(EXERCICES_QUETE.map((exercice) => exercice.xp));
+    // Les 100 premières n'ont pas bougé depuis la 0014 : les points déjà gagnés restent.
+    const avant = readFileSync("supabase/migrations/0014_quete_classement.sql", "utf8");
+    const tableau0014 = /array\[([\d,\s]+)\]\)\[p_numero\]/u.exec(avant)?.[1] ?? "";
+    expect(valeurs.slice(0, 100)).toEqual(tableau0014.split(",").map((valeur) => Number(valeur.trim())));
   });
 
   it("met le joueur fictif dans le classement de la maquette, avec des coéquipiers masqués", () => {

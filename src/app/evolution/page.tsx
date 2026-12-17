@@ -5,7 +5,10 @@ import { notFound, redirect } from "next/navigation";
 
 import { CadreEcran, EnTeteModule } from "@/components/EnTeteModule";
 import { AccordSupporter } from "@/components/evolution/AccordSupporter";
-import { EffacerModulesFermes, type Effacements } from "@/components/evolution/EffacerModulesFermes";
+import {
+  EffacerModulesFermes,
+  type Effacements,
+} from "@/components/evolution/EffacerModulesFermes";
 import { RetirerAccords } from "@/components/evolution/RetirerAccords";
 import {
   EspaceJoueurVue,
@@ -74,17 +77,23 @@ export default async function PageEvolution({
 
   const effacements = await lireEffacements(clubId, fermes);
   if (!evolutionOuverte) {
-    const rienAEffacer = !effacements.quete && !effacements.classement && !effacements.sante;
+    const rienAEffacer =
+      !effacements.quete &&
+      !effacements.classement &&
+      !effacements.sante &&
+      !effacements.courses;
     const accords = await lireMesAccords(clubId, personne.id).catch(() => null);
     const aRetirer = accords !== null && (accords.nomPublic || accords.partage);
     const vientDeRetirer = parametres.accord === "1" || parametres.erreur !== undefined;
-    if (rienAEffacer && parametres.effacement === undefined && !aRetirer && !vientDeRetirer) notFound();
+    if (rienAEffacer && parametres.effacement === undefined && !aRetirer && !vientDeRetirer)
+      notFound();
     return (
       <Cadre>
         <EffacerModulesFermes
           effacements={effacements}
           effacement={parametres.effacement}
           santeTelephone={{ compte: personne.id, club: clubId, aujourdhui: aujourdhuiAParis() }}
+          coursesTelephone={{ compte: personne.id, club: clubId }}
         />
         {accords === null || (!aRetirer && !vientDeRetirer) ? null : (
           <RetirerAccords
@@ -152,6 +161,7 @@ export default async function PageEvolution({
           effacements={effacements}
           effacement={parametres.effacement}
           santeTelephone={{ compte: personne.id, club: clubId, aujourdhui: aujourdhuiAParis() }}
+          coursesTelephone={{ compte: personne.id, club: clubId }}
         />
       ) : null}
       {accord === null ? null : (
@@ -189,7 +199,12 @@ async function lireEffacements(
   clubId: string,
   fermes: { quete: boolean; sante: boolean }
 ): Promise<Effacements> {
-  const effacements: Effacements = { quete: false, classement: false, sante: false };
+  const effacements: Effacements = {
+    quete: false,
+    classement: false,
+    sante: false,
+    courses: false,
+  };
   if (fermes.quete) {
     try {
       const lu = await lireQuete(clubId);
@@ -206,6 +221,8 @@ async function lireEffacements(
   // Module fermé : le panneau propose l'effacement, et le téléphone ne montre
   // le bouton que s'il garde un suivi pour ce compte et ce club.
   effacements.sante = fermes.sante;
+  // Les courses à pied aussi (D131) : XI Quête fermé, le téléphone dit s'il en garde.
+  effacements.courses = fermes.quete;
   return effacements;
 }
 
@@ -214,7 +231,11 @@ function LienExemple() {
   // `/demo` est fermé sans l'interrupteur (D105) : le lien disparaît avec lui.
   if (!accesRapideActif()) return null;
   return (
-    <Link href="/demo/evolution" className="panneau mt-4 flex items-start gap-3" data-test="voir-exemple">
+    <Link
+      href="/demo/evolution"
+      className="panneau mt-4 flex items-start gap-3"
+      data-test="voir-exemple"
+    >
       <Eye className="icone-titre mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <span>
         <span className="block font-semibold text-accent">{textes.evolution.voirExemple}</span>

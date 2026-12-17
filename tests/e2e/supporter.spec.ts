@@ -131,7 +131,9 @@ test.describe("espace supporter (D86, D87)", () => {
       }
       await icone.click();
       await expect(page).toHaveURL(/\/shorts$/u, { timeout: 30_000 });
-      await expect(page.getByTestId("onglet-shorts-club")).toHaveAttribute("aria-current", "page");
+      // Le logo SOCIAL XI à la place des pastilles Club / Shorts (D133).
+      await expect(page.getByTestId("logo-social-xi")).toBeVisible();
+      await expect(page.getByTestId("onglet-shorts-club")).toHaveCount(0);
       await expect(page.getByTestId("aucun-short")).toBeVisible();
       await page.getByTestId("bouton-plus-short").click();
       await expect(page.getByTestId("panneau-publier")).toBeVisible();
@@ -161,9 +163,8 @@ test.describe("espace supporter (D86, D87)", () => {
         await expect(page.getByTestId("short")).toHaveCount(1, { timeout: 20_000 });
         await expect(page.getByTestId("club-du-short")).toHaveText(nomClub);
         // Onglet « Shorts » : le Short mis dans « Club » n'y est pas (D99).
-        await page.getByTestId("onglet-shorts-tous").click();
-        await expect(page).toHaveURL(/\/shorts\?fil=tous$/u, { timeout: 20_000 });
-        await expect(page.getByTestId("onglet-shorts-tous")).toHaveAttribute("aria-current", "page");
+        // (plus de pastille depuis D133 : l'onglet s'ouvre par son adresse, comme un lien partagé)
+        await page.goto("/shorts?fil=tous");
         await expect(page.getByTestId("club-du-short").filter({ hasText: nomClub })).toHaveCount(0);
         // Le responsable voit l'onglet de chaque Short, et peut le changer.
         await page.goto("/club/shorts");

@@ -2,6 +2,7 @@ import { Lock, Trash2 } from "@/components/Pictos";
 
 import { TitrePanneau } from "@/components/TitrePanneau";
 import { changerMaVisibilite, effacerMaQueteAction } from "@/lib/quete/actions";
+import { EffacerCoursesTelephone } from "@/components/quete/course/EffacerCoursesTelephone";
 import { EffacerSanteTelephone } from "@/components/sante/EffacerSanteTelephone";
 import { textes } from "@/textes/fr";
 
@@ -18,6 +19,11 @@ export type Effacements = {
    * serveur ne sait pas s'il y en a un ; le téléphone le dit lui-même.
    */
   sante: boolean;
+  /**
+   * XI Quête est fermé : les courses à pied vivent dans le téléphone (D131),
+   * le téléphone dit lui-même s'il en garde.
+   */
+  courses: boolean;
 };
 
 /** Le retour d'une action (`?effacement=`), traduit. */
@@ -37,19 +43,25 @@ export function EffacerModulesFermes({
   effacements,
   effacement,
   santeTelephone = null,
+  coursesTelephone = null,
 }: {
   effacements: Effacements;
   effacement?: string | undefined;
   /** La clé du suivi Santé dans ce téléphone (D122) et le jour de Paris. */
   santeTelephone?: { compte: string; club: string; aujourdhui: string } | null;
+  /** La clé des courses à pied dans ce téléphone (D131). */
+  coursesTelephone?: { compte: string; club: string } | null;
 }) {
   const message = effacement === undefined ? undefined : MESSAGES[effacement];
-  const rien = !effacements.quete && !effacements.classement && !effacements.sante;
+  const rien =
+    !effacements.quete && !effacements.classement && !effacements.sante && !effacements.courses;
   if (rien && message === undefined) return null;
 
   return (
     <section className="panneau mt-4" data-test="effacer-modules-fermes">
-      <TitrePanneau icone={Lock} teinte="turquoise">{T.titre}</TitrePanneau>
+      <TitrePanneau icone={Lock} teinte="turquoise">
+        {T.titre}
+      </TitrePanneau>
       {message === undefined ? null : (
         <p
           role="status"
@@ -65,7 +77,11 @@ export function EffacerModulesFermes({
         <form action={changerMaVisibilite} className="mt-3">
           <input type="hidden" name="visible" value="non" />
           <input type="hidden" name="retour" value="profil" />
-          <button type="submit" className="bouton-secondaire w-full" data-test="retirer-classement-ferme">
+          <button
+            type="submit"
+            className="bouton-secondaire w-full"
+            data-test="retirer-classement-ferme"
+          >
             {T.retirerClassement}
           </button>
         </form>
@@ -83,6 +99,10 @@ export function EffacerModulesFermes({
 
       {effacements.sante && santeTelephone !== null ? (
         <EffacerSanteTelephone {...santeTelephone} libelle={T.sante} />
+      ) : null}
+
+      {effacements.courses && coursesTelephone !== null ? (
+        <EffacerCoursesTelephone {...coursesTelephone} libelle={T.courses} />
       ) : null}
     </section>
   );
@@ -104,12 +124,18 @@ function Confirmer({
 }) {
   return (
     <details className="mt-3" data-test={dataTest}>
-      <summary className="-my-3 cursor-pointer py-3 text-sm text-texte/80 underline underline-offset-4">{libelle}</summary>
+      <summary className="-my-3 cursor-pointer py-3 text-sm text-texte/80 underline underline-offset-4">
+        {libelle}
+      </summary>
       <p className="mt-2 text-xs text-texte/80">{aide}</p>
       <form action={action} className="mt-3">
         <input type="hidden" name="confirmation" value="oui" />
         <input type="hidden" name="retour" value="profil" />
-        <button type="submit" className="bouton-secondaire w-full text-erreur" data-test={`confirmer-${dataTest}`}>
+        <button
+          type="submit"
+          className="bouton-secondaire w-full text-erreur"
+          data-test={`confirmer-${dataTest}`}
+        >
           <Trash2 className="size-4" aria-hidden="true" />
           {confirmer}
         </button>

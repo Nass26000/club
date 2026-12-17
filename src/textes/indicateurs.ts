@@ -280,6 +280,31 @@ export const indicateurs = {
       texte:
         "Le temps qui reste avant minuit, heure de Paris : une quête validée compte pour le jour de Paris. Après minuit, une journée sans quête ni repos posé remet la série à zéro.",
     },
+    "course.duree": {
+      nom: "Durée",
+      texte:
+        "Le chrono de la course, depuis le départ, sans les pauses. Il continue tant que la page est ouverte ; il est gardé dans ton téléphone si Safari recharge la page.",
+    },
+    "course.distance": {
+      nom: "Distance",
+      texte:
+        "Mesurée par le GPS du téléphone, point par point. Les points moins précis que 25 m et les sauts impossibles sont écartés. Une partie faite sans GPS (téléphone verrouillé) est comptée en ligne droite et dite estimée.",
+    },
+    "course.allure": {
+      nom: "Allure",
+      texte:
+        "Le temps pour faire un kilomètre : sur les 30 dernières secondes pendant la course, la durée de déplacement divisée par la distance au bilan. Plus le chiffre est petit, plus tu vas vite.",
+    },
+    "course.deplacement": {
+      nom: "Durée de déplacement",
+      texte:
+        "Le temps où tu avançais vraiment : sans les pauses, ni les arrêts (feu rouge, lacets). C'est elle qui est comparée au temps de l'objectif du footing.",
+    },
+    "course.denivele": {
+      nom: "Dénivelé positif",
+      texte:
+        "Le total des montées, d'après l'altitude que donne le téléphone, lissée, en ne comptant une montée qu'au-delà de 3 m. Le GPS mesure l'altitude moins bien que la distance : c'est un ordre de grandeur. « — » si le téléphone ne donne pas l'altitude.",
+    },
     "quete.classement": {
       nom: "Classement de la quête",
       texte:

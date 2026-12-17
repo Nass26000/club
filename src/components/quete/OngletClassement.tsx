@@ -48,9 +48,15 @@ export function OngletClassement({
           {/* Les intitulés sont cachés aux lecteurs d'écran (chaque ligne se
               lit seule) ; le ⓘ du classement (D106), lui, reste atteignable. */}
           <p className="grid grid-cols-[2rem_1fr_2.5rem_4.5rem] max-[379px]:grid-cols-[2rem_1fr_1.5rem_3.5rem] items-center gap-2 px-2 pb-2 text-[0.65rem] font-bold tracking-wide text-texte/60 uppercase">
-            <span className="text-center" aria-hidden="true">{T.colonnes.place}</span>
-            <span className="pl-12" aria-hidden="true">{T.colonnes.joueur}</span>
-            <span className="text-center" aria-hidden="true">{T.colonnes.rang}</span>
+            <span className="text-center" aria-hidden="true">
+              {T.colonnes.place}
+            </span>
+            <span className="pl-12" aria-hidden="true">
+              {T.colonnes.joueur}
+            </span>
+            <span className="text-center" aria-hidden="true">
+              {T.colonnes.rang}
+            </span>
             <span className="text-right">
               <span aria-hidden="true">{T.colonnes.points}</span>
               <KpiInfo id="quete.classement" />
@@ -61,7 +67,9 @@ export function OngletClassement({
               <LigneDuClassement
                 key={`${ligne.place}-${index}`}
                 ligne={ligne}
-                photo={ligne.joueurId === null ? null : (donnees.photos.get(ligne.joueurId) ?? null)}
+                photo={
+                  ligne.joueurId === null ? null : (donnees.photos.get(ligne.joueurId) ?? null)
+                }
                 lien={lien(ligne)}
               />
             ))}
@@ -131,7 +139,9 @@ function LigneDuClassement({
         data-test="nom-classe"
       >
         {nom}
-        {ligne.estMoi ? <span className="block text-[0.65rem] font-normal text-accent">{T.toi}</span> : null}
+        {ligne.estMoi ? (
+          <span className="block text-[0.65rem] font-normal text-accent">{T.toi}</span>
+        ) : null}
       </span>
     </>
   );
@@ -153,7 +163,11 @@ function LigneDuClassement({
       {lien === null ? (
         <span className="flex min-w-0 items-center gap-2">{joueur}</span>
       ) : (
-        <Link href={lien} className="group flex min-w-0 items-center gap-2" data-test="lien-fiche">
+        <Link
+          href={lien}
+          className="group flex min-w-0 items-center gap-2"
+          data-test="lien-fiche"
+        >
           {joueur}
         </Link>
       )}
@@ -165,7 +179,10 @@ function LigneDuClassement({
       >
         {ligne.rang}
       </span>
-      <span className="text-right text-sm font-bold text-texte tabular-nums" data-test="valeur-classee">
+      <span
+        className="text-right text-sm font-bold text-texte tabular-nums"
+        data-test="valeur-classee"
+      >
         {formaterNombre(ligne.valeur)}
         <span className="block text-[0.65rem] font-normal text-texte/60">{T.pts}</span>
       </span>

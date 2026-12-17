@@ -26,6 +26,13 @@ Supabase (région UE)
   inscrire au registre RGPD). La demande de matchs inclut la Ligue des champions (D94).
   « Mon équipe » (D94) : cookie `clubxi_equipe_foot` (identifiant entier seul, 1 an,
   `httpOnly`, `sameSite=lax`), rien dans la base. Code : `src/lib/football/`.
+- Carte de la course à pied (D131, dans le téléphone du joueur) : les morceaux de carte
+  sombres de MapTiler (Suisse, données OpenStreetMap), clé publique facultative
+  `NEXT_PUBLIC_MAPTILER_CLE`, à limiter au domaine de CLUB XI dans leur console. MapTiler
+  reçoit l'adresse IP du téléphone et le quartier affiché pendant la course, jamais le nom du
+  joueur ni son tracé (à inscrire au registre RGPD, avec une phrase dans l'information aux
+  joueurs, mineurs compris). Sans clé, aucune demande ne part. Le tracé reste dans le
+  téléphone (`src/lib/quete/course/telephone.ts`).
 - Météo de l'accueil (D109, côté serveur seulement) : Open-Meteo, sans clé. Deux demandes :
   le nom de la ville du club (géocodage, 7 jours en cache), puis ses coordonnées
   (prévisions sur 3 jours, 1 h en cache, 4 s au plus). Aucune donnée d'une personne,

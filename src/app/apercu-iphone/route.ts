@@ -173,7 +173,7 @@ export function GET(requete: Request): Response {
                 <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#fff"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="#fff" fill-opacity=".4"/></svg>
               </span>
             </div>
-            <iframe class="page" id="page" title="${echapper(t.cadre)}" src="${echapper(page)}"></iframe>
+            <iframe class="page" id="page" title="${echapper(t.cadre)}" src="${echapper(page)}" allow="geolocation"></iframe>
             <span class="indicateur" aria-hidden="true"></span>
           </div>
         </div>

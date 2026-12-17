@@ -25,6 +25,7 @@ export const SECTIONS_CLES = [
   "IX",
   "X",
   "XI",
+  "XII",
 ] as const;
 export type SectionCle = (typeof SECTIONS_CLES)[number];
 
@@ -39,11 +40,19 @@ export const UNITES_QUETE = [
   "navettes",
   "sprints",
   "series",
+  /** D130 : un footing « X km en Y minutes » (l'allure en découle). */
+  "km_temps",
 ] as const;
 export type UniteQuete = (typeof UNITES_QUETE)[number];
 
-/** Le volume d'une série à un palier : un nombre, ou « séries × répétitions » (n° 95). */
-export type VolumeQuete = number | { series: number; repetitions: number };
+/**
+ * Le volume d'une série à un palier : un nombre, « séries × répétitions » (n° 95),
+ * ou une distance à courir dans un temps donné (footings, D130).
+ */
+export type VolumeQuete =
+  | number
+  | { series: number; repetitions: number }
+  | { km: number; minutes: number };
 
 export type SectionQuete = {
   cle: SectionCle;
@@ -59,6 +68,11 @@ export type ExerciceQuete = {
   section: SectionCle;
   /** Rang à partir duquel le générateur le propose. */
   rang: RangQuete;
+  /**
+   * D130 : demande un terrain (sprints, navettes, côtes…). Plus jamais proposé ni
+   * montré ; gardé pour que les journées déjà validées gardent leur XP et leurs axes.
+   */
+  retire?: true;
   xp: number;
   unite: UniteQuete;
   /** Les dix paliers, P1 à P10, tels que le document les donne. */
@@ -72,15 +86,8 @@ export type ExerciceQuete = {
   eviter: string;
 };
 
-/** Les six blocs de la quête, toujours dans cet ordre. */
-export const BLOCS_QUETE = [
-  "activation",
-  "explosif",
-  "force",
-  "centre",
-  "verrou",
-  "retour",
-] as const;
+/** Les trois blocs de la quête (D130), toujours dans cet ordre. */
+export const BLOCS_QUETE = ["renforcement", "course", "ballon"] as const;
 export type BlocQuete = (typeof BLOCS_QUETE)[number];
 
 export const STATUTS_JOURNEE = ["validee", "repos"] as const;

@@ -6,6 +6,23 @@ Claude met ce fichier à jour à la fin de chaque session.
 
 ## Où on en est — 16 décembre 2026
 
+> **Shorts (D132 à D134, 17 décembre)** : extraits de matchs pros acceptés dans l'onglet « Club »
+> seulement (D132) ; logo SOCIAL XI en haut de `/shorts` à la place des pastilles, l'onglet
+> « Shorts » ne s'ouvre plus que par lien (D133) ; une publicité porte « Publicité à but
+> commercial » incrusté dans l'image (D134). 13 Shorts du FCM en ligne dans la base de
+> développement (8 Club, 5 Shorts), publiés par le compte responsable.
+
+> **Course à pied au GPS (D131, 17 décembre)** : « Lancer la course » sur le footing du jour,
+> écran en direct (carte, durée, distance, allure, pause, appui long pour terminer), bilan
+> (distance, allure moyenne, durée de déplacement, dénivelé) et Enregistrer ; tout reste dans le
+> téléphone, aucune migration. Version web : l'écran reste allumé, le GPS s'arrête téléphone
+> verrouillé (une appli iPhone serait nécessaire). Carte : clé MapTiler gratuite à créer par
+> Nassim (`NEXT_PUBLIC_MAPTILER_CLE`) ; sans clé, le tracé s'affiche seul.
+
+> **XI Quête à la maison, trois exercices au plus (D130, 17 décembre)** : renforcement au
+> poids du corps, ballon dans un petit espace (section XII, n° 101 à 110), footings en « X km en
+> Y minutes » ; exercices de terrain retirés. Migration **0032** à jouer par Nassim.
+
 > **Audit qualité, sécurité et vitesse (16 décembre, nuit)** : rapport dans
 > `docs/AUDIT-2026-12-16.md`. Parcours dans le navigateur (Admin, Joueur, Supporter) : aucune
 > erreur. Sécurité : aucune fuite entre clubs ; corrigé D128 (migration **0031**, à jouer par
@@ -357,9 +374,10 @@ l'onglet (pas `fil=`) ; le lien partagé, lui, va droit à `/supporter/<club>`.
 
 ### L'état de la base
 
-**À jour au 16 décembre : toutes les migrations sont jouées sauf la 0015, la 0029, la 0030
-et la 0031** (détail et marche à suivre : `docs/APPLIQUER-UNE-MIGRATION.md`). La 0031 (D128,
-le staff ne touche pas à sa propre fiche) est à jouer en premier.
+**À jour au 17 décembre : toutes les migrations sont jouées sauf la 0015, la 0029, la 0030,
+la 0031 et la 0032** (détail et marche à suivre : `docs/APPLIQUER-UNE-MIGRATION.md`). La 0031 (D128,
+le staff ne touche pas à sa propre fiche) est à jouer en premier ; la 0032 (D130) **avant** de
+mettre en ligne la nouvelle Quête : sans elle, les quêtes avec ballon ne s'enregistrent pas.
 
 **La 0022 (actus écrites par le staff, D96), la 0023 (un Short dans « Club » OU
 « Shorts », D99) et la 0024 (événements de comportement, D100) sont jouées** le

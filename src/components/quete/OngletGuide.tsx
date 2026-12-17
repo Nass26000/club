@@ -35,9 +35,10 @@ import { textes } from "@/textes/fr";
 const EXEMPLES_DU_MOTEUR = [1, 31, 22, 41, 30, 13] as const;
 
 function volumeCourt(volume: VolumeQuete): string {
-  return typeof volume === "number"
-    ? formaterNombre(volume)
-    : `${formaterNombre(volume.series)}${textes.quete.fois}${formaterNombre(volume.repetitions)}`;
+  if (typeof volume === "number") return formaterNombre(volume);
+  if ("km" in volume)
+    return `${formaterNombre(volume.km, Number.isInteger(volume.km) ? 0 : 1)}/${formaterNombre(volume.minutes)}`;
+  return `${formaterNombre(volume.series)}${textes.quete.fois}${formaterNombre(volume.repetitions)}`;
 }
 
 /** §08 : les tranches d'un test, « < 12 », « 12 – 20 »… « 43 + ». */
@@ -78,7 +79,11 @@ export function OngletGuide() {
 
       <Panneau icone={Target} titre={G.objectifTitre}>
         <Tableau
-          colonnes={[G.objectifColonnes.qualite, G.objectifColonnes.depart, G.objectifColonnes.arrivee]}
+          colonnes={[
+            G.objectifColonnes.qualite,
+            G.objectifColonnes.depart,
+            G.objectifColonnes.arrivee,
+          ]}
           lignes={G.objectif.map((ligne) => [ligne.qualite, ligne.depart, ligne.arrivee])}
         />
         <p className="mt-2 text-xs text-texte/80">{G.objectifConclusion}</p>
@@ -88,9 +93,13 @@ export function OngletGuide() {
         <ul className="space-y-1.5">
           {RANGS_QUETE.map((rang) => (
             <li key={rang} className="verre flex items-start gap-3 px-3 py-2">
-              <span className="font-titre w-6 text-xl font-bold tracking-tight text-accent">{rang}</span>
+              <span className="font-titre w-6 text-xl font-bold tracking-tight text-accent">
+                {rang}
+              </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-texte">{T.titresRangs[rang]}</span>
+                <span className="block text-sm font-bold text-texte">
+                  {T.titresRangs[rang]}
+                </span>
                 <span className="block text-xs text-texte/80">{T.sensRangs[rang]}</span>
               </span>
               <span className="shrink-0 text-xs font-bold text-accent">
@@ -102,8 +111,18 @@ export function OngletGuide() {
         <h3 className="mt-4 text-sm font-bold text-texte">{G.monteeTitre}</h3>
         <p className="mt-1 text-xs text-texte/80">{G.montee}</p>
         <Tableau
-          colonnes={[G.paliersColonnes.palier, G.paliersColonnes.quetes, G.paliersColonnes.cumul, G.paliersColonnes.duree]}
-          lignes={G.paliers.map((ligne) => [ligne.palier, ligne.quetes, ligne.cumul, ligne.duree])}
+          colonnes={[
+            G.paliersColonnes.palier,
+            G.paliersColonnes.quetes,
+            G.paliersColonnes.cumul,
+            G.paliersColonnes.duree,
+          ]}
+          lignes={G.paliers.map((ligne) => [
+            ligne.palier,
+            ligne.quetes,
+            ligne.cumul,
+            ligne.duree,
+          ])}
         />
         <p className="mt-2 text-xs text-texte/80">{G.deblocage}</p>
       </Panneau>
@@ -127,18 +146,33 @@ export function OngletGuide() {
         </ol>
         <h3 className="mt-3 text-sm font-bold text-texte">{G.concretTitre}</h3>
         <Tableau
-          colonnes={[G.exercice, `${T.palierCourt}1`, `${T.palierCourt}5`, `${T.palierCourt}10`]}
+          colonnes={[
+            G.exercice,
+            `${T.palierCourt}1`,
+            `${T.palierCourt}5`,
+            `${T.palierCourt}10`,
+          ]}
           lignes={EXEMPLES_DU_MOTEUR.flatMap((numero) => {
             const exercice = exerciceQuete(numero);
             if (exercice === undefined) return [];
             const [p1, , , , p5, , , , , p10] = exercice.echelle;
-            return [[exercice.nom, ...[p1, p5, p10].map((v) => (v === undefined ? "" : volumeCourt(v)))]];
+            return [
+              [
+                exercice.nom,
+                ...[p1, p5, p10].map((v) => (v === undefined ? "" : volumeCourt(v))),
+              ],
+            ];
           })}
         />
         <p className="mt-1 text-[0.7rem] text-secondaire">{G.concretNote}</p>
         <h3 className="mt-3 text-sm font-bold text-texte">{G.seriesTitre}</h3>
         <Tableau
-          colonnes={[G.seriesColonnes.rang, G.seriesColonnes.series, G.seriesColonnes.repos, G.seriesColonnes.duree]}
+          colonnes={[
+            G.seriesColonnes.rang,
+            G.seriesColonnes.series,
+            G.seriesColonnes.repos,
+            G.seriesColonnes.duree,
+          ]}
           lignes={RANGS_QUETE.map((rang) => [
             rang,
             formaterNombre(SERIES_PAR_RANG[rang]),
@@ -171,7 +205,12 @@ export function OngletGuide() {
             G.parRangColonnes.footings,
             G.parRangColonnes.intenses,
           ]}
-          lignes={G.parRang.map((ligne) => [ligne.rang, ligne.exercices, ligne.footings, ligne.intenses])}
+          lignes={G.parRang.map((ligne) => [
+            ligne.rang,
+            ligne.exercices,
+            ligne.footings,
+            ligne.intenses,
+          ])}
         />
         <p className="mt-2 text-xs text-secondaire">{G.parRangNote}</p>
       </Panneau>
@@ -180,7 +219,11 @@ export function OngletGuide() {
         <p className="text-xs text-texte/80">{G.statsAide}</p>
         <Tableau
           colonnes={[G.statsColonnes.axe, G.statsColonnes.mesure, G.statsColonnes.sections]}
-          lignes={AXES_QUETE.map((axe) => [T.axes[axe], G.sensAxes[axe], SECTIONS_DE_L_AXE[axe].join(", ")])}
+          lignes={AXES_QUETE.map((axe) => [
+            T.axes[axe],
+            G.sensAxes[axe],
+            SECTIONS_DE_L_AXE[axe].join(", "),
+          ])}
         />
         <h3 className="mt-4 text-sm font-bold text-texte">{G.ruptureTitre}</h3>
         <p className="mt-1 text-xs text-texte/80">{G.rupture}</p>
@@ -192,7 +235,11 @@ export function OngletGuide() {
 
       <Panneau icone={ListOrdered} titre={G.exempleTitre} test="guide-exemple">
         <Tableau
-          colonnes={[G.exempleColonnes.exercice, G.exempleColonnes.volume, G.exempleColonnes.series]}
+          colonnes={[
+            G.exempleColonnes.exercice,
+            G.exempleColonnes.volume,
+            G.exempleColonnes.series,
+          ]}
           lignes={G.exemple.map((ligne) => [
             `${ligne.numero} · ${exerciceQuete(ligne.numero)?.nom ?? ""}`,
             ligne.volume,
@@ -229,7 +276,9 @@ export function OngletGuide() {
       </Panneau>
 
       <Panneau icone={Flame} titre={G.xpTitre}>
-        <p className="verre px-3 py-2 text-center text-xs font-bold text-accent">{G.xpFormule}</p>
+        <p className="verre px-3 py-2 text-center text-xs font-bold text-accent">
+          {G.xpFormule}
+        </p>
         <ul className="mt-3 space-y-1.5">
           {G.bonus.map((ligne) => (
             <li key={ligne.serie} className="flex items-start justify-between gap-3 text-xs">
@@ -256,7 +305,8 @@ export function OngletGuide() {
         <ul className="mt-1 space-y-1.5">
           {(["centurion", "mur", "pied_faible", "sans_faille"] as const).map((defi) => (
             <li key={defi} className="text-xs text-texte/85">
-              <span className="font-bold text-texte">{T.defis[defi].titre}</span> · {T.defis[defi].detail}
+              <span className="font-bold text-texte">{T.defis[defi].titre}</span> ·{" "}
+              {T.defis[defi].detail}
             </li>
           ))}
         </ul>
@@ -277,7 +327,10 @@ export function OngletGuide() {
           ))}
         </ul>
         <h3 className="mt-4 text-sm font-bold text-texte">{G.varianteTitre}</h3>
-        <Tableau colonnes={[]} lignes={G.variante.map((ligne) => [ligne.jour, ligne.contenu])} />
+        <Tableau
+          colonnes={[]}
+          lignes={G.variante.map((ligne) => [ligne.jour, ligne.contenu])}
+        />
         <h3 className="mt-4 text-sm font-bold text-texte">{G.placementTitre}</h3>
         <Regles regles={G.placement} />
       </Panneau>
@@ -285,7 +338,10 @@ export function OngletGuide() {
       <Panneau icone={Footprints} titre={G.cardioTitre} test="guide-cardio">
         <Regles regles={G.cardioRegles} />
         <h3 className="mt-4 text-sm font-bold text-texte">{G.allureTitre}</h3>
-        <Tableau colonnes={[]} lignes={G.allures.map((ligne) => [ligne.effort, ligne.repere])} />
+        <Tableau
+          colonnes={[]}
+          lignes={G.allures.map((ligne) => [ligne.effort, ligne.repere])}
+        />
       </Panneau>
 
       <Panneau icone={ShieldCheck} titre={G.preventionTitre} test="guide-prevention">
@@ -295,7 +351,11 @@ export function OngletGuide() {
             <h3 className="text-sm font-bold text-texte">{verrou.titre}</h3>
             <p className="mt-0.5 text-xs text-texte/80">{verrou.texte}</p>
             <Tableau
-              colonnes={[G.versionColonnes.rang, G.versionColonnes.version, G.versionColonnes.volume]}
+              colonnes={[
+                G.versionColonnes.rang,
+                G.versionColonnes.version,
+                G.versionColonnes.volume,
+              ]}
               lignes={verrou.versions.map((ligne) => [ligne.rang, ligne.version, ligne.volume])}
             />
           </div>
@@ -303,13 +363,17 @@ export function OngletGuide() {
       </Panneau>
 
       <Panneau icone={HeartPulse} titre={G.signauxTitre} test="guide-signaux">
-        <Tableau colonnes={[]} lignes={G.signaux.map((ligne) => [ligne.signal, ligne.conduite])} />
+        <Tableau
+          colonnes={[]}
+          lignes={G.signaux.map((ligne) => [ligne.signal, ligne.conduite])}
+        />
         <p className="mt-2 text-xs text-secondaire">{G.signauxPrive}</p>
         <h3 className="mt-4 text-sm font-bold text-texte">{T.checklistTitre}</h3>
         <ul className="mt-1 space-y-1 text-xs">
           {(["sommeil", "jambes", "douleur", "temps"] as const).map((question) => (
             <li key={question} className="text-texte/85">
-              <span className="font-bold text-texte">{T.checklist[question]}</span> {T.checklistSi[question]}
+              <span className="font-bold text-texte">{T.checklist[question]}</span>{" "}
+              {T.checklistSi[question]}
             </li>
           ))}
         </ul>
@@ -321,7 +385,9 @@ export function OngletGuide() {
             <li key={note}>{note}</li>
           ))}
         </ul>
-        <p className="mt-4 font-titre text-base font-bold tracking-tight text-accent">{G.fin}</p>
+        <p className="mt-4 font-titre text-base font-bold tracking-tight text-accent">
+          {G.fin}
+        </p>
       </Panneau>
     </div>
   );
@@ -373,7 +439,10 @@ function Tableau({
           <thead>
             <tr>
               {colonnes.map((colonne, index) => (
-                <th key={`${colonne}-${index}`} className="border-b border-texte/15 px-2 py-1.5 font-bold text-texte/80">
+                <th
+                  key={`${colonne}-${index}`}
+                  className="border-b border-texte/15 px-2 py-1.5 font-bold text-texte/80"
+                >
                   {colonne}
                 </th>
               ))}
@@ -382,7 +451,10 @@ function Tableau({
         )}
         <tbody>
           {lignes.map((ligne, index) => (
-            <tr key={`${ligne[0] ?? ""}-${index}`} className="border-b border-texte/10 last:border-0">
+            <tr
+              key={`${ligne[0] ?? ""}-${index}`}
+              className="border-b border-texte/10 last:border-0"
+            >
               {ligne.map((cellule, colonne) => (
                 <td
                   key={`${colonne}-${cellule}`}

@@ -1,13 +1,13 @@
 "use client";
 
 import { ArrowLeft, Heart, Play, Share2, Shorts, VolumeX } from "@/components/Pictos";
-import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { PublierShort } from "@/components/shorts/PublierShort";
 import { aimerShortAction } from "@/lib/shorts/actions";
-import { FILS_SHORTS, lienDuShort, type OngletShorts } from "@/lib/shorts/regles";
+import { lienDuShort, type OngletShorts } from "@/lib/shorts/regles";
 import type { ShortVisible } from "@/lib/shorts/types";
 import { textes } from "@/textes/fr";
 
@@ -111,24 +111,17 @@ export function FilShorts({
         >
           <ArrowLeft className="size-6" aria-hidden="true" />
         </button>
-        <nav
-          className="flex items-center justify-center gap-2"
-          aria-label={P.onglets}
-          data-test="onglets-shorts"
-        >
-          {FILS_SHORTS.map((cle) => (
-            <Link
-              key={cle}
-              href={`/shorts?fil=${cle}`}
-              replace
-              className="pilule-shorts"
-              aria-current={cle === fil ? "page" : undefined}
-              data-test={`onglet-shorts-${cle}`}
-            >
-              {LIBELLES[cle]}
-            </Link>
-          ))}
-        </nav>
+        {/* Le logo SOCIAL XI à la place des pastilles Club / Shorts (D133). */}
+        <Image
+          src="/marque/social-xi.webp"
+          alt={P.logo}
+          width={2000}
+          height={667}
+          priority
+          unoptimized
+          className="logo-social-xi"
+          data-test="logo-social-xi"
+        />
       </div>
       {shorts.length === 0 ? (
         <div

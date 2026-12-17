@@ -527,6 +527,17 @@
    --------------------------------------------------------------------------- */
 
 /* Les deux onglets « Club » et « Shorts » : des gélules posées sur la vidéo. */
+/* Le logo SOCIAL XI en haut de la page Shorts (D133) : transparence, couleurs et
+   proportions d'origine, sans fond ajouté. */
+.logo-social-xi {
+  justify-self: center;
+  width: auto;
+  max-width: 100%;
+  height: 3.5rem;
+  object-fit: contain;
+  background: none;
+}
+
 .pilule-shorts {
   display: inline-flex;
   min-height: 2.5rem;

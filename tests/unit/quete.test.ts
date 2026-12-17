@@ -9,7 +9,6 @@ import {
   bonusDeSerie,
   estSemaineAllegee,
   etatQuete,
-  jourDeSemaine,
   palierDepuisTests,
   penaliteDe,
   rangDuPalier,
@@ -26,10 +25,19 @@ import {
   lireNumeros,
   lireTests,
   type MagasinQuete,
+  numerosPossiblesDuJour,
   poserRepos,
   validerQuete,
 } from "@/lib/quete/operations";
-import { EXERCICES_PAR_RANG, EXERCICES_PREVENTION, NUMERO_NORDIC } from "@/lib/quete/regles";
+import {
+  EXERCICES_MAX,
+  EXERCICES_PREVENTION,
+  NUMERO_COPENHAGUE,
+  NUMERO_FOOTING,
+  NUMERO_FOOTING_RECUP,
+  NUMERO_FOOTING_TEMPO,
+  NUMERO_NORDIC,
+} from "@/lib/quete/regles";
 import { calculerXp } from "@/lib/quete/xp";
 import {
   type DonneesQuete,
@@ -55,7 +63,11 @@ function repos(jour: string): JourneeQuete {
 function suite(fin: string, n: number): JourneeQuete[] {
   return Array.from({ length: n }, (_, index) => validee(ajouterJours(fin, index - n + 1)));
 }
-function donnees(journees: JourneeQuete[], palierDepart = 1, commenceLe?: string): DonneesQuete {
+function donnees(
+  journees: JourneeQuete[],
+  palierDepart = 1,
+  commenceLe?: string
+): DonneesQuete {
   return {
     profil: { palierDepart, commenceLe: commenceLe ?? journees[0]?.jour ?? AUJOURDHUI },
     journees,
@@ -64,10 +76,10 @@ function donnees(journees: JourneeQuete[], palierDepart = 1, commenceLe?: string
 }
 
 describe("le catalogue du protocole (PDF de Nassim, 2 décembre)", () => {
-  it("compte 100 exercices numérotés de 1 à 100, dans 11 sections", () => {
-    expect(EXERCICES_QUETE).toHaveLength(100);
+  it("compte 110 exercices numérotés de 1 à 110, dans 12 sections (D130 : le ballon, n° 101 à 110)", () => {
+    expect(EXERCICES_QUETE).toHaveLength(110);
     expect(EXERCICES_QUETE.map((exercice) => exercice.numero)).toEqual(
-      Array.from({ length: 100 }, (_, index) => index + 1)
+      Array.from({ length: 110 }, (_, index) => index + 1)
     );
     expect(SECTIONS_QUETE.map((section) => section.cle)).toEqual([...SECTIONS_CLES]);
   });
@@ -99,13 +111,47 @@ describe("le catalogue du protocole (PDF de Nassim, 2 décembre)", () => {
     expect(echelle(22)).toEqual([20, 25, 30, 40, 45, 50, 60, 65, 70, 80]);
     expect(echelle(30)).toEqual([10, 15, 15, 20, 20, 25, 30, 35, 35, 40]);
     expect(echelle(95)?.[0]).toEqual({ series: 2, repetitions: 6 });
+    // D130 : les footings en « X km en Y minutes », l'allure se resserre avec le palier.
+    expect(echelle(93)?.[0]).toEqual({ km: 3, minutes: 20 });
+    for (const numero of [93, 94, 100]) {
+      const allures = (echelle(numero) ?? []).map((volume) =>
+        typeof volume === "object" && "km" in volume ? volume.minutes / volume.km : Number.NaN
+      );
+      for (let index = 1; index < allures.length; index += 1) {
+        expect(allures[index], `n° ${numero} P${index + 1}`).toBeLessThanOrEqual(
+          allures[index - 1] ?? 0
+        );
+      }
+    }
   });
 
-  it("compte les rangs de déblocage du document : E 36, D 31, C 18, B 8, A 6, S 1", () => {
+  it("retire les exercices de terrain (D130), sans changer leur XP", () => {
+    const retires = EXERCICES_QUETE.filter((exercice) => exercice.retire === true).map(
+      (e) => e.numero
+    );
+    expect(retires).toEqual([81, 82, 95, 96, 97, 98, 99]);
+    expect(EXERCICES_QUETE.find((exercice) => exercice.numero === 98)?.xp).toBe(28);
+  });
+
+  it("met le ballon à la maison dans la section XII, sans centre, frappe ni coup franc", () => {
+    const ballon = EXERCICES_QUETE.filter((exercice) => exercice.section === "XII");
+    expect(ballon.map((exercice) => exercice.numero)).toEqual([
+      101, 102, 103, 104, 105, 106, 107, 108, 109, 110,
+    ]);
+    for (const exercice of ballon) {
+      expect(`${exercice.nom} ${exercice.execution}`).not.toMatch(
+        /centre|coup franc|corner|tir au but/iu
+      );
+    }
+  });
+
+  it("compte les rangs de déblocage : ceux du document, plus le ballon (D130)", () => {
     const parRang = Object.fromEntries(
       RANGS_QUETE.map((rang) => [rang, EXERCICES_QUETE.filter((e) => e.rang === rang).length])
     );
-    expect(parRang).toEqual({ E: 36, D: 31, C: 18, B: 8, A: 6, S: 1 });
+    // Document : E 36, D 31, C 18, B 8, A 6, S 1 ; D130 : le footing tempo (n° 94)
+    // passe de B à C, et le ballon ajoute 5 E, 3 D et 2 C.
+    expect(parRang).toEqual({ E: 41, D: 34, C: 21, B: 7, A: 6, S: 1 });
   });
 
   it("n'écrit jamais « séance » (D74), ni note sur 100, ni le nom d'une œuvre tierce", () => {
@@ -136,15 +182,36 @@ describe("les rangs, l'XP et le placement", () => {
   it("prend le palier médian des six tests, moins un cran (§08)", () => {
     // Les valeurs de l'annexe C : six résultats dans la tranche 5–6.
     expect(
-      palierDepuisTests({ pompes: 24, squats: 41, gainage: 72, saut: 198, navette: 12, course: 2480 })
+      palierDepuisTests({
+        pompes: 24,
+        squats: 41,
+        gainage: 72,
+        saut: 198,
+        navette: 12,
+        course: 2480,
+      })
     ).toBe(4);
     // Tout en bas : jamais sous le palier 1.
     expect(
-      palierDepuisTests({ pompes: 2, squats: 5, gainage: 10, saut: 90, navette: 3, course: 1200 })
+      palierDepuisTests({
+        pompes: 2,
+        squats: 5,
+        gainage: 10,
+        saut: 90,
+        navette: 3,
+        course: 1200,
+      })
     ).toBe(1);
     // Tout en haut : palier 9 − 1.
     expect(
-      palierDepuisTests({ pompes: 60, squats: 80, gainage: 200, saut: 260, navette: 20, course: 3300 })
+      palierDepuisTests({
+        pompes: 60,
+        squats: 80,
+        gainage: 200,
+        saut: 260,
+        navette: 20,
+        course: 3300,
+      })
     ).toBe(8);
   });
 
@@ -181,11 +248,21 @@ describe("l'état du joueur, rejoué jour par jour", () => {
 
   it("garde la série avec un jour de repos déclaré, un seul par semaine", () => {
     // Lun 23 → sam 28 validés, dim 29 repos, lun 30 et mar 1er validés.
-    const semaine = [...suite("2026-11-28", 6), repos("2026-11-29"), validee(LUNDI), validee("2026-12-01")];
+    const semaine = [
+      ...suite("2026-11-28", 6),
+      repos("2026-11-29"),
+      validee(LUNDI),
+      validee("2026-12-01"),
+    ];
     expect(etatQuete(donnees(semaine), "2026-12-01").serie).toBe(9);
 
     // Deux repos la même semaine : le second ne compte pas, la série casse.
-    const deux = [validee("2026-11-23"), repos("2026-11-24"), repos("2026-11-25"), validee("2026-11-26")];
+    const deux = [
+      validee("2026-11-23"),
+      repos("2026-11-24"),
+      repos("2026-11-25"),
+      validee("2026-11-26"),
+    ];
     const etat = etatQuete(donnees(deux), "2026-11-26");
     expect(etat.serie).toBe(1);
     expect(reposDejaPris(deux, "2026-11-27")).toBe(true);
@@ -238,69 +315,130 @@ describe("l'état du joueur, rejoué jour par jour", () => {
   });
 });
 
-describe("la quête du jour", () => {
+describe("la quête du jour (D130 : trois exercices au plus, à la maison)", () => {
   const base = { palier: 5, rang: "C" as RangQuete, serie: 3, penalite: null, axeFaible: null };
+  const exercice = (numero: number) =>
+    EXERCICES_QUETE.find((candidat) => candidat.numero === numero);
+  const section = (numero: number) => exercice(numero)?.section;
+  const bloc = (quete: ReturnType<typeof queteDuJour>, cle: string) =>
+    quete.blocs
+      .find((candidat) => candidat.bloc === cle)
+      ?.lignes.map((ligne) => ligne.numero) ?? [];
 
-  it("suit le squelette et compte les exercices de travail selon le rang (§05)", () => {
+  it("ne propose jamais plus de trois exercices, ni un exercice de terrain, à aucun rang ni aucun jour", () => {
     for (const rang of RANGS_QUETE) {
-      const quete = queteDuJour({ ...base, rang, palier: 1, jour: "2026-12-02", serie: 0 });
-      const travail = quete.blocs
-        .filter((bloc) => bloc.bloc === "force" || bloc.bloc === "centre" || bloc.bloc === "explosif")
-        .reduce((total, bloc) => total + bloc.lignes.length, 0);
-      expect(travail).toBe(EXERCICES_PAR_RANG[rang]);
-      expect(quete.blocs.map((bloc) => bloc.bloc)).toEqual([
-        "activation",
-        "force",
-        "centre",
-        "verrou",
-        "retour",
-      ]);
+      for (let decalage = 0; decalage < 28; decalage += 1) {
+        for (const allegements of [
+          {},
+          { malDormi: true },
+          { jambesLourdes: true },
+          { presse: true },
+        ]) {
+          const quete = queteDuJour({
+            ...base,
+            rang,
+            palier: 1,
+            serie: 20,
+            jour: ajouterJours(LUNDI, decalage),
+            allegements,
+          });
+          const numeros = numerosDeLaQuete(quete);
+          expect(numeros.length, `${rang} ${quete.jour}`).toBeLessThanOrEqual(EXERCICES_MAX);
+          for (const numero of numeros)
+            expect(exercice(numero)?.retire, `n° ${numero}`).toBeUndefined();
+        }
+      }
     }
   });
 
-  it("ne propose rien au-dessus du rang, sauf les trois exercices de prévention", () => {
+  it("garde les blocs dans l'ordre Renforcement, Footing, Ballon", () => {
+    const mercredi = queteDuJour({ ...base, jour: "2026-12-02" });
+    expect(mercredi.blocs.map((b) => b.bloc)).toEqual(["renforcement", "ballon"]);
+    const jeudi = queteDuJour({ ...base, jour: "2026-12-03" });
+    expect(jeudi.blocs.map((b) => b.bloc)).toEqual(["renforcement", "course", "ballon"]);
+  });
+
+  it("suit la semaine type : jambes, prévention et ballon le lundi ; haut du corps, gainage et ballon le mercredi", () => {
+    const lundi = queteDuJour({ ...base, jour: LUNDI });
+    const renfoLundi = bloc(lundi, "renforcement");
+    expect(["IV", "V", "VI"]).toContain(section(renfoLundi[0] ?? 0));
+    expect(renfoLundi[1]).toBe(NUMERO_NORDIC);
+    expect(bloc(lundi, "ballon").map(section)).toEqual(["XII"]);
+    const mercredi = queteDuJour({ ...base, jour: "2026-12-02" });
+    expect(bloc(mercredi, "renforcement").map(section)).toEqual([
+      "I",
+      expect.stringMatching(/^(II|III)$/u),
+    ]);
+    expect(bloc(mercredi, "ballon")).toHaveLength(1);
+  });
+
+  it("met un footing le mardi (endurance aux rangs E et D, tempo ensuite) et une récupération le jeudi", () => {
+    expect(
+      bloc(queteDuJour({ ...base, rang: "E", palier: 1, jour: "2026-12-01" }), "course")
+    ).toEqual([NUMERO_FOOTING]);
+    expect(
+      bloc(queteDuJour({ ...base, rang: "A", palier: 8, jour: "2026-12-01" }), "course")
+    ).toEqual([NUMERO_FOOTING_TEMPO]);
+    const mardisC = [0, 7].map(
+      (decalage) =>
+        bloc(queteDuJour({ ...base, jour: ajouterJours("2026-12-01", decalage) }), "course")[0]
+    );
+    expect(new Set(mardisC)).toEqual(new Set([NUMERO_FOOTING, NUMERO_FOOTING_TEMPO]));
+    const jeudi = queteDuJour({ ...base, jour: "2026-12-03" });
+    expect(bloc(jeudi, "course")).toEqual([NUMERO_FOOTING_RECUP]);
+    expect(bloc(jeudi, "renforcement").map(section)).toEqual(["X"]);
+  });
+
+  it("donne au footing une distance et un temps, et la durée de la quête suit la course", () => {
+    const mardi = queteDuJour({ ...base, rang: "E", palier: 1, jour: "2026-12-01" });
+    const footing = mardi.blocs.find((b) => b.bloc === "course")?.lignes[0];
+    expect(footing?.volume).toEqual({ km: 3, minutes: 20 });
+    expect(footing?.series).toBe(1);
+    expect(mardi.dureeMin).toEqual([20, 30]);
+  });
+
+  it("garde le vendredi léger : une vivacité ou détente sur place, repos long, et le ballon", () => {
+    for (const rang of RANGS_QUETE) {
+      const vendredi = queteDuJour({ ...base, rang, palier: 1, jour: "2026-12-04" });
+      const renfo = vendredi.blocs.find((b) => b.bloc === "renforcement")?.lignes ?? [];
+      expect(renfo).toHaveLength(1);
+      expect(["VIII", "IX"]).toContain(section(renfo[0]?.numero ?? 0));
+      expect(renfo[0]?.reposSec).toBe(120);
+      expect(bloc(vendredi, "course")).toEqual([]);
+      expect(bloc(vendredi, "ballon")).toHaveLength(1);
+    }
+  });
+
+  it("réduit le samedi à la Copenhague, et conseille le repos le dimanche (footing facultatif)", () => {
+    const samedi = queteDuJour({ ...base, jour: "2026-12-05" });
+    expect(numerosDeLaQuete(samedi)).toEqual([NUMERO_COPENHAGUE]);
+    const dimanche = queteDuJour({ ...base, jour: "2026-12-06" });
+    expect(dimanche.reposConseille).toBe(true);
+    expect(numerosDeLaQuete(dimanche)).toEqual([NUMERO_FOOTING_RECUP]);
+  });
+
+  it("ne propose rien au-dessus du rang, sauf la prévention et les footings", () => {
     for (let decalage = 0; decalage < 14; decalage += 1) {
-      const quete = queteDuJour({ ...base, rang: "E", palier: 1, jour: ajouterJours(LUNDI, decalage) });
+      const quete = queteDuJour({
+        ...base,
+        rang: "E",
+        palier: 1,
+        jour: ajouterJours(LUNDI, decalage),
+      });
       for (const numero of numerosDeLaQuete(quete)) {
-        const exercice = EXERCICES_QUETE.find((candidat) => candidat.numero === numero);
         const autorise =
-          exercice?.rang === "E" || EXERCICES_PREVENTION.includes(numero) || exercice?.section === "XI";
+          exercice(numero)?.rang === "E" ||
+          EXERCICES_PREVENTION.includes(numero) ||
+          section(numero) === "XI";
         expect(autorise, `n° ${numero} le ${quete.jour}`).toBe(true);
       }
     }
   });
 
-  it("met le Verrou tous les jours, le Nordic le lundi", () => {
-    for (let decalage = 0; decalage < 6; decalage += 1) {
-      const quete = queteDuJour({ ...base, jour: ajouterJours(LUNDI, decalage) });
-      expect(quete.blocs.some((bloc) => bloc.bloc === "verrou")).toBe(true);
-    }
-    const lundi = queteDuJour({ ...base, jour: LUNDI });
-    expect(lundi.blocs.find((bloc) => bloc.bloc === "verrou")?.lignes[0]?.numero).toBe(NUMERO_NORDIC);
-  });
-
-  it("place l'explosif juste après l'Activation le vendredi, repos long compris", () => {
-    const vendredi = queteDuJour({ ...base, jour: "2026-12-04" });
-    expect(jourDeSemaine("2026-12-04")).toBe(5);
-    expect(vendredi.blocs[1]?.bloc).toBe("explosif");
-    for (const ligne of vendredi.blocs[1]?.lignes ?? []) {
-      const exercice = EXERCICES_QUETE.find((candidat) => candidat.numero === ligne.numero);
-      if (exercice?.section !== "XI") expect(ligne.reposSec).toBe(120);
-    }
-  });
-
-  it("réduit le samedi à l'Activation et au Verrou, et conseille le repos le dimanche", () => {
-    const samedi = queteDuJour({ ...base, jour: "2026-12-05" });
-    expect(samedi.blocs.map((bloc) => bloc.bloc)).toEqual(["activation", "verrou"]);
-    const dimanche = queteDuJour({ ...base, jour: "2026-12-06" });
-    expect(dimanche.reposConseille).toBe(true);
-  });
-
-  it("met la course le mardi, selon le rang (footing facile au rang E)", () => {
-    const mardiE = queteDuJour({ ...base, rang: "E", palier: 1, jour: "2026-12-01" });
-    expect(mardiE.blocs.find((bloc) => bloc.bloc === "force")?.lignes[0]?.numero).toBe(93);
-    const mardiC = queteDuJour({ ...base, jour: "2026-12-01" });
-    expect(mardiC.blocs.find((bloc) => bloc.bloc === "force")?.lignes[0]?.numero).toBe(95);
+  it("plafonne les séries à trois, même au rang S", () => {
+    const quete = queteDuJour({ ...base, rang: "S", palier: 10, jour: "2026-12-02" });
+    for (const b of quete.blocs)
+      for (const ligne of b.lignes) expect(ligne.series).toBeLessThanOrEqual(3);
   });
 
   it("est la même toute la journée, pour une même date", () => {
@@ -315,34 +453,93 @@ describe("la quête du jour", () => {
     if (pompes === undefined) throw new Error("catalogue vide");
     expect(volumeAuPalier(pompes, 5)).toBe(22);
     expect(volumeAuPalier(pompes, 5, 0.8)).toBe(18);
-    const gainage = EXERCICES_QUETE.find((exercice) => exercice.numero === 22);
+    const gainage = exercice(22);
     if (gainage === undefined) throw new Error("n° 22 absent");
     expect(volumeAuPalier(gainage, 5, 0.8)).toBe(35); // 45 × 0,8 = 36 → arrondi à 5
+    // Un footing allégé : moins de distance, à la même allure.
+    const endurance = exercice(93);
+    if (endurance === undefined) throw new Error("n° 93 absent");
+    expect(volumeAuPalier(endurance, 5, 0.6)).toEqual({ km: 3, minutes: 18 });
 
     const rattrapage = queteDuJour({ ...base, penalite: "manque_2", jour: AUJOURDHUI });
     expect(rattrapage.rattrapage).toBe(true);
     expect(rattrapage.dureeMin).toEqual([10, 10]);
     expect(rattrapage.coefficient).toBe(0.5);
+    expect(numerosDeLaQuete(rattrapage).length).toBeLessThanOrEqual(2);
 
     expect(queteDuJour({ ...base, penalite: "gel", jour: AUJOURDHUI }).rangJoue).toBe("D");
-    const reprise = queteDuJour({ ...base, penalite: "reprise", repriseAcceptee: true, jour: AUJOURDHUI });
+    const reprise = queteDuJour({
+      ...base,
+      penalite: "reprise",
+      repriseAcceptee: true,
+      jour: AUJOURDHUI,
+    });
     expect(reprise.palierJoue).toBe(4);
   });
 
   it("applique la checklist de trente secondes sans rien enregistrer", () => {
     const vendredi = { ...base, jour: "2026-12-04" };
     const fatigue = queteDuJour({ ...vendredi, allegements: { malDormi: true } });
-    expect(fatigue.blocs.some((bloc) => bloc.bloc === "explosif")).toBe(false);
-    const court = queteDuJour({ ...vendredi, allegements: { presse: true } });
-    expect(court.blocs.map((bloc) => bloc.bloc)).toEqual(["activation", "force", "verrou"]);
+    expect(numerosDeLaQuete(fatigue).map(section)).toEqual(["XII"]);
+    const mardi = { ...base, rang: "A" as RangQuete, palier: 8, jour: "2026-12-01" };
+    expect(bloc(queteDuJour({ ...mardi, allegements: { malDormi: true } }), "course")).toEqual([
+      NUMERO_FOOTING_RECUP,
+    ]);
+    const lundi = queteDuJour({ ...base, jour: LUNDI, allegements: { jambesLourdes: true } });
+    expect(section(bloc(lundi, "renforcement")[0] ?? 0)).toBe("X");
+    const court = queteDuJour({ ...base, jour: "2026-12-03", allegements: { presse: true } });
+    expect(court.blocs.map((b) => b.bloc)).toEqual(["renforcement", "ballon"]);
+  });
+
+  it("ne laisse jamais l'axe faible défaire la checklist (mal dormi, jambes lourdes)", () => {
+    const jambes = ["IV", "V", "VI", "VIII", "IX"];
+    for (const axeFaible of ["EXP", "FOR", "VIT", "END", "AGI", "MOB"] as const) {
+      for (const rang of RANGS_QUETE) {
+        for (let decalage = 0; decalage < 7; decalage += 1) {
+          const jour = ajouterJours(LUNDI, decalage);
+          const malDormi = queteDuJour({
+            ...base,
+            rang,
+            palier: 1,
+            jour,
+            axeFaible,
+            allegements: { malDormi: true },
+          });
+          for (const numero of numerosDeLaQuete(malDormi)) {
+            if (
+              numero === NUMERO_NORDIC ||
+              section(numero) === "XII" ||
+              section(numero) === "XI"
+            )
+              continue;
+            expect(exercice(numero)?.axes.EXP ?? 0, `mal dormi n° ${numero} ${jour}`).toBe(0);
+          }
+          const lourdes = queteDuJour({
+            ...base,
+            rang,
+            palier: 1,
+            jour,
+            axeFaible,
+            allegements: { jambesLourdes: true },
+          });
+          for (const numero of bloc(lourdes, "renforcement")) {
+            if (numero === NUMERO_NORDIC || numero === NUMERO_COPENHAGUE) continue;
+            expect(jambes, `jambes lourdes n° ${numero} ${jour}`).not.toContain(
+              section(numero)
+            );
+          }
+        }
+      }
+    }
   });
 
   it("force un exercice de l'axe faible quand la quête n'en a pas (§04)", () => {
-    const quete = queteDuJour({ ...base, jour: "2026-12-02", axeFaible: "VIT" });
+    const quete = queteDuJour({ ...base, jour: "2026-12-02", axeFaible: "MOB" });
     const nourrit = numerosDeLaQuete(quete).some(
-      (numero) => (EXERCICES_QUETE.find((exercice) => exercice.numero === numero)?.axes.VIT ?? 0) > 0
+      (numero) => (exercice(numero)?.axes.MOB ?? 0) > 0
     );
     expect(nourrit).toBe(true);
+    expect(numerosDeLaQuete(quete).length).toBeLessThanOrEqual(EXERCICES_MAX);
   });
 });
 
@@ -357,15 +554,23 @@ describe("les opérations (le serveur ne croit pas le téléphone)", () => {
         }
       },
       ajouterTest: async (id, resultats) => {
-        if (donnees !== null) donnees = { ...donnees, tests: [...donnees.tests, { id, jour: AUJOURDHUI, resultats }] };
+        if (donnees !== null)
+          donnees = {
+            ...donnees,
+            tests: [...donnees.tests, { id, jour: AUJOURDHUI, resultats }],
+          };
       },
       enregistrerJournee: async (journee) => {
         if (donnees !== null) {
-          donnees = { ...donnees, journees: [...donnees.journees.filter((j) => j.jour !== journee.jour), journee] };
+          donnees = {
+            ...donnees,
+            journees: [...donnees.journees.filter((j) => j.jour !== journee.jour), journee],
+          };
         }
       },
       supprimerJournee: async (id) => {
-        if (donnees !== null) donnees = { ...donnees, journees: donnees.journees.filter((j) => j.id !== id) };
+        if (donnees !== null)
+          donnees = { ...donnees, journees: donnees.journees.filter((j) => j.id !== id) };
       },
       effacerTout: async () => {
         donnees = { profil: null, journees: [], tests: [] };
@@ -384,14 +589,28 @@ describe("les opérations (le serveur ne croit pas le téléphone)", () => {
   const vide: DonneesQuete = { profil: null, journees: [], tests: [] };
 
   it("lit les cases cochées sans doublon ni numéro hors catalogue", () => {
-    expect(lireNumeros(formulaire({ exercice: ["1", "1", "0", "101", "abc", "53"] }))).toEqual([1, 53]);
+    expect(lireNumeros(formulaire({ exercice: ["1", "1", "0", "121", "abc", "53"] }))).toEqual([
+      1, 53,
+    ]);
     expect(lireDefis(formulaire({ defi: ["mur", "triche", "mur"] }))).toEqual(["mur"]);
   });
 
   it("refuse un test d'entrée incomplet ou hors bornes", () => {
-    const complet = { pompes: "24", squats: "41", gainage: "72", saut: "198", navette: "12", course: "2480" };
+    const complet = {
+      pompes: "24",
+      squats: "41",
+      gainage: "72",
+      saut: "198",
+      navette: "12",
+      course: "2480",
+    };
     expect(lireTests(formulaire(complet))).toEqual({
-      pompes: 24, squats: 41, gainage: 72, saut: 198, navette: 12, course: 2480,
+      pompes: 24,
+      squats: 41,
+      gainage: 72,
+      saut: 198,
+      navette: 12,
+      course: 2480,
     });
     expect(lireTests(formulaire({ ...complet, course: "" }))).toBeNull();
     expect(lireTests(formulaire({ ...complet, pompes: "900" }))).toBeNull();
@@ -399,31 +618,62 @@ describe("les opérations (le serveur ne croit pas le téléphone)", () => {
 
   it("commence au palier calculé par le test, ou au palier 1 sans test", async () => {
     const avecTest = magasinEnMemoire(vide);
-    const complet = { pompes: "24", squats: "41", gainage: "72", saut: "198", navette: "12", course: "2480" };
+    const complet = {
+      pompes: "24",
+      squats: "41",
+      gainage: "72",
+      saut: "198",
+      navette: "12",
+      course: "2480",
+    };
     expect(await commencer(avecTest.magasin, formulaire(complet))).toBe("commence");
     expect(avecTest.lire()?.profil?.palierDepart).toBe(4);
     const sansTest = magasinEnMemoire(vide);
-    expect(await commencer(sansTest.magasin, formulaire({ mode: "sans-test" }))).toBe("commence");
+    expect(await commencer(sansTest.magasin, formulaire({ mode: "sans-test" }))).toBe(
+      "commence"
+    );
     expect(sansTest.lire()?.profil?.palierDepart).toBe(1);
   });
 
   it("valide la quête au jour du serveur, au palier recalculé, une seule fois", async () => {
-    const { magasin, lire } = magasinEnMemoire(donnees(suite(ajouterJours(AUJOURDHUI, -1), 10)));
-    const envoi = formulaire({ exercice: ["1", "22"], jour: "2020-01-01" });
+    const { magasin, lire } = magasinEnMemoire(
+      donnees(suite(ajouterJours(AUJOURDHUI, -1), 10))
+    );
+    // Les exercices de la quête du jour comptent ; un exercice hors quête (le
+    // n° 38, rang A) est ignoré par le serveur (D130 : trois au plus).
+    const depart = lire();
+    if (depart === null) throw new Error("magasin vide");
+    const duJour = [...numerosPossiblesDuJour(etatQuete(depart, AUJOURDHUI), AUJOURDHUI)].slice(
+      0,
+      2
+    );
+    expect(duJour).toHaveLength(2);
+    expect(duJour).not.toContain(38);
+    const envoi = formulaire({ exercice: [...duJour.map(String), "38"], jour: "2020-01-01" });
     expect(await validerQuete(magasin, envoi, AUJOURDHUI)).toBe("valide");
     const du = lire()?.journees.find((journee) => journee.jour === AUJOURDHUI);
-    expect(du?.exercices).toEqual([1, 22]);
+    expect(du?.exercices).toEqual(duJour);
     expect(lire()?.journees.some((journee) => journee.jour === "2020-01-01")).toBe(false);
     expect(await validerQuete(magasin, envoi, AUJOURDHUI)).toBe("deja-validee");
   });
 
   it("pose un repos dans la fenêtre, un seul par semaine", async () => {
     const { magasin } = magasinEnMemoire(donnees([validee(LUNDI)]));
-    expect(await poserRepos(magasin, formulaire({ jour: "2026-12-03" }), AUJOURDHUI)).toBe("repos");
-    expect(await poserRepos(magasin, formulaire({ jour: "2026-12-04" }), AUJOURDHUI)).toBe("repos-deja-pris");
-    expect(await poserRepos(magasin, formulaire({ jour: "2026-12-07" }), AUJOURDHUI)).toBe("repos");
-    expect(await poserRepos(magasin, formulaire({ jour: "2026-12-20" }), AUJOURDHUI)).toBe("repos-hors-fenetre");
-    expect(await poserRepos(magasin, formulaire({ jour: "2026-11-01" }), AUJOURDHUI)).toBe("repos-hors-fenetre");
+    expect(await poserRepos(magasin, formulaire({ jour: "2026-12-03" }), AUJOURDHUI)).toBe(
+      "repos"
+    );
+    expect(await poserRepos(magasin, formulaire({ jour: "2026-12-04" }), AUJOURDHUI)).toBe(
+      "repos-deja-pris"
+    );
+    expect(await poserRepos(magasin, formulaire({ jour: "2026-12-07" }), AUJOURDHUI)).toBe(
+      "repos"
+    );
+    expect(await poserRepos(magasin, formulaire({ jour: "2026-12-20" }), AUJOURDHUI)).toBe(
+      "repos-hors-fenetre"
+    );
+    expect(await poserRepos(magasin, formulaire({ jour: "2026-11-01" }), AUJOURDHUI)).toBe(
+      "repos-hors-fenetre"
+    );
   });
 
   it("n'efface tout que sur confirmation explicite (RGPD)", async () => {
@@ -446,16 +696,27 @@ describe("la mise en mots et la maquette", () => {
     expect(formaterVolume(45, "sec")).toBe("45 s");
     expect(formaterVolume(20, "sec_cote")).toBe("20 s/côté");
     expect(formaterVolume({ series: 2, repetitions: 6 }, "series")).toBe("2 × 6 rép.");
+    expect(formaterVolume({ km: 3, minutes: 20 }, "km_temps")).toBe("3 km en 20 min · 6:40/km");
+    expect(formaterVolume({ km: 2.5, minutes: 15 }, "km_temps")).toBe(
+      "2,5 km en 15 min · 6:00/km"
+    );
   });
 
-  it("prépare les huit variantes de la checklist, la version courte plus courte", () => {
-    const variantes = variantesDuJour({
-      jour: "2026-12-04", palier: 5, rang: "C", serie: 3, penalite: null, axeFaible: null,
-    });
-    expect(Object.keys(variantes)).toHaveLength(8);
-    const lignes = (cle: string) => variantes[cle]?.blocs.flatMap((bloc) => bloc.lignes).length ?? 0;
-    expect(lignes("001")).toBeLessThan(lignes("000"));
-    expect(variantes["100"]?.blocs.some((bloc) => bloc.cle === "explosif")).toBe(false);
+  it("prépare les huit variantes de la checklist, les versions allégées plus courtes", () => {
+    const entree = {
+      palier: 5,
+      rang: "C" as RangQuete,
+      serie: 3,
+      penalite: null,
+      axeFaible: null,
+    };
+    const jeudi = variantesDuJour({ ...entree, jour: "2026-12-03" });
+    const vendredi = variantesDuJour({ ...entree, jour: "2026-12-04" });
+    expect(Object.keys(jeudi)).toHaveLength(8);
+    const lignes = (variantes: typeof jeudi, cle: string) =>
+      variantes[cle]?.blocs.flatMap((bloc) => bloc.lignes).length ?? 0;
+    expect(lignes(jeudi, "001")).toBeLessThan(lignes(jeudi, "000"));
+    expect(lignes(vendredi, "100")).toBeLessThan(lignes(vendredi, "000"));
   });
 
   it("place le joueur fictif au rang C, palier 5, avec 12 jours de série", () => {
@@ -473,11 +734,8 @@ describe("la mise en mots et la maquette", () => {
 
 describe("après la vérification (D79)", () => {
   const base = { palier: 5, rang: "C" as RangQuete, serie: 3, penalite: null, axeFaible: null };
-  const exercice = (numero: number) => EXERCICES_QUETE.find((candidat) => candidat.numero === numero);
-  const travail = (quete: ReturnType<typeof queteDuJour>) =>
-    quete.blocs
-      .filter((bloc) => bloc.bloc === "explosif" || bloc.bloc === "force" || bloc.bloc === "centre")
-      .flatMap((bloc) => bloc.lignes);
+  const exercice = (numero: number) =>
+    EXERCICES_QUETE.find((candidat) => candidat.numero === numero);
 
   it("annonce exactement l'XP que le serveur comptera, quelle que soit la somme", () => {
     for (let somme = 40; somme <= 300; somme += 1) {
@@ -493,65 +751,53 @@ describe("après la vérification (D79)", () => {
     expect(xpDeLaQuete(numeros, 4, 7, ["mur"])).toBe(calculerXp(somme, 4, 7, ["mur"]));
   });
 
-  it("le vendredi ne garde que pliométrie et vivacité, trois au plus, sans course ni force", () => {
-    for (const rang of RANGS_QUETE) {
-      const vendredi = queteDuJour({ ...base, rang, palier: 1, jour: "2026-12-04" });
-      expect(vendredi.blocs.some((bloc) => bloc.bloc === "force")).toBe(false);
-      const explosif = vendredi.blocs.find((bloc) => bloc.bloc === "explosif")?.lignes ?? [];
-      expect(explosif.length).toBeGreaterThan(0);
-      expect(explosif.length).toBeLessThanOrEqual(3);
-      for (const ligne of explosif) expect(["VIII", "IX"]).toContain(exercice(ligne.numero)?.section);
-    }
-  });
-
-  it("« mal dormi » retire l'explosif sans rien ajouter ailleurs", () => {
-    for (const jour of ["2026-12-04", "2026-12-02"]) {
-      const entree = { ...base, rang: "S" as RangQuete, palier: 10, jour, axeFaible: "EXP" as const };
-      const normale = travail(queteDuJour(entree)).length;
-      const fatiguee = queteDuJour({ ...entree, allegements: { malDormi: true } });
-      expect(fatiguee.blocs.some((bloc) => bloc.bloc === "explosif")).toBe(false);
-      expect(travail(fatiguee).length).toBeLessThan(normale);
-      const lourdes = queteDuJour({ ...entree, allegements: { jambesLourdes: true } });
-      expect(travail(lourdes).length).toBeLessThanOrEqual(normale);
-    }
-  });
-
-  it("propose au moins deux footings par semaine à chaque rang (tableau §05)", () => {
-    const footings = [93, 94, 100];
+  it("propose au moins deux footings par semaine à chaque rang", () => {
+    const footings = [NUMERO_FOOTING, NUMERO_FOOTING_TEMPO, NUMERO_FOOTING_RECUP];
     for (const rang of RANGS_QUETE) {
       let compte = 0;
-      for (let decalage = 0; decalage < 7; decalage += 1) {
-        const quete = queteDuJour({ ...base, rang, palier: 1, jour: ajouterJours(LUNDI, decalage) });
+      for (let decalage = 0; decalage < 6; decalage += 1) {
+        const quete = queteDuJour({
+          ...base,
+          rang,
+          palier: 1,
+          jour: ajouterJours(LUNDI, decalage),
+        });
         if (numerosDeLaQuete(quete).some((numero) => footings.includes(numero))) compte += 1;
       }
       expect(compte, rang).toBeGreaterThanOrEqual(2);
     }
   });
 
-  it("fait entrer un exercice du rang supérieur à 14 jours de série", () => {
+  it("fait entrer un exercice du rang supérieur à 14 jours de série, à la place d'un renforcement", () => {
     const quete = queteDuJour({ ...base, rang: "D", palier: 3, serie: 14, jour: LUNDI });
     const rangs = numerosDeLaQuete(quete).map((numero) => exercice(numero)?.rang);
     expect(rangs).toContain("C");
+    expect(numerosDeLaQuete(quete).length).toBeLessThanOrEqual(EXERCICES_MAX);
     const sans = queteDuJour({ ...base, rang: "D", palier: 3, serie: 13, jour: LUNDI });
     const prevention = new Set(EXERCICES_PREVENTION);
     expect(
-      numerosDeLaQuete(sans).filter((numero) => !prevention.has(numero)).map((numero) => exercice(numero)?.rang)
+      numerosDeLaQuete(sans)
+        .filter((numero) => !prevention.has(numero))
+        .map((numero) => exercice(numero)?.rang)
     ).not.toContain("C");
   });
 
-  it("impose l'équilibre yeux fermés (n° 63) quand l'agilité est l'axe faible, dès le rang C", () => {
-    const quete = queteDuJour({ ...base, jour: "2026-12-02", axeFaible: "AGI" });
-    expect(quete.blocs.find((bloc) => bloc.bloc === "verrou")?.lignes.map((ligne) => ligne.numero)).toContain(63);
-  });
-
-  it("allège une semaine sur quatre : 60 %, et un footing au lieu de la sortie intense", () => {
+  it("allège une semaine sur quatre : 60 %, et un footing de récupération au lieu du tempo", () => {
     expect(estSemaineAllegee(LUNDI, LUNDI)).toBe(false);
     expect(estSemaineAllegee(LUNDI, ajouterJours(LUNDI, 21))).toBe(true);
     expect(estSemaineAllegee(LUNDI, ajouterJours(LUNDI, 28))).toBe(false);
-    const mardi = queteDuJour({ ...base, jour: "2026-12-01", semaineAllegee: true });
+    const mardi = queteDuJour({
+      ...base,
+      rang: "A",
+      palier: 8,
+      jour: "2026-12-01",
+      semaineAllegee: true,
+    });
     expect(mardi.coefficient).toBe(0.6);
     expect(mardi.semaineAllegee).toBe(true);
-    expect(mardi.blocs.find((bloc) => bloc.bloc === "force")?.lignes[0]?.numero).toBe(93);
+    expect(mardi.blocs.find((bloc) => bloc.bloc === "course")?.lignes[0]?.numero).toBe(
+      NUMERO_FOOTING_RECUP
+    );
   });
 
   it("ne garde aucun palier dans une journée : tout se recalcule", () => {

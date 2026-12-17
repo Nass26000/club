@@ -1,0 +1,468 @@
+/*
+ * DESIGN SYSTEM CLUB XI — la course à pied de la Quête (D131).
+ *
+ * Le modèle : les deux captures de Nassim (17 décembre) : la carte sombre en
+ * plein écran, le tracé vert citron, une feuille en bas avec Durée, Distance,
+ * Allure et le gros bouton rond ; au bilan, des tuiles de verre. Toutes les
+ * couleurs viennent des jetons (jetons.css) : aucune n'est écrite ici.
+ */
+
+/* ---- L'écran : la carte derrière, la feuille devant ------------------------ */
+
+.course-ecran {
+  position: relative;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* La page a ses marges (main) : la carte, elle, va d'un bord à l'autre. */
+  margin-inline: calc(var(--marge-ecran) * -1);
+  overflow: hidden;
+  background: var(--fond);
+}
+
+.course-ecran[data-etat="bilan"] {
+  justify-content: flex-start;
+}
+
+.course-fond-carte {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 62dvh;
+}
+
+.course-ecran[data-etat="bilan"] .course-fond-carte {
+  position: relative;
+  height: 44dvh;
+}
+
+.course-carte {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 50% at 50% 40%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+    var(--fond);
+}
+
+/* Sans clé de carte : un quadrillage discret, comme un plan. */
+.course-carte[data-fond="sans"] {
+  background:
+    repeating-linear-gradient(0deg, var(--trait-discret) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, var(--trait-discret) 0 1px, transparent 1px 48px),
+    var(--fond);
+}
+
+/* Les morceaux de carte sombres prennent la teinte de la charte : nuit et vert. */
+.course-carte .leaflet-tile-pane {
+  filter: sepia(0.55) hue-rotate(48deg) saturate(1.6) brightness(0.92);
+}
+
+.course-carte.leaflet-container {
+  font: inherit;
+  background-color: var(--fond);
+}
+
+.course-carte .leaflet-control-attribution {
+  padding: 2px 8px;
+  border-radius: var(--rayon-s) 0 0 0;
+  background: var(--surface-creuse);
+  color: var(--secondaire);
+  font-size: 0.6rem;
+}
+
+.course-carte .leaflet-control-attribution a {
+  color: var(--secondaire);
+}
+
+/* Le dégradé sous la carte : elle se fond dans la feuille. */
+.course-fond-carte::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 96px;
+  background: linear-gradient(to bottom, transparent, var(--fond));
+  content: "";
+  pointer-events: none;
+  z-index: 500;
+}
+
+/* ---- Le tracé et les repères (couleurs posées par classe, D113) ------------ */
+
+.course-trace {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent));
+}
+
+.course-trace-estimee {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4px;
+  stroke-dasharray: 2 10;
+  stroke-linecap: round;
+  stroke-opacity: 0.7;
+}
+
+.course-precision {
+  fill: var(--accent);
+  fill-opacity: 0.16;
+  stroke: var(--accent);
+  stroke-opacity: 0.35;
+  stroke-width: 1px;
+}
+
+.course-position,
+.course-repere-arrivee {
+  fill: var(--accent);
+  fill-opacity: 1;
+  stroke: var(--texte);
+  stroke-width: 3px;
+}
+
+.course-repere-depart {
+  fill: var(--fond);
+  fill-opacity: 1;
+  stroke: var(--accent);
+  stroke-width: 3px;
+}
+
+/* ---- Les boutons ronds posés sur la carte ---------------------------------- */
+
+.course-bouton-rond {
+  position: absolute;
+  z-index: 600;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon-plein);
+  background: var(--surface-panneau);
+  box-shadow: var(--reflet), var(--ombre-flottante);
+  color: var(--texte);
+  transition: transform var(--duree-appui) ease-out;
+}
+
+.course-bouton-rond:active {
+  transform: scale(0.94);
+}
+
+.course-retour {
+  top: calc(var(--zone-haut) + 12px);
+  left: var(--marge-ecran);
+}
+
+/* Posé sur le haut de la feuille, il la suit quand elle grandit. */
+.course-recentrer {
+  top: -66px;
+  right: var(--marge-ecran);
+}
+
+/* ---- La feuille du bas ----------------------------------------------------- */
+
+.course-feuille {
+  position: relative;
+  z-index: 700;
+  padding: 14px var(--marge-ecran) calc(var(--zone-bas) + 104px);
+  border-top: 1px solid var(--trait-discret);
+  border-radius: var(--rayon-feuille) var(--rayon-feuille) 0 0;
+  background: color-mix(in srgb, var(--carte) 70%, var(--fond));
+  box-shadow: var(--reflet), var(--ombre-flottante);
+}
+
+.course-ecran[data-etat="bilan"] .course-feuille {
+  margin-top: -28px;
+}
+
+.course-poignee {
+  width: 44px;
+  height: 5px;
+  margin: 0 auto 14px;
+  border-radius: var(--rayon-plein);
+  background: var(--trait-fort);
+}
+
+.course-module {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.course-titre {
+  margin-top: 2px;
+  color: var(--texte);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.course-gps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--secondaire);
+  font-size: 0.8rem;
+}
+
+.course-gps-barres {
+  display: flex;
+  height: 14px;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.course-gps-barres > span {
+  width: 4px;
+  border-radius: 1px;
+  background: var(--trait-fort);
+}
+
+.course-gps-barres > span:nth-child(1) {
+  height: 6px;
+}
+
+.course-gps-barres > span:nth-child(2) {
+  height: 10px;
+}
+
+.course-gps-barres > span:nth-child(3) {
+  height: 14px;
+}
+
+.course-gps[data-etat="pret"] .course-gps-barres > span {
+  background: var(--accent);
+}
+
+.course-gps[data-etat="faible"] .course-gps-barres > span:nth-child(1) {
+  background: var(--incertain);
+}
+
+/* ---- Les tuiles de mesure -------------------------------------------------- */
+
+.course-tuiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.course-tuiles[data-disposition="bilan"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.course-tuile {
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1px solid var(--trait-discret);
+  border-radius: var(--rayon-l);
+  background: var(--verre);
+  box-shadow: var(--reflet);
+}
+
+.course-tuiles[data-disposition="bilan"] .course-tuile {
+  padding: 14px;
+}
+
+.course-tuile-titre {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--texte);
+  font-size: 0.74rem;
+  line-height: 1.2;
+}
+
+.course-tuiles[data-disposition="bilan"] .course-tuile-titre {
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+/* Au bilan, le titre passe à la ligne plutôt que d'être coupé (« Durée de déplacement »). */
+.course-tuiles[data-disposition="bilan"] .course-tuile-titre > span {
+  overflow: visible;
+  white-space: normal;
+}
+
+.course-tuile-valeur {
+  margin-top: 8px;
+  overflow: hidden;
+  color: var(--accent);
+  font-size: 1.22rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.course-tuiles[data-disposition="bilan"] .course-tuile-valeur {
+  font-size: 2rem;
+}
+
+.course-tuile-valeur small {
+  margin-left: 3px;
+  color: var(--texte);
+  font-size: 0.55em;
+  font-weight: 700;
+}
+
+/* ---- Les commandes --------------------------------------------------------- */
+
+.course-commandes {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.course-lecture {
+  display: grid;
+  width: 84px;
+  height: 84px;
+  place-items: center;
+  border-radius: var(--rayon-plein);
+  background: var(--accent);
+  box-shadow: var(--lueur-accent-forte);
+  color: var(--fond);
+  transition:
+    transform var(--duree-appui) ease-out,
+    opacity var(--duree-courte) ease-out;
+}
+
+.course-lecture:active {
+  transform: scale(0.95);
+}
+
+.course-lecture:disabled {
+  box-shadow: none;
+  opacity: 0.35;
+}
+
+.course-lecture[data-role="pause"] {
+  border: 2px solid var(--accent);
+  background: var(--verre);
+  box-shadow: none;
+  color: var(--accent);
+}
+
+/* Terminer : il faut tenir une seconde, l'anneau se remplit pendant l'appui. */
+.course-terminer {
+  position: relative;
+  display: grid;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+  border: 2px solid color-mix(in srgb, var(--erreur) 70%, transparent);
+  border-radius: var(--rayon-plein);
+  background: color-mix(in srgb, var(--erreur) 14%, transparent);
+  color: var(--erreur);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.course-terminer::after {
+  position: absolute;
+  inset: -6px;
+  border-radius: var(--rayon-plein);
+  background: conic-gradient(var(--erreur) var(--appui, 0%), transparent 0);
+  content: "";
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), var(--fond) calc(100% - 3px));
+  opacity: 0;
+}
+
+.course-terminer[data-appui="oui"]::after {
+  animation: course-appui 1s linear forwards;
+  opacity: 1;
+}
+
+@property --appui {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@keyframes course-appui {
+  to {
+    --appui: 100%;
+  }
+}
+
+.course-commande-libelle {
+  margin-top: 6px;
+  color: var(--secondaire);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+/* ---- Les messages et la liste des courses ---------------------------------- */
+
+.course-note {
+  margin-top: 14px;
+  color: var(--secondaire);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.course-resultat {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--trait-discret);
+  border-radius: var(--rayon-m);
+  background: var(--verre);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.course-resultat[data-etat="reussi"] {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+}
+
+.course-resultat[data-etat="rate"] {
+  color: var(--incertain);
+}
+
+.course-liste {
+  margin-top: 18px;
+  border-top: 1px solid var(--trait-discret);
+  padding-top: 12px;
+}
+
+.course-liste summary {
+  cursor: pointer;
+  color: var(--texte);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.course-liste li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--trait-discret);
+  color: var(--texte);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course-terminer[data-appui="oui"]::after {
+    animation-duration: 1ms;
+    animation-delay: 1s;
+  }
+}

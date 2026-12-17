@@ -10,8 +10,15 @@ import { randomUUID } from "node:crypto";
 
 import { estIdentifiant } from "@/lib/forme";
 
-import { ajouterJours, etatQuete, palierDepuisTests, reposDejaPris } from "./calculs";
-import { BORNES_TESTS, REPOS_A_L_AVANCE } from "./regles";
+import {
+  ajouterJours,
+  type EtatQuete,
+  etatQuete,
+  palierDepuisTests,
+  reposDejaPris,
+} from "./calculs";
+import { numerosDeLaQuete, queteDuJour } from "./generateur";
+import { BORNES_TESTS, NUMERO_MAX_QUETE, REPOS_A_L_AVANCE } from "./regles";
 import {
   DEFIS_BONUS,
   type DefiBonus,
@@ -49,20 +56,21 @@ export type IssueQuete =
   | "test-invalide"
   | "base-pas-a-jour";
 
-/** Les numéros cochés : entiers de 1 à 100, sans doublon, 20 au plus (comme la base). */
+/** Les numéros cochés : entiers de 1 à 120, sans doublon, 20 au plus (comme la base, 0032). */
 export function lireNumeros(formulaire: FormData): number[] {
   const numeros = formulaire
     .getAll("exercice")
     .map((valeur) => (typeof valeur === "string" ? Number(valeur) : Number.NaN))
-    .filter((numero) => Number.isInteger(numero) && numero >= 1 && numero <= 100);
+    .filter((numero) => Number.isInteger(numero) && numero >= 1 && numero <= NUMERO_MAX_QUETE);
   return [...new Set(numeros)].slice(0, 20);
 }
 
 export function lireDefis(formulaire: FormData): DefiBonus[] {
   const defis = formulaire
     .getAll("defi")
-    .filter((valeur): valeur is DefiBonus =>
-      typeof valeur === "string" && (DEFIS_BONUS as readonly string[]).includes(valeur)
+    .filter(
+      (valeur): valeur is DefiBonus =>
+        typeof valeur === "string" && (DEFIS_BONUS as readonly string[]).includes(valeur)
     );
   return [...new Set(defis)];
 }
@@ -86,6 +94,36 @@ function identifiant(formulaire: FormData): string {
   return estIdentifiant(id) ? id : randomUUID();
 }
 
+/**
+ * Les exercices que la quête du jour peut contenir, quelles que soient les
+ * réponses à la checklist (gardées dans le téléphone) et la reprise : le serveur
+ * ne compte jamais un exercice hors de la quête (D130 : trois au plus).
+ */
+export function numerosPossiblesDuJour(etat: EtatQuete, jour: string): Set<number> {
+  const possibles = new Set<number>();
+  for (const repriseAcceptee of [false, true]) {
+    for (const malDormi of [false, true]) {
+      for (const jambesLourdes of [false, true]) {
+        for (const presse of [false, true]) {
+          const quete = queteDuJour({
+            jour,
+            palier: etat.palier,
+            rang: etat.rang,
+            serie: etat.serie,
+            penalite: etat.penalite,
+            axeFaible: etat.axeFaible,
+            repriseAcceptee,
+            semaineAllegee: etat.semaineAllegee,
+            allegements: { malDormi, jambesLourdes, presse },
+          });
+          for (const numero of numerosDeLaQuete(quete)) possibles.add(numero);
+        }
+      }
+    }
+  }
+  return possibles;
+}
+
 /** Valider la quête du jour (le jour est celui du serveur, à Paris). */
 export async function validerQuete(
   magasin: MagasinQuete,
@@ -97,11 +135,12 @@ export async function validerQuete(
   if (donnees.profil === null) await magasin.creerProfil(1);
   const etat = etatQuete(donnees, aujourdhui);
   if (etat.aujourdhui?.statut === "validee") return "deja-validee";
+  const possibles = numerosPossiblesDuJour(etat, aujourdhui);
   await magasin.enregistrerJournee({
     id: etat.aujourdhui?.id ?? identifiant(formulaire),
     jour: aujourdhui,
     statut: "validee",
-    exercices: lireNumeros(formulaire),
+    exercices: lireNumeros(formulaire).filter((numero) => possibles.has(numero)),
     defis: lireDefis(formulaire),
   });
   return "valide";
@@ -114,7 +153,8 @@ export async function poserRepos(
   aujourdhui: string
 ): Promise<IssueQuete> {
   const brut = formulaire.get("jour");
-  const jour = typeof brut === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(brut) ? brut : aujourdhui;
+  const jour =
+    typeof brut === "string" && /^\d{4}-\d{2}-\d{2}$/u.test(brut) ? brut : aujourdhui;
   if (jour < aujourdhui || jour > ajouterJours(aujourdhui, REPOS_A_L_AVANCE)) {
     return "repos-hors-fenetre";
   }

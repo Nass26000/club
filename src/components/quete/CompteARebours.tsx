@@ -35,7 +35,10 @@ const secondeServeur = () => null;
  */
 export function CompteARebours({ libelle }: { libelle: string }) {
   const maintenant = useSyncExternalStore(abonner, seconde, secondeServeur);
-  const texte = maintenant === null ? textes.quete.systeme.decompteAttente : formaterDecompte(secondesAvantMinuit(maintenant * 1000));
+  const texte =
+    maintenant === null
+      ? textes.quete.systeme.decompteAttente
+      : formaterDecompte(secondesAvantMinuit(maintenant * 1000));
   return (
     <p className="quete-decompte" data-test="decompte-minuit">
       <Timer className="quete-decompte-icone" aria-hidden="true" weight="fill" />

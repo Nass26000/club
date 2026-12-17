@@ -6,6 +6,7 @@ import { ongletAffiche, ongletsDisponibles, type ParametresQuete, QueteVue } fro
 import { lireClassementDemo, lireQueteDemo } from "@/lib/donnees/depot";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
 import { accesRapideActif } from "@/lib/comptes/demo";
+import { cleCourses } from "@/lib/quete/course/telephone";
 import { textes } from "@/textes/fr";
 
 import {
@@ -57,6 +58,7 @@ export default async function PageQueteDemo({
       joueur={{
         donnees,
         aujourdhui: aujourdhuiAParis(),
+        cleCourses: cleCourses("demo", "demo"),
         actions: {
           valider: validerLaQueteDemo,
           repos: poserUnReposDemo,

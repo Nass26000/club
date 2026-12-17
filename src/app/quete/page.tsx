@@ -20,6 +20,7 @@ import {
 } from "@/lib/quete/actions";
 import { type LectureClassement, lireClassement, lireQuete, type LectureQuete } from "@/lib/quete/depot";
 import { accesRapideActif } from "@/lib/comptes/demo";
+import { cleCourses } from "@/lib/quete/course/telephone";
 import { textes } from "@/textes/fr";
 
 export const metadata: Metadata = { title: textes.meta.titreQuete };
@@ -44,7 +45,7 @@ export default async function PageQuete({
   // L'ancien onglet Santé (D83) est devenu un module (D124) : un lien gardé y
   // mène, et c'est `/sante` qui vérifie les droits.
   if (parametres.onglet === "sante") redirect("/sante");
-  await exigerModule("quete", { suite: "/quete" });
+  const acces = await exigerModule("quete", { suite: "/quete" });
 
   const { clubId, contexte } = await lireClubActif();
   if (contexte.basePasAJour) {
@@ -117,6 +118,7 @@ export default async function PageQuete({
       joueur={{
         donnees: lecture.donnees,
         aujourdhui: aujourdhuiAParis(),
+        cleCourses: cleCourses(acces.personne.id, clubId),
         actions: {
           valider: validerLaQuete,
           repos: poserUnRepos,

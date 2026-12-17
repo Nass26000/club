@@ -1,12 +1,19 @@
 "use client";
 
-import { Check, CircleCheckBig, InfoIcon, ListChecks } from "@/components/Pictos";
+import { Check, CircleCheckBig, Coureur, InfoIcon, ListChecks } from "@/components/Pictos";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
 import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { KpiInfo } from "@/components/KpiInfo";
 import { TitrePanneau } from "@/components/TitrePanneau";
 import type { QueteAffichee } from "@/lib/quete/affichage";
+import { adresseCourse } from "@/lib/quete/course/adresse";
+import {
+  abonnerCourses,
+  footingReussi,
+  lireCourses,
+  lireCoursesServeur,
+} from "@/lib/quete/course/telephone";
 import { XP_DEFIS } from "@/lib/quete/regles";
 import { DEFIS_BONUS, type DefiBonus } from "@/lib/quete/types";
 import { abonnerVisite, noterVisiteVue, visiteVue, visiteVueServeur } from "@/lib/quete/visite";
@@ -23,7 +30,12 @@ type Reponses = { sommeil: boolean; jambes: boolean; douleur: boolean; temps: bo
 const QUESTIONS = ["sommeil", "jambes", "douleur", "temps"] as const;
 
 /** Pour chaque question, la réponse qui allège la quête. */
-const REPONSE_QUI_ALLEGE: Reponses = { sommeil: false, jambes: false, douleur: true, temps: false };
+const REPONSE_QUI_ALLEGE: Reponses = {
+  sommeil: false,
+  jambes: false,
+  douleur: true,
+  temps: false,
+};
 
 /**
  * La quête du jour, à cocher (D79). Tout se passe dans le téléphone : cocher,
@@ -39,6 +51,9 @@ export function QueteInteractive({
   serieApresValidation,
   action,
   identifiant,
+  base,
+  cleCourses,
+  jour,
 }: {
   variantes: Record<string, QueteAffichee>;
   /** Pour annoncer l'XP avant de valider, avec la même formule que le serveur. */
@@ -47,6 +62,11 @@ export function QueteInteractive({
   action: (formulaire: FormData) => Promise<void>;
   /** Créé par le téléphone (TRD §5) : un second envoi ne crée pas une seconde journée. */
   identifiant: string;
+  /** `/quete` ou `/demo/quete` : le bouton « Lancer la course » y mène (D131). */
+  base: string;
+  /** Les courses du joueur dans son téléphone : un footing réussi se coche seul. */
+  cleCourses: string;
+  jour: string;
 }) {
   const [reponses, setReponses] = useState<Reponses>({
     sommeil: true,
@@ -55,6 +75,18 @@ export function QueteInteractive({
     temps: true,
   });
   const [faits, setFaits] = useState<ReadonlySet<number>>(new Set());
+  // Un footing réussi au GPS aujourd'hui (D131) se coche seul ; le joueur peut le décocher.
+  const [decoches, setDecoches] = useState<ReadonlySet<number>>(new Set());
+  const courses = useSyncExternalStore(
+    abonnerCourses,
+    () => lireCourses(cleCourses),
+    lireCoursesServeur
+  );
+  const coche = useCallback(
+    (numero: number) =>
+      footingReussi(courses, jour, numero) ? !decoches.has(numero) : faits.has(numero),
+    [courses, jour, decoches, faits]
+  );
   const [defis, setDefis] = useState<ReadonlySet<DefiBonus>>(new Set());
   // La visite guidée (D126) : à la première ouverture, puis par le bouton (i).
   const visiteFaite = useSyncExternalStore(abonnerVisite, visiteVue, visiteVueServeur);
@@ -68,7 +100,7 @@ export function QueteInteractive({
   const cle = `${reponses.sommeil ? "0" : "1"}${reponses.jambes ? "0" : "1"}${reponses.temps ? "0" : "1"}`;
   const quete = variantes[cle] ?? variantes["000"];
   const lignes = useMemo(() => quete?.blocs.flatMap((bloc) => bloc.lignes) ?? [], [quete]);
-  const tousFaits = lignes.length > 0 && lignes.every((ligne) => faits.has(ligne.numero));
+  const tousFaits = lignes.length > 0 && lignes.every((ligne) => coche(ligne.numero));
   const xp = calculerXp(
     lignes.reduce((total, ligne) => total + ligne.xp, 0),
     palier,
@@ -79,6 +111,15 @@ export function QueteInteractive({
   if (quete === undefined) return null;
 
   function basculer(numero: number) {
+    if (footingReussi(courses, jour, numero)) {
+      setDecoches((avant) => {
+        const apres = new Set(avant);
+        if (apres.has(numero)) apres.delete(numero);
+        else apres.add(numero);
+        return apres;
+      });
+      return;
+    }
     setFaits((avant) => {
       const apres = new Set(avant);
       if (apres.has(numero)) apres.delete(numero);
@@ -97,12 +138,18 @@ export function QueteInteractive({
   }
 
   const premiere = lignes[0]?.numero;
-  const reste = lignes.filter((ligne) => !faits.has(ligne.numero)).length;
+  const reste = lignes.filter((ligne) => !coche(ligne.numero)).length;
   const faitsDuJour = lignes.length - reste;
 
   return (
     <>
-      <div className="quete-cartes" data-visite="cartes" role="group" aria-label={S.cartes} data-test="cartes-quete">
+      <div
+        className="quete-cartes"
+        data-visite="cartes"
+        role="group"
+        aria-label={S.cartes}
+        data-test="cartes-quete"
+      >
         <div className="quete-carte" data-visite="carte" data-test="carte-jour">
           <Points actif={0} />
           <span className="min-w-0 flex-1">
@@ -154,7 +201,9 @@ export function QueteInteractive({
                         className="bouton-reglage min-h-9 px-3 text-xs"
                         aria-pressed={reponses[question] === valeur}
                         data-test={`checklist-${question}-${valeur ? "oui" : "non"}`}
-                        onClick={() => setReponses((avant) => ({ ...avant, [question]: valeur }))}
+                        onClick={() =>
+                          setReponses((avant) => ({ ...avant, [question]: valeur }))
+                        }
                       >
                         {valeur ? T.oui : T.non}
                       </button>
@@ -162,7 +211,10 @@ export function QueteInteractive({
                   </span>
                 </div>
                 {allege ? (
-                  <p className="mt-2 text-xs text-incertain" data-test={`allegement-${question}`}>
+                  <p
+                    className="mt-2 text-xs text-incertain"
+                    data-test={`allegement-${question}`}
+                  >
                     {T.checklistSi[question]}
                   </p>
                 ) : null}
@@ -207,6 +259,9 @@ export function QueteInteractive({
           ) : null}
 
           <h3 className="fenetre-objectifs">{S.objectifs}</h3>
+          <p className="mb-3 text-xs text-secondaire" data-test="echauffement">
+            {T.echauffement}
+          </p>
           <ol className="space-y-3" data-visite="objectifs">
             {quete.blocs.map((bloc, index) => (
               <li key={bloc.cle} data-test={`bloc-${bloc.cle}`}>
@@ -215,7 +270,8 @@ export function QueteInteractive({
                 </p>
                 <ul className="mt-1">
                   {bloc.lignes.map((ligne) => {
-                    const fait = faits.has(ligne.numero);
+                    const fait = coche(ligne.numero);
+                    const objectif = ligne.objectif;
                     return (
                       <li key={ligne.numero}>
                         <label
@@ -241,6 +297,20 @@ export function QueteInteractive({
                             aria-label={`${T.coche} : ${ligne.nom}`}
                           />
                         </label>
+                        {objectif === undefined ? null : (
+                          // Une page entière, pas `<Link>` : la position n'est ouverte
+                          // qu'à la page de la course (D131, `next.config.ts`).
+                          <a
+                            href={adresseCourse(base, ligne.numero, objectif)}
+                            className="bouton-secondaire mt-2 min-h-10 text-sm"
+                            data-test="lancer-course"
+                          >
+                            <Coureur className="size-5" aria-hidden="true" />
+                            {footingReussi(courses, jour, ligne.numero)
+                              ? T.course.faite
+                              : T.course.lancer}
+                          </a>
+                        )}
                       </li>
                     );
                   })}
@@ -299,16 +369,28 @@ export function QueteInteractive({
 
         <div className="panneau">
           <p className="flex items-baseline gap-2">
-            <span className="shrink-0 font-titre text-3xl font-bold tracking-tight whitespace-nowrap text-accent" data-test="xp-a-gagner">
+            <span
+              className="shrink-0 font-titre text-3xl font-bold tracking-tight whitespace-nowrap text-accent"
+              data-test="xp-a-gagner"
+            >
               {xp} {T.xp}
             </span>
             <span className="text-xs text-texte/80">{T.xpAGagner}</span>
           </p>
           <div className="mt-3">
             {tousFaits ? (
-              <BoutonEnvoi libelle={T.valider} libelleEnCours={T.validerEnCours} dataTest="valider-quete" />
+              <BoutonEnvoi
+                libelle={T.valider}
+                libelleEnCours={T.validerEnCours}
+                dataTest="valider-quete"
+              />
             ) : (
-              <button type="button" className="bouton-principal" disabled data-test="valider-quete">
+              <button
+                type="button"
+                className="bouton-principal"
+                disabled
+                data-test="valider-quete"
+              >
                 <Check className="size-4" aria-hidden="true" />
                 {T.validerIncomplet}
               </button>

@@ -13,8 +13,18 @@ import type { UniteQuete, VolumeQuete } from "./types";
 
 const T = textes.quete;
 
-/** « 22 rép. », « 45 s », « 20 s/côté », « 2 × 6 rép. ». */
+/** L'allure d'un footing : « 6:40 » (minutes:secondes par km). */
+export function allureParKm(km: number, minutes: number): string {
+  const secondes = Math.round((minutes * 60) / km);
+  return `${Math.floor(secondes / 60)}:${String(secondes % 60).padStart(2, "0")}`;
+}
+
+/** « 22 rép. », « 45 s », « 20 s/côté », « 2 × 6 rép. », « 3 km en 20 min · 6:40/km ». */
 export function formaterVolume(volume: VolumeQuete, unite: UniteQuete): string {
+  if (typeof volume !== "number" && "km" in volume) {
+    const km = formaterNombre(volume.km, Number.isInteger(volume.km) ? 0 : 1);
+    return T.kmEn(km, formaterNombre(volume.minutes), allureParKm(volume.km, volume.minutes));
+  }
   if (typeof volume !== "number") {
     return `${formaterNombre(volume.series)} ${T.fois} ${formaterNombre(volume.repetitions)} ${T.unitesCourtes.series}`;
   }
@@ -28,10 +38,8 @@ export function formaterSeries(ligne: Pick<LigneQuete, "series" | "reposSec">): 
   return ligne.reposSec > 0 ? `${series} · ${formaterNombre(ligne.reposSec)} ${T.reposSecondes}` : series;
 }
 
-/** Le titre d'un bloc : le bloc Force s'appelle « Course » le mardi, « Mobilité » le jeudi. */
-export function libelleBloc(bloc: BlocDeQuete["bloc"], dominante: QueteDuJour["dominante"]): string {
-  if (bloc === "force" && (dominante === "cardio" || dominante === "repos")) return T.blocCourse;
-  if (bloc === "force" && dominante === "mobilite") return T.blocMobilite;
+/** Le titre d'un bloc : Renforcement, Footing, Ballon à la maison (D130). */
+export function libelleBloc(bloc: BlocDeQuete["bloc"]): string {
   return T.blocs[bloc];
 }
 
@@ -41,6 +49,8 @@ export type LigneAffichee = {
   volume: string;
   series: string;
   xp: number;
+  /** Un footing (D130) : l'objectif, pour lancer la course au GPS (D131). */
+  objectif?: { km: number; minutes: number };
 };
 
 export type QueteAffichee = {
@@ -64,7 +74,7 @@ export function afficherQuete(quete: QueteDuJour): QueteAffichee {
         : `${formaterNombre(min)} ${T.dureeEntre} ${formaterNombre(max)} ${T.dureeMinutes}`,
     blocs: quete.blocs.map((bloc) => ({
       cle: bloc.bloc,
-      titre: libelleBloc(bloc.bloc, quete.dominante),
+      titre: libelleBloc(bloc.bloc),
       lignes: bloc.lignes.flatMap((ligne) => {
         const exercice = exerciceQuete(ligne.numero);
         if (exercice === undefined) return [];
@@ -75,6 +85,9 @@ export function afficherQuete(quete: QueteDuJour): QueteAffichee {
             volume: formaterVolume(ligne.volume, exercice.unite),
             series: formaterSeries(ligne),
             xp: exercice.xp,
+            ...(typeof ligne.volume === "object" && "km" in ligne.volume
+              ? { objectif: { km: ligne.volume.km, minutes: ligne.volume.minutes } }
+              : {}),
           },
         ];
       }),
@@ -91,7 +104,7 @@ export function cleAllegements(allegements: Allegements): string {
 
 /**
  * Les huit variantes de la quête du jour selon la checklist : calculées par le
- * serveur, pour que le téléphone n'ait pas à recevoir les 100 fiches.
+ * serveur, pour que le téléphone n'ait pas à recevoir les 110 fiches.
  */
 export function variantesDuJour(entree: EntreeGenerateur): Record<string, QueteAffichee> {
   const variantes: Record<string, QueteAffichee> = {};
