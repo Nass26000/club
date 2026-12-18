@@ -26,6 +26,7 @@ import {
   adressesPhotos,
   journaliserAccesFiche,
   lireAccesFiche,
+  lireChoixDuJoueur,
   lireJoueur,
 } from "@/lib/joueurs/depot";
 import { nomDuPays } from "@/lib/joueurs/pays";
@@ -124,7 +125,7 @@ export default async function PageFicheJoueur({
     await journaliserAccesFiche(joueur.id);
     return estResponsable ? lireAccesFiche(joueur.id) : [];
   };
-  const [equipes, acces, tempsDeJeu, photos, membres, accordSupporter] = await Promise.all([
+  const [equipes, acces, tempsDeJeu, photos, membres, accordSupporter, choisieLe] = await Promise.all([
     listerEquipes(clubId),
     lireConsultations(),
     lireTempsDeJeu(joueur.id),
@@ -135,6 +136,10 @@ export default async function PageFicheJoueur({
     estResponsable ? listerMembres(clubId) : [],
     // L'accord pour l'espace supporter (D86), en lecture : seul le joueur le donne.
     lireAccordDuJoueur(joueur.id).catch((): string | null | "pas-a-jour" => "pas-a-jour"),
+    // « Qui es-tu ? » (D135) : le titulaire a-t-il choisi la fiche lui-même ?
+    estResponsable && joueur.userId !== null
+      ? lireChoixDuJoueur(joueur.id, joueur.userId).catch(() => null)
+      : null,
   ]);
   const photo = photos.get(joueur.id) ?? null;
   const dejaRattache = new Set(rattachements.map((lien) => lien.equipeId));
@@ -450,9 +455,16 @@ export default async function PageFicheJoueur({
               {textes.fiche.compteNonLie}
             </p>
           ) : (
-            <p className="mt-3 text-sm text-texte" data-test="compte-lie">
-              {textes.fiche.compteLie} {nomDuCompte ?? textes.accueil.sansNom}
-            </p>
+            <>
+              <p className="mt-3 text-sm text-texte" data-test="compte-lie">
+                {textes.fiche.compteLie} {nomDuCompte ?? textes.accueil.sansNom}
+              </p>
+              {choisieLe === null ? null : (
+                <p className="mt-1 text-xs text-secondaire" data-test="fiche-choisie-par-le-joueur">
+                  {textes.quiEsTu.choisieParLeJoueur(formaterHorodatage(choisieLe))}
+                </p>
+              )}
+            </>
           )}
 
           {joueur.userId === null ? (

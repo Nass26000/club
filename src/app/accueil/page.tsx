@@ -36,7 +36,11 @@ export const dynamic = "force-dynamic";
  * Le rôle actif est le plus élevé du club rejoint le plus récemment (D74). Il
  * ne protège rien : la base refuse de toute façon.
  */
-export default async function PageAccueil() {
+export default async function PageAccueil({
+  searchParams,
+}: {
+  searchParams: Promise<{ fiche?: string }>;
+}) {
   // Non connecté : vers la connexion.
   const acces = await exigerConnexion();
   // Un compte supporter sans club a son interface à lui (D87).
@@ -146,6 +150,7 @@ export default async function PageAccueil() {
               avecCalendrier={ouvert("calendrier")}
               avecEvolution={ouvert("evolution")}
               avecEffacements={!ouvert("quete") || !ouvert("sante")}
+              proposerChoix={(await searchParams).fiche !== "plus-tard"}
             />
           )}
         </Suspense>

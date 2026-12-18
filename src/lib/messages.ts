@@ -153,6 +153,8 @@ export function messageErreurBase(code: CodeErreurBase): string {
       return textes.erreurs.ficheDejaRattachee;
     case "COMPTE_DEJA_UNE_FICHE":
       return textes.erreurs.compteDejaUneFiche;
+    case "FICHE_INDISPONIBLE":
+      return textes.erreurs.ficheIndisponible;
     case "PROTOCOLE_INVALIDE":
       return textes.erreurs.protocoleInvalide;
     case "PROTOCOLE_VERROUILLE":

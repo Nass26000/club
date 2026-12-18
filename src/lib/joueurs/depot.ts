@@ -617,3 +617,65 @@ export async function enregistrerConsentementPartage(
   });
   leverSiErreur(error);
 }
+
+// ---------------------------------------------------------------------------
+// « Qui es-tu ? » : le joueur choisit sa fiche en arrivant au club (D135, 0033)
+// ---------------------------------------------------------------------------
+
+/** Une fiche libre du club, telle que la base la montre : colonnes listées. */
+export type FicheAChoisir = {
+  id: string;
+  prenom: string;
+  nom: string;
+  postes: Poste[];
+  numero: number | null;
+};
+
+/**
+ * Les fiches que le compte connecté peut choisir dans ce club. La base décide
+ * seule (joueur actif, encore sans fiche, fiches sans compte et non archivées) :
+ * le filtre `club_id` ne fait que choisir le club affiché.
+ * Migration 0033 pas jouée : liste vide, l'écran garde son ancien message.
+ */
+export async function lireFichesAChoisir(clubId: string): Promise<FicheAChoisir[]> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase.rpc("fiches_a_choisir");
+  if (error !== null && (error.code === "PGRST202" || tableAbsente(error))) return [];
+  leverSiErreur(error);
+  const lignes = (data ?? []) as (FicheAChoisir & { club_id: string })[];
+  return lignes
+    .filter((l) => l.club_id === clubId)
+    .map(({ id, prenom, nom, postes, numero }) => ({ id, prenom, nom, postes, numero }));
+}
+
+/** Relie le compte connecté à la fiche choisie. La base vérifie tout (D135). */
+export async function choisirMaFiche(joueurId: string): Promise<void> {
+  const supabase = await clientServeur();
+  const { error } = await supabase.rpc("choisir_ma_fiche", { p_joueur: joueurId });
+  leverSiErreur(error);
+}
+
+/**
+ * Quand le titulaire actuel a choisi lui-même cette fiche (« Qui es-tu ? »,
+ * D135), la date de ce choix, lue dans le journal (responsable seul, RLS).
+ * `null` : fiche reliée par le responsable, ou journal illisible.
+ */
+export async function lireChoixDuJoueur(
+  joueurId: string,
+  titulaire: string
+): Promise<string | null> {
+  const supabase = await clientServeur();
+  const { data, error } = await supabase
+    .from("audit_log")
+    .select("horodatage")
+    .eq("table_cible", "joueurs")
+    .eq("ligne_id", joueurId)
+    .eq("action", "modification")
+    .eq("user_id", titulaire)
+    .contains("details", { fiche_choisie_par_le_joueur: true })
+    .order("horodatage", { ascending: false })
+    .limit(1)
+    .returns<{ horodatage: string }[]>();
+  if (error !== null) return null;
+  return data?.[0]?.horodatage ?? null;
+}

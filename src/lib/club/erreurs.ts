@@ -60,6 +60,8 @@ export const CODES_ERREUR_BASE = [
   "FICHE_DEJA_RATTACHEE",
   /** Ce compte a déjà une fiche dans ce club. */
   "COMPTE_DEJA_UNE_FICHE",
+  /** « Qui es-tu ? » : cette fiche ne peut pas être choisie (D135). */
+  "FICHE_INDISPONIBLE",
   /* --- Centre d'évaluation (palier 5) --- */
   /** Protocole mal renseigné (nom, unité, erreur type…). */
   "PROTOCOLE_INVALIDE",
@@ -285,6 +287,7 @@ export function lireErreurBase(erreur: ErreurPostgrest | null): CodeErreurBase {
   if (texte.includes("COMPTE_PAS_MEMBRE_DU_CLUB")) return "COMPTE_PAS_MEMBRE_DU_CLUB";
   if (texte.includes("FICHE_DEJA_RATTACHEE")) return "FICHE_DEJA_RATTACHEE";
   if (texte.includes("joueur_un_compte_par_club")) return "COMPTE_DEJA_UNE_FICHE";
+  if (texte.includes("FICHE_INDISPONIBLE")) return "FICHE_INDISPONIBLE";
   // `FICHE_INCONNUE` dit volontairement la même chose qu'un refus de droit :
   // on ne confirme jamais qu'une fiche existe.
   if (texte.includes("FICHE_INCONNUE")) return "ACCES_REFUSE";

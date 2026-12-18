@@ -144,7 +144,7 @@ describe.skipIf(!PRET)("XI Quête (RLS, 0013)", () => {
   it("refuse un exercice hors catalogue, un défi inconnu et un repos qui porte des exercices", async () => {
     const hier = ajouterJours(AUJOURDHUI, -1);
     for (const autres of [
-      { exercices: [101] },
+      { exercices: [121] }, // hors catalogue : la base accepte 1 à 120 depuis la 0032 (D130)
       { defis: ["triche"] },
       { statut: "repos", exercices: [1] },
     ]) {

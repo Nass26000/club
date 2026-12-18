@@ -16,6 +16,7 @@ import { codeDe, type CodeErreurBase } from "@/lib/club/erreurs";
 import { texte } from "@/lib/evaluation/formulaire";
 
 import {
+  choisirMaFiche,
   detacherEquipe,
   enregistrerConsentementPartage,
   lireJoueur,
@@ -130,6 +131,22 @@ export async function consentirAuPartage(donnees: FormData): Promise<void> {
   }
   if (versProfil) retour("/evolution", undefined, "onglet=profil&accord=1");
   retour(`/joueurs/${joueurId}`, undefined, "enregistre=1");
+}
+
+/**
+ * « Qui es-tu ? » (D135) : le joueur relie son compte à la fiche qu'il choisit.
+ * Pas de garde de module : ce n'est pas un module, c'est l'entrée dans le club
+ * (comme l'invitation). La base décide seule et journalise (0033).
+ */
+export async function choisirMaFicheAction(donnees: FormData): Promise<void> {
+  const joueurId = texte(donnees, "joueurId", 40);
+  try {
+    await choisirMaFiche(joueurId);
+  } catch (souci) {
+    retour("/qui-es-tu", codeDe(souci));
+  }
+  revalidatePath("/", "layout");
+  retour("/accueil");
 }
 
 /** Aide au développement : remplir un club vide avec des joueurs inventés. */

@@ -55,9 +55,22 @@ Défis & quêtes (points, récompenses), Conseils « IA » et Recommandations so
 périmètre V1** (`docs/PRD.md` §5). Ils n'ont existé que dans l'onglet « Plus » de la
 maquette, **retiré par D118** : l'exemple a les mêmes onglets que la vraie page.
 
+## « Qui es-tu ? » : le joueur choisit sa fiche (D135)
+
+Un compte joueur qui n'est relié à aucune fiche, alors que son club a des fiches libres, est
+envoyé sur `/qui-es-tu` par l'accueil, Évolution et Santé. Il y voit les fiches libres de son
+club (prénom, nom, postes, numéro), touche « C'est moi » puis « Oui, c'est moi » : la fiche est
+reliée tout de suite et il revient à l'accueil, avec tout son espace. Un seul choix ; ensuite
+seul le responsable peut délier (sur la fiche : « Fiche choisie par le joueur le … »). Sans fiche
+libre, l'écran dit « Ta fiche n'est pas encore créée ». « Je ne suis pas dans la liste » ramène
+à l'accueil (`/accueil?fiche=plus-tard`) sans le renvoyer sur « Qui es-tu ? », avec un bouton
+« Choisir ma fiche » pour plus tard. Un joueur déjà relié qui ouvre `/qui-es-tu` revient à
+l'accueil. La base décide de tout (0033).
+
 ## Droits
 
-Aucune table, aucune migration, aucune politique ne change. La vraie page lit avec les
+Pour XI Évolution, aucune table ni politique ne change (« Qui es-tu ? » ajoute seulement deux
+fonctions, migration 0033, D135). La vraie page lit avec les
 droits du joueur : sa fiche (`joueurs.user_id = moi`), ses mesures publiées, les
 événements de ses équipes, son temps de jeu. L'accès à la fiche est journalisé comme sur
 la fiche (`journaliserAccesFiche`, que la base ignore pour sa propre fiche). L'adresse
@@ -78,3 +91,13 @@ résultats » et gagne un lien vers son espace.
   contenu, le bandeau « données fictives » est là, et aucune note sur 100 n'apparaît.
 - Courbe, bilan, points forts, historique : fonctions pures, testées
   (`tests/unit/evolution.test.ts`).
+- « Qui es-tu ? » (D135) : étant donné un joueur qui vient de rejoindre le club et des fiches
+  libres, quand il arrive sur l'accueil, alors il est envoyé sur `/qui-es-tu` ; il ne voit que les
+  fiches libres de son club ; après « C'est moi » puis « Oui, c'est moi », son accueil, son
+  Évolution et sa Santé s'ouvrent, et chaque module de son menu s'affiche sans erreur
+  (`tests/e2e/qui-es-tu.spec.ts`).
+- Il ne choisit qu'une fois, jamais une fiche prise, archivée, d'une autre équipe (adhésion
+  d'équipe) ou d'un autre club ; l'entraîneur, l'ancien joueur et l'anonyme ne peuvent rien ; le
+  choix est journalisé et le responsable peut délier (`tests/rls/fiche-choisie.test.ts`).
+- « Je ne suis pas dans la liste » le ramène à l'accueil sans le renvoyer sur « Qui es-tu ? ».
+

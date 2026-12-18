@@ -307,6 +307,10 @@ La fonction exige que le compte soit membre du club (même règle que D26) et re
 remplacer un titulaire déjà en place. En plus, `voit_le_joueur` ne reconnaît le titulaire
 que tant qu'il est **membre actif** : une adhésion terminée ferme l'accès. Vérifié.
 
+> **Assouplie par D135 (18 déc. 2026)** : un joueur peut aussi relier lui-même son compte à
+> une fiche libre de son club, une seule fois, par `choisir_ma_fiche()` (« Qui es-tu ? »).
+> `rattacher_compte_au_joueur()` ne change pas.
+
 **D35 · 26 nov. 2026 · Une fiche joueur se crée par `creer_joueur()`, pas par une
 insertion directe.** Pourquoi : au moment de la création, une politique RLS ne peut juger
 que du club et du rôle — la fiche n'existe pas encore. Un entraîneur créait donc des
@@ -2619,3 +2623,40 @@ migration. Publiée dans l'onglet « Shorts » (choix de Nassim), case d'accord 
 Complète D89 (« vidéos du club ») et D132 : une publicité n'est pas un extrait de match ; elle
 porte toujours la mention, comme le demande la loi pour une communication commerciale. Les droits
 sur la publicité restent à la charge du club ; elle se retire depuis `/club/shorts`.
+
+**D135 · 18 déc. 2026 · « Qui es-tu ? » : le joueur choisit lui-même sa fiche en arrivant
+au club (assouplit D34).** Demande de Nassim : un joueur qui rejoint le club par un lien
+d'invitation doit tout voir, comme un joueur affilié, sans passer par la démo, en
+choisissant son nom à la connexion. Ses choix : relié **tout de suite** (sans attendre le
+responsable), **pour les vrais joueurs**.
+
+Ce qui se passe :
+- un compte joueur sans fiche, dont le club a des fiches libres, est envoyé sur
+  `/qui-es-tu` depuis l'accueil, Évolution ou Santé ;
+- il y voit prénom, nom, postes et numéro des fiches libres de son club ;
+- il touche « C'est moi », puis confirme ; la fiche est reliée et tout son espace s'ouvre.
+
+Les bornes, tenues par la base (migration 0033, `fiches_a_choisir()` et
+`choisir_ma_fiche()`, aux colonnes listées, jamais à `anon`) :
+- seulement un compte qui a une adhésion **active** de rôle joueur dans ce club ;
+- seulement s'il n'a **encore aucune fiche**, et **jamais choisi** : un seul choix (si le
+  responsable délie, c'est lui qui relie ensuite) ;
+- seulement une fiche **sans compte** et non archivée, et de son équipe si son adhésion
+  est limitée à une équipe ;
+- un refus dit toujours la même chose (`FICHE_INDISPONIBLE`).
+
+Le choix est **journalisé** (`audit_log`). Sur la fiche, le responsable lit « Fiche
+choisie par le joueur le … » et peut délier comme avant. Aucune politique RLS n'est
+changée.
+
+**Coût, dit à Nassim** : tout compte joueur du club encore sans fiche (lien d'invitation à
+usage unique, valable 14 jours pour entrer ; le choix, lui, n'a pas de limite de temps, pour
+que les joueurs déjà inscrits puissent choisir aussi) peut se déclarer un coéquipier, y
+compris un joueur de moins de 15 ans, et lire ses mesures et sa quête jusqu'à ce que le
+responsable s'en aperçoive. Il vaut donc mieux envoyer chaque lien en privé à la bonne
+personne. Revue de sécurité du 18 décembre : « un seul choix » tenu même après une
+déliaison ; vérification du droit avant le verrou. « Un seul choix » s'appuie sur le journal, gardé
+12 mois (D112) : passé ce délai après une déliaison, le joueur pourrait de nouveau choisir
+lui-même. Un bouton « Je ne suis pas dans la liste » évite de pousser un joueur dont la
+fiche n'existe pas encore à prendre celle d'un coéquipier.
+

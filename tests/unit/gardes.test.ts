@@ -58,6 +58,7 @@ const GARDE_ATTENDU: Readonly<Record<string, string>> = {
   "src/app/classement/modifier/page.tsx": 'exigerModule("classement"',
   "src/app/club/actus/page.tsx": 'exigerModule("actus"',
   "src/app/club/nouveau/page.tsx": "exigerConnexion(",
+  "src/app/qui-es-tu/page.tsx": "exigerConnexion(",
   "src/app/club/parametres/page.tsx": 'exigerModule("reglages"',
   "src/app/club/shorts/page.tsx": 'exigerModule("shorts-club"',
   "src/app/effectif/page.tsx": 'exigerModule("effectif"',
@@ -186,6 +187,7 @@ const FICHIERS_ACTIONS = fichiers(join(RACINE, "src"), (chemin) => /\.tsx?$/u.te
 const ACTIONS_HORS_MODULE: Readonly<Record<string, string>> = {
   "src/lib/club/actions.ts#creerClub": "créer un club : pour qui n'en a pas (hors grille)",
   "src/lib/club/actions.ts#rejoindre": "rejoindre un club par une invitation",
+  "src/lib/joueurs/actions.ts#choisirMaFicheAction": "« Qui es-tu ? » : choisir sa fiche en entrant au club (D135)",
   "src/lib/club/actions.ts#changerDeComptePourInvitation": "changer de compte devant une invitation",
   "src/lib/supporter/actions.ts#rejoindreEspaceSupporter": "devenir supporter (compte, case 15 ans)",
   "src/lib/supporter/actions.ts#suivreClubAction": "choisir son club (compte supporter, toujours ouvert)",

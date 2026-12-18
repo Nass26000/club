@@ -315,6 +315,8 @@ export const textes = {
     ficheDejaRattachee:
       "Cette fiche est déjà liée à un autre compte. Détachez-le d'abord si c'est une erreur.",
     compteDejaUneFiche: "Ce compte a déjà une fiche dans ce club.",
+    ficheIndisponible:
+      "Cette fiche ne peut pas être choisie : elle est peut-être déjà prise, ou ton compte a déjà sa fiche. Demande à ton responsable.",
     equipeAvecMembres:
       "Cette équipe porte encore le rôle de quelqu'un. Retirez-la d'abord de la fiche de ce membre : la supprimer lui ferait perdre son rôle sans qu'il le sache.",
     tropDeClubs: "Vous êtes déjà responsable de trop de clubs.",
@@ -1657,6 +1659,25 @@ export const textes = {
     sansMarquerUn: "match sans marquer",
     sansMarquer: "matchs sans marquer",
     aucunMatch: "Aucun match terminé avec un score saisi.",
+  },
+
+  /** « Qui es-tu ? » : le joueur choisit sa fiche en arrivant au club (D135). */
+  quiEsTu: {
+    titre: "Qui es-tu ?",
+    intro: "Choisis ton nom dans l'effectif du club : ton espace joueur s'ouvre tout de suite.",
+    titreListe: "Les joueurs du club",
+    numero: "n°",
+    cestMoi: "C'est moi",
+    confirmer: (nom: string) => `Tu es bien ${nom} ?`,
+    confirmerAide: "Ce choix est définitif : seul ton responsable peut le changer.",
+    oui: "Oui, c'est moi",
+    vide: "Ta fiche n'est pas encore créée.",
+    videAide: "Demande à ton responsable de l'ajouter à l'effectif, puis reviens ici.",
+    lienChoisir: "Choisir ma fiche",
+    accueil: "Retour à l'accueil",
+    choisieParLeJoueur: (date: string) => `Fiche choisie par le joueur le ${date}`,
+    pasDansLaListe: "Je ne suis pas dans la liste",
+    pasDansLaListeAide: "Ne prends jamais la fiche d'un coéquipier : ton responsable créera la tienne.",
   },
 
   /** L'espace joueur « XI Évolution » (D78). Règle D74 sur le vocabulaire. */
@@ -3070,6 +3091,7 @@ export const textes = {
     titreCreationClub: "Créer un club · CLUB XI",
     titreParametres: "Paramètres du club · CLUB XI",
     titreInvitation: "Invitation · CLUB XI",
+    titreQuiEsTu: "Qui es-tu ? · CLUB XI",
     titreCalendrier: "Calendrier · CLUB XI",
     titreEvenement: "Entraînement ou match · CLUB XI",
     titreNouvelEvenement: "Nouvel entraînement ou match · CLUB XI",

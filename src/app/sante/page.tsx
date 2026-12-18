@@ -6,6 +6,7 @@ import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { OngletSante } from "@/components/sante/OngletSante";
 import { lireClubActif } from "@/lib/club/session";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
+import { allerChoisirSaFicheSiPossible } from "@/lib/joueurs/qui-es-tu";
 import { exigerModule } from "@/lib/modules/acces";
 import { estimerMesKcalTelephone, noterMonAccordPhoto } from "@/lib/sante/actions";
 import { accesSante } from "@/lib/sante/calculs";
@@ -51,6 +52,9 @@ export default async function PageSante() {
       </Cadre>
     );
   }
+
+  // « Qui es-tu ? » (D135) : sans fiche, choisir la sienne d'abord.
+  if (fiche === null) await allerChoisirSaFicheSiPossible(clubId);
 
   return (
     <Cadre>

@@ -66,6 +66,9 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   publiant (rien coché d'avance), changeable ensuite ; journalisé (migration 0023).
   **Exception décidée par Nassim (D92)** : ces Shorts-là passent d'un club à l'autre, par
   fonctions aux colonnes listées seulement (vidéo, date, nombre de J'aime, nom du club).
+- **« Qui es-tu ? » (D135, assouplit D34), demandé par Nassim** : un compte joueur sans fiche
+  choisit lui-même sa fiche parmi les fiches libres de son club (`/qui-es-tu`), une seule fois,
+  par `choisir_ma_fiche()` (0033, journalisé) ; le responsable peut délier.
 - Règle de lecture rapide (D119) : une politique SELECT s'écrit `colonne in (select public.mes_…())`
   (0028), jamais avec une fonction appelée ligne par ligne, et sans jamais dépendre de la ligne en cours
   de création (`insert … returning`).

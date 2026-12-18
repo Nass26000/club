@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { formaterDate } from "@/lib/affichage";
 import { lireAccueilJoueur, type AccueilJoueur } from "@/lib/accueil/depot";
+import { allerChoisirSaFicheSiPossible } from "@/lib/joueurs/qui-es-tu";
 import { BasePasAJour, MessageErreur } from "@/components/MessagesEtat";
 import { personneConnectee } from "@/lib/supabase/serveur";
 import { lireMesAccords } from "@/lib/supporter/depot";
@@ -15,6 +16,7 @@ export async function AccueilDuJoueur({
   avecCalendrier = true,
   avecEvolution = true,
   avecEffacements = false,
+  proposerChoix = true,
 }: {
   clubId: string;
   /** Calendrier fermé au joueur (Autorisations, D103) : pas de lien vers l'événement. */
@@ -23,6 +25,8 @@ export async function AccueilDuJoueur({
   avecEvolution?: boolean;
   /** Quête ou Santé fermée : ses données s'effacent depuis le profil d'Évolution (D84). */
   avecEffacements?: boolean;
+  /** « Je ne suis pas dans la liste » (D135) : on ne renvoie pas sur « Qui es-tu ? ». */
+  proposerChoix?: boolean;
 }) {
   let accueil: AccueilJoueur;
   try {
@@ -34,10 +38,17 @@ export async function AccueilDuJoueur({
   if (accueil.basePasAJour) return <BasePasAJour className="mt-4" />;
 
   if (accueil.ficheId === null) {
+    // « Qui es-tu ? » (D135) : des fiches libres l'attendent, il choisit la sienne.
+    if (proposerChoix) await allerChoisirSaFicheSiPossible(clubId);
     return (
       <section className="panneau mt-4" data-test="sans-fiche">
         <p className="text-texte">{textes.accueil.sansFiche}</p>
         <p className="mt-1 text-sm text-secondaire">{textes.accueil.sansFicheAide}</p>
+        {proposerChoix ? null : (
+          <Link href="/qui-es-tu" className="bouton-secondaire mt-4 w-full" data-test="lien-qui-es-tu">
+            {textes.quiEsTu.lienChoisir}
+          </Link>
+        )}
       </section>
     );
   }

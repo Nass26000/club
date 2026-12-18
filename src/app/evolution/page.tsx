@@ -21,6 +21,7 @@ import { effacementsOuverts, exigerConnexion, pageOuverteParId } from "@/lib/mod
 import { lireEspaceJoueur, type LectureEspace } from "@/lib/evolution/depot";
 import { dansLaListe } from "@/lib/forme";
 import { aujourdhuiAParis } from "@/lib/joueurs/composition";
+import { allerChoisirSaFicheSiPossible } from "@/lib/joueurs/qui-es-tu";
 import { lireQuete } from "@/lib/quete/depot";
 import { lireMesAccords, lireMonAccord, type AccordNomPublic } from "@/lib/supporter/depot";
 import { accesRapideActif } from "@/lib/comptes/demo";
@@ -134,6 +135,8 @@ export default async function PageEvolution({
     );
   }
   if (lecture.etat === "sans-fiche") {
+    // « Qui es-tu ? » (D135) : choisir sa fiche d'abord, s'il y en a de libres.
+    if (clubId !== null && acces.qui === "joueur") await allerChoisirSaFicheSiPossible(clubId);
     return (
       <Cadre>
         <section className="panneau" data-test="evolution-sans-fiche">
