@@ -9,8 +9,8 @@ Claude met ce fichier à jour à la fin de chaque session.
 > **« Qui es-tu ? » (D135, 18 décembre)** : un joueur qui rejoint le club par un lien
 > d'invitation choisit sa fiche parmi les fiches libres (`/qui-es-tu`), reliée tout de suite ;
 > tout son espace s'ouvre. Assouplit D34 ; bornes et journal tenus par la base. Migration
-> **0033 jouée le 18 décembre** (test de droits 8 réussis, parcours réussi). À faire : le test
-> de vitesse du journal (`tests/rls/lectures-rapides.test.ts`, audit_log 7 à 9 s depuis la 0031).
+> **0033 jouée le 18 décembre** (test de droits 8 réussis, parcours réussi). Journal lu par son
+> index (D136, migration **0034** jouée le 18 décembre) : 6,2 s mesurées avant ; test de vitesse vert.
 
 > **Shorts (D132 à D134, 17 décembre)** : extraits de matchs pros acceptés dans l'onglet « Club »
 > seulement (D132) ; logo SOCIAL XI en haut de `/shorts` à la place des pastilles, l'onglet
@@ -381,7 +381,7 @@ l'onglet (pas `fil=`) ; le lien partagé, lui, va droit à `/supporter/<club>`.
 ### L'état de la base
 
 **À jour au 18 décembre : toutes les migrations sont jouées sauf la 0015, la 0029 et la 0030**
-(la 0033, « Qui es-tu ? », D135, jouée le 18 décembre)
+(la 0033, « Qui es-tu ? », D135, et la 0034, journal rapide, D136, jouées le 18 décembre)
 (détail et marche à suivre : `docs/APPLIQUER-UNE-MIGRATION.md`). La 0031 (D128, le staff ne touche
 pas à sa propre fiche) et la 0032 (D130, la quête avec ballon) sont jouées le 17 décembre.
 

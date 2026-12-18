@@ -2660,3 +2660,14 @@ déliaison ; vérification du droit avant le verrou. « Un seul choix » s'appui
 lui-même. Un bouton « Je ne suis pas dans la liste » évite de pousser un joueur dont la
 fiche n'existe pas encore à prendre celle d'un coéquipier.
 
+**D136 · 18 déc. 2026 · Le journal se lit par son index : `club_id = any (array(select …))`
+(complète D119, migration 0034).** Pourquoi : diagnostic joué par Nassim (EXPLAIN ANALYZE,
+compte d'aucun club). La règle de lecture de `audit_log` faisait parcourir tout le journal,
+ligne par ligne : 128 506 lignes, 6,2 s, pour ne rien rendre. Le test de vitesse
+`lectures-rapides` échouait depuis la 0031. Écrite `club_id = any (array(select
+public.mes_clubs('responsable')))`, la liste « mes clubs » est toujours calculée une seule fois
+(D119), et la base va par l'index `audit_par_club` aux seules lignes de ces clubs. Les droits
+ne changent pas : responsable seulement, 12 mois, jamais le comportement sur sa propre fiche
+(D128). Cette forme s'impose pour les grosses tables lues sans filtre, à commencer par le
+journal ; la forme `in (select …)` de D119 reste juste ailleurs.
+
