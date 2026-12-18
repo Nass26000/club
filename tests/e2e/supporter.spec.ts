@@ -134,7 +134,12 @@ test.describe("espace supporter (D86, D87)", () => {
       // Le logo SOCIAL XI à la place des pastilles Club / Shorts (D133).
       await expect(page.getByTestId("logo-social-xi")).toBeVisible();
       await expect(page.getByTestId("onglet-shorts-club")).toHaveCount(0);
-      await expect(page.getByTestId("aucun-short")).toBeVisible();
+      // Un seul fil (D138) : le nouveau club n'a encore rien publié, mais il voit
+      // les vidéos des autres clubs publiés, s'il y en a.
+      await expect(page.getByTestId("aucun-short").or(page.getByTestId("short").first())).toBeVisible({
+        timeout: 20_000,
+      });
+      await expect(page.getByTestId("club-du-short").filter({ hasText: nomClub })).toHaveCount(0);
       await page.getByTestId("bouton-plus-short").click();
       await expect(page.getByTestId("panneau-publier")).toBeVisible();
       await expect(page.getByTestId("importer-short")).toContainText("Importer depuis l'appareil");
@@ -152,24 +157,25 @@ test.describe("espace supporter (D86, D87)", () => {
       // La case d'accord des personnes filmées reste obligatoire.
       await expect(page.getByTestId("publier-short")).toBeDisabled();
       await page.getByTestId("case-accord-image").check();
-      // Et le choix de l'onglet (D99) : rien n'est coché d'avance.
-      await expect(page.getByTestId("destination-club")).not.toBeChecked();
-      await expect(page.getByTestId("destination-tous")).not.toBeChecked();
-      await expect(page.getByTestId("publier-short")).toBeDisabled();
-      await page.getByTestId("destination-club").check();
+      // Plus de choix d'onglet (D138) : une phrase dit qui verra la vidéo.
+      await expect(page.getByTestId("destination-short")).toHaveCount(0);
+      await expect(page.getByTestId("qui-voit-short")).toContainText("tous les clubs");
       await page.getByTestId("publier-short").click();
       if (migration23 === true) {
         await expect(page.getByTestId("panneau-publier")).toHaveCount(0, { timeout: 30_000 });
-        await expect(page.getByTestId("short")).toHaveCount(1, { timeout: 20_000 });
-        await expect(page.getByTestId("club-du-short")).toHaveText(nomClub);
-        // Onglet « Shorts » : le Short mis dans « Club » n'y est pas (D99).
-        // (plus de pastille depuis D133 : l'onglet s'ouvre par son adresse, comme un lien partagé)
+        // Un seul fil : la vidéo du club en tête, avec celles des autres clubs publiés.
+        await expect(page.getByTestId("club-du-short").first()).toHaveText(nomClub, { timeout: 20_000 });
+        await expect(page.getByTestId("club-du-short").filter({ hasText: nomClub })).toHaveCount(1);
+        // Un ancien lien d'onglet mène au même fil unique.
         await page.goto("/shorts?fil=tous");
-        await expect(page.getByTestId("club-du-short").filter({ hasText: nomClub })).toHaveCount(0);
-        // Le responsable voit l'onglet de chaque Short, et peut le changer.
+        await expect(page.getByTestId("club-du-short").filter({ hasText: nomClub })).toHaveCount(1, {
+          timeout: 20_000,
+        });
+        // Le responsable n'a plus d'onglet à choisir : ni mention, ni bouton « Déplacer ».
         await page.goto("/club/shorts");
-        await expect(page.getByTestId("onglet-du-short")).toHaveText("Dans l'onglet Club");
-        await expect(page.getByTestId("deplacer-short")).toHaveText("Mettre dans Shorts");
+        await expect(page.getByTestId("short-du-club")).toHaveCount(1, { timeout: 20_000 });
+        await expect(page.getByTestId("onglet-du-short")).toHaveCount(0);
+        await expect(page.getByTestId("deplacer-short")).toHaveCount(0);
       } else {
         // Sans la 0023, rien n'est mis en ligne : l'écran dit qu'il manque la migration.
         await expect(page.getByTestId("erreur-short")).toContainText("migration", { timeout: 30_000 });
@@ -290,7 +296,7 @@ test.describe("espace supporter (D86, D87)", () => {
     // Les Shorts ont quitté Actus (D92) ; un ancien lien mène à la page Shorts.
     await expect(fan.getByTestId("fil-shorts")).toHaveCount(0);
     await fan.goto(`/supporter/${crypto.randomUUID()}?onglet=actus&fil=shorts`);
-    await expect(fan).toHaveURL(/\/shorts\?fil=tous$/u, { timeout: 30_000 });
+    await expect(fan).toHaveURL(/\/shorts$/u, { timeout: 30_000 });
     // Shorts (D89, D92) : en plein écran façon TikTok, avec J'aime et Partager seulement.
     // Le Short n'est en ligne qu'avec la 0023 (D99) : dans l'onglet « Club ».
     if (migration21 === true && migration23 === true) {
@@ -298,10 +304,10 @@ test.describe("espace supporter (D86, D87)", () => {
       await expect(fan.getByTestId("fils-actus")).toBeVisible({ timeout: 20_000 });
       await fan.getByTestId("icone-shorts").click();
       await expect(fan).toHaveURL(/\/shorts$/u, { timeout: 30_000 });
-      // Onglet « Club » : le club qu'il suit. Pas de « + » : il ne publie pas.
-      const short = fan.getByTestId("short");
-      await expect(short).toHaveCount(1, { timeout: 20_000 });
-      await expect(fan.getByTestId("club-du-short")).toHaveText(nomClub);
+      // Un seul fil (D138) : la vidéo du club qu'il suit, la plus récente, en tête.
+      // Pas de « + » : il ne publie pas.
+      const short = fan.getByTestId("short").first();
+      await expect(fan.getByTestId("club-du-short").first()).toHaveText(nomClub, { timeout: 20_000 });
       await expect(fan.getByTestId("bouton-plus-short")).toHaveCount(0);
       await expect(fan.getByTestId("plein-ecran-shorts")).toBeVisible();
       // Une vidéo occupe tout l'écran (sur ordinateur, tout le faux téléphone).
@@ -326,14 +332,14 @@ test.describe("espace supporter (D86, D87)", () => {
       await expect.poll(async () => (await etat()).pause).toBe(true);
       await video.click();
       await expect.poll(async () => (await etat()).pause).toBe(false);
-      await expect(fan.getByTestId("partager-short")).toBeVisible();
-      await expect(fan.getByTestId("nombre-jaime")).toHaveText("0 j'aime");
-      await fan.getByTestId("jaime-short").click();
-      await expect(fan.getByTestId("jaime-short")).toHaveAttribute("aria-pressed", "true");
-      await expect(fan.getByTestId("nombre-jaime")).toHaveText("1 j'aime");
+      await expect(short.getByTestId("partager-short")).toBeVisible();
+      await expect(short.getByTestId("nombre-jaime")).toHaveText("0 j'aime");
+      await short.getByTestId("jaime-short").click();
+      await expect(short.getByTestId("jaime-short")).toHaveAttribute("aria-pressed", "true");
+      await expect(short.getByTestId("nombre-jaime")).toHaveText("1 j'aime");
       await expect(async () => {
         await fan.reload();
-        await expect(fan.getByTestId("nombre-jaime")).toHaveText("1 j'aime", { timeout: 2_000 });
+        await expect(short.getByTestId("nombre-jaime")).toHaveText("1 j'aime", { timeout: 2_000 });
       }).toPass({ timeout: 20_000 });
       // La flèche du haut ramène à l'écran d'avant : Actus.
       await fan.getByTestId("fermer-shorts").click();

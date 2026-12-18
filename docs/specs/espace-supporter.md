@@ -113,10 +113,23 @@ supporters ; un Short « Shorts » ne l'est que par qui peut voir le fil de tous
 joueur de moins de 15 ans, même du club). Les Shorts déjà en ligne passent dans « Club ».
 Base : `0023_shorts_destination.sql`.
 
-**D133 (17 déc.)** : en haut de `/shorts`, le **logo SOCIAL XI** (`public/marque/social-xi.webp`,
+**D133 (17 déc.)** : en haut de `/shorts`, le **logo SOCIAL XI** (`public/marque/social-xi.webp`, affiché par sa copie à 600 px `social-xi-ecran.webp`,
 transparent, proportions d'origine, `object-fit: contain`, sans fond) remplace les pastilles
 « Club » et « Shorts ». La page s'ouvre sur « Club » ; « Shorts » s'ouvre par son adresse
 (`/shorts?fil=tous`, lien partagé, ou l'écran qui suit une publication dans cet onglet).
+
+**D138 (18 déc.), demandé par Nassim** : **un seul fil.** Plus d'onglet « Club » ni
+d'onglet « Shorts » : `/shorts` montre sur le même écran, du plus récent au plus ancien,
+les vidéos de mon club (celui que je suis, pour un supporter) et celles des autres clubs
+publiés. **Toutes les vidéos vont à tous les clubs** : plus de choix à la publication (une
+phrase dit qui verra la vidéo), plus de « Mettre dans … » dans `/club/shorts`. Qui voit :
+les membres du club voient toutes ses vidéos (de tout âge, club publié ou non) ; ses
+supporters, s'il est publié ; les autres clubs (supporters, staff, joueurs de 15 ans et
+plus) s'il est publié. Une vidéo d'avant encore réservée au club le dit (« Encore réservé
+à ton club ») et s'ouvre à tous d'un bouton. Les extraits de matchs pros (D132) vont
+désormais à tous les clubs : droits télé à la charge du club. Le lien de Partager devient
+`/shorts?short=…` ; un ancien lien `?fil=…` mène au même fil. Base :
+`0035_shorts_un_seul_fil.sql`. D99 et l'onglet de D133 sont remplacés (le logo reste).
 
 Ce qui suit (D89) reste vrai, sauf ce qui est barré.
 
@@ -207,6 +220,10 @@ buts ») sans dire qui.
     ligne d'un club publié, avec J'aime et Partager seulement ; il aime, n'aime plus ;
     personne ne lit qui a aimé ; le club se retire : plus rien ; un compte supprimé
     emporte ses « j'aime ».
+15. Shorts (0035, D138) : un seul fil ; une vidéo « tous » est vue par tous les membres de son
+    club (même de moins de 15 ans, même club non publié), par ses supporters et par les autres
+    clubs s'il est publié (15 ans et plus, D92) ; une vidéo encore « club » reste au club ;
+    rien pour `anon`, un compte sans club ou un membre parti.
 14. Shorts (0021, D92) : onglet Club vu par tous les membres du club (même non publié) et
     par ses supporters (publié) ; onglet Shorts : clubs publiés seulement, pour les
     supporters, le staff, les joueurs de 15 ans et plus ; ni un joueur de moins de 15 ans

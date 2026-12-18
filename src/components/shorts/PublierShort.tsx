@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { EnvoiShort } from "@/components/shorts/EnvoiShort";
-import type { OngletShorts } from "@/lib/shorts/regles";
-import type { DestinationShort } from "@/lib/shorts/types";
 import { textes } from "@/textes/fr";
 import { empilerEchap } from "@/lib/interface/echap";
 
@@ -23,7 +21,7 @@ const P = textes.pageShorts;
  * ordinateur), la case d'accord des personnes filmées, puis « Publier ».
  * Échap ou toucher à côté le referme, et la main revient au « + ».
  */
-export function PublierShort({ fil }: { fil: OngletShorts }) {
+export function PublierShort() {
   const routeur = useRouter();
   const [ouvert, setOuvert] = useState(false);
   const bouton = useRef<HTMLButtonElement>(null);
@@ -70,11 +68,11 @@ export function PublierShort({ fil }: { fil: OngletShorts }) {
     };
   }, [ouvert]);
 
-  // Publié : le panneau se ferme, et l'on va à l'onglet choisi (D99), où la
-  // vidéo apparaît en tête.
-  function publie(destination: DestinationShort) {
+  // Publié : le panneau se ferme, et le fil unique (D138) se recharge : la
+  // vidéo y apparaît en tête.
+  function publie() {
     setOuvert(false);
-    if (fil !== destination) routeur.replace(`/shorts?fil=${destination}`);
+    routeur.refresh();
   }
 
   return (

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, type TestContext } from "vitest";
 
 import {
   avertirEnAttente,
@@ -33,6 +33,12 @@ import {
  * Remplace, une fois la 0023 jouée, les tests de la 0021 (`shorts-pour-tous`) :
  * sans compte, membre parti, ne plus suivre, retirer au responsable seul, et
  * l'âge (D92) sont repris ici onglet par onglet.
+ *
+ * D138 (migration 0035) : UN SEUL FIL. Une sonde, à la mise en place, dit si
+ * la 0035 est jouée : avant, les cas « avant 0035 » (deux onglets) ; après,
+ * les cas « 0035 » : les membres du club voient TOUTES ses vidéos (de tout âge,
+ * club publié ou non) ; une vidéo « tous » sort vers les autres clubs publiés
+ * (15 ans et plus, D92) ; une vidéo encore « club » (d'avant) reste au club.
  */
 
 const PRET =
@@ -74,6 +80,22 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
   const deTous = crypto.randomUUID();
   /** Déposé, jamais publié : ni déplaçable, ni mis en ligne par l'ancien chemin. */
   const pasEnLigne = crypto.randomUUID();
+  /** La sonde : publiée « tous » puis retirée ; dit si la 0035 est jouée. */
+  const sonde = crypto.randomUUID();
+  /** La 0035 est-elle jouée (un seul fil, D138) ? */
+  let unSeulFil = false;
+  /** Un cas des deux onglets (0023) : sauté une fois la 0035 jouée. */
+  const avant = (nom: string, cas: () => Promise<void>) =>
+    it(`${nom} (avant 0035)`, async (ctx: TestContext) => {
+      if (unSeulFil) ctx.skip();
+      await cas();
+    });
+  /** Un cas du fil unique (0035, D138) : sauté tant que la 0035 n'est pas jouée. */
+  const apres = (nom: string, cas: () => Promise<void>) =>
+    it(`${nom} (0035, D138)`, async (ctx: TestContext) => {
+      if (!unSeulFil) ctx.skip();
+      await cas();
+    });
   const chemins = new Map<string, string>();
 
   async function monClub(compte: Compte): Promise<string[]> {
@@ -197,6 +219,16 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
     await deposer(duClub);
     await deposer(deTous);
     await deposer(pasEnLigne);
+    // La sonde : une vidéo « tous » d'un club pas publié. Avec la 0035, son
+    // responsable la voit dans le fil de son club ; sans, non.
+    await deposer(sonde);
+    const sondee = await publier(respA, sonde, "tous");
+    if (sondee.error !== null) throw new Error(sondee.error.message);
+    const { data: fil } = await respA.client.rpc("shorts_de_mon_club", { p_club: clubA });
+    unSeulFil = ((fil ?? []) as Ligne[]).some((ligne) => ligne.id === sonde);
+    await respA.client.storage.from(COMPARTIMENT).remove([chemins.get(sonde)!]);
+    await respA.client.rpc("retirer_short", { p_id: sonde });
+    chemins.delete(sonde);
   }, 240_000);
 
   afterAll(async () => {
@@ -207,7 +239,7 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
     await publierEspace(false);
   });
 
-  it("publier exige un onglet valide, et reste au responsable", async () => {
+  avant("publier exige un onglet valide, et reste au responsable", async () => {
     for (const mauvaise of [null, "", "les-deux", "CLUB"]) {
       const { error } = await publier(respA, duClub, mauvaise);
       expect(error?.message).toContain("shorts_destination");
@@ -259,7 +291,7 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
     }
   });
 
-  it("club pas publié : « Club » pour tout le club ; « Shorts » pour personne d'autre que le responsable", async () => {
+  avant("club pas publié : « Club » pour tout le club ; « Shorts » pour personne d'autre que le responsable", async () => {
     for (const membre of [respA, entrA, joueurA]) {
       expect(await monClub(membre)).toEqual([duClub]);
       expect(await lit(membre, duClub)).toBe(true);
@@ -280,7 +312,7 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
     }
   });
 
-  it("club publié : chaque Short dans son seul onglet", async () => {
+  avant("club publié : chaque Short dans son seul onglet", async () => {
     expect((await publierEspace(true)).error).toBeNull();
     expect((await fan.client.rpc("suivre_club", { p_club: clubA })).error).toBeNull();
 
@@ -312,7 +344,7 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
     }
   });
 
-  it("ne plus suivre le club : l'onglet « Club » se ferme, l'onglet « Shorts » reste", async () => {
+  avant("ne plus suivre le club : l'onglet « Club » se ferme, l'onglet « Shorts » reste", async () => {
     expect((await fan.client.rpc("suivre_club", { p_club: null })).error).toBeNull();
     expect(await monClub(fan)).toEqual([]);
     expect(await lit(fan, duClub)).toBe(false);
@@ -322,7 +354,7 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
     expect(await monClub(fan)).toEqual([duClub]);
   });
 
-  it("changer d'onglet : le Short quitte l'un pour l'autre, et c'est journalisé", async () => {
+  avant("changer d'onglet : le Short quitte l'un pour l'autre, et c'est journalisé", async () => {
     const jaimes = async () => {
       const { data } = await respA.client.rpc("shorts_du_club", { p_club: clubA });
       const ligne = ((data ?? []) as { id: string; jaime: number | string }[]).find((l) => l.id === duClub);
@@ -363,7 +395,7 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
     expect(destinations.length).toBeGreaterThanOrEqual(3);
   });
 
-  it("l'ancienne fonction des supporters suit les mêmes règles", async () => {
+  avant("l'ancienne fonction des supporters suit les mêmes règles", async () => {
     const ids = async (compte: Compte) =>
       (((await compte.client.rpc("supporter_shorts", { p_club: clubA })).data ?? []) as Ligne[])
         .map((ligne) => ligne.id)
@@ -373,7 +405,7 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
     expect(await ids(entrB)).toEqual([]);
   });
 
-  it("publier, déplacer et retirer restent au responsable seul", async () => {
+  avant("publier, déplacer et retirer restent au responsable seul", async () => {
     for (const compte of [entrA, joueurA, respB, fan, seul]) {
       expect((await compte.client.rpc("retirer_short", { p_id: duClub })).error).not.toBeNull();
       expect((await deplacer(compte, deTous, "club")).error).not.toBeNull();
@@ -384,7 +416,7 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
     expect(ids).toEqual(expect.arrayContaining([duClub, deTous, pasEnLigne]));
   });
 
-  it("un membre parti (adhésion retirée par son responsable) ne voit plus rien", async () => {
+  avant("un membre parti (adhésion retirée par son responsable) ne voit plus rien", async () => {
     // Dans A : l'entraîneur perd l'onglet « Club » de A.
     expect(await monClub(entrA)).toEqual([duClub]);
     const retraitA = await respA.client
@@ -422,5 +454,85 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
     }
     expect(await monClub(joueurA)).toEqual([duClub]);
     expect(await lit(joueurA, duClub)).toBe(true);
+  });
+
+  apres("publier reste au responsable ; une vidéo publiée sans précision va à tous", async () => {
+    for (const compte of [entrA, joueurA, respB, entrB, fan, seul]) {
+      expect((await publier(compte, deTous, "tous")).error).not.toBeNull();
+      expect((await deplacer(compte, duClub, "tous")).error).not.toBeNull();
+    }
+    const anonyme = clientNeuf();
+    expect((await anonyme.rpc("publier_short", { p_id: deTous, p_destination: "tous" })).error).not.toBeNull();
+    for (const client of [anonyme, respA.client, fan.client]) {
+      expect((await client.rpc("peut_voir_short", { p_club: clubA, p_destination: "tous" })).error).not.toBeNull();
+    }
+    expect((await publier(respA, deTous, "tous")).error).toBeNull();
+    // Une vidéo d'avant, encore réservée au club : elle se publie toujours par la base.
+    expect((await publier(respA, duClub, "club")).error).toBeNull();
+    const { data } = await respA.client.rpc("shorts_du_club", { p_club: clubA });
+    const lignes = (data ?? []) as { id: string; destination: string }[];
+    expect(lignes.find((ligne) => ligne.id === deTous)).toMatchObject({ destination: "tous" });
+  });
+
+  apres("club pas publié : tout le club voit toutes ses vidéos, même à 14 ans ; personne d'autre", async () => {
+    await publierEspace(false);
+    for (const membre of [respA, entrA, joueurA]) {
+      expect((await monClub(membre)).sort()).toEqual([duClub, deTous].sort());
+      expect(await lit(membre, deTous)).toBe(true);
+      expect(await lit(membre, duClub)).toBe(true);
+    }
+    // joueurA a 14 ans : ses vidéos de club, oui ; le fil des autres clubs, non.
+    expect(await tous(joueurA)).toEqual([]);
+    expect(await aime(joueurA, deTous)).toBe(true);
+    for (const compte of [respB, entrB, seizeB, quatorzeB, fan, fanAilleurs, seul]) {
+      expect(await monClub(compte)).toEqual([]);
+      expect(await tous(compte)).toEqual([]);
+      expect(await lit(compte, deTous)).toBe(false);
+      expect(await lit(compte, duClub)).toBe(false);
+      expect(await aime(compte, deTous)).toBe(false);
+    }
+  });
+
+  apres("club publié : la vidéo « tous » va aux autres clubs (15 ans et plus) ; celle d'avant reste au club", async () => {
+    expect((await publierEspace(true)).error).toBeNull();
+    for (const compte of [respA, entrA, joueurA]) {
+      expect((await monClub(compte)).sort()).toEqual([duClub, deTous].sort());
+    }
+    for (const compte of [respB, entrB, seizeB, fanAilleurs]) {
+      expect(await tous(compte)).toEqual([deTous]);
+      expect(await lit(compte, deTous)).toBe(true);
+      expect(await lit(compte, duClub)).toBe(false);
+      expect(await aime(compte, duClub)).toBe(false);
+    }
+    expect(await aime(seizeB, deTous)).toBe(true);
+    // Moins de 15 ans d'un autre club, ou sans club : rien.
+    for (const compte of [quatorzeB, seul]) {
+      expect(await tous(compte)).toEqual([]);
+      expect(await lit(compte, deTous)).toBe(false);
+    }
+    // Un supporter du club suit tout son fil ; il ne suit pas encore : il a le fil de tous.
+    expect(await tous(fan)).toEqual([deTous]);
+    expect((await fan.client.rpc("suivre_club", { p_club: clubA })).error).toBeNull();
+    expect((await monClub(fan)).sort()).toEqual([duClub, deTous].sort());
+    expect(await lit(fan, duClub)).toBe(true);
+  });
+
+  apres("sans compte, rien ; un membre parti ne voit plus les vidéos de son ancien club", async () => {
+    const anonyme = clientNeuf();
+    expect((await anonyme.rpc("shorts_de_mon_club", { p_club: clubA })).error).not.toBeNull();
+    expect(
+      (await anonyme.storage.from(COMPARTIMENT).createSignedUrl(chemins.get(deTous)!, 60)).data?.signedUrl ?? null
+    ).toBeNull();
+    await publierEspace(false);
+    expect((await monClub(entrA)).sort()).toEqual([duClub, deTous].sort());
+    const retrait = await respA.client
+      .from("adhesions")
+      .delete()
+      .eq("club_id", clubA)
+      .eq("user_id", entrA.identifiant)
+      .select("id");
+    expect(retrait.data ?? []).toHaveLength(1);
+    expect(await monClub(entrA)).toEqual([]);
+    expect(await lit(entrA, deTous)).toBe(false);
   });
 });

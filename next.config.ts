@@ -50,7 +50,7 @@ const config: NextConfig = {
    *  - un fichier est lu pour ce qu'il est, jamais deviné ;
    *  - un site ouvert depuis l'application ne reçoit pas l'adresse de la page
    *    (elle contient l'identifiant d'un joueur ou d'un match) ;
-   *  - caméra pour les photos et les vidéos ; la position fermée partout, sauf
+   *  - caméra pour les photos, les vidéos et le pouls ; le micro fermé ; la position fermée partout, sauf
    *    sur les deux pages de la course à pied de la Quête (D131) et l'écran
    *    d'iPhone de l'ordinateur qui les contient (D107) : CLUB XI seul, jamais un
    *    cadre d'un autre site, et le navigateur demande toujours l'accord du
@@ -63,13 +63,21 @@ const config: NextConfig = {
       {
         source: "/:chemin*",
         headers: [
-          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          {
+            // Une seconde barrière si un jour un texte passait sans échappement :
+            // ni plugin, ni `<base>` détourné, ni formulaire envoyé à un autre site
+            // (audit du 18 déc. 2026). `frame-ancestors` : l'écran d'iPhone (D107).
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+          },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(self), microphone=(self), geolocation=()",
+            // Le micro : aucune page ne l'utilise (le pouls, D137, filme sans son ;
+            // les vidéos se choisissent dans l'appareil photo du téléphone).
+            value: "camera=(self), microphone=(), geolocation=()",
           },
         ],
       },
@@ -78,7 +86,7 @@ const config: NextConfig = {
         headers: [
           {
             key: "Permissions-Policy",
-            value: "camera=(self), microphone=(self), geolocation=(self)",
+            value: "camera=(self), microphone=(), geolocation=(self)",
           },
         ],
       })),

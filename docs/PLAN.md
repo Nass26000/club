@@ -6,6 +6,17 @@ Claude met ce fichier à jour à la fin de chaque session.
 
 ## Où on en est — 18 décembre 2026
 
+> **Audit de vitesse et de sécurité (D139, 18 décembre)** : −20 % de JavaScript sur chaque
+> page (icônes en 3 épaisseurs), Shorts plus légers (Supabase chargé à l'envoi, logo à 600 px),
+> en-têtes de sécurité complétés, micro fermé, jeton d'invitation vérifié. Propositions en
+> attente de Nassim : découper les textes par module, durcir la démo hors Vercel.
+
+> **Shorts : un seul fil (D138, 18 décembre)** : plus d'onglet « Club » ni « Shorts » ; `/shorts`
+> fait défiler sur le même écran les vidéos du club et celles des autres clubs publiés, du plus
+> récent au plus ancien ; toutes vont à tous les clubs, plus de choix à la publication. Migration
+> **0035 à jouer** (retour prêt), puis le ménage des 3 vidéos des clubs d'essai. Remplace D99 et
+> les onglets de D133 ; élargit D132 (les extraits pros vont à tous les clubs).
+
 > **Pouls au doigt (D137, 18 décembre)** : dans la Santé, « Mesurer mon pouls » : doigt sur
 > l'objectif et le flash, 30 s, résultat `bpm ± marge` ou « incertaine » ; gardé dans le
 > téléphone, image jamais gardée. Tests du calcul et parcours (fausse caméra à 72 : 72 ± 2)

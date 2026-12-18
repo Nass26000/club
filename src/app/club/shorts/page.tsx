@@ -93,7 +93,7 @@ export default async function PageShorts({
           <section className="panneau mb-4" data-test="section-envoi-short">
             <TitrePanneau icone={Plus} teinte="violette">{T.envoyerTitre}</TitrePanneau>
             <p className="mt-2 text-sm text-secondaire">{T.publierDepuisPage}</p>
-            <Link href="/shorts?fil=club" className="bouton-principal mt-3" data-test="ouvrir-page-shorts">
+            <Link href="/shorts" className="bouton-principal mt-3" data-test="ouvrir-page-shorts">
               {T.ouvrirPageShorts}
             </Link>
           </section>
@@ -138,25 +138,22 @@ function LigneShort({ short }: { short: ShortDuClub }) {
         <p className="text-sm text-texte">
           {short.enLigneLe === null ? T.envoiInacheve : T.enLigneLe(formaterHorodatage(short.enLigneLe))}
         </p>
-        {short.destination === null ? null : (
+        {/* D138 : un seul fil ; un Short encore réservé au club (avant la 0035) le dit. */}
+        {short.destination === "club" ? (
           <p className="mt-1 text-xs font-semibold text-accent" data-test="onglet-du-short">
-            {short.destination === "club" ? T.dansClub : T.dansTous}
+            {T.reserveAuClub}
           </p>
-        )}
+        ) : null}
         <p className="mt-1 flex items-center gap-1 text-xs text-secondaire" data-test="jaime-du-club">
           <Heart className="size-3.5" aria-hidden="true" />
           {T.nombreJaime(short.jaime)}
         </p>
-        {short.destination === null || short.enLigneLe === null ? null : (
+        {short.destination !== "club" || short.enLigneLe === null ? null : (
           <form action={deplacerShortAction} className="mt-2">
             <input type="hidden" name="id" value={short.id} />
-            <input
-              type="hidden"
-              name="destination"
-              value={short.destination === "club" ? "tous" : "club"}
-            />
+            <input type="hidden" name="destination" value="tous" />
             <button type="submit" className="text-xs text-texte underline underline-offset-4" data-test="deplacer-short">
-              {short.destination === "club" ? T.deplacerVersTous : T.deplacerVersClub}
+              {T.ouvrirATous}
             </button>
           </form>
         )}

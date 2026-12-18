@@ -4,10 +4,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
-  ailleursPourLeLien,
+  assemblerFil,
   DUREE_MAX_S,
   extensionDuType,
-  filDemande,
   lienDuShort,
   POIDS_MAX,
   shortDemande,
@@ -58,36 +57,25 @@ describe("les limites d'un Short", () => {
   });
 });
 
-describe("l'onglet de la page Shorts (D92)", () => {
-  it("« Club » par défaut, « Shorts » (tous les clubs) sur demande", () => {
-    expect(filDemande(undefined)).toBe("club");
-    expect(filDemande("club")).toBe("club");
-    expect(filDemande("tous")).toBe("tous");
-    expect(filDemande("TOUS")).toBe("club");
-    expect(filDemande("shorts")).toBe("club");
+describe("un seul fil de Shorts (D138)", () => {
+  const short = (id: string, enLigneLe: string) => ({ id, enLigneLe });
+  it("assemble mon club et les autres clubs, sans doublon, du plus récent au plus ancien", () => {
+    const a = short("a", "2026-12-17T06:39:00+00:00");
+    const b = short("b", "2026-12-17T05:40:00+00:00");
+    const c = short("c", "2026-12-18T08:00:00+00:00");
+    const d = short("d", "2026-12-16T08:00:00+00:00");
+    expect(assemblerFil([a, b], [c, a, d]).map((s) => s.id)).toEqual(["c", "a", "b", "d"]);
+    expect(assemblerFil([], [])).toEqual([]);
   });
 });
 
 describe("le lien du bouton Partager", () => {
-  it("ramène sur la page Shorts, dans le même onglet, sur ce Short, sans autre donnée", () => {
-    expect(lienDuShort("https://clubxi.fr", "club", SHORT)).toBe(
-      `https://clubxi.fr/shorts?fil=club&short=${SHORT}`
-    );
-    expect(lienDuShort("https://clubxi.fr", "tous", SHORT)).toBe(
-      `https://clubxi.fr/shorts?fil=tous&short=${SHORT}`
-    );
+  it("ramène sur la page Shorts, sur ce Short, sans autre donnée (un seul fil, D138)", () => {
+    expect(lienDuShort("https://clubxi.fr", SHORT)).toBe(`https://clubxi.fr/shorts?short=${SHORT}`);
   });
   it("refuse un identifiant mal formé", () => {
-    expect(lienDuShort("https://clubxi.fr", "club", "../../autre")).toBeNull();
-    expect(lienDuShort("https://clubxi.fr", "club", "x")).toBeNull();
-  });
-  it("un Short partagé depuis l'onglet Club, absent du mien, est cherché chez tous les clubs", () => {
-    expect(ailleursPourLeLien("club", SHORT, false)).toBe(`/shorts?fil=tous&short=${SHORT}`);
-    expect(ailleursPourLeLien("club", SHORT, true)).toBeNull();
-    // Déjà dans l'onglet de tous : on n'y retourne pas (pas de boucle).
-    expect(ailleursPourLeLien("tous", SHORT, false)).toBeNull();
-    expect(ailleursPourLeLien("club", undefined, false)).toBeNull();
-    expect(ailleursPourLeLien("club", "../../autre", false)).toBeNull();
+    expect(lienDuShort("https://clubxi.fr", "../../autre")).toBeNull();
+    expect(lienDuShort("https://clubxi.fr", "x")).toBeNull();
   });
   it("montre d'abord le Short du lien, s'il est dans la liste", () => {
     const liste = [{ id: SHORT }];

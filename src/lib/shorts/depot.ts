@@ -56,8 +56,8 @@ async function versShorts(lignes: readonly LigneVisible[]): Promise<ShortVisible
 }
 
 /**
- * Onglet « Club » (D92) : les Shorts en ligne du club, pour ses membres et ses
- * supporters (la base vérifie). `"pas-a-jour"` sans la 0021.
+ * Les Shorts en ligne de mon club, pour ses membres et ses supporters (la base
+ * vérifie) : une moitié du fil unique (D138). `"pas-a-jour"` sans la 0021.
  */
 export async function lireShortsDeMonClub(clubId: string): Promise<ShortVisible[] | "pas-a-jour"> {
   const supabase = await clientServeur();
@@ -68,8 +68,8 @@ export async function lireShortsDeMonClub(clubId: string): Promise<ShortVisible[
 }
 
 /**
- * L'onglet « Shorts » (tous les clubs) est-il ouvert à ce compte ? Supporter,
- * staff, ou joueur de 15 ans et plus (D92). `false` sans la 0021.
+ * Les Shorts des autres clubs sont-ils ouverts à ce compte ? Supporter, staff,
+ * ou joueur de 15 ans et plus (D92). `false` sans la 0021.
  */
 export async function peutVoirLesShorts(): Promise<boolean> {
   const supabase = await clientServeur();
@@ -79,7 +79,7 @@ export async function peutVoirLesShorts(): Promise<boolean> {
   return data === true;
 }
 
-/** Onglet « Shorts » (D92) : les Shorts en ligne des clubs publiés. `"pas-a-jour"` sans la 0021. */
+/** Les Shorts en ligne des clubs publiés, l'autre moitié du fil unique (D138). `"pas-a-jour"` sans la 0021. */
 export async function lireShortsDeTous(): Promise<ShortVisible[] | "pas-a-jour"> {
   const supabase = await clientServeur();
   const { data, error } = await supabase.rpc("shorts_de_tous");

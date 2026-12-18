@@ -104,7 +104,7 @@ export default async function PageEspaceSupporter({
   if (parametres.fil === "shorts") {
     const shortDuLien = lireIdentifiantClub(parametres.short ?? null);
     redirect(
-      shortDuLien === null ? "/shorts?fil=tous" : `/shorts?fil=tous&short=${shortDuLien}`
+      shortDuLien === null ? "/shorts" : `/shorts?short=${shortDuLien}`
     );
   }
   const suite = `/supporter/${clubId}`;

@@ -55,15 +55,14 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   son propre accord, jamais avant 15 ans. Ni vidéos ni logos des grands championnats.
   **Shorts (D89, D92)** : vidéos du club publiées par le responsable seul (case d'accord
   des personnes filmées), sur leur page `/shorts`, ouverte par l'icône en haut à droite
-  de tous les écrans ; J'aime (le nombre, jamais qui) et Partager seulement. Onglet
-  « Club » : les membres du club et ses supporters ; onglet « Shorts » : les Shorts en
-  ligne des clubs publiés, pour les supporters, le staff et les joueurs de 15 ans et plus.
-  **Logo SOCIAL XI (D133)** : en haut de `/shorts`, à la place des pastilles ; l'onglet « Shorts »
-  ne s'ouvre plus que par son adresse (lien partagé).
-  **Extraits de matchs pros (D132, décidé par Nassim)** : acceptés dans l'onglet « Club »
-  seulement, jamais dans « Shorts » ; droits télé à la charge du club.
-  **Un Short va dans un seul des deux onglets (D99)**, choisi par le responsable en le
-  publiant (rien coché d'avance), changeable ensuite ; journalisé (migration 0023).
+  de tous les écrans ; J'aime (le nombre, jamais qui) et Partager seulement.
+  **Un seul fil, toutes les vidéos à tous les clubs (D138, demandé par Nassim, remplace D99
+  et les onglets)** : sur `/shorts`, mes vidéos de club et celles des autres clubs publiés
+  défilent sur le même écran ; vues par les membres du club (tout âge, publié ou non), ses
+  supporters, et les supporters, le staff et les joueurs de 15 ans et plus des clubs publiés
+  (migration 0035). **Logo SOCIAL XI (D133)** en haut de `/shorts`.
+  **Extraits de matchs pros (D132, élargi par D138)** : acceptés, vus par tous les clubs ;
+  droits télé à la charge du club.
   **Exception décidée par Nassim (D92)** : ces Shorts-là passent d'un club à l'autre, par
   fonctions aux colonnes listées seulement (vidéo, date, nombre de J'aime, nom du club).
 - **« Qui es-tu ? » (D135, assouplit D34), demandé par Nassim** : un compte joueur sans fiche
@@ -113,7 +112,8 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   turquoise et magenta pour la lumière. Les couleurs sont dans `src/lib/charte.ts`, tout le style
   dans `src/app/design/` (`globals.css` assemble, sans aucune règle) : on réutilise ces briques,
   on n'écrit ni couleur ni ombre dans un écran. Aucun logo de ligue, compétition ou club tiers.
-  Icônes façon Apple (Phosphor, importées seulement par `src/components/Pictos.tsx`, D90) ;
+  Icônes façon Apple (Phosphor, importées seulement par `src/components/Pictos.tsx`, D90 ;
+  tracés en 3 épaisseurs dans `pictos-dessins.ts`, régénéré par `npm run pictos`, D139) ;
   un seul terrain, `src/components/Terrain.tsx`, 20 zones (4 × 5) ; cercle XI en bas au centre,
   seul menu de l'application (D81, D90) : voir `docs/DESIGN.md`, section Style.
 - Mise en page : les 36 captures de `docs/specs/mise-en-page.md` sont le modèle, et

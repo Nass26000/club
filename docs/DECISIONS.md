@@ -2692,3 +2692,54 @@ dire que le flash marche. Vérifié : 12 tests du calcul (50, 58, 72, 95, 150 bp
 doigt, trop court, signal plat, battements désordonnés) ; parcours avec une fausse caméra
 qui bat à 72 : « 72 bpm ± 2 ».
 
+
+
+**D138 · 18 déc. 2026 · Shorts : un seul fil, toutes les vidéos à tous les clubs
+(remplace D99 et les onglets de D92 et D133 ; élargit D132).** Demandé par Nassim : « je
+ne veux pas un onglet Club et un onglet Shorts, ils doivent apparaître sur le même écran et
+quand je défile je vois les 13 vidéos » ; puis, à la question « qui peut la voir ? » :
+**toutes à tous les clubs**. `/shorts` montre un seul fil, du plus récent au plus ancien :
+les vidéos de mon club et celles des autres clubs publiés. Plus de choix à la publication,
+plus de « Mettre dans … ». Qui voit : les membres du club, toutes ses vidéos (de tout âge,
+club publié ou non) ; ses supporters et les autres clubs (supporters, staff, joueurs de 15
+ans et plus, D92), si le club est publié. Migration 0035 : `peut_voir_short('tous')` = règle
+du club OU règle des clubs publiés ; `shorts_de_mon_club` rend toutes les vidéos du club ;
+défaut `'tous'` ; les vidéos `'club'` passent en `'tous'`, journalisées (`decision: D138`),
+ce qui permet au retour de les remettre. **Ce que ça coûte** : les extraits de matchs pros
+(D132), jusqu'ici réservés au club et à ses supporters, sont vus par tous les clubs publiés,
+et le risque sur les droits télé, à la charge du club, grandit d'autant ; le responsable ne
+peut plus réserver une vidéo à son club ; l'accord des personnes filmées, coché pour les
+vidéos d'avant quand elles allaient au club seul, vaut désormais pour tous les clubs (au
+responsable de le vérifier) ; et les joueurs de moins de 15 ans du club voient les vidéos de
+leur club qui allaient « à tous », dont la publicité (D134). Inchangé : responsable seul et case d'accord, club
+non publié chez lui, moins de 15 ans hors des autres clubs, jamais qui a aimé, rien pour
+`anon`, journal de l'envoi, de la mise en ligne et du retrait. Les 3 vidéos des clubs d'essai
+laissées par les tests sont retirées du fil dans la base de développement (choix de Nassim).
+
+**D139 · 18 déc. 2026 · Audit de vitesse et de sécurité (demandé par Nassim : « plus
+rapide, sans perdre aucune fonctionnalité »).** Mesures sur la version de production locale,
+avec les comptes de démo : pages servies en 120 à 380 ms (un aller-retour à la base coûte
+30 à 50 ms ; les lectures sont déjà groupées depuis l'audit du 16 déc.), mais **276 Ko de
+JavaScript compressé envoyés au téléphone sur chaque page**. Fait :
+1. **Icônes** : les 113 icônes Phosphor partaient avec leurs 6 épaisseurs (76 Ko compressés
+   sur chaque page). Leurs tracés sont recopiés dans `src/components/pictos-dessins.ts`
+   (généré par `npm run pictos`, licence MIT citée) dans les 3 épaisseurs de l'application
+   (`regular`, `bold`, `fill`), et `Pictos.tsx` dessine le même `<svg>` : 38 Ko. Un test
+   compare chaque icône, épaisseur par épaisseur, au dessin de Phosphor (identique). Pictos
+   reste le seul fichier qui importe Phosphor (ses types seulement).
+2. **Shorts** : la bibliothèque Supabase (≈ 70 Ko) n'est plus chargée par le fil, vu par tous,
+   mais au moment d'envoyer une vidéo ; une coupure pendant l'envoi ne fige plus l'écran sur
+   « Envoi en cours… ». Le logo SOCIAL XI est affiché par une copie à 600 px
+   (`social-xi-ecran.webp`, 23 Ko au lieu de 131 Ko) ; l'original est gardé.
+3. **Sécurité** (audit `revue-securite` : rien de critique ni de grave) : en-tête CSP complété
+   (`object-src 'none'; base-uri 'self'; form-action 'self'`) ; micro fermé partout
+   (`microphone=()` : aucune page ne s'en sert, le pouls filme sans son) ; le jeton
+   d'invitation reçu par `rejoindre` doit être un UUID avant de fabriquer l'adresse de renvoi.
+Résultat : **≈ 222 Ko au lieu de 276 Ko** sur chaque page (−20 %), davantage sur Shorts.
+**Laissé à Nassim** : (a) les textes de l'interface (`fr.ts`, 161 Ko, ≈ 50 Ko compressés)
+partent en entier dans 45 composants du téléphone ; les découper par module ferait gagner
+encore ≈ 40 Ko par page, mais change la règle « tous les textes dans `src/textes/fr.ts` » ;
+(b) la démo n'est refusée en production que sur Vercel (`VERCEL_ENV`) : à durcir si l'on
+héberge ailleurs ; (c) `lire_invitation` reste ouverte à `anon` (un lien d'invitation se lit
+avant de se connecter) : exception à écrire si Nassim la confirme.
+

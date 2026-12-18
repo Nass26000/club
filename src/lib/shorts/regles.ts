@@ -58,39 +58,28 @@ export function verifierVideo(video: {
   return null;
 }
 
-/** Les deux onglets de la page Shorts (D92) : mon club, ou tous les clubs publiés. */
-export const FILS_SHORTS = ["club", "tous"] as const;
-export type OngletShorts = (typeof FILS_SHORTS)[number];
-
-/** L'onglet demandé dans l'adresse ; « Club » par défaut. */
-export function filDemande(brut: string | undefined): OngletShorts {
-  return brut === "tous" ? "tous" : "club";
+/**
+ * Le fil unique de la page Shorts (D138) : les vidéos de mon club et celles
+ * des autres clubs publiés, sans doublon, de la plus récente à la plus ancienne.
+ */
+export function assemblerFil<T extends { id: string; enLigneLe: string }>(
+  deMonClub: readonly T[],
+  deTous: readonly T[]
+): T[] {
+  const parId = new Map<string, T>();
+  for (const short of [...deMonClub, ...deTous]) if (!parId.has(short.id)) parId.set(short.id, short);
+  return [...parId.values()].sort((a, b) => b.enLigneLe.localeCompare(a.enLigneLe) || a.id.localeCompare(b.id));
 }
 
 /**
  * Le lien que partage le bouton « Partager » : il ramène dans l'application,
- * sur ce Short, dans le même onglet (D89, D92). Rien d'autre n'y figure (ni
- * nom, ni compte). `null` si l'identifiant n'a pas la bonne forme.
+ * sur ce Short (D89, D138). Rien d'autre n'y figure (ni nom, ni compte).
+ * `null` si l'identifiant n'a pas la bonne forme.
  */
-export function lienDuShort(origine: string, fil: OngletShorts, shortId: string): string | null {
+export function lienDuShort(origine: string, shortId: string): string | null {
   const short = lireIdentifiantClub(shortId);
   if (short === null) return null;
-  return `${origine}/shorts?fil=${filDemande(fil)}&short=${short}`;
-}
-
-/**
- * Un lien partagé depuis l'onglet « Club » arrive souvent chez quelqu'un d'un
- * autre club : s'il ne trouve pas le Short dans SON onglet Club, on le cherche
- * dans l'onglet de tous les clubs. Rend l'adresse où aller, ou `null`.
- */
-export function ailleursPourLeLien(
-  fil: OngletShorts,
-  demande: string | undefined,
-  trouve: boolean
-): string | null {
-  const short = lireIdentifiantClub(demande ?? null);
-  if (fil !== "club" || short === null || trouve) return null;
-  return `/shorts?fil=tous&short=${short}`;
+  return `${origine}/shorts?short=${short}`;
 }
 
 /** Le Short à montrer d'abord : celui du lien partagé, s'il est dans la liste. */

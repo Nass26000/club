@@ -19,6 +19,7 @@ import { redirect } from "next/navigation";
 
 import { clientServeur, personneConnectee } from "@/lib/supabase/serveur";
 
+import { estIdentifiant } from "@/lib/forme";
 import { exigerModuleAction } from "@/lib/modules/acces";
 import { rejoindreClub } from "./depot";
 import { lireDeuxTextes, lireFiche } from "./fiche";
@@ -402,6 +403,9 @@ export async function revoquerInvitation(donnees: FormData): Promise<void> {
 
 export async function rejoindre(donnees: FormData): Promise<void> {
   const jeton = texte(donnees, "jeton", 60);
+  // Un jeton est un UUID (0002) : autre chose ne vient pas d'un vrai lien, et ne
+  // doit pas fabriquer une adresse de renvoi (audit du 18 déc. 2026).
+  if (!estIdentifiant(jeton)) redirect("/accueil");
   const resultat = await rejoindreClub(jeton);
 
   // On repasse TOUJOURS par l'écran d'invitation, même quand ça a marché : la

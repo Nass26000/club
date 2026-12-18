@@ -9,8 +9,6 @@ import { messageErreurBase } from "@/lib/messages";
 import { mettreEnLigneShortAction, preparerShortAction } from "@/lib/shorts/actions";
 import { COMPARTIMENT_SHORTS_NAVIGATEUR } from "@/lib/shorts/compartiment";
 import { typeDeLaVideo, verifierVideo } from "@/lib/shorts/regles";
-import type { DestinationShort } from "@/lib/shorts/types";
-import { clientNavigateur } from "@/lib/supabase/navigateur";
 import { textes } from "@/textes/fr";
 
 const T = textes.shorts;
@@ -55,16 +53,14 @@ function lireDuree(fichier: File): Promise<number | null> {
  *   3. la base vérifie le fichier et met le Short en ligne.
  * Il vit dans le panneau du « + » de la page Shorts (D92).
  *
- * D99 : le responsable choisit l'onglet, « Club » ou « Shorts », jamais les
- * deux. Rien n'est coché d'avance : faire sortir une vidéo du club est une
- * décision, pas un réglage par défaut.
+ * D138 : un seul fil, chaque vidéo est vue par tous les clubs publiés ; plus
+ * de choix d'onglet. La phrase au-dessus de la case d'accord le dit.
  */
-export function EnvoiShort({ surPublie }: { surPublie?: (destination: DestinationShort) => void } = {}) {
+export function EnvoiShort({ surPublie }: { surPublie?: () => void } = {}) {
   const routeur = useRouter();
   const [fichier, setFichier] = useState<File | null>(null);
   const [duree, setDuree] = useState<number | null>(null);
   const [accord, setAccord] = useState(false);
-  const [destination, setDestination] = useState<DestinationShort | null>(null);
   const [etat, setEtat] = useState<"pret" | "envoi" | "publie">("pret");
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -91,10 +87,6 @@ export function EnvoiShort({ surPublie }: { surPublie?: (destination: Destinatio
   async function envoyer(evenement: FormEvent<HTMLFormElement>) {
     evenement.preventDefault();
     if (fichier === null || duree === null) return;
-    if (destination === null) {
-      setErreur(message("SHORT_DESTINATION"));
-      return;
-    }
     setErreur(null);
     setEtat("envoi");
     const id = crypto.randomUUID();
@@ -112,16 +104,26 @@ export function EnvoiShort({ surPublie }: { surPublie?: (destination: Destinatio
       return;
     }
     const type = typeDeLaVideo(fichier.type, fichier.name) ?? fichier.type;
-    const depot = await clientNavigateur()
-      .storage.from(COMPARTIMENT_SHORTS_NAVIGATEUR)
-      .upload(prepare.chemin, fichier, { contentType: type, upsert: false });
+    // Supabase n'est chargé qu'au moment d'envoyer : le fil des Shorts, vu par
+    // tous, ne le télécharge pas pour rien (audit de vitesse du 18 déc. 2026).
+    // Une coupure pendant le chargement ou l'envoi ne laisse pas l'écran figé
+    // sur « Envoi en cours… ».
+    let depot: { error: unknown };
+    try {
+      const { clientNavigateur } = await import("@/lib/supabase/navigateur");
+      depot = await clientNavigateur()
+        .storage.from(COMPARTIMENT_SHORTS_NAVIGATEUR)
+        .upload(prepare.chemin, fichier, { contentType: type, upsert: false });
+    } catch (souci) {
+      depot = { error: souci };
+    }
     if (depot.error !== null) {
       setErreur(message("SHORT_FICHIER_ABSENT"));
       setEtat("pret");
       routeur.refresh();
       return;
     }
-    const enLigne = await mettreEnLigneShortAction(id, destination);
+    const enLigne = await mettreEnLigneShortAction(id);
     if (!enLigne.ok) {
       setErreur(message(enLigne.code));
       setEtat("pret");
@@ -132,9 +134,8 @@ export function EnvoiShort({ surPublie }: { surPublie?: (destination: Destinatio
     setFichier(null);
     setDuree(null);
     setAccord(false);
-    setDestination(null);
     routeur.refresh();
-    surPublie?.(destination);
+    surPublie?.();
   }
 
   const refus =
@@ -150,7 +151,6 @@ export function EnvoiShort({ surPublie }: { surPublie?: (destination: Destinatio
     duree !== null &&
     refus === null &&
     accord &&
-    destination !== null &&
     etat !== "envoi";
 
   return (
@@ -174,34 +174,9 @@ export function EnvoiShort({ surPublie }: { surPublie?: (destination: Destinatio
           {T.dureeLue(duree.toFixed(1).replace(".", ","))}
         </p>
       )}
-      <fieldset className="space-y-2" data-test="destination-short">
-        <legend className="text-sm font-semibold text-texte">{T.destinationTitre}</legend>
-        {(
-          [
-            ["club", T.destinationClub, T.destinationClubAide],
-            ["tous", T.destinationTous, T.destinationTousAide],
-          ] as const
-        ).map(([valeur, nom, aide]) => (
-          <label
-            key={valeur}
-            className={`verre flex cursor-pointer items-start gap-3 p-3 ${destination === valeur ? "ring-1 ring-accent" : ""}`}
-          >
-            <input
-              type="radio"
-              name="destination-short"
-              value={valeur}
-              checked={destination === valeur}
-              onChange={() => setDestination(valeur)}
-              className="mt-1 size-5 shrink-0 accent-accent"
-              data-test={`destination-${valeur}`}
-            />
-            <span>
-              <span className="block text-sm font-semibold text-texte">{nom}</span>
-              <span className="mt-0.5 block text-xs text-secondaire">{aide}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+      <p className="text-xs text-secondaire" data-test="qui-voit-short">
+        {T.quiVoit}
+      </p>
       <label className="flex items-start gap-3 text-sm text-texte">
         <input
           type="checkbox"

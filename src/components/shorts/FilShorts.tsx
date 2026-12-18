@@ -7,13 +7,12 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 
 import { PublierShort } from "@/components/shorts/PublierShort";
 import { aimerShortAction } from "@/lib/shorts/actions";
-import { lienDuShort, type OngletShorts } from "@/lib/shorts/regles";
+import { lienDuShort } from "@/lib/shorts/regles";
 import type { ShortVisible } from "@/lib/shorts/types";
 import { textes } from "@/textes/fr";
 
 const T = textes.supporter;
 const P = textes.pageShorts;
-const LIBELLES: Record<OngletShorts, string> = { club: P.filClub, tous: P.filTous };
 
 /** Une ombre pour que les boutons restent lisibles sur une vidéo claire. */
 const OMBRE = "drop-shadow-[0_1px_3px_var(--fond)]";
@@ -41,14 +40,12 @@ const OMBRE = "drop-shadow-[0_1px_3px_var(--fond)]";
  */
 export function FilShorts({
   shorts,
-  fil,
   demande,
   retour,
   peutPublier,
   vide,
 }: {
   shorts: readonly ShortVisible[];
-  fil: OngletShorts;
   /** Le Short d'un lien partagé : on le montre d'abord. */
   demande: string | null;
   /** Où ramène la flèche du haut si l'on est arrivé directement (lien partagé). */
@@ -111,12 +108,14 @@ export function FilShorts({
         >
           <ArrowLeft className="size-6" aria-hidden="true" />
         </button>
-        {/* Le logo SOCIAL XI à la place des pastilles Club / Shorts (D133). */}
+        {/* Le logo SOCIAL XI en haut d'un fil unique (D133, D138). */}
+        {/* `social-xi-ecran.webp` : l'original (`social-xi.webp`, 2000 px, 131 Ko)
+            réduit à 600 px, trois fois sa taille à l'écran (23 Ko). */}
         <Image
-          src="/marque/social-xi.webp"
+          src="/marque/social-xi-ecran.webp"
           alt={P.logo}
-          width={2000}
-          height={667}
+          width={600}
+          height={200}
           priority
           unoptimized
           className="logo-social-xi"
@@ -138,7 +137,7 @@ export function FilShorts({
           ref={defilement}
           className="h-full snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none]"
           role="region"
-          aria-label={LIBELLES[fil]}
+          aria-label={P.titre}
           data-test="fil-shorts"
         >
           {shorts.map((short, index) => (
@@ -146,7 +145,6 @@ export function FilShorts({
               key={short.id}
               short={short}
               numero={index + 1}
-              fil={fil}
               visible={short.id === visible}
               sonVoulu={sonVoulu}
               surSonRefuse={sonRefuse}
@@ -161,7 +159,7 @@ export function FilShorts({
           className="pointer-events-none absolute inset-x-0 z-10 flex justify-center [&>*]:pointer-events-auto"
           style={{ bottom: "max(1.25rem, calc(var(--zone-bas) + 0.5rem))" }}
         >
-          <PublierShort fil={fil} />
+          <PublierShort />
         </div>
       ) : null}
     </div>
@@ -171,7 +169,6 @@ export function FilShorts({
 function UnShort({
   short,
   numero,
-  fil,
   visible,
   sonVoulu,
   surSonRefuse,
@@ -179,7 +176,6 @@ function UnShort({
 }: {
   short: ShortVisible;
   numero: number;
-  fil: OngletShorts;
   visible: boolean;
   sonVoulu: boolean;
   surSonRefuse: () => void;
@@ -261,7 +257,7 @@ function UnShort({
   }
 
   async function partager() {
-    const lien = lienDuShort(window.location.origin, fil, short.id);
+    const lien = lienDuShort(window.location.origin, short.id);
     if (lien === null) return;
     if (typeof navigator.share === "function") {
       try {
@@ -328,7 +324,7 @@ function UnShort({
       {muet && !enPause ? (
         <p
           className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-fond/70 px-3 py-1.5 text-xs font-semibold text-texte"
-          // Sous la rangée d'onglets, elle-même sous l'encoche.
+          // Sous le logo, lui-même sous l'encoche.
           style={{ top: "calc(max(0.75rem, var(--zone-haut)) + 3.5rem)" }}
           data-test="toucher-pour-le-son"
         >

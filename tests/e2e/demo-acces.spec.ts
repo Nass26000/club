@@ -37,6 +37,9 @@ test.describe("accès rapide de démonstration (D105)", () => {
 
   test("« Découvrir l'application » ouvre la vraie application, remplie (D118)", async ({ page }) => {
     await page.goto("/connexion");
+    // La page doit être branchée avant le clic : sur une page déjà compilée, le
+    // test cliquait avant React, et le formulaire ne partait pas.
+    await page.waitForLoadState("networkidle");
     await page.getByTestId("decouvrir").getByRole("button").click();
     await expect(page).toHaveURL(/\/accueil$/u, { timeout: 30_000 });
     await expect(page.getByTestId("nom-club-actif")).toHaveText("XI Démo FC");

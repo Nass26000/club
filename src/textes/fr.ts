@@ -242,10 +242,9 @@ export const textes = {
     shortFormat: "Ce format de vidéo n'est pas accepté : envoie un fichier MP4, MOV ou WebM.",
     shortFichierAbsent: "La vidéo n'est pas arrivée jusqu'au club : recommence l'envoi.",
     shortFichierPresent: "La vidéo n'a pas pu être effacée du stockage : recommence le retrait.",
-    shortDestination: "Choisis où publier le Short : dans l'onglet Club ou dans l'onglet Shorts.",
-    shortDejaEnLigne:
-      "Ce Short est déjà en ligne dans l'autre onglet. Pour le changer d'onglet, utilise « Déplacer » dans la liste des Shorts.",
-    shortPasEnLigne: "Ce Short n'est pas encore en ligne : publie-le d'abord, en choisissant son onglet.",
+    shortDestination: "Ce Short n'a pas pu être publié : recommence.",
+    shortDejaEnLigne: "Ce Short est déjà en ligne, réservé à ton club : ouvre-le à tous les clubs depuis la liste des Shorts.",
+    shortPasEnLigne: "Ce Short n'est pas encore en ligne : publie-le d'abord.",
     comportementInvalide: "Choisis le joueur et le type, et décris le fait (500 caractères au plus).",
     comportementDate: "La date doit être aujourd'hui ou dans les 12 derniers mois.",
     comportementCoordonnees: "Pas d'adresse e-mail ni de numéro de téléphone dans la description.",
@@ -2777,7 +2776,7 @@ export const textes = {
   shorts: {
     titre: "Shorts du club",
     sousTitre: "Les vidéos de l'espace supporter",
-    aide: "Chaque Short va dans UN onglet de la page Shorts (l'icône en haut à droite), jamais les deux : Club, pour tout le club et ses supporters ; ou Shorts, pour les supporters, le staff et les joueurs de 15 ans et plus de tous les clubs, si le club a publié son espace supporter. On peut seulement aimer et partager.",
+    aide: "Tous les Shorts défilent sur un seul écran, la page Shorts (l'icône en haut à droite) : ton club et ses supporters les voient, et aussi les supporters, le staff et les joueurs de 15 ans et plus de tous les clubs, si ton espace supporter est publié. On peut seulement aimer et partager.",
     envoyerTitre: "Envoyer un Short",
     publierDepuisPage: "Pour publier, touche le + en bas de la page Shorts.",
     ouvrirPageShorts: "Ouvrir la page Shorts",
@@ -2800,20 +2799,14 @@ export const textes = {
     retire: "Le Short est retiré.",
     pasAJour: "Les Shorts arrivent avec la migration 0020, pas encore jouée.",
     pasPublie: "L'espace supporter du club n'est pas publié : seul le club voit tes Shorts, pas encore les supporters ni les autres clubs.",
-    // D99 : un Short va dans « Club » OU dans « Shorts ».
-    destinationTitre: "Où publier ?",
-    destinationClub: "Club",
-    destinationClubAide: "Ton club et ses supporters.",
-    destinationTous: "Shorts",
-    destinationTousAide:
-      "Le fil de tous les clubs : supporters, staff et joueurs de 15 ans et plus, si l'espace supporter du club est publié. Pas dans l'onglet Club.",
-    dansClub: "Dans l'onglet Club",
-    dansTous: "Dans l'onglet Shorts",
-    deplacerVersClub: "Mettre dans Club",
-    deplacerVersTous: "Mettre dans Shorts",
-    deplace: "Le Short a changé d'onglet.",
+    // D138 : un seul fil, chaque Short est vu par tous les clubs publiés.
+    quiVoit:
+      "Ton Short défile pour ton club et ses supporters, et pour les supporters, le staff et les joueurs de 15 ans et plus de tous les clubs (si ton espace supporter est publié).",
+    reserveAuClub: "Encore réservé à ton club",
+    ouvrirATous: "L'ouvrir à tous les clubs",
+    deplace: "Le Short est ouvert à tous les clubs.",
     destinationPasAJour:
-      "Le choix Club ou Shorts arrive avec la migration 0023, pas encore jouée : publier un Short attend qu'elle le soit.",
+      "Publier un Short attend la migration 0023, pas encore jouée.",
   },
 
   /** Les événements de comportement d'un joueur (D100), staff du joueur seulement. */
@@ -2868,14 +2861,11 @@ export const textes = {
   pageShorts: {
     titre: "Shorts",
     logo: "SOCIAL XI",
-    filClub: "Club",
-    filTous: "Shorts",
     retour: "Retour",
-    aucunClub: "Ton club n'a pas encore publié de Short.",
+    aucun: "Aucun Short pour l'instant.",
     aucunClubResponsable: "Aucun Short pour l'instant : touche le + pour publier le premier.",
-    aucunTous: "Aucun club n'a encore publié de Short.",
     reserveQuinzeAns:
-      "Les Shorts de tous les clubs sont réservés aux 15 ans et plus (l'âge de ta fiche joueur). Ceux de ton club sont dans l'onglet Club.",
+      "Ton club n'a pas encore publié de Short. Ceux des autres clubs sont réservés aux 15 ans et plus (l'âge de ta fiche joueur).",
     sansClub: "Tu ne suis aucun club : choisis-en un pour voir ses Shorts.",
     choisirClub: "Choisir un club",
     pasAJour: "La page Shorts arrive avec la migration 0021, pas encore jouée.",
@@ -2883,7 +2873,7 @@ export const textes = {
     publier: "Publier un Short",
     publierTitre: "Publier un Short",
     publierQuiVoit:
-      "Choisis l'onglet : Club (ton club et ses supporters) ou Shorts (tous les clubs, si ton espace supporter est publié). Jamais les deux.",
+      "Ton Short défile sur le même écran que tous les autres : ton club, ses supporters, et tous les clubs si ton espace supporter est publié.",
     fermer: "Fermer",
   },
 

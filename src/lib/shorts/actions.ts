@@ -20,7 +20,7 @@ import { lireIdentifiantClub } from "@/lib/supporter/calculs";
 import { exigerModuleAction } from "@/lib/modules/acces";
 import { aimerShort, deplacerShort, preparerShort, publierShort, retirerShort } from "./depot";
 import { typeDeLaVideo, verifierVideo } from "./regles";
-import { estDestinationShort, type ResultatShort } from "./types";
+import type { ResultatShort } from "./types";
 
 export async function preparerShortAction(entree: {
   id: string;
@@ -53,17 +53,14 @@ export async function preparerShortAction(entree: {
   }
 }
 
-/** Met en ligne dans l'onglet choisi : « club » ou « tous » (D99), jamais les deux. */
-export async function mettreEnLigneShortAction(
-  brut: string,
-  destination: string
-): Promise<ResultatShort> {
+/** Met en ligne pour tous les clubs (D138 : un seul fil, plus de choix d'onglet). */
+export async function mettreEnLigneShortAction(brut: string): Promise<ResultatShort> {
   if ((await exigerModuleAction("shorts-club")) === null) return { ok: false, code: "MODULE_FERME" };
   const id = lireIdentifiantClub(brut);
   if (id === null) return { ok: false, code: "ACCES_REFUSE" };
-  if (!estDestinationShort(destination)) return { ok: false, code: "SHORT_DESTINATION" };
   try {
-    await publierShort(id, destination);
+    // Un seul fil, vu par tous les clubs publiés (D138) : plus de choix d'onglet.
+    await publierShort(id, "tous");
   } catch (souci) {
     return { ok: false, code: codeDe(souci) };
   }
@@ -87,13 +84,13 @@ export async function retirerShortAction(donnees: FormData): Promise<void> {
   redirect("/club/shorts?message=retire");
 }
 
-/** Le responsable change un Short d'onglet (D99). */
+/** Un Short encore réservé au club (avant la 0035) s'ouvre à tous les clubs (D138) ; jamais l'inverse. */
 export async function deplacerShortAction(donnees: FormData): Promise<void> {
   if ((await exigerModuleAction("shorts-club")) === null) redirect("/club/shorts?erreur=MODULE_FERME");
   const brut = donnees.get("id");
   const id = lireIdentifiantClub(typeof brut === "string" ? brut : null);
   const destination = donnees.get("destination");
-  if (id === null || !estDestinationShort(destination)) redirect("/club/shorts");
+  if (id === null || destination !== "tous") redirect("/club/shorts");
   try {
     await deplacerShort(id, destination);
   } catch (souci) {
