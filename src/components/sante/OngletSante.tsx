@@ -28,11 +28,12 @@ import { textes } from "@/textes/fr";
 import { CourbePoids } from "./CourbePoids";
 import { Eau, litres } from "./Eau";
 import { PhotoRepas } from "./PhotoRepas";
+import { Pouls } from "./Pouls";
 import { Sommeil } from "./Sommeil";
 
 const T = textes.sante;
 
-type Section = "haut" | "nutrition" | "eau" | "sommeil" | "poids";
+type Section = "haut" | "nutrition" | "eau" | "sommeil" | "pouls" | "poids";
 type Faire = (operation: (suivi: tel.SuiviSante) => tel.Resultat) => void;
 type NoterAccord = (accord: boolean) => Promise<ResultatAccordPhoto>;
 
@@ -72,7 +73,7 @@ function nouvelId(): string {
 
 /**
  * Le module Santé (D83, D122, D124), page `/sante` : repas (photo, kcal), eau,
- * sommeil, poids et IMC. Des données de santé, au joueur seul, après son
+ * sommeil, pouls au doigt (D137), poids et IMC. Des données de santé, au joueur seul, après son
  * accord, GARDÉES DANS SON TÉLÉPHONE : rien ne part au serveur, sauf la photo
  * pour l'estimation, avec un second accord, jamais gardée (D84).
  */
@@ -165,7 +166,7 @@ export function OngletSante({
   }
 
   const vide =
-    suivi.repas.length + suivi.poids.length + suivi.eau.length + suivi.nuits.length === 0;
+    suivi.repas.length + suivi.poids.length + suivi.eau.length + suivi.nuits.length + suivi.pouls.length === 0;
   const maintenant = () => new Date().toISOString();
 
   return (
@@ -206,6 +207,12 @@ export function OngletSante({
             faire={pour("sommeil")}
             message={message("sommeil")}
             enregistrer={(actuel, formulaire) => tel.enregistrerNuit(actuel, formulaire, aujourdhui, nouvelId())}
+          />
+          <Pouls
+            suivi={suivi}
+            faire={pour("pouls")}
+            message={message("pouls")}
+            enregistrer={(actuel, mesure) => tel.enregistrerPouls(actuel, mesure, aujourdhui, nouvelId(), maintenant())}
           />
           <Poids suivi={suivi} aujourdhui={aujourdhui} faire={pour("poids")} message={message("poids")} />
           <Effacer

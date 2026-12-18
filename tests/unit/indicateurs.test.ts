@@ -72,6 +72,7 @@ const EXIGES: readonly IdIndicateur[] = [
   "sante.imc",
   "sante.eau",
   "sante.sommeil",
+  "sante.pouls",
   "labo.hauteur",
   "entrainement.intensite",
   "entrainement.dureeTotale",

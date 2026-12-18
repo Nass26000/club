@@ -4,7 +4,13 @@ Budget : ~11 h/semaine, ~150 h au total, du 30 novembre 2026 au 28 février 2027
 Chaque palier se termine par une recette validée par Nassim (`/recette-palier`).
 Claude met ce fichier à jour à la fin de chaque session.
 
-## Où on en est — 16 décembre 2026
+## Où on en est — 18 décembre 2026
+
+> **Pouls au doigt (D137, 18 décembre)** : dans la Santé, « Mesurer mon pouls » : doigt sur
+> l'objectif et le flash, 30 s, résultat `bpm ± marge` ou « incertaine » ; gardé dans le
+> téléphone, image jamais gardée. Tests du calcul et parcours (fausse caméra à 72 : 72 ± 2)
+> réussis. **À faire par Nassim** : l'essayer sur son iPhone en https (le flash s'allume-t-il ?
+> le chiffre colle-t-il à une montre ?).
 
 > **« Qui es-tu ? » (D135, 18 décembre)** : un joueur qui rejoint le club par un lien
 > d'invitation choisit sa fiche parmi les fiches libres (`/qui-es-tu`), reliée tout de suite ;

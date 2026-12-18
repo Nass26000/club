@@ -158,6 +158,26 @@ describe("les opérations du téléphone (D122)", () => {
     expect(tel.enregistrerPoids(suivi, formulaire({ poids: "12" }), AUJOURDHUI, id()).issue).toBe("sante-valeur-invalide");
   });
 
+  it("garde une mesure du pouls (D137) : un entier de 35 à 200, une marge de 1 à 30, une seule fois par identifiant", () => {
+    expect(tel.enregistrerPouls(tel.SUIVI_VIDE, { bpm: 60, marge: 2 }, AUJOURDHUI, id(), MAINTENANT).issue).toBe("sante-pas-active");
+    const suivi = active();
+    for (const mesure of [
+      { bpm: 34, marge: 2 },
+      { bpm: 201, marge: 2 },
+      { bpm: 60.5, marge: 2 },
+      { bpm: 60, marge: 0 },
+      { bpm: 60, marge: 31 },
+    ]) {
+      expect(tel.enregistrerPouls(suivi, mesure, AUJOURDHUI, id(), MAINTENANT).issue).toBe("sante-valeur-invalide");
+    }
+    const meme = id();
+    const une = tel.enregistrerPouls(suivi, { bpm: 58, marge: 3 }, AUJOURDHUI, meme, MAINTENANT);
+    expect(une.issue).toBe("sante-pouls");
+    expect(une.suivi.pouls).toEqual([{ id: meme, jour: AUJOURDHUI, heure: MAINTENANT, bpm: 58, marge: 3 }]);
+    const deux = tel.enregistrerPouls(une.suivi, { bpm: 58, marge: 3 }, AUJOURDHUI, meme, MAINTENANT);
+    expect(deux.suivi.pouls).toHaveLength(1);
+  });
+
   it("l'accord photo se donne en cochant et se retire d'un toucher", () => {
     const suivi = active();
     expect(tel.changerAccordPhoto(suivi, formulaire({ photo: "accepter" }), MAINTENANT).issue).toBe("sante-accord-manquant");
@@ -173,6 +193,7 @@ describe("relire ce que le téléphone garde (D122)", () => {
     suivi = tel.ajouterEau(suivi, 0.5, AUJOURDHUI, id(), MAINTENANT).suivi;
     suivi = tel.enregistrerNuit(suivi, formulaire({ coucher: "23:00", lever: "07:00" }), AUJOURDHUI, id()).suivi;
     suivi = tel.ajouterRepas(suivi, formulaire({ kcal: "650", libelle: "riz" }), AUJOURDHUI, id(), MAINTENANT).suivi;
+    suivi = tel.enregistrerPouls(suivi, { bpm: 62, marge: 3 }, AUJOURDHUI, id(), MAINTENANT).suivi;
     return tel.enregistrerPoids(suivi, formulaire({ poids: "75" }), AUJOURDHUI, id()).suivi;
   };
 
@@ -196,6 +217,13 @@ describe("relire ce que le téléphone garde (D122)", () => {
       repas: [...suivi.repas, { id: id(), jour: AUJOURDHUI, libelle: "x", kcal: 99999, source: "saisie", creeLe: MAINTENANT }],
       nuits: [...suivi.nuits, { id: id(), jour: "2026-12-14", coucher: "25:00", lever: "07:00" }],
       poids: [...suivi.poids, { id: id(), jour: "2026-12-14", poidsKg: "lourd" }],
+      pouls: [
+        ...suivi.pouls,
+        { id: id(), jour: AUJOURDHUI, heure: MAINTENANT, bpm: 250, marge: 3 },
+        { id: id(), jour: AUJOURDHUI, heure: MAINTENANT, bpm: 70.5, marge: 3 },
+        { id: id(), jour: AUJOURDHUI, heure: MAINTENANT, bpm: 70, marge: 0 },
+        { id: id(), jour: AUJOURDHUI, bpm: 70, marge: 3 },
+      ],
     };
     expect(tel.analyserSuivi(JSON.stringify(abime), AUJOURDHUI)).toEqual(suivi);
   });
@@ -207,6 +235,9 @@ describe("relire ce que le téléphone garde (D122)", () => {
     const futur = { id: id(), jour: "2026-12-20", litres: 0.5, creeLe: MAINTENANT };
     const relu = tel.analyserSuivi(JSON.stringify({ ...suivi, eau: [vieux, limite, futur] }), AUJOURDHUI);
     expect(relu.eau).toEqual([limite]);
+    const pouls = (jour: string) => ({ id: id(), jour, heure: MAINTENANT, bpm: 60, marge: 2 });
+    const [vieuxPouls, limitePouls] = [pouls("2025-12-14"), pouls("2025-12-15")];
+    expect(tel.analyserSuivi(JSON.stringify({ ...suivi, pouls: [vieuxPouls, limitePouls] }), AUJOURDHUI).pouls).toEqual([limitePouls]);
     expect(tel.limiteConservation(AUJOURDHUI)).toBe("2025-12-15");
   });
 });
@@ -310,6 +341,8 @@ describe("la semaine d'exemple (D122)", () => {
     for (const nuit of exemple.nuits) expect(dureeNuit(nuit.coucher, nuit.lever)).not.toBeNull();
     expect(exemple.poids.length).toBeGreaterThan(1);
     expect("pas" in exemple).toBe(false);
+    // Une mesure du pouls ne s'invente pas (D137).
+    expect(exemple.pouls).toEqual([]);
     // L'exemple passe la même relecture que les vraies données : il n'est pas « à part ».
     expect(tel.analyserSuivi(JSON.stringify(exemple), AUJOURDHUI).nuits).toHaveLength(7);
   });

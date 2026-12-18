@@ -100,5 +100,7 @@ export function fabriquerExempleSante(aujourdhui: string): SuiviSante {
     poids: base.poids,
     eau,
     nuits,
+    // Aucun pouls d'exemple : une mesure ne s'invente pas (D137).
+    pouls: [],
   };
 }

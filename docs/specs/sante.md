@@ -1,4 +1,4 @@
-# Le module Santé du joueur (D83, D84, D122, D123, D124)
+# Le module Santé du joueur (D83, D84, D122, D123, D124, D137)
 
 > Spec du module. Elle était une section de `docs/specs/quete.md` tant que la Santé était un
 > onglet de XI Quête.
@@ -39,8 +39,9 @@ joueur**, en attendant l'avis sur l'hébergement, puis passera dans la base avec
 | Courbe | les 10 dernières pesées, l'IMC écrit au-dessus de chaque point |
 | Eau | « + 0,25 L » et « + 0,5 L », « Retirer la dernière » ; le total du jour face à l'objectif choisi par le joueur (2 L proposé, de 0,5 à 6 L) ; au plus 10 L par jour ; les 7 derniers jours |
 | Sommeil | heure du coucher et du lever, saisies à la main (ni l'app Santé ni la montre ne se lisent depuis une page web), pour la nuit qui finit aujourd'hui ou l'une des 6 d'avant (les 7 nuits montrées) ; durée calculée (minuit franchi), 16 h au plus ; une nuit déjà notée est remplacée ; les 7 dernières nuits |
+| Pouls (D137) | « Mesurer mon pouls » : le bout du doigt sur l'objectif arrière et le flash, 30 s, au repos ; caméra arrière en petite image, flash demandé (s'il ne s'allume pas, l'écran le dit et propose une lumière forte) ; chaque image réduite à 40 × 30 points, seule la moyenne des couleurs sert, **l'image n'est jamais gardée ni envoyée** ; courbe en direct, compte à rebours, « Arrêter » ; caméra et flash éteints à la fin, à l'arrêt, en quittant la page ou en masquant l'écran ; résultat **« 62 bpm ± 3 »** (médiane des intervalles entre battements ; marge = 2 × l'erreur type, au moins ± 2), sinon « sans doigt », « trop courte » ou « **incertaine** » (moins de 15 battements, ou moins de 80 % des intervalles à ± 20 % de la médiane), sans chiffre ; **aucune catégorie** (ni « normal » ni « élevé ») ; « pas un appareil médical » ; « Enregistrer » garde le chiffre, sa marge, le jour et l'heure (35 à 200 bpm) ; les 7 dernières mesures. Calcul : `src/lib/sante/pouls.ts` ; écran : `src/components/sante/Pouls.tsx` |
 | ~~Pas~~ | retirés par D122 |
-| Effacer | « Effacer toutes mes données santé » : profil, accords, repas, pesées, eau, nuits, retirés du téléphone, et l'accord photo retiré dans la base (D123) ; aussi depuis le profil d'Évolution quand le module est fermé |
+| Effacer | « Effacer toutes mes données santé » : profil, accords, repas, pesées, eau, nuits, pouls, retirés du téléphone, et l'accord photo retiré dans la base (D123) ; aussi depuis le profil d'Évolution quand le module est fermé |
 | Conservation | effacé après 12 mois : à chaque ouverture de l'application, **pour tous les comptes du téléphone**, connectés ou non ; **au départ du club** : à la prochaine ouverture de l'application par ce compte sur ce téléphone, son suivi pour tout club où il n'est plus joueur (jamais sur une panne de lecture) ; la notice le dit, et dit aussi que les données restent après la déconnexion et qu'il faut les effacer avant de prêter ou vendre le téléphone |
 | Mise en service | ouvert dès maintenant (aucune donnée hébergée) ; **l'estimation par photo attend la 0029** (compteur et date de l'accord) et la clé `ANTHROPIC_API_KEY` ; la 0015 reste en attente de l'avis sur l'hébergement, et devra être reprise (eau, sommeil, sans pas) |
 

@@ -201,7 +201,7 @@ Cette spec est la référence des agents qui construisent et du `verificateur`.
   `quete.bonus`, `quete.decompte` (D126), `quete.statsXp`, `quete.statsValidees`,
   `quete.statsExercices`, `quete.statsBonus`, `quete.statsAxes` (D127) ; `course.duree`,
   `course.distance`, `course.allure`, `course.deplacement`, `course.denivele` (D131) ; `sante.kcalJour`,
-  `sante.estimation`, `sante.poids`, `sante.imc`, `sante.eau`, `sante.sommeil` (D122) ; `labo.hauteur` ;
+  `sante.estimation`, `sante.poids`, `sante.imc`, `sante.eau`, `sante.sommeil` (D122), `sante.pouls` (D137) ; `labo.hauteur` ;
   `entrainement.intensite`, `entrainement.dureeTotale`.
 
 ## Tests attendus

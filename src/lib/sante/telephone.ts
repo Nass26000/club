@@ -24,6 +24,7 @@ import {
   FENETRE_SANTE,
   LIBELLE_MAX,
   type NuitSante,
+  type PoulsSante,
   OBJECTIF_EAU_DEFAUT,
   type PoidsSante,
   type RepasSante,
@@ -54,9 +55,18 @@ export type SuiviSante = {
   poids: readonly PoidsSante[];
   eau: readonly EauSante[];
   nuits: readonly NuitSante[];
+  /** Les mesures du pouls au doigt (D137). */
+  pouls: readonly PoulsSante[];
 };
 
-export const SUIVI_VIDE: SuiviSante = Object.freeze({ profil: null, repas: [], poids: [], eau: [], nuits: [] });
+export const SUIVI_VIDE: SuiviSante = Object.freeze({
+  profil: null,
+  repas: [],
+  poids: [],
+  eau: [],
+  nuits: [],
+  pouls: [],
+});
 
 /** Les messages que l'écran affiche après une opération. */
 export type IssueTelephone =
@@ -69,6 +79,7 @@ export type IssueTelephone =
   | "sante-eau-retiree"
   | "sante-objectif"
   | "sante-nuit"
+  | "sante-pouls"
   | "sante-efface"
   | "sante-annule"
   | "sante-accord-manquant"
@@ -163,6 +174,13 @@ function lireNuit(l: Record<string, unknown>): NuitSante | null {
   return { id: l.id, jour: l.jour, coucher: l.coucher, lever: l.lever };
 }
 
+function lirePouls(l: Record<string, unknown>): PoulsSante | null {
+  if (!estIdentifiant(l.id) || !jourValide(l.jour) || !texteCourt(l.heure, 40)) return null;
+  if (!nombreEntre(l.bpm, BORNES_SANTE.pouls) || !Number.isInteger(l.bpm)) return null;
+  if (!nombreEntre(l.marge, BORNES_SANTE.margePouls) || !Number.isInteger(l.marge)) return null;
+  return { id: l.id, jour: l.jour, heure: l.heure, bpm: l.bpm, marge: l.marge };
+}
+
 function lireProfil(brut: unknown): ProfilTelephone | null {
   const p = objet(brut);
   if (p === null || !jourValide(p.activeLe)) return null;
@@ -202,6 +220,7 @@ export function analyserSuivi(brut: string | null, aujourdhui: string): SuiviSan
     poids: [...poids.values()],
     eau: lignes(racine.eau, lireEau, premier, dernier),
     nuits: [...nuits.values()],
+    pouls: lignes(racine.pouls, lirePouls, premier, dernier),
   };
 }
 
@@ -347,6 +366,33 @@ export function enregistrerNuit(suivi: SuiviSante, formulaire: FormData, aujourd
   if (jour === null) return { suivi, issue: "sante-hors-fenetre" };
   const nuits = [...suivi.nuits.filter((n) => n.jour !== jour), { id, jour, coucher, lever }];
   return { suivi: { ...suivi, nuits }, issue: "sante-nuit" };
+}
+
+/**
+ * Une mesure du pouls au doigt (D137), faite et vérifiée par l'écran
+ * (`analyserPouls`) : on ne garde que le pouls et sa marge, jamais l'image.
+ * Le même identifiant deux fois (double toucher) ne compte qu'une fois.
+ */
+export function enregistrerPouls(
+  suivi: SuiviSante,
+  mesure: { bpm: number; marge: number },
+  aujourdhui: string,
+  id: string,
+  maintenant: string
+): Resultat {
+  const refus = sansSuivi(suivi);
+  if (refus !== null) return refus;
+  const [min, max] = BORNES_SANTE.pouls;
+  const [margeMin, margeMax] = BORNES_SANTE.margePouls;
+  if (!Number.isInteger(mesure.bpm) || mesure.bpm < min || mesure.bpm > max) {
+    return { suivi, issue: "sante-valeur-invalide" };
+  }
+  if (!Number.isInteger(mesure.marge) || mesure.marge < margeMin || mesure.marge > margeMax) {
+    return { suivi, issue: "sante-valeur-invalide" };
+  }
+  if (suivi.pouls.some((p) => p.id === id)) return { suivi, issue: "sante-pouls" };
+  const ligne: PoulsSante = { id, jour: aujourdhui, heure: maintenant, bpm: mesure.bpm, marge: mesure.marge };
+  return { suivi: { ...suivi, pouls: [...suivi.pouls, ligne].slice(-LIGNES_MAX) }, issue: "sante-pouls" };
 }
 
 /**

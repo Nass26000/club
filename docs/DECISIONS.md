@@ -2671,3 +2671,24 @@ ne changent pas : responsable seulement, 12 mois, jamais le comportement sur sa 
 (D128). Cette forme s'impose pour les grosses tables lues sans filtre, à commencer par le
 journal ; la forme `in (select …)` de D119 reste juste ailleurs.
 
+**D137 · 18 déc. 2026 · Santé : le pouls mesuré au doigt, par la caméra et le flash
+(complète D83 et D122 ; précise D127 et D131).** Demandé par Nassim : « est-ce que dans
+l'onglet santé je peux mesurer le BPM avec l'activation du flash », puis « Ajoute-le ».
+Le joueur pose le bout du doigt sur l'objectif arrière et le flash, 30 secondes ; la
+caméra voit le rouge du doigt varier à chaque battement (photopléthysmographie).
+**Règles** : celles de toute la Santé (au joueur seul, 15 ans et plus, après son accord,
+jamais au staff ni au classement ni aux supporters, **gardé dans son téléphone**, effacé
+avec le reste, après 12 mois et au départ du club). L'image n'est **jamais gardée ni
+envoyée** : chaque image est réduite à 40 × 30 points, seule la moyenne des couleurs sert ;
+seul le chiffre est gardé, si le joueur l'enregistre. Affichage : `bpm ± marge` (mesure
+brute, unité, marge), ou « incertaine » sans chiffre ; aucune catégorie, « pas un appareil
+médical ». **D127 et D131 restent** : ni fréquence cardiaque dans la Quête ni pendant la
+course ; le pouls n'existe que dans la Santé, mesuré au repos. **Ce que ça coûte** : une
+donnée de santé de plus (mêmes protections, aucune migration) ; une mesure approximative
+(doigt qui bouge, lumière) ; et le flash depuis une page web n'est pas garanti par Apple
+(ajouté par WebKit fin 2023, mal signalé sur iOS 18) : s'il ne s'allume pas, l'écran le dit
+et propose une lumière forte. **À vérifier par Nassim sur son iPhone**, en https, avant de
+dire que le flash marche. Vérifié : 12 tests du calcul (50, 58, 72, 95, 150 bpm ; sans
+doigt, trop court, signal plat, battements désordonnés) ; parcours avec une fausse caméra
+qui bat à 72 : « 72 bpm ± 2 ».
+

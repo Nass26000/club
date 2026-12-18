@@ -94,8 +94,8 @@ en changer une, dis en deux phrases ce que ça coûte, puis fais-le et écris la
   l'accepte ; les six axes en barres, jamais en radar. **Course à pied au GPS (D131)** :
   tracé et bilan gardés dans le téléphone du joueur seul (jamais la base ni le staff), sans
   calories ni cardio ; position ouverte seulement aux pages de la course (`geolocation=(self)`).
-  **Module Santé du joueur (D83, D84, D122, D123, D124), demandé par Nassim** : sa page `/sante`, entrée du menu après la Quête (D124) ; repas (kcal), poids, IMC,
-  eau et sommeil (plus de pas) sont des données de santé, au joueur seul (jamais aux supporters),
+  **Module Santé du joueur (D83, D84, D122, D123, D124, D137), demandé par Nassim** : sa page `/sante`, entrée du menu après la Quête (D124) ; repas (kcal), poids, IMC,
+  eau, sommeil (plus de pas) et pouls au doigt par la caméra et le flash (D137 : bpm ± marge ou « incertain », jamais l'image gardée) sont des données de santé, au joueur seul (jamais aux supporters),
   après son accord coché, effaçables ; jamais au staff ni au classement ; fermé aux moins de
   15 ans ; effacé après 12 mois et dès le départ du club ; **gardés dans le téléphone du joueur**
   (D122), la base viendra après l'avis sur l'hébergement, avec son accord ; la photo du repas

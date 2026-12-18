@@ -1,6 +1,6 @@
 /**
  * Les types de l'onglet Santé de XI Quête (D83, D122) : repas, poids, eau,
- * sommeil.
+ * sommeil ; le pouls au doigt (D137).
  *
  * Ce sont des données de santé : au joueur seul, jamais montrées au staff.
  * Depuis D122, elles sont gardées DANS SON TÉLÉPHONE (`telephone.ts`) ; la
@@ -42,6 +42,12 @@ export type EauSante = {
  */
 export type NuitSante = { id: string; jour: string; coucher: string; lever: string };
 
+/**
+ * Une mesure du pouls au doigt (D137) : le pouls (bpm) et sa marge (± bpm),
+ * le jour et l'heure de la mesure. Jamais l'image : seulement ces nombres.
+ */
+export type PoulsSante = { id: string; jour: string; heure: string; bpm: number; marge: number };
+
 export type ProfilSante = {
   /** La taille servant à l'IMC ; `null` tant qu'elle n'est pas donnée. */
   tailleCm: number | null;
@@ -80,6 +86,9 @@ export const BORNES_SANTE = {
   objectifEau: [0.5, 6],
   /** La durée d'une nuit, en minutes : au moins 1, au plus 16 heures. */
   nuitMinutes: [1, 16 * 60],
+  /** Le pouls mesuré au doigt (D137), en battements par minute, et sa marge. */
+  pouls: [35, 200],
+  margePouls: [1, 30],
 } as const;
 
 /** Les deux boutons d'eau (D122), en litres. */

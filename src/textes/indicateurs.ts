@@ -342,6 +342,11 @@ export const indicateurs = {
       texte:
         "Le temps entre ton heure de coucher et ton heure de lever, telles que tu les as notées. Ce n'est pas le temps endormi : l'endormissement et les réveils n'y sont pas retirés.",
     },
+    "sante.pouls": {
+      nom: "Pouls au doigt",
+      texte:
+        "Les battements par minute comptés par la caméra pendant 30 secondes, doigt sur l'objectif et le flash. La marge (±) dit de combien la mesure peut se tromper ; un signal irrégulier est dit « incertain », sans chiffre. Ce n'est pas un appareil médical.",
+    },
 
     // --- Labo vidéo
     "labo.hauteur": {
