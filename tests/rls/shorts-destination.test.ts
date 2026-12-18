@@ -444,7 +444,7 @@ describe.skipIf(!PRET)("Shorts : onglet Club ou onglet Shorts (RLS, 0023)", () =
     expect(await aime(entrB, deTous)).toBe(false);
   });
 
-  it("le club se retire : plus rien hors du club, le club garde l'onglet « Club »", async () => {
+  avant("le club se retire : plus rien hors du club, le club garde l'onglet « Club »", async () => {
     expect((await publierEspace(false)).error).toBeNull();
     for (const compte of [fan, fanAilleurs, entrB]) {
       expect(await tous(compte)).toEqual([]);

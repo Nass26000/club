@@ -14,7 +14,7 @@ Claude met ce fichier à jour à la fin de chaque session.
 > **Shorts : un seul fil (D138, 18 décembre)** : plus d'onglet « Club » ni « Shorts » ; `/shorts`
 > fait défiler sur le même écran les vidéos du club et celles des autres clubs publiés, du plus
 > récent au plus ancien ; toutes vont à tous les clubs, plus de choix à la publication. Migration
-> **0035 à jouer** (retour prêt), puis le ménage des 3 vidéos des clubs d'essai. Remplace D99 et
+> **0035 jouée le 18 décembre**, avec le ménage des 3 vidéos des clubs d'essai (tests de droits réussis). Remplace D99 et
 > les onglets de D133 ; élargit D132 (les extraits pros vont à tous les clubs).
 
 > **Pouls au doigt (D137, 18 décembre)** : dans la Santé, « Mesurer mon pouls » : doigt sur
